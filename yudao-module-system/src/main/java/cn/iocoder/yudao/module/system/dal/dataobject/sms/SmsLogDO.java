@@ -15,13 +15,13 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * 短信日志 DO
+ * 簡訊日誌 DO
  *
  * @author zzf
  * @since 2021-01-25
  */
 @TableName(value = "system_sms_log", autoResultMap = true)
-@KeySequence("system_sms_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_sms_log_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @AllArgsConstructor
@@ -30,131 +30,131 @@ import java.util.Map;
 public class SmsLogDO extends BaseDO {
 
     /**
-     * 自增编号
+     * 自增編號
      */
     private Long id;
 
-    // ========= 渠道相关字段 =========
+    // ========= 渠道相關欄位 =========
 
     /**
-     * 短信渠道编号
+     * 簡訊渠道編號
      *
-     * 关联 {@link SmsChannelDO#getId()}
+     * 關聯 {@link SmsChannelDO#getId()}
      */
     private Long channelId;
     /**
-     * 短信渠道编码
+     * 簡訊渠道編碼
      *
-     * 冗余 {@link SmsChannelDO#getCode()}
+     * 冗餘 {@link SmsChannelDO#getCode()}
      */
     private String channelCode;
 
-    // ========= 模板相关字段 =========
+    // ========= 模板相關欄位 =========
 
     /**
-     * 模板编号
+     * 模板編號
      *
-     * 关联 {@link SmsTemplateDO#getId()}
+     * 關聯 {@link SmsTemplateDO#getId()}
      */
     private Long templateId;
     /**
-     * 模板编码
+     * 模板編碼
      *
-     * 冗余 {@link SmsTemplateDO#getCode()}
+     * 冗餘 {@link SmsTemplateDO#getCode()}
      */
     private String templateCode;
     /**
-     * 短信类型
+     * 簡訊型別
      *
-     * 冗余 {@link SmsTemplateDO#getType()}
+     * 冗餘 {@link SmsTemplateDO#getType()}
      */
     private Integer templateType;
     /**
-     * 基于 {@link SmsTemplateDO#getContent()} 格式化后的内容
+     * 基於 {@link SmsTemplateDO#getContent()} 格式化後的內容
      */
     private String templateContent;
     /**
-     * 基于 {@link SmsTemplateDO#getParams()} 输入后的参数
+     * 基於 {@link SmsTemplateDO#getParams()} 輸入後的引數
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private Map<String, Object> templateParams;
     /**
-     * 短信 API 的模板编号
+     * 簡訊 API 的模板編號
      *
-     * 冗余 {@link SmsTemplateDO#getApiTemplateId()}
+     * 冗餘 {@link SmsTemplateDO#getApiTemplateId()}
      */
     private String apiTemplateId;
 
-    // ========= 手机相关字段 =========
+    // ========= 手機相關欄位 =========
 
     /**
-     * 手机号
+     * 手機號
      */
     private String mobile;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 枚举 {@link UserTypeEnum}
+     * 列舉 {@link UserTypeEnum}
      */
     private Integer userType;
 
-    // ========= 发送相关字段 =========
+    // ========= 傳送相關欄位 =========
 
     /**
-     * 发送状态
+     * 傳送狀態
      *
-     * 枚举 {@link SmsSendStatusEnum}
+     * 列舉 {@link SmsSendStatusEnum}
      */
     private Integer sendStatus;
     /**
-     * 发送时间
+     * 傳送時間
      */
     private LocalDateTime sendTime;
     /**
-     * 短信 API 发送结果的编码
+     * 簡訊 API 傳送結果的編碼
      *
-     * 由于第三方的错误码可能是字符串，所以使用 String 类型
+     * 由於第三方的錯誤碼可能是字串，所以使用 String 型別
      */
     private String apiSendCode;
     /**
-     * 短信 API 发送失败的提示
+     * 簡訊 API 傳送失敗的提示
      */
     private String apiSendMsg;
     /**
-     * 短信 API 发送返回的唯一请求 ID
+     * 簡訊 API 傳送返回的唯一請求 ID
      *
-     * 用于和短信 API 进行定位于排错
+     * 用於和簡訊 API 進行定位於排錯
      */
     private String apiRequestId;
     /**
-     * 短信 API 发送返回的序号
+     * 簡訊 API 傳送返回的序號
      *
-     * 用于和短信 API 平台的发送记录关联
+     * 用於和簡訊 API 平臺的傳送記錄關聯
      */
     private String apiSerialNo;
 
-    // ========= 接收相关字段 =========
+    // ========= 接收相關欄位 =========
 
     /**
-     * 接收状态
+     * 接收狀態
      *
-     * 枚举 {@link SmsReceiveStatusEnum}
+     * 列舉 {@link SmsReceiveStatusEnum}
      */
     private Integer receiveStatus;
     /**
-     * 接收时间
+     * 接收時間
      */
     private LocalDateTime receiveTime;
     /**
-     * 短信 API 接收结果的编码
+     * 簡訊 API 接收結果的編碼
      */
     private String apiReceiveCode;
     /**
-     * 短信 API 接收结果的提示
+     * 簡訊 API 接收結果的提示
      */
     private String apiReceiveMsg;
 

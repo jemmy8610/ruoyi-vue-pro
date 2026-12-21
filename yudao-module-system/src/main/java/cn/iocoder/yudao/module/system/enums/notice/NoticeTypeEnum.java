@@ -7,9 +7,9 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 通知类型
+ * 通知型別
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
@@ -21,7 +21,7 @@ public enum NoticeTypeEnum implements ArrayValuable<Integer> {
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(NoticeTypeEnum::getType).toArray(Integer[]::new);
 
     /**
-     * 类型
+     * 型別
      */
     private final Integer type;
 

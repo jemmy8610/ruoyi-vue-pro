@@ -11,14 +11,14 @@ import lombok.*;
 import me.zhyd.oauth.config.AuthConfig;
 
 /**
- * 社交客户端 DO
+ * 社交客戶端 DO
  *
- * 对应 {@link AuthConfig} 配置，满足不同租户，有自己的客户端配置，实现社交（三方）登录
+ * 對應 {@link AuthConfig} 配置，滿足不同租戶，有自己的客戶端配置，實現社交（三方）登入
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "system_social_client", autoResultMap = true)
-@KeySequence("system_social_client_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_social_client_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -26,57 +26,57 @@ import me.zhyd.oauth.config.AuthConfig;
 public class SocialClientDO extends TenantBaseDO {
 
     /**
-     * 编号，自增
+     * 編號，自增
      */
     @TableId
     private Long id;
     /**
-     * 应用名
+     * 應用名
      */
     private String name;
     /**
-     * 社交类型
+     * 社交型別
      *
-     * 枚举 {@link SocialTypeEnum}
+     * 列舉 {@link SocialTypeEnum}
      */
     private Integer socialType;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 目的：不同用户类型，对应不同的小程序，需要自己的配置
+     * 目的：不同使用者型別，對應不同的小程式，需要自己的配置
      *
-     * 枚举 {@link UserTypeEnum}
+     * 列舉 {@link UserTypeEnum}
      */
     private Integer userType;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 
     /**
-     * 客户端 id
+     * 客戶端 id
      */
     private String clientId;
     /**
-     * 客户端 Secret
+     * 客戶端 Secret
      */
     private String clientSecret;
 
     /**
-     * 代理编号
+     * 代理編號
      *
-     * 目前只有部分“社交类型”在使用：
-     * 1. 企业微信：对应授权方的网页应用 ID
+     * 目前只有部分“社交型別”在使用：
+     * 1. 企業微信：對應授權方的網頁應用 ID
      */
     private String agentId;
 
     /**
-     * publicKey 公钥
+     * publicKey 公鑰
      *
-     * 目前只有部分“社交类型”在使用：
-     * 1. 支付宝：支付宝公钥
+     * 目前只有部分“社交型別”在使用：
+     * 1. 支付寶：支付寶公鑰
      */
     private String publicKey;
 

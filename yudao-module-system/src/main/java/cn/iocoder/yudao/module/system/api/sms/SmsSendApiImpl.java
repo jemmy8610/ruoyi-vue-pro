@@ -8,9 +8,9 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 /**
- * 短信发送 API 接口
+ * 簡訊傳送 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated

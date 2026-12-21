@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 短信渠道")
+@Tag(name = "管理後臺 - 簡訊渠道")
 @RestController
 @RequestMapping("system/sms-channel")
 public class SmsChannelController {
@@ -31,14 +31,14 @@ public class SmsChannelController {
     private SmsChannelService smsChannelService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建短信渠道")
+    @Operation(summary = "建立簡訊渠道")
     @PreAuthorize("@ss.hasPermission('system:sms-channel:create')")
     public CommonResult<Long> createSmsChannel(@Valid @RequestBody SmsChannelSaveReqVO createReqVO) {
         return success(smsChannelService.createSmsChannel(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新短信渠道")
+    @Operation(summary = "更新簡訊渠道")
     @PreAuthorize("@ss.hasPermission('system:sms-channel:update')")
     public CommonResult<Boolean> updateSmsChannel(@Valid @RequestBody SmsChannelSaveReqVO updateReqVO) {
         smsChannelService.updateSmsChannel(updateReqVO);
@@ -46,8 +46,8 @@ public class SmsChannelController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除短信渠道")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "刪除簡訊渠道")
+    @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('system:sms-channel:delete')")
     public CommonResult<Boolean> deleteSmsChannel(@RequestParam("id") Long id) {
         smsChannelService.deleteSmsChannel(id);
@@ -55,8 +55,8 @@ public class SmsChannelController {
     }
 
     @DeleteMapping("/delete-list")
-    @Parameter(name = "ids", description = "编号列表", required = true)
-    @Operation(summary = "批量删除短信渠道")
+    @Parameter(name = "ids", description = "編號列表", required = true)
+    @Operation(summary = "批次刪除簡訊渠道")
     @PreAuthorize("@ss.hasPermission('system:sms-channel:delete')")
     public CommonResult<Boolean> deleteSmsChannelList(@RequestParam("ids") List<Long> ids) {
         smsChannelService.deleteSmsChannelList(ids);
@@ -64,8 +64,8 @@ public class SmsChannelController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得短信渠道")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得簡訊渠道")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:sms-channel:query')")
     public CommonResult<SmsChannelRespVO> getSmsChannel(@RequestParam("id") Long id) {
         SmsChannelDO channel = smsChannelService.getSmsChannel(id);
@@ -73,7 +73,7 @@ public class SmsChannelController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得短信渠道分页")
+    @Operation(summary = "獲得簡訊渠道分頁")
     @PreAuthorize("@ss.hasPermission('system:sms-channel:query')")
     public CommonResult<PageResult<SmsChannelRespVO>> getSmsChannelPage(@Valid SmsChannelPageReqVO pageVO) {
         PageResult<SmsChannelDO> pageResult = smsChannelService.getSmsChannelPage(pageVO);
@@ -81,7 +81,7 @@ public class SmsChannelController {
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
-    @Operation(summary = "获得短信渠道精简列表", description = "包含被禁用的短信渠道")
+    @Operation(summary = "獲得簡訊渠道精簡列表", description = "包含被禁用的簡訊渠道")
     public CommonResult<List<SmsChannelSimpleRespVO>> getSimpleSmsChannelList() {
         List<SmsChannelDO> list = smsChannelService.getSmsChannelList();
         list.sort(Comparator.comparing(SmsChannelDO::getId));

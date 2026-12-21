@@ -6,20 +6,20 @@ import cn.iocoder.yudao.module.system.dal.dataobject.sms.SmsCodeDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 手机验证码 Mapper
+ * 手機驗證碼 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface SmsCodeMapper extends BaseMapperX<SmsCodeDO> {
 
     /**
-     * 获得手机号的最后一个手机验证码
+     * 獲得手機號的最後一個手機驗證碼
      *
-     * @param mobile 手机号
-     * @param scene 发送场景，选填
-     * @param code 验证码 选填
-     * @return 手机验证码
+     * @param mobile 手機號
+     * @param scene 傳送場景，選填
+     * @param code 驗證碼 選填
+     * @return 手機驗證碼
      */
     default SmsCodeDO selectLastByMobile(String mobile, String code, Integer scene) {
         return selectFirstOne(new LambdaQueryWrapperX<SmsCodeDO>()

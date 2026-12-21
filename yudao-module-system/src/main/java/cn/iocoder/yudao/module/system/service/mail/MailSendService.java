@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.Map;
 
 /**
- * 邮件发送 Service 接口
+ * 郵件傳送 Service 介面
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -16,16 +16,16 @@ import java.util.Map;
 public interface MailSendService {
 
     /**
-     * 发送单条邮件给管理后台的用户
+     * 傳送單條郵件給管理後臺的使用者
      *
-     * @param userId 用户编码
-     * @param toMails 收件邮箱
-     * @param ccMails 抄送邮箱
-     * @param bccMails 密送邮箱
-     * @param templateCode 邮件模版编码
-     * @param templateParams 邮件模版参数
+     * @param userId 使用者編碼
+     * @param toMails 收件郵箱
+     * @param ccMails 抄送郵箱
+     * @param bccMails 密送郵箱
+     * @param templateCode 郵件模版編碼
+     * @param templateParams 郵件模版引數
      * @param attachments 附件
-     * @return 发送日志编号
+     * @return 傳送日誌編號
      */
     default Long sendSingleMailToAdmin(Long userId,
                                        Collection<String> toMails, Collection<String> ccMails, Collection<String> bccMails,
@@ -36,16 +36,16 @@ public interface MailSendService {
     }
 
     /**
-     * 发送单条邮件给用户 APP 的用户
+     * 傳送單條郵件給使用者 APP 的使用者
      *
-     * @param userId 用户编码
-     * @param toMails 收件邮箱
-     * @param ccMails 抄送邮箱
-     * @param bccMails 密送邮箱
-     * @param templateCode 邮件模版编码
-     * @param templateParams 邮件模版参数
+     * @param userId 使用者編碼
+     * @param toMails 收件郵箱
+     * @param ccMails 抄送郵箱
+     * @param bccMails 密送郵箱
+     * @param templateCode 郵件模版編碼
+     * @param templateParams 郵件模版引數
      * @param attachments 附件
-     * @return 发送日志编号
+     * @return 傳送日誌編號
      */
     default Long sendSingleMailToMember(Long userId,
                                         Collection<String> toMails, Collection<String> ccMails, Collection<String> bccMails,
@@ -56,17 +56,17 @@ public interface MailSendService {
     }
 
     /**
-     * 发送单条邮件
+     * 傳送單條郵件
      *
-     * @param toMails 收件邮箱
-     * @param ccMails 抄送邮箱
-     * @param bccMails 密送邮箱
-     * @param userId 用户编号
-     * @param userType 用户类型
-     * @param templateCode 邮件模版编码
-     * @param templateParams 邮件模版参数
+     * @param toMails 收件郵箱
+     * @param ccMails 抄送郵箱
+     * @param bccMails 密送郵箱
+     * @param userId 使用者編號
+     * @param userType 使用者型別
+     * @param templateCode 郵件模版編碼
+     * @param templateParams 郵件模版引數
      * @param attachments 附件
-     * @return 发送日志编号
+     * @return 傳送日誌編號
      */
     Long sendSingleMail(Collection<String> toMails, Collection<String> ccMails, Collection<String> bccMails,
                         Long userId, Integer userType,
@@ -74,10 +74,10 @@ public interface MailSendService {
                         File... attachments);
 
     /**
-     * 执行真正的邮件发送
-     * 注意，该方法仅仅提供给 MQ Consumer 使用
+     * 執行真正的郵件傳送
+     * 注意，該方法僅僅提供給 MQ Consumer 使用
      *
-     * @param message 邮件
+     * @param message 郵件
      */
     void doSendMail(MailSendMessage message);
 

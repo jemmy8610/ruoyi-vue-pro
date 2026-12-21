@@ -5,107 +5,107 @@ import cn.iocoder.yudao.module.system.dal.dataobject.oauth2.OAuth2AccessTokenDO;
 import java.util.List;
 
 /**
- * OAuth2 授予 Service 接口
+ * OAuth2 授予 Service 介面
  *
- * 从功能上，和 Spring Security OAuth 的 TokenGranter 的功能，提供访问令牌、刷新令牌的操作
+ * 從功能上，和 Spring Security OAuth 的 TokenGranter 的功能，提供訪問令牌、重新整理令牌的操作
  *
- * 将自身的 AdminUser 用户，授权给第三方应用，采用 OAuth2.0 的协议。
+ * 將自身的 AdminUser 使用者，授權給第三方應用，採用 OAuth2.0 的協議。
  *
- * 问题：为什么自身也作为一个第三方应用，也走这套流程呢？
- * 回复：当然可以这么做，采用 password 模式。考虑到大多数开发者使用不到这个特性，OAuth2.0 毕竟有一定学习成本，所以暂时没有采取这种方式。
+ * 問題：為什麼自身也作為一個第三方應用，也走這套流程呢？
+ * 回覆：當然可以這麼做，採用 password 模式。考慮到大多數開發者使用不到這個特性，OAuth2.0 畢竟有一定學習成本，所以暫時沒有采取這種方式。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface OAuth2GrantService {
 
     /**
-     * 简化模式
+     * 簡化模式
      *
-     * 对应 Spring Security OAuth2 的 ImplicitTokenGranter 功能
+     * 對應 Spring Security OAuth2 的 ImplicitTokenGranter 功能
      *
-     * @param userId 用户编号
-     * @param userType 用户类型
-     * @param clientId 客户端编号
-     * @param scopes 授权范围
-     * @return 访问令牌
+     * @param userId 使用者編號
+     * @param userType 使用者型別
+     * @param clientId 客戶端編號
+     * @param scopes 授權範圍
+     * @return 訪問令牌
      */
     OAuth2AccessTokenDO grantImplicit(Long userId, Integer userType,
                                       String clientId, List<String> scopes);
 
     /**
-     * 授权码模式，第一阶段，获得 code 授权码
+     * 授權碼模式，第一階段，獲得 code 授權碼
      *
-     * 对应 Spring Security OAuth2 的 AuthorizationEndpoint 的 generateCode 方法
+     * 對應 Spring Security OAuth2 的 AuthorizationEndpoint 的 generateCode 方法
      *
-     * @param userId 用户编号
-     * @param userType 用户类型
-     * @param clientId 客户端编号
-     * @param scopes 授权范围
+     * @param userId 使用者編號
+     * @param userType 使用者型別
+     * @param clientId 客戶端編號
+     * @param scopes 授權範圍
      * @param redirectUri 重定向 URI
-     * @param state 状态
-     * @return 授权码
+     * @param state 狀態
+     * @return 授權碼
      */
     String grantAuthorizationCodeForCode(Long userId, Integer userType,
                                          String clientId, List<String> scopes,
                                          String redirectUri, String state);
 
     /**
-     * 授权码模式，第二阶段，获得 accessToken 访问令牌
+     * 授權碼模式，第二階段，獲得 accessToken 訪問令牌
      *
-     * 对应 Spring Security OAuth2 的 AuthorizationCodeTokenGranter 功能
+     * 對應 Spring Security OAuth2 的 AuthorizationCodeTokenGranter 功能
      *
-     * @param clientId 客户端编号
-     * @param code 授权码
+     * @param clientId 客戶端編號
+     * @param code 授權碼
      * @param redirectUri 重定向 URI
-     * @param state 状态
-     * @return 访问令牌
+     * @param state 狀態
+     * @return 訪問令牌
      */
     OAuth2AccessTokenDO grantAuthorizationCodeForAccessToken(String clientId, String code,
                                                              String redirectUri, String state);
 
     /**
-     * 密码模式
+     * 密碼模式
      *
-     * 对应 Spring Security OAuth2 的 ResourceOwnerPasswordTokenGranter 功能
+     * 對應 Spring Security OAuth2 的 ResourceOwnerPasswordTokenGranter 功能
      *
-     * @param username 账号
-     * @param password 密码
-     * @param clientId 客户端编号
-     * @param scopes 授权范围
-     * @return 访问令牌
+     * @param username 帳號
+     * @param password 密碼
+     * @param clientId 客戶端編號
+     * @param scopes 授權範圍
+     * @return 訪問令牌
      */
     OAuth2AccessTokenDO grantPassword(String username, String password,
                                       String clientId, List<String> scopes);
 
     /**
-     * 刷新模式
+     * 重新整理模式
      *
-     * 对应 Spring Security OAuth2 的 ResourceOwnerPasswordTokenGranter 功能
+     * 對應 Spring Security OAuth2 的 ResourceOwnerPasswordTokenGranter 功能
      *
-     * @param refreshToken 刷新令牌
-     * @param clientId 客户端编号
-     * @return 访问令牌
+     * @param refreshToken 重新整理令牌
+     * @param clientId 客戶端編號
+     * @return 訪問令牌
      */
     OAuth2AccessTokenDO grantRefreshToken(String refreshToken, String clientId);
 
     /**
-     * 客户端模式
+     * 客戶端模式
      *
-     * 对应 Spring Security OAuth2 的 ClientCredentialsTokenGranter 功能
+     * 對應 Spring Security OAuth2 的 ClientCredentialsTokenGranter 功能
      *
-     * @param clientId 客户端编号
-     * @param scopes 授权范围
-     * @return 访问令牌
+     * @param clientId 客戶端編號
+     * @param scopes 授權範圍
+     * @return 訪問令牌
      */
     OAuth2AccessTokenDO grantClientCredentials(String clientId, List<String> scopes);
 
     /**
-     * 移除访问令牌
+     * 移除訪問令牌
      *
-     * 对应 Spring Security OAuth2 的 ConsumerTokenServices 的 revokeToken 方法
+     * 對應 Spring Security OAuth2 的 ConsumerTokenServices 的 revokeToken 方法
      *
-     * @param accessToken 访问令牌
-     * @param clientId 客户端编号
+     * @param accessToken 訪問令牌
+     * @param clientId 客戶端編號
      * @return 是否移除到
      */
     boolean revokeToken(String clientId, String accessToken);

@@ -6,18 +6,18 @@ import cn.iocoder.yudao.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理后台 - 访问令牌分页 Request VO")
+@Schema(description = "管理後臺 - 訪問令牌分頁 Request VO")
 @Data
 public class OAuth2AccessTokenPageReqVO extends PageParam {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
+    @Schema(description = "使用者編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
     private Long userId;
 
-    @Schema(description = "用户类型，参见 UserTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @InEnum(value = UserTypeEnum.class, message = "用户类型必须是 {value}")
+    @Schema(description = "使用者型別，參見 UserTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @InEnum(value = UserTypeEnum.class, message = "使用者型別必須是 {value}")
     private Integer userType;
 
-    @Schema(description = "客户端编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @Schema(description = "客戶端編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
     private String clientId;
 
 }

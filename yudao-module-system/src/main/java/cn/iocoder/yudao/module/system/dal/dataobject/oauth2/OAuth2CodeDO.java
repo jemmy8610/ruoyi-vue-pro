@@ -12,41 +12,41 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * OAuth2 授权码 DO
+ * OAuth2 授權碼 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "system_oauth2_code", autoResultMap = true)
-@KeySequence("system_oauth2_code_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_oauth2_code_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class OAuth2CodeDO extends BaseDO {
 
     /**
-     * 编号，数据库递增
+     * 編號，資料庫遞增
      */
     private Long id;
     /**
-     * 授权码
+     * 授權碼
      */
     private String code;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 枚举 {@link UserTypeEnum}
+     * 列舉 {@link UserTypeEnum}
      */
     private Integer userType;
     /**
-     * 客户端编号
+     * 客戶端編號
      *
-     * 关联 {@link OAuth2ClientDO#getClientId()}
+     * 關聯 {@link OAuth2ClientDO#getClientId()}
      */
     private String clientId;
     /**
-     * 授权范围
+     * 授權範圍
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> scopes;
@@ -55,11 +55,11 @@ public class OAuth2CodeDO extends BaseDO {
      */
     private String redirectUri;
     /**
-     * 状态
+     * 狀態
      */
     private String state;
     /**
-     * 过期时间
+     * 過期時間
      */
     private LocalDateTime expiresTime;
 

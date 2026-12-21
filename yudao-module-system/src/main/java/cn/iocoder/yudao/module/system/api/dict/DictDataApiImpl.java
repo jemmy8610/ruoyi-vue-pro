@@ -15,9 +15,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.DICT_TYPE_NOT_EXISTS;
 
 /**
- * 字典数据 API 实现类
+ * 字典資料 API 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class DictDataApiImpl implements DictDataApi {

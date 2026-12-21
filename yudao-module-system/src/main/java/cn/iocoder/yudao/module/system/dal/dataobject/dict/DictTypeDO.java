@@ -11,12 +11,12 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * 字典类型表
+ * 字典型別表
  *
  * @author ruoyi
  */
 @TableName("system_dict_type")
-@KeySequence("system_dict_type_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_dict_type_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -25,31 +25,31 @@ import java.time.LocalDateTime;
 public class DictTypeDO extends BaseDO {
 
     /**
-     * 字典主键
+     * 字典主鍵
      */
     @TableId
     private Long id;
     /**
-     * 字典名称
+     * 字典名稱
      */
     private String name;
     /**
-     * 字典类型
+     * 字典型別
      */
     private String type;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
 
     /**
-     * 删除时间
+     * 刪除時間
      */
     private LocalDateTime deletedTime;
 

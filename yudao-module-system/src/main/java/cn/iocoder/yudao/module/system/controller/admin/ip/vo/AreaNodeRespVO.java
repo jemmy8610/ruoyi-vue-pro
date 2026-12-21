@@ -5,18 +5,18 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - 地区节点 Response VO")
+@Schema(description = "管理後臺 - 地區節點 Response VO")
 @Data
 public class AreaNodeRespVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "110000")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "110000")
     private Integer id;
 
     @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "北京")
     private String name;
 
     /**
-     * 子节点
+     * 子節點
      */
     private List<AreaNodeRespVO> children;
 

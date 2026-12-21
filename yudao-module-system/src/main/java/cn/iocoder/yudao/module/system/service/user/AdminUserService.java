@@ -20,175 +20,175 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 后台用户 Service 接口
+ * 後臺使用者 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AdminUserService {
 
     /**
-     * 创建用户
+     * 建立使用者
      *
-     * @param createReqVO 用户信息
-     * @return 用户编号
+     * @param createReqVO 使用者資訊
+     * @return 使用者編號
      */
     Long createUser(@Valid UserSaveReqVO createReqVO);
 
     /**
-     * 注册用户
+     * 註冊使用者
      *
-     * @param registerReqVO 用户信息
-     * @return 用户信息
+     * @param registerReqVO 使用者資訊
+     * @return 使用者資訊
      */
     AdminUserDO registerUser(@Valid AuthRegisterReqVO registerReqVO);
 
     /**
-     * 修改用户
+     * 修改使用者
      *
-     * @param updateReqVO 用户信息
+     * @param updateReqVO 使用者資訊
      */
     void updateUser(@Valid UserSaveReqVO updateReqVO);
 
     /**
-     * 更新用户的最后登陆信息
+     * 更新使用者的最後登陸資訊
      *
-     * @param id 用户编号
-     * @param loginIp 登陆 IP
+     * @param id 使用者編號
+     * @param loginIp 登陸 IP
      */
     void updateUserLogin(Long id, String loginIp);
 
     /**
-     * 修改用户个人信息
+     * 修改使用者個人資訊
      *
-     * @param id 用户编号
-     * @param reqVO 用户个人信息
+     * @param id 使用者編號
+     * @param reqVO 使用者個人資訊
      */
     void updateUserProfile(Long id, @Valid UserProfileUpdateReqVO reqVO);
 
     /**
-     * 修改用户个人密码
+     * 修改使用者個人密碼
      *
-     * @param id 用户编号
-     * @param reqVO 更新用户个人密码
+     * @param id 使用者編號
+     * @param reqVO 更新使用者個人密碼
      */
     void updateUserPassword(Long id, @Valid UserProfileUpdatePasswordReqVO reqVO);
 
     /**
-     * 修改密码
+     * 修改密碼
      *
-     * @param id       用户编号
-     * @param password 密码
+     * @param id       使用者編號
+     * @param password 密碼
      */
     void updateUserPassword(Long id, String password);
 
     /**
-     * 修改状态
+     * 修改狀態
      *
-     * @param id     用户编号
-     * @param status 状态
+     * @param id     使用者編號
+     * @param status 狀態
      */
     void updateUserStatus(Long id, Integer status);
 
     /**
-     * 删除用户
+     * 刪除使用者
      *
-     * @param id 用户编号
+     * @param id 使用者編號
      */
     void deleteUser(Long id);
 
     /**
-     * 批量删除用户
+     * 批次刪除使用者
      *
-     * @param ids 用户编号数组
+     * @param ids 使用者編號陣列
      */
     void deleteUserList(List<Long> ids);
 
     /**
-     * 通过用户名查询用户
+     * 透過使用者名稱查詢使用者
      *
-     * @param username 用户名
-     * @return 用户对象信息
+     * @param username 使用者名稱
+     * @return 使用者物件資訊
      */
     AdminUserDO getUserByUsername(String username);
 
     /**
-     * 通过手机号获取用户
+     * 透過手機號獲取使用者
      *
-     * @param mobile 手机号
-     * @return 用户对象信息
+     * @param mobile 手機號
+     * @return 使用者物件資訊
      */
     AdminUserDO getUserByMobile(String mobile);
 
     /**
-     * 获得用户分页列表
+     * 獲得使用者分頁列表
      *
-     * @param reqVO 分页条件
-     * @return 分页列表
+     * @param reqVO 分頁條件
+     * @return 分頁列表
      */
     PageResult<AdminUserDO> getUserPage(UserPageReqVO reqVO);
 
     /**
-     * 通过用户 ID 查询用户
+     * 透過使用者 ID 查詢使用者
      *
-     * @param id 用户ID
-     * @return 用户对象信息
+     * @param id 使用者ID
+     * @return 使用者物件資訊
      */
     AdminUserDO getUser(Long id);
 
     /**
-     * 获得指定部门的用户数组
+     * 獲得指定部門的使用者陣列
      *
-     * @param deptIds 部门数组
-     * @return 用户数组
+     * @param deptIds 部門陣列
+     * @return 使用者陣列
      */
     List<AdminUserDO> getUserListByDeptIds(Collection<Long> deptIds);
 
     /**
-     * 获得指定岗位的用户数组
+     * 獲得指定崗位的使用者陣列
      *
-     * @param postIds 岗位数组
-     * @return 用户数组
+     * @param postIds 崗位陣列
+     * @return 使用者陣列
      */
     List<AdminUserDO> getUserListByPostIds(Collection<Long> postIds);
 
     /**
-     * 获得用户列表
+     * 獲得使用者列表
      *
-     * @param ids 用户编号数组
-     * @return 用户列表
+     * @param ids 使用者編號陣列
+     * @return 使用者列表
      */
     List<AdminUserDO> getUserList(Collection<Long> ids);
 
 
     /**
-     * 获得全部用户列表
+     * 獲得全部使用者列表
      *
-     * @return 用户列表
+     * @return 使用者列表
      */
     List<AdminUserDO> getUserList();
 
     /**
-     * 校验用户们是否有效。如下情况，视为无效：
-     * 1. 用户编号不存在
-     * 2. 用户被禁用
+     * 校驗使用者們是否有效。如下情況，視為無效：
+     * 1. 使用者編號不存在
+     * 2. 使用者被禁用
      *
-     * @param ids 用户编号数组
+     * @param ids 使用者編號陣列
      */
     void validateUserList(Collection<Long> ids);
 
     /**
-     * 校验用户存在且未被禁用
+     * 校驗使用者存在且未被禁用
      *
-     * @param id 用户编号
-     * @return 有效的用户
+     * @param id 使用者編號
+     * @return 有效的使用者
      */
     AdminUserDO validateUser(Long id);
 
     /**
-     * 获得用户 Map
+     * 獲得使用者 Map
      *
-     * @param ids 用户编号数组
-     * @return 用户 Map
+     * @param ids 使用者編號陣列
+     * @return 使用者 Map
      */
     default Map<Long, AdminUserDO> getUserMap(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -198,44 +198,44 @@ public interface AdminUserService {
     }
 
     /**
-     * 获得用户列表，基于昵称模糊匹配
+     * 獲得使用者列表，基於暱稱模糊匹配
      *
-     * @param nickname 昵称
-     * @return 用户列表
+     * @param nickname 暱稱
+     * @return 使用者列表
      */
     List<AdminUserDO> getUserListByNickname(String nickname);
 
     /**
-     * 批量导入用户
+     * 批次匯入使用者
      *
-     * @param importUsers     导入用户列表
-     * @param isUpdateSupport 是否支持更新
-     * @return 导入结果
+     * @param importUsers     匯入使用者列表
+     * @param isUpdateSupport 是否支援更新
+     * @return 匯入結果
      */
     UserImportRespVO importUserList(List<UserImportExcelVO> importUsers, boolean isUpdateSupport);
 
     /**
-     * 获得指定状态的用户们
+     * 獲得指定狀態的使用者們
      *
-     * @param status 状态
-     * @return 用户们
+     * @param status 狀態
+     * @return 使用者們
      */
     List<AdminUserDO> getUserListByStatus(Integer status);
 
     /**
-     * 获得指定状态和部门的用户们
+     * 獲得指定狀態和部門的使用者們
      *
-     * @param status 状态
-     * @param deptId 部门编号，{@code null} 表示不筛选部门
-     * @return 用户们
+     * @param status 狀態
+     * @param deptId 部門編號，{@code null} 表示不篩選部門
+     * @return 使用者們
      */
     List<AdminUserDO> getUserListByStatus(Integer status, @Nullable Long deptId);
 
     /**
-     * 判断密码是否匹配
+     * 判斷密碼是否匹配
      *
-     * @param rawPassword 未加密的密码
-     * @param encodedPassword 加密后的密码
+     * @param rawPassword 未加密的密碼
+     * @param encodedPassword 加密後的密碼
      * @return 是否匹配
      */
     boolean isPasswordMatch(String rawPassword, String encodedPassword);

@@ -19,7 +19,7 @@ import java.util.*;
 import static cn.hutool.core.exceptions.ExceptionUtil.getRootCauseMessage;
 
 /**
- * 邮件日志 Service 实现类
+ * 郵件日誌 Service 實現類
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -47,18 +47,18 @@ public class MailLogServiceImpl implements MailLogService {
                               MailAccountDO account, MailTemplateDO template,
                               String templateContent, Map<String, Object> templateParams, Boolean isSend) {
         MailLogDO.MailLogDOBuilder logDOBuilder = MailLogDO.builder();
-        // 根据是否要发送，设置状态
+        // 根據是否要傳送，設定狀態
         logDOBuilder.sendStatus(ObjUtil.equals(isSend, true) ? MailSendStatusEnum.INIT.getStatus()
                 : MailSendStatusEnum.IGNORE.getStatus())
-                // 用户信息
+                // 使用者資訊
                 .userId(userId).userType(userType)
                 .toMails(ListUtil.toList(toMails)).ccMails(ListUtil.toList(ccMails)).bccMails(ListUtil.toList(bccMails))
                 .accountId(account.getId()).fromMail(account.getMail())
-                // 模板相关字段
+                // 模板相關欄位
                 .templateId(template.getId()).templateCode(template.getCode()).templateNickname(template.getNickname())
                 .templateTitle(template.getTitle()).templateContent(templateContent).templateParams(templateParams);
 
-        // 插入数据库
+        // 插入資料庫
         MailLogDO logDO = logDOBuilder.build();
         mailLogMapper.insert(logDO);
         return logDO.getId();
@@ -72,7 +72,7 @@ public class MailLogServiceImpl implements MailLogService {
                     .setSendStatus(MailSendStatusEnum.SUCCESS.getStatus()).setSendMessageId(messageId));
             return;
         }
-        // 2. 失败
+        // 2. 失敗
         mailLogMapper.updateById(new MailLogDO().setId(logId).setSendTime(LocalDateTime.now())
                 .setSendStatus(MailSendStatusEnum.FAILURE.getStatus()).setSendException(getRootCauseMessage(exception)));
 

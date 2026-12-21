@@ -14,59 +14,59 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * OAuth2 访问令牌 DO
+ * OAuth2 訪問令牌 DO
  *
- * 如下字段，暂时未使用，暂时不支持：
- * user_name、authentication（用户信息）
+ * 如下欄位，暫時未使用，暫時不支援：
+ * user_name、authentication（使用者資訊）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "system_oauth2_access_token", autoResultMap = true)
-@KeySequence("system_oauth2_access_token_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_oauth2_access_token_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class OAuth2AccessTokenDO extends TenantBaseDO {
 
     /**
-     * 编号，数据库递增
+     * 編號，資料庫遞增
      */
     @TableId
     private Long id;
     /**
-     * 访问令牌
+     * 訪問令牌
      */
     private String accessToken;
     /**
-     * 刷新令牌
+     * 重新整理令牌
      */
     private String refreshToken;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 枚举 {@link UserTypeEnum}
+     * 列舉 {@link UserTypeEnum}
      */
     private Integer userType;
     /**
-     * 用户信息
+     * 使用者資訊
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private Map<String, String> userInfo;
     /**
-     * 客户端编号
+     * 客戶端編號
      *
-     * 关联 {@link OAuth2ClientDO#getId()}
+     * 關聯 {@link OAuth2ClientDO#getId()}
      */
     private String clientId;
     /**
-     * 授权范围
+     * 授權範圍
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> scopes;
     /**
-     * 过期时间
+     * 過期時間
      */
     private LocalDateTime expiresTime;
 

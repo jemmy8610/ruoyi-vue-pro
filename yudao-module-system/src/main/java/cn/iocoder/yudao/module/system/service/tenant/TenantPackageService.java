@@ -9,70 +9,70 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 租户套餐 Service 接口
+ * 租戶套餐 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface TenantPackageService {
 
     /**
-     * 创建租户套餐
+     * 建立租戶套餐
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createTenantPackage(@Valid TenantPackageSaveReqVO createReqVO);
 
     /**
-     * 更新租户套餐
+     * 更新租戶套餐
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateTenantPackage(@Valid TenantPackageSaveReqVO updateReqVO);
 
     /**
-     * 删除租户套餐
+     * 刪除租戶套餐
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteTenantPackage(Long id);
 
     /**
-     * 批量删除租户套餐
+     * 批次刪除租戶套餐
      *
-     * @param ids 编号数组
+     * @param ids 編號陣列
      */
     void deleteTenantPackageList(List<Long> ids);
 
     /**
-     * 获得租户套餐
+     * 獲得租戶套餐
      *
-     * @param id 编号
-     * @return 租户套餐
+     * @param id 編號
+     * @return 租戶套餐
      */
     TenantPackageDO getTenantPackage(Long id);
 
     /**
-     * 获得租户套餐分页
+     * 獲得租戶套餐分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 租户套餐分页
+     * @param pageReqVO 分頁查詢
+     * @return 租戶套餐分頁
      */
     PageResult<TenantPackageDO> getTenantPackagePage(TenantPackagePageReqVO pageReqVO);
 
     /**
-     * 校验租户套餐
+     * 校驗租戶套餐
      *
-     * @param id 编号
-     * @return 租户套餐
+     * @param id 編號
+     * @return 租戶套餐
      */
     TenantPackageDO validateTenantPackage(Long id);
 
     /**
-     * 获得指定状态的租户套餐列表
+     * 獲得指定狀態的租戶套餐列表
      *
-     * @param status 状态
-     * @return 租户套餐
+     * @param status 狀態
+     * @return 租戶套餐
      */
     List<TenantPackageDO> getTenantPackageListByStatus(Integer status);
 

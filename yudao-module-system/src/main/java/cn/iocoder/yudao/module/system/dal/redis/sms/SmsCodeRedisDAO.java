@@ -17,38 +17,38 @@ import static cn.iocoder.yudao.module.system.dal.redis.RedisKeyConstants.SMS_COD
 import static cn.iocoder.yudao.module.system.dal.redis.RedisKeyConstants.SMS_CODE_VALIDATE_COUNT;
 
 /**
- * 短信验证码的 RedisDAO
+ * 簡訊驗證碼的 RedisDAO
  *
- * 1. 校验次数：按验证码记录计数，每次校验先预占一次，校验正确时归还、错误时保留，达到上限后该验证码作废；
- *    重新发送会生成新的验证码记录，因此重新计数
- * 2. IP 发送数量：按自然日、自然小时跨手机号累计，达到任一上限后拒绝发送
+ * 1. 校驗次數：按驗證碼記錄計數，每次校驗先預佔一次，校驗正確時歸還、錯誤時保留，達到上限後該驗證碼作廢；
+ *    重新傳送會生成新的驗證碼記錄，因此重新計數
+ * 2. IP 傳送數量：按自然日、自然小時跨手機號累計，達到任一上限後拒絕傳送
  *
- * 次数通过 Lua 脚本原子预占，并发请求不会超过上限。
+ * 次數透過 Lua 指令碼原子預佔，併發請求不會超過上限。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Repository
 public class SmsCodeRedisDAO {
 
     /**
-     * IP 发送数量的有效期，覆盖当日剩余时间即可
+     * IP 傳送數量的有效期，覆蓋當日剩餘時間即可
      */
     private static final Duration SEND_IP_COUNT_TIMEOUT = Duration.ofDays(1);
     /**
-     * IP 每小时发送数量的有效期，覆盖当前小时剩余时间即可
+     * IP 每小時傳送數量的有效期，覆蓋當前小時剩餘時間即可
      */
     private static final Duration SEND_IP_HOUR_COUNT_TIMEOUT = Duration.ofHours(1);
     /**
-     * IP 每小时发送数量的时间格式，按自然小时分桶
+     * IP 每小時傳送數量的時間格式，按自然小時分桶
      */
     private static final String SEND_IP_HOUR_PATTERN = "yyyyMMddHH";
 
-    // DONE @AI：评估过 Redisson，不简化。RRateLimiter 是令牌桶，不能归还许可（正确校验不消耗次数），
-    // 也无法对齐自然日、自然小时，且每次需读取或设置速率配置，状态和请求更多；RAtomicLong 的自增、设置有效期、
-    // 超限回滚、归还是多次独立请求，不是原子操作，归还时还可能把已过期的 Key 以无有效期的方式重新创建。
-    // 保留下面两段简短的 Lua 脚本，一次请求原子完成预占或归还
+    // DONE @AI：評估過 Redisson，不簡化。RRateLimiter 是令牌桶，不能歸還許可（正確校驗不消耗次數），
+    // 也無法對齊自然日、自然小時，且每次需讀取或設定速率配置，狀態和請求更多；RAtomicLong 的自增、設定有效期、
+    // 超限回滾、歸還是多次獨立請求，不是原子操作，歸還時還可能把已過期的 Key 以無有效期的方式重新建立。
+    // 保留下面兩段簡短的 Lua 指令碼，一次請求原子完成預佔或歸還
     /**
-     * 预占次数的脚本：ARGV 依次为上限、有效期秒数；首次计数时设置有效期，超过上限时回滚并返回 0
+     * 預佔次數的指令碼：ARGV 依次為上限、有效期秒數；首次計數時設定有效期，超過上限時回滾並返回 0
      */
     private static final RedisScript<Long> RESERVE_SCRIPT = new DefaultRedisScript<>(
             "local count = redis.call('INCR', KEYS[1])\n"
@@ -61,7 +61,7 @@ public class SmsCodeRedisDAO {
                     + "end\n"
                     + "return 1\n", Long.class);
     /**
-     * 归还次数的脚本：计数大于 0 时扣减，保留原有效期；已过期或不存在时不处理
+     * 歸還次數的指令碼：計數大於 0 時扣減，保留原有效期；已過期或不存在時不處理
      */
     private static final RedisScript<Long> RELEASE_SCRIPT = new DefaultRedisScript<>(
             "if tonumber(redis.call('GET', KEYS[1]) or '0') > 0 then\n"
@@ -73,55 +73,55 @@ public class SmsCodeRedisDAO {
     private StringRedisTemplate stringRedisTemplate;
 
     /**
-     * 预占验证码的一次校验次数
+     * 預占驗證碼的一次校驗次數
      *
-     * @param id 验证码编号
-     * @param limit 最大校验错误次数
-     * @param timeout 计数有效期，与验证码有效期一致
-     * @return 是否预占成功；已达上限时返回 false
+     * @param id 驗證碼編號
+     * @param limit 最大校驗錯誤次數
+     * @param timeout 計數有效期，與驗證碼有效期一致
+     * @return 是否預佔成功；已達上限時返回 false
      */
     public boolean tryReserveValidateCount(Long id, int limit, Duration timeout) {
         return tryReserve(String.format(SMS_CODE_VALIDATE_COUNT, id), limit, timeout);
     }
 
     /**
-     * 归还验证码已预占的校验次数
+     * 歸還驗證碼已預佔的校驗次數
      *
-     * @param id 验证码编号
+     * @param id 驗證碼編號
      */
     public void releaseValidateCount(Long id) {
         release(String.format(SMS_CODE_VALIDATE_COUNT, id));
     }
 
     /**
-     * 预占 IP 当日的一次发送数量
+     * 預佔 IP 當日的一次傳送數量
      *
-     * @param ip 发送 IP
-     * @param time 发送时间，决定所属自然日
-     * @param limit 每日发送最大数量
-     * @return 是否预占成功；已达上限时返回 false
+     * @param ip 傳送 IP
+     * @param time 傳送時間，決定所屬自然日
+     * @param limit 每日傳送最大數量
+     * @return 是否預佔成功；已達上限時返回 false
      */
     public boolean tryReserveSendIpDayCount(String ip, LocalDateTime time, int limit) {
         return tryReserve(formatSendIpDayKey(ip, time), limit, SEND_IP_COUNT_TIMEOUT);
     }
 
     /**
-     * 归还 IP 当日已预占的一次发送数量
+     * 歸還 IP 當日已預佔的一次傳送數量
      *
-     * @param ip 发送 IP
-     * @param time 预占时使用的发送时间
+     * @param ip 傳送 IP
+     * @param time 預佔時使用的傳送時間
      */
     public void releaseSendIpDayCount(String ip, LocalDateTime time) {
         release(formatSendIpDayKey(ip, time));
     }
 
     /**
-     * 预占 IP 当前小时的一次发送数量
+     * 預佔 IP 當前小時的一次傳送數量
      *
-     * @param ip 发送 IP
-     * @param time 发送时间，决定所属自然小时
-     * @param limit 每小时发送最大数量
-     * @return 是否预占成功；已达上限时返回 false
+     * @param ip 傳送 IP
+     * @param time 傳送時間，決定所屬自然小時
+     * @param limit 每小時傳送最大數量
+     * @return 是否預佔成功；已達上限時返回 false
      */
     public boolean tryReserveSendIpHourCount(String ip, LocalDateTime time, int limit) {
         String redisKey = String.format(SMS_CODE_SEND_IP_HOUR_COUNT, DateUtil.format(time, SEND_IP_HOUR_PATTERN), ip);

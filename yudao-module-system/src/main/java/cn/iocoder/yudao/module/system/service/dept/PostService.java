@@ -10,81 +10,81 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 岗位 Service 接口
+ * 崗位 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface PostService {
 
     /**
-     * 创建岗位
+     * 建立崗位
      *
-     * @param createReqVO 岗位信息
-     * @return 岗位编号
+     * @param createReqVO 崗位資訊
+     * @return 崗位編號
      */
     Long createPost(PostSaveReqVO createReqVO);
 
     /**
-     * 更新岗位
+     * 更新崗位
      *
-     * @param updateReqVO 岗位信息
+     * @param updateReqVO 崗位資訊
      */
     void updatePost(PostSaveReqVO updateReqVO);
 
     /**
-     * 删除岗位信息
+     * 刪除崗位資訊
      *
-     * @param id 岗位编号
+     * @param id 崗位編號
      */
     void deletePost(Long id);
 
     /**
-     * 批量删除岗位信息
+     * 批次刪除崗位資訊
      *
-     * @param ids 岗位编号数组
+     * @param ids 崗位編號陣列
      */
     void deletePostList(List<Long> ids);
 
     /**
-     * 获得岗位列表
+     * 獲得崗位列表
      *
-     * @param ids 岗位编号数组
-     * @return 部门列表
+     * @param ids 崗位編號陣列
+     * @return 部門列表
      */
     List<PostDO> getPostList(@Nullable Collection<Long> ids);
 
     /**
-     * 获得符合条件的岗位列表
+     * 獲得符合條件的崗位列表
      *
-     * @param ids 岗位编号数组。如果为空，不进行筛选
-     * @param statuses 状态数组。如果为空，不进行筛选
-     * @return 部门列表
+     * @param ids 崗位編號陣列。如果為空，不進行篩選
+     * @param statuses 狀態陣列。如果為空，不進行篩選
+     * @return 部門列表
      */
     List<PostDO> getPostList(@Nullable Collection<Long> ids,
                              @Nullable Collection<Integer> statuses);
 
     /**
-     * 获得岗位分页列表
+     * 獲得崗位分頁列表
      *
-     * @param reqVO 分页条件
-     * @return 部门分页列表
+     * @param reqVO 分頁條件
+     * @return 部門分頁列表
      */
     PageResult<PostDO> getPostPage(PostPageReqVO reqVO);
 
     /**
-     * 获得岗位信息
+     * 獲得崗位資訊
      *
-     * @param id 岗位编号
-     * @return 岗位信息
+     * @param id 崗位編號
+     * @return 崗位資訊
      */
     PostDO getPost(Long id);
 
     /**
-     * 校验岗位们是否有效。如下情况，视为无效：
-     * 1. 岗位编号不存在
-     * 2. 岗位被禁用
+     * 校驗崗位們是否有效。如下情況，視為無效：
+     * 1. 崗位編號不存在
+     * 2. 崗位被禁用
      *
-     * @param ids 岗位编号数组
+     * @param ids 崗位編號陣列
      */
     void validatePostList(Collection<Long> ids);
 

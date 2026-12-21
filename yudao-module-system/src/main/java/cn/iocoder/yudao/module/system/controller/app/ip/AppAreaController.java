@@ -18,18 +18,18 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 地区")
+@Tag(name = "使用者 App - 地區")
 @RestController
 @RequestMapping("/system/area")
 @Validated
 public class AppAreaController {
 
     @GetMapping("/tree")
-    @Operation(summary = "获得地区树")
+    @Operation(summary = "獲得地區樹")
     @PermitAll
     public CommonResult<List<AppAreaNodeRespVO>> getAreaTree() {
         Area area = AreaUtils.getArea(Area.ID_CHINA);
-        Assert.notNull(area, "获取不到中国");
+        Assert.notNull(area, "獲取不到中國");
         return success(BeanUtils.toBean(area.getChildren(), AppAreaNodeRespVO.class));
     }
 

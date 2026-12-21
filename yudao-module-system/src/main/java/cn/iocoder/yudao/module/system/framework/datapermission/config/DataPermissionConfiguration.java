@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * system 模块的数据权限 Configuration
+ * system 模組的資料許可權 Configuration
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
 public class DataPermissionConfiguration {

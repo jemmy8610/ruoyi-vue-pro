@@ -10,9 +10,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 用户和岗位关联 Mapper
+ * 使用者和崗位關聯 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface UserPostMapper extends BaseMapperX<UserPostDO> {

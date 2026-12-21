@@ -26,7 +26,7 @@ import java.util.function.Function;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 七牛云短信客户端的实现类
+ * 七牛雲簡訊客戶端的實現類
  *
  * @author scholar
  * @since 2024/08/26 15:35
@@ -38,14 +38,14 @@ public class QiniuSmsClient extends AbstractSmsClient {
 
     public QiniuSmsClient(SmsChannelProperties properties) {
         super(properties);
-        Assert.notEmpty(properties.getApiKey(), "apiKey 不能为空");
-        Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
+        Assert.notEmpty(properties.getApiKey(), "apiKey 不能為空");
+        Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能為空");
     }
 
     public SmsSendRespDTO sendSms(Long sendLogId, String mobile, String apiTemplateId,
                                   List<KeyValue<String, Object>> templateParams) throws Throwable {
-        // 1. 执行请求
-        // 参考链接 https://developer.qiniu.com/sms/5824/through-the-api-send-text-messages
+        // 1. 執行請求
+        // 參考連結 https://developer.qiniu.com/sms/5824/through-the-api-send-text-messages
         LinkedHashMap<String, Object> body = new LinkedHashMap<>();
         body.put("template_id", apiTemplateId);
         body.put("mobile", mobile);
@@ -53,9 +53,9 @@ public class QiniuSmsClient extends AbstractSmsClient {
         body.put("seq", Long.toString(sendLogId));
         JSONObject response = request("POST", body, "/v1/message/single");
 
-        // 2. 解析请求
+        // 2. 解析請求
         if (ObjectUtil.isNotEmpty(response.getStr("error"))) {
-            // 短信请求失败
+            // 簡訊請求失敗
             return new SmsSendRespDTO().setSuccess(false)
                     .setApiCode(response.getStr("error"))
                     .setApiRequestId(response.getStr("request_id"))
@@ -66,24 +66,24 @@ public class QiniuSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 请求七牛云短信
+     * 請求七牛雲簡訊
      *
-     * @see <a href="https://developer.qiniu.com/sms/5842/sms-api-authentication">鉴权认证</a>
-     * @param httpMethod http请求方法
-     * @param body http请求消息体
+     * @see <a href="https://developer.qiniu.com/sms/5842/sms-api-authentication">鑑權認證</a>
+     * @param httpMethod http請求方法
+     * @param body http請求訊息體
      * @param path URL path
-     * @return 请求结果
+     * @return 請求結果
      */
     private JSONObject request(String httpMethod, LinkedHashMap<String, Object> body, String path) {
         String signDate = DateUtil.date().setTimeZone(TimeZone.getTimeZone("UTC")).toString("yyyyMMdd'T'HHmmss'Z'");
-        // 1. 请求头
+        // 1. 請求頭
         Map<String, String> header = new HashMap<>(4);
         header.put("HOST", HOST);
         header.put("Authorization", getSignature(httpMethod, path, body != null ? JSONUtil.toJsonStr(body) : "", signDate));
         header.put("Content-Type", "application/json");
         header.put("X-Qiniu-Date", signDate);
 
-        // 2. 发起请求
+        // 2. 發起請求
         String responseBody;
         if (ObjUtil.equals(httpMethod, "POST")){
             responseBody = HttpUtils.post("https://" + HOST + path, header, JSONUtil.toJsonStr(body));
@@ -94,10 +94,10 @@ public class QiniuSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 生成七牛云请求的 Authorization 头
+     * 生成七牛雲請求的 Authorization 頭
      *
-     * 待签名串依次是「方法 路径」、Host、Content-Type、X-Qiniu-Date 和请求体，用 apiSecret 做 HmacSHA1 并 URL 安全 Base64，
-     * 结果格式为 "Qiniu apiKey:签名"。签名用到的请求头必须与实际发出的请求头一致
+     * 待簽名串依次是「方法 路徑」、Host、Content-Type、X-Qiniu-Date 和請求體，用 apiSecret 做 HmacSHA1 並 URL 安全 Base64，
+     * 結果格式為 "Qiniu apiKey:簽名"。簽名用到的請求頭必須與實際發出的請求頭一致
      */
     private String getSignature(String method, String path, String body, String signDate) {
         StringBuilder dataToSign = new StringBuilder();
@@ -117,7 +117,7 @@ public class QiniuSmsClient extends AbstractSmsClient {
     @Override
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
         JSONObject status = JSONUtil.parseObj(text);
-        // 字段参考 https://developer.qiniu.com/sms/5910/message-push
+        // 欄位參考 https://developer.qiniu.com/sms/5910/message-push
         return convertList(status.getJSONArray("items"), new Function<Object, SmsReceiveRespDTO>() {
 
             @Override
@@ -125,11 +125,11 @@ public class QiniuSmsClient extends AbstractSmsClient {
                 JSONObject statusObj = (JSONObject) item;
                 return new SmsReceiveRespDTO()
                         .setSuccess("DELIVRD".equals(statusObj.getStr("status"))) // 是否接收成功
-                        .setErrorMsg(statusObj.getStr("status")) // 状态报告编码
-                        .setMobile(statusObj.getStr("mobile")) // 手机号
-                        .setReceiveTime(LocalDateTimeUtils.ofEpochSecond(statusObj.getLong("delivrd_at"))) // 状态报告时间
-                        .setSerialNo(statusObj.getStr("message_id")) // 发送序列号
-                        .setLogId(statusObj.getLong("seq")); // 用户序列号
+                        .setErrorMsg(statusObj.getStr("status")) // 狀態報告編碼
+                        .setMobile(statusObj.getStr("mobile")) // 手機號
+                        .setReceiveTime(LocalDateTimeUtils.ofEpochSecond(statusObj.getLong("delivrd_at"))) // 狀態報告時間
+                        .setSerialNo(statusObj.getStr("message_id")) // 傳送序列號
+                        .setLogId(statusObj.getLong("seq")); // 使用者序列號
             }
 
         });
@@ -137,11 +137,11 @@ public class QiniuSmsClient extends AbstractSmsClient {
 
     @Override
     public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
-        // 1. 执行请求
-        // 参考链接 https://developer.qiniu.com/sms/5969/query-a-single-template
+        // 1. 執行請求
+        // 參考連結 https://developer.qiniu.com/sms/5969/query-a-single-template
         JSONObject response = request("GET", null, "/v1/template/" + apiTemplateId);
 
-        // 2.2 解析请求
+        // 2.2 解析請求
         return new SmsTemplateRespDTO()
                 .setId(response.getStr("id"))
                 .setContent(response.getStr("template"))
@@ -156,7 +156,7 @@ public class QiniuSmsClient extends AbstractSmsClient {
             case "reviewing": return SmsTemplateAuditStatusEnum.CHECKING.getStatus();
             case "rejected": return SmsTemplateAuditStatusEnum.FAIL.getStatus();
             default:
-                throw new IllegalArgumentException(String.format("未知审核状态(%str)", templateStatus));
+                throw new IllegalArgumentException(String.format("未知稽核狀態(%str)", templateStatus));
         }
     }
 }

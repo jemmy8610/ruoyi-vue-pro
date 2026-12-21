@@ -16,9 +16,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.NOTICE_NOT_FOUND;
 
 /**
- * 通知公告 Service 实现类
+ * 通知公告 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class NoticeServiceImpl implements NoticeService {
@@ -35,7 +35,7 @@ public class NoticeServiceImpl implements NoticeService {
 
     @Override
     public void updateNotice(NoticeSaveReqVO updateReqVO) {
-        // 校验是否存在
+        // 校驗是否存在
         validateNoticeExists(updateReqVO.getId());
         // 更新通知公告
         NoticeDO updateObj = BeanUtils.toBean(updateReqVO, NoticeDO.class);
@@ -44,9 +44,9 @@ public class NoticeServiceImpl implements NoticeService {
 
     @Override
     public void deleteNotice(Long id) {
-        // 校验是否存在
+        // 校驗是否存在
         validateNoticeExists(id);
-        // 删除通知公告
+        // 刪除通知公告
         noticeMapper.deleteById(id);
     }
 

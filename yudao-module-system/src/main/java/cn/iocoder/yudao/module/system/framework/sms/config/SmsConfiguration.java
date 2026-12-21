@@ -7,9 +7,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 短信配置类，包括短信客户端、短信验证码两部分
+ * 簡訊配置類，包括簡訊客戶端、簡訊驗證碼兩部分
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
 @EnableConfigurationProperties(SmsCodeProperties.class)

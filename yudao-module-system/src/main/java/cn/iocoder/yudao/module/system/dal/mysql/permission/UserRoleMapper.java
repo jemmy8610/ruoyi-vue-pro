@@ -9,9 +9,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 用户和角色关联 Mapper
+ * 使用者和角色關聯 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface UserRoleMapper extends BaseMapperX<UserRoleDO> {

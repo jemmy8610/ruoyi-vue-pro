@@ -8,17 +8,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-@Schema(description = "管理后台 - 用户更新状态 Request VO")
+@Schema(description = "管理後臺 - 使用者更新狀態 Request VO")
 @Data
 public class UserUpdateStatusReqVO {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "角色编号不能为空")
+    @Schema(description = "使用者編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotNull(message = "角色編號不能為空")
     private Long id;
 
-    @Schema(description = "状态，见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
-    @InEnum(value = CommonStatusEnum.class, message = "修改状态必须是 {value}")
+    @Schema(description = "狀態，見 CommonStatusEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "狀態不能為空")
+    @InEnum(value = CommonStatusEnum.class, message = "修改狀態必須是 {value}")
     @InDict(type = DictTypeConstants.COMMON_STATUS)
     private Integer status;
 

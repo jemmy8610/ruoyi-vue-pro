@@ -5,25 +5,25 @@ import cn.iocoder.yudao.module.system.api.notify.dto.NotifySendSingleToUserReqDT
 import jakarta.validation.Valid;
 
 /**
- * 站内信发送 API 接口
+ * 站內信傳送 API 介面
  *
  * @author xrcoder
  */
 public interface NotifyMessageSendApi {
 
     /**
-     * 发送单条站内信给 Admin 用户
+     * 傳送單條站內信給 Admin 使用者
      *
-     * @param reqDTO 发送请求
-     * @return 发送消息 ID
+     * @param reqDTO 傳送請求
+     * @return 傳送訊息 ID
      */
     Long sendSingleMessageToAdmin(@Valid NotifySendSingleToUserReqDTO reqDTO);
 
     /**
-     * 发送单条站内信给 Member 用户
+     * 傳送單條站內信給 Member 使用者
      *
-     * @param reqDTO 发送请求
-     * @return 发送消息 ID
+     * @param reqDTO 傳送請求
+     * @return 傳送訊息 ID
      */
     Long sendSingleMessageToMember(@Valid NotifySendSingleToUserReqDTO reqDTO);
 

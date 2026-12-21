@@ -10,81 +10,81 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Admin 用户 API 接口
+ * Admin 使用者 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AdminUserApi {
 
     /**
-     * 通过用户 ID 查询用户
+     * 透過使用者 ID 查詢使用者
      *
-     * @param id 用户ID
-     * @return 用户对象信息
+     * @param id 使用者ID
+     * @return 使用者物件資訊
      */
     AdminUserRespDTO getUser(Long id);
 
     /**
-     * 通过手机号查询用户
+     * 透過手機號查詢使用者
      *
-     * @param mobile 手机号
-     * @return 用户对象信息
+     * @param mobile 手機號
+     * @return 使用者物件資訊
      */
     AdminUserRespDTO getUserByMobile(String mobile);
 
     /**
-     * 通过用户 ID 查询用户下属
+     * 透過使用者 ID 查詢使用者下屬
      *
-     * @param id 用户编号
-     * @return 用户下属用户列表
+     * @param id 使用者編號
+     * @return 使用者下屬使用者列表
      */
     List<AdminUserRespDTO> getUserListBySubordinate(Long id);
 
     /**
-     * 通过用户 ID 查询用户们
+     * 透過使用者 ID 查詢使用者們
      *
-     * @param ids 用户 ID 们
-     * @return 用户对象信息
+     * @param ids 使用者 ID 們
+     * @return 使用者物件資訊
      */
     List<AdminUserRespDTO> getUserList(Collection<Long> ids);
 
     /**
-     * 获得指定部门的用户数组
+     * 獲得指定部門的使用者陣列
      *
-     * @param deptIds 部门数组
-     * @return 用户数组
+     * @param deptIds 部門陣列
+     * @return 使用者陣列
      */
     List<AdminUserRespDTO> getUserListByDeptIds(Collection<Long> deptIds);
 
     /**
-     * 获得指定岗位的用户数组
+     * 獲得指定崗位的使用者陣列
      *
-     * @param postIds 岗位数组
-     * @return 用户数组
+     * @param postIds 崗位陣列
+     * @return 使用者陣列
      */
     List<AdminUserRespDTO> getUserListByPostIds(Collection<Long> postIds);
 
     /**
-     * 根据昵称模糊搜索用户
+     * 根據暱稱模糊搜尋使用者
      *
-     * @param nickname 昵称关键词
-     * @return 用户列表
+     * @param nickname 暱稱關鍵詞
+     * @return 使用者列表
      */
     List<AdminUserRespDTO> getUserListByNickname(String nickname);
 
     /**
-     * 获得指定状态的用户列表
+     * 獲得指定狀態的使用者列表
      *
-     * @param status 用户状态
-     * @return 用户列表
+     * @param status 使用者狀態
+     * @return 使用者列表
      */
     List<AdminUserRespDTO> getUserListByStatus(Integer status);
 
     /**
-     * 获得用户 Map
+     * 獲得使用者 Map
      *
-     * @param ids 用户编号数组
-     * @return 用户 Map
+     * @param ids 使用者編號陣列
+     * @return 使用者 Map
      */
     default Map<Long, AdminUserRespDTO> getUserMap(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -95,21 +95,21 @@ public interface AdminUserApi {
     }
 
     /**
-     * 校验用户是否有效。如下情况，视为无效：
-     * 1. 用户编号不存在
-     * 2. 用户被禁用
+     * 校驗使用者是否有效。如下情況，視為無效：
+     * 1. 使用者編號不存在
+     * 2. 使用者被禁用
      *
-     * @param id 用户编号
-     * @return 有效的用户对象信息
+     * @param id 使用者編號
+     * @return 有效的使用者物件資訊
      */
     AdminUserRespDTO validateUser(Long id);
 
     /**
-     * 校验用户们是否有效。如下情况，视为无效：
-     * 1. 用户编号不存在
-     * 2. 用户被禁用
+     * 校驗使用者們是否有效。如下情況，視為無效：
+     * 1. 使用者編號不存在
+     * 2. 使用者被禁用
      *
-     * @param ids 用户编号数组
+     * @param ids 使用者編號陣列
      */
     void validateUserList(Collection<Long> ids);
 

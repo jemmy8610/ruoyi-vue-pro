@@ -13,12 +13,12 @@ import lombok.*;
 import java.util.List;
 
 /**
- * 站内信模版 DO
+ * 站內信模版 DO
  *
  * @author xrcoder
  */
 @TableName(value = "system_notify_template", autoResultMap = true)
-@KeySequence("system_notify_template_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_notify_template_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -32,40 +32,40 @@ public class NotifyTemplateDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 模版名称
+     * 模版名稱
      */
     private String name;
     /**
-     * 模版编码
+     * 模版編碼
      */
     private String code;
     /**
-     * 模版类型
+     * 模版型別
      *
-     * 对应 system_notify_template_type 字典
+     * 對應 system_notify_template_type 字典
      */
     private Integer type;
     /**
-     * 发送人名称
+     * 傳送人名稱
      */
     private String nickname;
     /**
-     * 模版内容
+     * 模版內容
      */
     private String content;
     /**
-     * 参数数组
+     * 引數陣列
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> params;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
 

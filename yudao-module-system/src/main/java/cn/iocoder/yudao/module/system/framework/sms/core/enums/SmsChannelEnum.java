@@ -8,7 +8,7 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 短信渠道枚举
+ * 簡訊渠道列舉
  *
  * @author zzf
  * @since 2021/1/25 10:56
@@ -17,17 +17,17 @@ import java.util.Arrays;
 @AllArgsConstructor
 public enum SmsChannelEnum implements ArrayValuable<String> {
 
-    DEBUG_DING_TALK("DEBUG_DING_TALK", "调试(钉钉)"),
-    ALIYUN("ALIYUN", "阿里云"),
-    TENCENT("TENCENT", "腾讯云"),
-    HUAWEI("HUAWEI", "华为云"),
-    QINIU("QINIU", "七牛云"),
+    DEBUG_DING_TALK("DEBUG_DING_TALK", "除錯(釘釘)"),
+    ALIYUN("ALIYUN", "阿里雲"),
+    TENCENT("TENCENT", "騰訊雲"),
+    HUAWEI("HUAWEI", "華為雲"),
+    QINIU("QINIU", "七牛雲"),
     ;
 
     public static final String[] ARRAYS = Arrays.stream(values()).map(SmsChannelEnum::getCode).toArray(String[]::new);
 
     /**
-     * 编码
+     * 編碼
      */
     private final String code;
     /**

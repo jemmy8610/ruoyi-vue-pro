@@ -9,29 +9,29 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * 短信验证码的校验 Request DTO
+ * 簡訊驗證碼的校驗 Request DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class SmsCodeValidateReqDTO {
 
     /**
-     * 手机号
+     * 手機號
      */
     @Mobile
-    @NotEmpty(message = "手机号不能为空")
+    @NotEmpty(message = "手機號不能為空")
     private String mobile;
     /**
-     * 发送场景
+     * 傳送場景
      */
-    @NotNull(message = "发送场景不能为空")
+    @NotNull(message = "傳送場景不能為空")
     @InEnum(SmsSceneEnum.class)
     private Integer scene;
     /**
-     * 验证码
+     * 驗證碼
      */
-    @NotEmpty(message = "验证码")
+    @NotEmpty(message = "驗證碼")
     private String code;
 
 }

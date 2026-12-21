@@ -6,18 +6,18 @@ import cn.iocoder.yudao.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理后台 - 岗位分页 Request VO")
+@Schema(description = "管理後臺 - 崗位分頁 Request VO")
 @Data
 public class PostPageReqVO extends PageParam {
 
-    @Schema(description = "岗位编码，模糊匹配", example = "yudao")
+    @Schema(description = "崗位編碼，模糊匹配", example = "yudao")
     private String code;
 
-    @Schema(description = "岗位名称，模糊匹配", example = "芋道")
+    @Schema(description = "崗位名稱，模糊匹配", example = "芋道")
     private String name;
 
-    @Schema(description = "展示状态，参见 CommonStatusEnum 枚举类", example = "1")
-    @InEnum(value = CommonStatusEnum.class, message = "展示状态必须是 {value}")
+    @Schema(description = "展示狀態，參見 CommonStatusEnum 列舉類", example = "1")
+    @InEnum(value = CommonStatusEnum.class, message = "展示狀態必須是 {value}")
     private Integer status;
 
 }

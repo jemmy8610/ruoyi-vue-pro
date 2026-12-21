@@ -13,9 +13,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * OAuth2 刷新令牌 Mapper
+ * OAuth2 重新整理令牌 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface OAuth2RefreshTokenMapper extends BaseMapperX<OAuth2RefreshTokenDO> {
@@ -25,19 +25,19 @@ public interface OAuth2RefreshTokenMapper extends BaseMapperX<OAuth2RefreshToken
                 .eq(OAuth2RefreshTokenDO::getRefreshToken, refreshToken));
     }
 
-    @TenantIgnore // 获取 token 的时候，需要忽略租户编号。原因是：一些场景下，可能不会传递 tenant-id 请求头，例如说文件上传、积木报表等等
+    @TenantIgnore // 獲取 token 的時候，需要忽略租戶編號。原因是：一些場景下，可能不會傳遞 tenant-id 請求頭，例如說檔案上傳、積木報表等等
     default OAuth2RefreshTokenDO selectByRefreshToken(String refreshToken) {
         return selectOne(OAuth2RefreshTokenDO::getRefreshToken, refreshToken);
     }
 
     /**
-     * 获得多个用户的刷新令牌，用于批量撤销令牌
+     * 獲得多個使用者的重新整理令牌，用於批次撤銷令牌
      *
-     * 只查编号、刷新令牌，其它字段为空：调用方按编号删除记录，并用刷新令牌值清理 Redis 缓存
+     * 只查編號、重新整理令牌，其它欄位為空：呼叫方按編號刪除記錄，並用重新整理令牌值清理 Redis 快取
      *
-     * @param userIds 用户编号集合
-     * @param userType 用户类型
-     * @return 只含编号、刷新令牌的刷新令牌列表
+     * @param userIds 使用者編號集合
+     * @param userType 使用者型別
+     * @return 只含編號、重新整理令牌的重新整理令牌列表
      */
     default List<OAuth2RefreshTokenDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType) {
         return selectList(new LambdaQueryWrapperX<OAuth2RefreshTokenDO>()
@@ -47,11 +47,11 @@ public interface OAuth2RefreshTokenMapper extends BaseMapperX<OAuth2RefreshToken
     }
 
     /**
-     * 物理删除指定过期时间之前的刷新令牌
+     * 物理刪除指定過期時間之前的重新整理令牌
      *
-     * @param expiresTime 最大时间
-     * @param limit       删除条数，防止一次删除太多
-     * @return 删除条数
+     * @param expiresTime 最大時間
+     * @param limit       刪除條數，防止一次刪除太多
+     * @return 刪除條數
      */
     @Delete("${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('system_oauth2_refresh_token', 'expires_time', 'expiresTime', 'limit')}")
     Integer deleteByExpiresTimeLt(@Param("expiresTime") LocalDateTime expiresTime, @Param("limit") Integer limit);

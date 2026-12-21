@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 邮件模版 Service 接口
+ * 郵件模版 Service 介面
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -18,87 +18,87 @@ import java.util.Map;
 public interface MailTemplateService {
 
     /**
-     * 邮件模版创建
+     * 郵件模版建立
      *
-     * @param createReqVO 邮件信息
-     * @return 编号
+     * @param createReqVO 郵件資訊
+     * @return 編號
      */
     Long createMailTemplate(@Valid MailTemplateSaveReqVO createReqVO);
 
     /**
-     * 邮件模版修改
+     * 郵件模版修改
      *
-     * @param updateReqVO 邮件信息
+     * @param updateReqVO 郵件資訊
      */
     void updateMailTemplate(@Valid MailTemplateSaveReqVO updateReqVO);
 
     /**
-     * 邮件模版删除
+     * 郵件模版刪除
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteMailTemplate(Long id);
 
     /**
-     * 批量删除邮件模版
+     * 批次刪除郵件模版
      *
-     * @param ids 编号列表
+     * @param ids 編號列表
      */
     void deleteMailTemplateList(List<Long> ids);
 
     /**
-     * 获取邮件模版
+     * 獲取郵件模版
      *
-     * @param id 编号
-     * @return 邮件模版
+     * @param id 編號
+     * @return 郵件模版
      */
     MailTemplateDO getMailTemplate(Long id);
 
     /**
-     * 获取邮件模版分页
+     * 獲取郵件模版分頁
      *
-     * @param pageReqVO 模版信息
-     * @return 邮件模版分页信息
+     * @param pageReqVO 模版資訊
+     * @return 郵件模版分頁資訊
      */
     PageResult<MailTemplateDO> getMailTemplatePage(MailTemplatePageReqVO pageReqVO);
 
     /**
-     * 获取邮件模板数组
+     * 獲取郵件模板陣列
      *
-     * @return 模版数组
+     * @return 模版陣列
      */
     List<MailTemplateDO> getMailTemplateList();
 
     /**
-     * 获取指定状态的邮件模版数组
+     * 獲取指定狀態的郵件模版陣列
      *
-     * @param status 状态
-     * @return 邮件模版数组
+     * @param status 狀態
+     * @return 郵件模版陣列
      */
     List<MailTemplateDO> getMailTemplateListByStatus(Integer status);
 
     /**
-     * 从缓存中获取邮件模版
+     * 從快取中獲取郵件模版
      *
-     * @param code 模板编码
-     * @return 邮件模板
+     * @param code 模板編碼
+     * @return 郵件模板
      */
     MailTemplateDO getMailTemplateByCodeFromCache(String code);
 
     /**
-     * 邮件模版内容合成
+     * 郵件模版內容合成
      *
-     * @param content 邮件模版
-     * @param params 合成参数
-     * @return 格式化后的内容
+     * @param content 郵件模版
+     * @param params 合成引數
+     * @return 格式化後的內容
      */
     String formatMailTemplateContent(String content, Map<String, Object> params);
 
     /**
-     * 获得指定邮件账号下的邮件模板数量
+     * 獲得指定郵件帳號下的郵件模板數量
      *
-     * @param accountId 账号编号
-     * @return 数量
+     * @param accountId 帳號編號
+     * @return 數量
      */
     long getMailTemplateCountByAccountId(Long accountId);
 

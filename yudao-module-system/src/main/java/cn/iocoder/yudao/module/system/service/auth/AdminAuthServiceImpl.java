@@ -45,9 +45,9 @@ import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCli
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * Auth Service 实现类
+ * Auth Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class AdminAuthServiceImpl implements AdminAuthService {
@@ -74,16 +74,16 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     private CaptchaService captchaService;
 
     /**
-     * 验证码的开关，默认为 true
+     * 驗證碼的開關，預設為 true
      */
     @Value("${yudao.captcha.enable:true}")
-    @Setter // 为了单测：开启或者关闭验证码
+    @Setter // 為了單測：開啟或者關閉驗證碼
     private Boolean captchaEnable;
 
     @Override
     public AdminUserDO authenticate(String username, String password) {
         final LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_USERNAME;
-        // 校验账号是否存在
+        // 校驗帳號是否存在
         AdminUserDO user = userService.getUserByUsername(username);
         if (user == null) {
             createLoginLog(null, username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
@@ -93,7 +93,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             createLoginLog(user.getId(), username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
-        // 校验是否禁用
+        // 校驗是否禁用
         validateUserStatus(user, username, logTypeEnum);
         return user;
     }
@@ -101,18 +101,18 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     @Override
     @DataPermission(enable = false)
     public AuthLoginRespVO login(AuthLoginReqVO reqVO) {
-        // 校验验证码
+        // 校驗驗證碼
         validateCaptcha(reqVO);
 
-        // 使用账号密码，进行登录
+        // 使用帳號密碼，進行登入
         AdminUserDO user = authenticate(reqVO.getUsername(), reqVO.getPassword());
 
-        // 如果 socialType 非空，说明需要绑定社交用户
+        // 如果 socialType 非空，說明需要繫結社交使用者
         if (reqVO.getSocialType() != null) {
             socialUserService.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
                     reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState(), null));
         }
-        // 创建 Token 令牌，记录登录日志
+        // 建立 Token 令牌，記錄登入日誌
         return createTokenAfterLoginSuccess(user, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
@@ -124,18 +124,18 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         if (result.getKey() == AuthQrcodeStatusEnum.WAITING) {
             return respVO;
         }
-        // 已领取并删除二维码，登录失败或响应丢失时重新扫码。
+        // 已領取並刪除二維碼，登入失敗或響應丟失時重新掃碼。
         AdminUserDO user = userService.getUser(result.getValue());
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
         }
-        // 创建 Token 令牌，记录登录日志
+        // 建立 Token 令牌，記錄登入日誌
         return respVO.setLogin(createTokenAfterLoginSuccess(user, user.getUsername(), LoginLogTypeEnum.LOGIN_QRCODE));
     }
 
     @Override
     public void sendSmsCode(AuthSmsSendReqVO reqVO) {
-        // 如果是重置密码场景，需要校验图形验证码是否正确
+        // 如果是重置密碼場景，需要校驗圖形驗證碼是否正確
         if (ObjUtil.equals(SmsSceneEnum.ADMIN_MEMBER_RESET_PASSWORD.getScene(), reqVO.getScene())) {
             ResponseModel response = doValidateCaptcha(reqVO);
             if (!response.isSuccess()) {
@@ -143,11 +143,11 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             }
         }
 
-        // 登录场景，验证是否存在
+        // 登入場景，驗證是否存在
         if (userService.getUserByMobile(reqVO.getMobile()) == null) {
             throw exception(AUTH_MOBILE_NOT_EXISTS);
         }
-        // 发送验证码
+        // 傳送驗證碼
         smsCodeApi.sendSmsCode(new SmsCodeSendReqDTO()
                 .setMobile(reqVO.getMobile())
                 .setScene(reqVO.getScene())
@@ -157,7 +157,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Override
     public AuthLoginRespVO smsLogin(AuthSmsLoginReqVO reqVO) {
-        // 校验验证码
+        // 校驗驗證碼
         smsCodeApi.useSmsCode(new SmsCodeUseReqDTO()
                 .setCode(reqVO.getCode())
                 .setMobile(reqVO.getMobile())
@@ -165,29 +165,29 @@ public class AdminAuthServiceImpl implements AdminAuthService {
                 .setUsedIp(getClientIP())
         );
 
-        // 获得用户信息
+        // 獲得使用者資訊
         AdminUserDO user = userService.getUserByMobile(reqVO.getMobile());
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
         }
 
-        // 创建 Token 令牌，记录登录日志
+        // 建立 Token 令牌，記錄登入日誌
         return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE);
     }
 
     /**
-     * 记录后台用户的登录日志，成功与失败都记录
+     * 記錄後臺使用者的登入日誌，成功與失敗都記錄
      *
-     * 只有已识别出用户且登录成功时，才更新该用户的最后登录时间和 IP
+     * 只有已識別出使用者且登入成功時，才更新該使用者的最後登入時間和 IP
      *
-     * @param userId 用户编号，验证码错误、账号不存在等未识别用户的场景为 null
-     * @param username 登录时使用的账号，如用户名或手机号
-     * @param logTypeEnum 登录方式
-     * @param loginResult 登录结果
+     * @param userId 使用者編號，驗證碼錯誤、帳號不存在等未識別使用者的場景為 null
+     * @param username 登入時使用的帳號，如使用者名稱或手機號
+     * @param logTypeEnum 登入方式
+     * @param loginResult 登入結果
      */
     private void createLoginLog(Long userId, String username,
                                 LoginLogTypeEnum logTypeEnum, LoginResultEnum loginResult) {
-        // 插入登录日志
+        // 插入登入日誌
         LoginLogCreateReqDTO reqDTO = new LoginLogCreateReqDTO()
                 .setLogType(logTypeEnum.getType())
                 .setTraceId(TracerUtils.getTraceId())
@@ -197,7 +197,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
                 .setUserIp(ServletUtils.getClientIP())
                 .setResult(loginResult.getResult());
         loginLogService.createLoginLog(reqDTO);
-        // 更新最后登录时间
+        // 更新最後登入時間
         if (userId != null && ObjUtil.equals(LoginResultEnum.SUCCESS.getResult(), loginResult.getResult())) {
             userService.updateUserLogin(userId, ServletUtils.getClientIP());
         }
@@ -205,41 +205,41 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Override
     public AuthLoginRespVO socialLogin(AuthSocialLoginReqVO reqVO) {
-        // 使用 code 授权码，进行登录。然后，获得到绑定的用户编号
+        // 使用 code 授權碼，進行登入。然後，獲得到繫結的使用者編號
         SocialUserRespDTO socialUser = socialUserService.getSocialUserByCode(UserTypeEnum.ADMIN.getValue(), reqVO.getType(),
                 reqVO.getCode(), reqVO.getState(), null);
         if (socialUser == null || socialUser.getUserId() == null) {
             throw exception(AUTH_THIRD_LOGIN_NOT_BIND);
         }
 
-        // 获得用户
+        // 獲得使用者
         AdminUserDO user = userService.getUser(socialUser.getUserId());
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
         }
 
-        // 创建 Token 令牌，记录登录日志
+        // 建立 Token 令牌，記錄登入日誌
         return createTokenAfterLoginSuccess(user, user.getUsername(), LoginLogTypeEnum.LOGIN_SOCIAL);
     }
 
     @VisibleForTesting
     void validateCaptcha(AuthLoginReqVO reqVO) {
         ResponseModel response = doValidateCaptcha(reqVO);
-        // 校验验证码
+        // 校驗驗證碼
         if (!response.isSuccess()) {
-            // 创建登录失败日志（验证码不正确)
+            // 建立登入失敗日誌（驗證碼不正確)
             createLoginLog(null, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME, LoginResultEnum.CAPTCHA_CODE_ERROR);
             throw exception(AUTH_LOGIN_CAPTCHA_CODE_ERROR, response.getRepMsg());
         }
     }
 
     /**
-     * 校验图形验证码，只返回校验结果，失败时的日志和异常由调用方按场景处理
+     * 校驗圖形驗證碼，只返回校驗結果，失敗時的日誌和異常由呼叫方按場景處理
      *
-     * 验证码开关关闭时直接视为通过；开启时先校验验证码参数必填，再交给验证码服务核验
+     * 驗證碼開關關閉時直接視為透過；開啟時先校驗驗證碼引數必填，再交給驗證碼服務核驗
      */
     private ResponseModel doValidateCaptcha(CaptchaVerificationReqVO reqVO) {
-        // 如果验证码关闭，则不进行校验
+        // 如果驗證碼關閉，則不進行校驗
         if (!captchaEnable) {
             return ResponseModel.success();
         }
@@ -250,28 +250,28 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     }
 
     /**
-     * 各登录方式在识别出用户后的统一收尾：校验账号启用、记录成功日志，再为默认客户端签发访问令牌
+     * 各登入方式在識別出使用者後的統一收尾：校驗帳號啟用、記錄成功日誌，再為預設客戶端簽發訪問令牌
      *
-     * @param user 已识别的用户
-     * @param username 写入登录日志的账号，如用户名或手机号
-     * @param logType 登录方式
-     * @return 登录结果，包含访问令牌
+     * @param user 已識別的使用者
+     * @param username 寫入登入日誌的帳號，如使用者名稱或手機號
+     * @param logType 登入方式
+     * @return 登入結果，包含訪問令牌
      */
     private AuthLoginRespVO createTokenAfterLoginSuccess(AdminUserDO user, String username, LoginLogTypeEnum logType) {
-        // 统一校验用户状态，避免短信、社交等登录方式遗漏
+        // 統一校驗使用者狀態，避免簡訊、社交等登入方式遺漏
         validateUserStatus(user, username, logType);
 
-        // 插入登陆日志
+        // 插入登陸日誌
         createLoginLog(user.getId(), username, logType, LoginResultEnum.SUCCESS);
-        // 创建访问令牌
+        // 建立訪問令牌
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(user.getId(), getUserType().getValue(),
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT, null);
-        // 构建返回结果
+        // 構建返回結果
         return BeanUtils.toBean(accessTokenDO, AuthLoginRespVO.class);
     }
 
     /**
-     * 校验用户已启用；被禁用时先记录登录失败日志，再抛出 AUTH_LOGIN_USER_DISABLED
+     * 校驗使用者已啟用；被禁用時先記錄登入失敗日誌，再丟擲 AUTH_LOGIN_USER_DISABLED
      */
     private void validateUserStatus(AdminUserDO user, String username, LoginLogTypeEnum logType) {
         if (CommonStatusEnum.isDisable(user.getStatus())) {
@@ -288,20 +288,20 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Override
     public void logout(String token, Integer logType) {
-        // 删除访问令牌
+        // 刪除訪問令牌
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.removeAccessToken(token);
         if (accessTokenDO == null) {
             return;
         }
-        // 删除成功，则记录登出日志
+        // 刪除成功，則記錄登出日誌
         createLogoutLog(accessTokenDO.getUserId(), accessTokenDO.getUserType(), logType);
     }
 
     /**
-     * 访问令牌删除成功后，按令牌所属用户记录登出日志
+     * 訪問令牌刪除成功後，按令牌所屬使用者記錄登出日誌
      *
-     * @param userId 令牌所属的用户编号
-     * @param userType 令牌所属的用户类型，可能是后台用户，也可能是会员
+     * @param userId 令牌所屬的使用者編號
+     * @param userType 令牌所屬的使用者型別，可能是後臺使用者，也可能是會員
      * @param logType 登出方式
      */
     private void createLogoutLog(Long userId, Integer userType, Integer logType) {
@@ -309,7 +309,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
                 .setLogType(logType)
                 .setTraceId(TracerUtils.getTraceId())
                 .setUserId(userId).setUserType(userType);
-        // 日志账号：后台用户记用户名，会员记手机号
+        // 日誌帳號：後臺使用者記使用者名稱，會員記手機號
         if (ObjUtil.equals(getUserType().getValue(), userType)) {
             reqDTO.setUsername(getUsername(userId));
         } else {
@@ -335,20 +335,20 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Override
     public AuthLoginRespVO register(AuthRegisterReqVO registerReqVO) {
-        // 1. 校验验证码
+        // 1. 校驗驗證碼
         validateCaptcha(registerReqVO);
 
-        // 2. 校验用户名是否已存在
+        // 2. 校驗使用者名稱是否已存在
         AdminUserDO user = userService.registerUser(registerReqVO);
 
-        // 3. 创建 Token 令牌，记录登录日志
+        // 3. 建立 Token 令牌，記錄登入日誌
         return createTokenAfterLoginSuccess(user, registerReqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
     @VisibleForTesting
     void validateCaptcha(AuthRegisterReqVO reqVO) {
         ResponseModel response = doValidateCaptcha(reqVO);
-        // 验证不通过
+        // 驗證不透過
         if (!response.isSuccess()) {
             throw exception(AUTH_REGISTER_CAPTCHA_CODE_ERROR, response.getRepMsg());
         }
@@ -357,13 +357,13 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void resetPassword(AuthResetPasswordReqVO reqVO) {
-        // 1. 校验手机号绑定了后台账号
+        // 1. 校驗手機號繫結了後臺帳號
         AdminUserDO userByMobile = userService.getUserByMobile(reqVO.getMobile());
         if (userByMobile == null) {
             throw exception(USER_MOBILE_NOT_EXISTS);
         }
 
-        // 2. 使用重置密码场景的短信验证码，验证码只能用一次，需在修改密码前消费
+        // 2. 使用重置密碼場景的簡訊驗證碼，驗證碼只能用一次，需在修改密碼前消費
         smsCodeApi.useSmsCode(new SmsCodeUseReqDTO()
                 .setCode(reqVO.getCode())
                 .setMobile(reqVO.getMobile())
@@ -371,7 +371,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
                 .setUsedIp(getClientIP())
         );
 
-        // 3. 更新密码
+        // 3. 更新密碼
         userService.updateUserPassword(userByMobile.getId(), reqVO.getPassword());
     }
 

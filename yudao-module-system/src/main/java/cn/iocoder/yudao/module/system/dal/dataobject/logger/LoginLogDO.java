@@ -9,59 +9,59 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 登录日志表
+ * 登入日誌表
  *
- * 注意，包括登录和登出两种行为
+ * 注意，包括登入和登出兩種行為
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("system_login_log")
-@KeySequence("system_login_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_login_log_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class LoginLogDO extends BaseDO {
 
     /**
-     * 日志主键
+     * 日誌主鍵
      */
     private Long id;
     /**
-     * 日志类型
+     * 日誌型別
      *
-     * 枚举 {@link LoginLogTypeEnum}
+     * 列舉 {@link LoginLogTypeEnum}
      */
     private Integer logType;
     /**
-     * 链路追踪编号
+     * 鏈路追蹤編號
      */
     private String traceId;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 枚举 {@link UserTypeEnum}
+     * 列舉 {@link UserTypeEnum}
      */
     private Integer userType;
     /**
-     * 用户账号
+     * 使用者帳號
      *
-     * 冗余，因为账号可以变更
+     * 冗餘，因為帳號可以變更
      */
     private String username;
     /**
-     * 登录结果
+     * 登入結果
      *
-     * 枚举 {@link LoginResultEnum}
+     * 列舉 {@link LoginResultEnum}
      */
     private Integer result;
     /**
-     * 用户 IP
+     * 使用者 IP
      */
     private String userIp;
     /**
-     * 浏览器 UA
+     * 瀏覽器 UA
      */
     private String userAgent;
 

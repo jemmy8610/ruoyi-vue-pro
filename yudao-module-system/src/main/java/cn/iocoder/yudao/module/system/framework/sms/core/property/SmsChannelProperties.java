@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * 短信渠道配置类
+ * 簡訊渠道配置類
  *
  * @author zzf
  * @since 2021/1/25 17:01
@@ -18,34 +18,34 @@ import jakarta.validation.constraints.NotNull;
 public class SmsChannelProperties {
 
     /**
-     * 渠道编号
+     * 渠道編號
      */
-    @NotNull(message = "短信渠道 ID 不能为空")
+    @NotNull(message = "簡訊渠道 ID 不能為空")
     private Long id;
     /**
-     * 短信签名
+     * 簡訊簽名
      */
-    @NotEmpty(message = "短信签名不能为空")
+    @NotEmpty(message = "簡訊簽名不能為空")
     private String signature;
     /**
-     * 渠道编码
+     * 渠道編碼
      *
-     * 枚举 {@link SmsChannelEnum}
+     * 列舉 {@link SmsChannelEnum}
      */
-    @NotEmpty(message = "渠道编码不能为空")
+    @NotEmpty(message = "渠道編碼不能為空")
     private String code;
     /**
-     * 短信 API 的账号
+     * 簡訊 API 的帳號
      */
-    @NotEmpty(message = "短信 API 的账号不能为空")
+    @NotEmpty(message = "簡訊 API 的帳號不能為空")
     private String apiKey;
     /**
-     * 短信 API 的密钥
+     * 簡訊 API 的金鑰
      */
-    @NotEmpty(message = "短信 API 的密钥不能为空")
+    @NotEmpty(message = "簡訊 API 的金鑰不能為空")
     private String apiSecret;
     /**
-     * 短信发送回调 URL
+     * 簡訊傳送回撥 URL
      */
     private String callbackUrl;
 

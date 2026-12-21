@@ -12,33 +12,33 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 短信日志分页 Request VO")
+@Schema(description = "管理後臺 - 簡訊日誌分頁 Request VO")
 @Data
 public class SmsLogPageReqVO extends PageParam {
 
-    @Schema(description = "短信渠道编号", example = "10")
+    @Schema(description = "簡訊渠道編號", example = "10")
     private Long channelId;
 
-    @Schema(description = "模板编号", example = "20")
+    @Schema(description = "模板編號", example = "20")
     private Long templateId;
 
-    @Schema(description = "手机号", example = "15601691300")
+    @Schema(description = "手機號", example = "15601691300")
     private String mobile;
 
-    @Schema(description = "发送状态，参见 SmsSendStatusEnum 枚举类", example = "10")
-    @InEnum(value = SmsSendStatusEnum.class, message = "发送状态必须是 {value}")
+    @Schema(description = "傳送狀態，參見 SmsSendStatusEnum 列舉類", example = "10")
+    @InEnum(value = SmsSendStatusEnum.class, message = "傳送狀態必須是 {value}")
     private Integer sendStatus;
 
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    @Schema(description = "发送时间")
+    @Schema(description = "傳送時間")
     private LocalDateTime[] sendTime;
 
-    @Schema(description = "接收状态，参见 SmsReceiveStatusEnum 枚举类", example = "0")
-    @InEnum(value = SmsReceiveStatusEnum.class, message = "接收状态必须是 {value}")
+    @Schema(description = "接收狀態，參見 SmsReceiveStatusEnum 列舉類", example = "0")
+    @InEnum(value = SmsReceiveStatusEnum.class, message = "接收狀態必須是 {value}")
     private Integer receiveStatus;
 
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    @Schema(description = "接收时间")
+    @Schema(description = "接收時間")
     private LocalDateTime[] receiveTime;
 
 }

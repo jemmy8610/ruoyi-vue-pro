@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 短信模板 Service 接口
+ * 簡訊模板 Service 介面
  *
  * @author zzf
  * @since 2021/1/25 9:24
@@ -18,80 +18,80 @@ import java.util.Map;
 public interface SmsTemplateService {
 
     /**
-     * 创建短信模板
+     * 建立簡訊模板
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createSmsTemplate(@Valid SmsTemplateSaveReqVO createReqVO);
 
     /**
-     * 更新短信模板
+     * 更新簡訊模板
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateSmsTemplate(@Valid SmsTemplateSaveReqVO updateReqVO);
 
     /**
-     * 删除短信模板
+     * 刪除簡訊模板
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteSmsTemplate(Long id);
 
     /**
-     * 批量删除短信模板
+     * 批次刪除簡訊模板
      *
-     * @param ids 编号数组
+     * @param ids 編號陣列
      */
     void deleteSmsTemplateList(List<Long> ids);
 
     /**
-     * 获得短信模板
+     * 獲得簡訊模板
      *
-     * @param id 编号
-     * @return 短信模板
+     * @param id 編號
+     * @return 簡訊模板
      */
     SmsTemplateDO getSmsTemplate(Long id);
 
     /**
-     * 获得短信模板，从缓存中
+     * 獲得簡訊模板，從快取中
      *
-     * @param code 模板编码
-     * @return 短信模板
+     * @param code 模板編碼
+     * @return 簡訊模板
      */
     SmsTemplateDO getSmsTemplateByCodeFromCache(String code);
 
     /**
-     * 获得短信模板分页
+     * 獲得簡訊模板分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 短信模板分页
+     * @param pageReqVO 分頁查詢
+     * @return 簡訊模板分頁
      */
     PageResult<SmsTemplateDO> getSmsTemplatePage(SmsTemplatePageReqVO pageReqVO);
 
     /**
-     * 获得指定状态的短信模板列表
+     * 獲得指定狀態的簡訊模板列表
      *
-     * @param status 状态
-     * @return 短信模板列表
+     * @param status 狀態
+     * @return 簡訊模板列表
      */
     List<SmsTemplateDO> getSmsTemplateListByStatus(Integer status);
 
     /**
-     * 获得指定短信渠道下的短信模板数量
+     * 獲得指定簡訊渠道下的簡訊模板數量
      *
-     * @param channelId 短信渠道编号
-     * @return 数量
+     * @param channelId 簡訊渠道編號
+     * @return 數量
      */
     Long getSmsTemplateCountByChannelId(Long channelId);
 
     /**
-     * 格式化短信内容
+     * 格式化簡訊內容
      *
-     * @param content 短信模板的内容
-     * @param params 内容的参数
-     * @return 格式化后的内容
+     * @param content 簡訊模板的內容
+     * @param params 內容的引數
+     * @return 格式化後的內容
      */
     String formatSmsTemplateContent(String content, Map<String, Object> params);
 

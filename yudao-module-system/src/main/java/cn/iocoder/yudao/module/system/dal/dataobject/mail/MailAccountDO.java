@@ -8,55 +8,55 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 邮箱账号 DO
+ * 郵箱帳號 DO
  *
- * 用途：配置发送邮箱的账号
+ * 用途：配置傳送郵箱的帳號
  *
  * @author wangjingyi
  * @since 2022-03-21
  */
 @TableName(value = "system_mail_account", autoResultMap = true)
-@KeySequence("system_mail_account_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_mail_account_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class MailAccountDO extends BaseDO {
 
     /**
-     * 主键
+     * 主鍵
      */
     @TableId
     private Long id;
     /**
-     * 邮箱
+     * 郵箱
      */
     private String mail;
 
     /**
-     * 用户名
+     * 使用者名稱
      */
     private String username;
     /**
-     * 密码
+     * 密碼
      */
     private String password;
     /**
-     * SMTP 服务器域名
+     * SMTP 伺服器域名
      */
     private String host;
     /**
-     * SMTP 服务器端口
+     * SMTP 伺服器埠
      */
     private Integer port;
     /**
-     * 是否开启 SSL
+     * 是否開啟 SSL
      */
     private Boolean sslEnable;
     /**
-     * 是否开启 STARTTLS
+     * 是否開啟 STARTTLS
      */
     private Boolean starttlsEnable;
     /**
-     * SMTP 读取超时，单位：毫秒
+     * SMTP 讀取超時，單位：毫秒
      *
      * 0 表示不限制
      */

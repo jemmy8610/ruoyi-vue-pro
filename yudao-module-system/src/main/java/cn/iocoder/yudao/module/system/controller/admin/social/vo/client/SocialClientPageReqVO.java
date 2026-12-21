@@ -8,26 +8,26 @@ import cn.iocoder.yudao.module.system.enums.social.SocialTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理后台 - 社交客户端分页 Request VO")
+@Schema(description = "管理後臺 - 社交客戶端分頁 Request VO")
 @Data
 public class SocialClientPageReqVO extends PageParam {
 
-    @Schema(description = "应用名", example = "yudao商城")
+    @Schema(description = "應用名", example = "yudao商城")
     private String name;
 
-    @Schema(description = "社交平台的类型，参见 SocialTypeEnum 枚举", example = "31")
-    @InEnum(value = SocialTypeEnum.class, message = "社交平台的类型必须是 {value}")
+    @Schema(description = "社交平臺的型別，參見 SocialTypeEnum 列舉", example = "31")
+    @InEnum(value = SocialTypeEnum.class, message = "社交平臺的型別必須是 {value}")
     private Integer socialType;
 
-    @Schema(description = "用户类型，参见 UserTypeEnum 枚举", example = "2")
-    @InEnum(value = UserTypeEnum.class, message = "用户类型必须是 {value}")
+    @Schema(description = "使用者型別，參見 UserTypeEnum 列舉", example = "2")
+    @InEnum(value = UserTypeEnum.class, message = "使用者型別必須是 {value}")
     private Integer userType;
 
-    @Schema(description = "客户端编号", example = "145442115")
+    @Schema(description = "客戶端編號", example = "145442115")
     private String clientId;
 
-    @Schema(description = "状态，参见 CommonStatusEnum 枚举", example = "1")
-    @InEnum(value = CommonStatusEnum.class, message = "状态必须是 {value}")
+    @Schema(description = "狀態，參見 CommonStatusEnum 列舉", example = "1")
+    @InEnum(value = CommonStatusEnum.class, message = "狀態必須是 {value}")
     private Integer status;
 
 }

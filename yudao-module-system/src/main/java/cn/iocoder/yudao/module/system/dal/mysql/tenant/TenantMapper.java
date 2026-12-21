@@ -11,9 +11,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 租户 Mapper
+ * 租戶 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface TenantMapper extends BaseMapperX<TenantDO> {

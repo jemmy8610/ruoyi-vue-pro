@@ -9,14 +9,14 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 站内信分页 Request VO")
+@Schema(description = "管理後臺 - 站內信分頁 Request VO")
 @Data
 public class NotifyMessageMyPageReqVO extends PageParam {
 
-    @Schema(description = "是否已读", example = "true")
+    @Schema(description = "是否已讀", example = "true")
     private Boolean readStatus;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 

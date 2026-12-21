@@ -5,7 +5,7 @@ Content-Type: application/json
 tenant-id: {{adminTenantId}}
 
 {
-  "name": "测试角色",
+  "name": "測試角色",
   "code": "test",
   "sort": 0
 }
@@ -18,7 +18,7 @@ tenant-id: {{adminTenantId}}
 
 {
   "id": 100,
-  "name": "测试角色",
+  "name": "測試角色",
   "code": "test",
   "sort": 10
 }

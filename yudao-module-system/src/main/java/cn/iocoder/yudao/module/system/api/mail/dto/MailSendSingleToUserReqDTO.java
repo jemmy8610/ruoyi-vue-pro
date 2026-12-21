@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 邮件发送 Request DTO
+ * 郵件傳送 Request DTO
  *
  * @author wangjingqi
  */
@@ -17,33 +17,33 @@ import java.util.Map;
 public class MailSendSingleToUserReqDTO {
 
     /**
-     * 用户编号
+     * 使用者編號
      *
-     * 如果非空，则加载对应用户的邮箱，添加到 {@link #toMails} 中
+     * 如果非空，則載入對應使用者的郵箱，新增到 {@link #toMails} 中
      */
     private Long userId;
 
     /**
-     * 收件邮箱
+     * 收件郵箱
      */
     private List<@Email String> toMails;
     /**
-     * 抄送邮箱
+     * 抄送郵箱
      */
     private List<@Email String> ccMails;
     /**
-     * 密送邮箱
+     * 密送郵箱
      */
     private List<@Email String> bccMails;
 
 
     /**
-     * 邮件模板编号
+     * 郵件模板編號
      */
-    @NotNull(message = "邮件模板编号不能为空")
+    @NotNull(message = "郵件模板編號不能為空")
     private String templateCode;
     /**
-     * 邮件模板参数
+     * 郵件模板引數
      */
     private Map<String, Object> templateParams;
 

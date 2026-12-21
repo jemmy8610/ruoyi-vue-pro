@@ -7,9 +7,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 基于 Redis 实现验证码的存储
+ * 基於 Redis 實現驗證碼的儲存
  *
- * @author 星语
+ * @author 星語
  */
 @Setter
 public class RedisCaptchaServiceImpl implements CaptchaCacheService {

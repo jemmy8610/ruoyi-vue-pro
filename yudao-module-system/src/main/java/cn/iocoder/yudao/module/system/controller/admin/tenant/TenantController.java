@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - 租户")
+@Tag(name = "管理後臺 - 租戶")
 @RestController
 @RequestMapping("/system/tenant")
 @Validated
@@ -44,8 +44,8 @@ public class TenantController {
     @GetMapping("/get-id-by-name")
     @PermitAll
     @TenantIgnore
-    @Operation(summary = "使用租户名，获得租户编号", description = "登录界面，根据用户的租户名，获得租户编号")
-    @Parameter(name = "name", description = "租户名", required = true, example = "1024")
+    @Operation(summary = "使用租戶名，獲得租戶編號", description = "登入介面，根據使用者的租戶名，獲得租戶編號")
+    @Parameter(name = "name", description = "租戶名", required = true, example = "1024")
     public CommonResult<Long> getTenantIdByName(@RequestParam("name") String name) {
         TenantDO tenant = tenantService.getTenantByName(name);
         return success(tenant != null ? tenant.getId() : null);
@@ -54,7 +54,7 @@ public class TenantController {
     @GetMapping({ "simple-list" })
     @PermitAll
     @TenantIgnore
-    @Operation(summary = "获取租户精简信息列表", description = "只包含被开启的租户，用于【首页】功能的选择租户选项")
+    @Operation(summary = "獲取租戶精簡資訊列表", description = "只包含被開啟的租戶，用於【首頁】功能的選擇租戶選項")
     public CommonResult<List<TenantRespVO>> getSimpleTenantList() {
         List<TenantDO> list = tenantService.getTenantListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, tenantDO ->
@@ -64,10 +64,10 @@ public class TenantController {
     @GetMapping("/get-by-website")
     @PermitAll
     @TenantIgnore
-    @Operation(summary = "使用域名，获得租户信息", description = "登录界面，根据用户的域名，获得租户信息")
+    @Operation(summary = "使用域名，獲得租戶資訊", description = "登入介面，根據使用者的域名，獲得租戶資訊")
     @Parameter(name = "website", description = "域名", required = true, example = "www.iocoder.cn")
     public CommonResult<TenantRespVO> getTenantByWebsite(
-            @RequestParam("website") @Pattern(regexp = "^[a-zA-Z0-9.-]+(:\\d{1,5})?$", message = "网站域名格式不正确") String website) {
+            @RequestParam("website") @Pattern(regexp = "^[a-zA-Z0-9.-]+(:\\d{1,5})?$", message = "網站域名格式不正確") String website) {
         TenantDO tenant = tenantService.getTenantByWebsite(website);
         if (tenant == null || CommonStatusEnum.isDisable(tenant.getStatus())) {
             return success(null);
@@ -76,14 +76,14 @@ public class TenantController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建租户")
+    @Operation(summary = "建立租戶")
     @PreAuthorize("@ss.hasPermission('system:tenant:create')")
     public CommonResult<Long> createTenant(@Valid @RequestBody TenantSaveReqVO createReqVO) {
         return success(tenantService.createTenant(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新租户")
+    @Operation(summary = "更新租戶")
     @PreAuthorize("@ss.hasPermission('system:tenant:update')")
     public CommonResult<Boolean> updateTenant(@Valid @RequestBody TenantSaveReqVO updateReqVO) {
         tenantService.updateTenant(updateReqVO);
@@ -91,8 +91,8 @@ public class TenantController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除租户")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "刪除租戶")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:tenant:delete')")
     public CommonResult<Boolean> deleteTenant(@RequestParam("id") Long id) {
         tenantService.deleteTenant(id);
@@ -100,8 +100,8 @@ public class TenantController {
     }
 
     @DeleteMapping("/delete-list")
-    @Parameter(name = "ids", description = "编号列表", required = true)
-    @Operation(summary = "批量删除租户")
+    @Parameter(name = "ids", description = "編號列表", required = true)
+    @Operation(summary = "批次刪除租戶")
     @PreAuthorize("@ss.hasPermission('system:tenant:delete')")
     public CommonResult<Boolean> deleteTenantList(@RequestParam("ids") List<Long> ids) {
         tenantService.deleteTenantList(ids);
@@ -109,8 +109,8 @@ public class TenantController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得租户")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得租戶")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
     public CommonResult<TenantRespVO> getTenant(@RequestParam("id") Long id) {
         TenantDO tenant = tenantService.getTenant(id);
@@ -118,7 +118,7 @@ public class TenantController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得租户分页")
+    @Operation(summary = "獲得租戶分頁")
     @PreAuthorize("@ss.hasPermission('system:tenant:query')")
     public CommonResult<PageResult<TenantRespVO>> getTenantPage(@Valid TenantPageReqVO pageVO) {
         PageResult<TenantDO> pageResult = tenantService.getTenantPage(pageVO);
@@ -126,14 +126,14 @@ public class TenantController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出租户 Excel")
+    @Operation(summary = "匯出租戶 Excel")
     @PreAuthorize("@ss.hasPermission('system:tenant:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportTenantExcel(@Valid TenantPageReqVO exportReqVO, HttpServletResponse response) throws IOException {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<TenantDO> list = tenantService.getTenantPage(exportReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "租户.xls", "数据", TenantRespVO.class,
+        // 匯出 Excel
+        ExcelUtils.write(response, "租戶.xls", "資料", TenantRespVO.class,
                 BeanUtils.toBean(list, TenantRespVO.class));
     }
 

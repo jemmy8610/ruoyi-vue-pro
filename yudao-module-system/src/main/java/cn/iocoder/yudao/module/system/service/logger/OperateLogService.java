@@ -7,40 +7,40 @@ import cn.iocoder.yudao.module.system.controller.admin.logger.vo.operatelog.Oper
 import cn.iocoder.yudao.module.system.dal.dataobject.logger.OperateLogDO;
 
 /**
- * 操作日志 Service 接口
+ * 操作日誌 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface OperateLogService {
 
     /**
-     * 记录操作日志
+     * 記錄操作日誌
      *
-     * @param createReqDTO 创建请求
+     * @param createReqDTO 建立請求
      */
     void createOperateLog(OperateLogCreateReqDTO createReqDTO);
 
     /**
-     * 获得操作日志
+     * 獲得操作日誌
      *
-     * @param id 编号
-     * @return 操作日志
+     * @param id 編號
+     * @return 操作日誌
      */
     OperateLogDO getOperateLog(Long id);
 
     /**
-     * 获得操作日志分页列表
+     * 獲得操作日誌分頁列表
      *
-     * @param pageReqVO 分页条件
-     * @return 操作日志分页列表
+     * @param pageReqVO 分頁條件
+     * @return 操作日誌分頁列表
      */
     PageResult<OperateLogDO> getOperateLogPage(OperateLogPageReqVO pageReqVO);
 
     /**
-     * 获得操作日志分页列表
+     * 獲得操作日誌分頁列表
      *
-     * @param pageReqVO 分页条件
-     * @return 操作日志分页列表
+     * @param pageReqVO 分頁條件
+     * @return 操作日誌分頁列表
      */
     PageResult<OperateLogDO> getOperateLogPage(OperateLogPageReqDTO pageReqVO);
 

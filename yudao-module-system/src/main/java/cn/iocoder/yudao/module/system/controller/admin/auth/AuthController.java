@@ -50,7 +50,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.system.dal.dataobject.permission.MenuDO.ID_ROOT;
 
-@Tag(name = "管理后台 - 认证")
+@Tag(name = "管理後臺 - 認證")
 @RestController
 @RequestMapping("/system/auth")
 @Validated
@@ -77,14 +77,14 @@ public class AuthController {
 
     @PostMapping("/login")
     @PermitAll
-    @Operation(summary = "使用账号密码登录")
+    @Operation(summary = "使用帳號密碼登入")
     public CommonResult<AuthLoginRespVO> login(@RequestBody @Valid AuthLoginReqVO reqVO) {
         return success(authService.login(reqVO));
     }
 
     @PostMapping("/logout")
     @PermitAll
-    @Operation(summary = "登出系统")
+    @Operation(summary = "登出系統")
     public CommonResult<Boolean> logout(HttpServletRequest request) {
         String token = SecurityFrameworkUtils.obtainAuthorization(request,
                 securityProperties.getTokenHeader(), securityProperties.getTokenParameter());
@@ -96,52 +96,52 @@ public class AuthController {
 
     @PostMapping("/refresh-token")
     @PermitAll
-    @Operation(summary = "刷新令牌")
-    @Parameter(name = "refreshToken", description = "刷新令牌", required = true)
+    @Operation(summary = "重新整理令牌")
+    @Parameter(name = "refreshToken", description = "重新整理令牌", required = true)
     public CommonResult<AuthLoginRespVO> refreshToken(@RequestParam("refreshToken") String refreshToken) {
         return success(authService.refreshToken(refreshToken));
     }
 
     @GetMapping("/get-permission-info")
-    @Operation(summary = "获取登录用户的权限信息")
-    @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致无法查询用户。类似：https://t.zsxq.com/LHnrp
+    @Operation(summary = "獲取登入使用者的許可權資訊")
+    @DataPermission(enable = false) // 忽略資料許可權，避免因為過濾，導致無法查詢使用者。類似：https://t.zsxq.com/LHnrp
     public CommonResult<AuthPermissionInfoRespVO> getPermissionInfo() {
-        // 1.1 获得用户信息
+        // 1.1 獲得使用者資訊
         AdminUserDO user = userService.getUser(getLoginUserId());
         if (user == null) {
             return success(null);
         }
 
-        // 1.2 获得角色列表
+        // 1.2 獲得角色列表
         Set<Long> roleIds = permissionService.getUserRoleIdListByUserId(getLoginUserId());
         if (CollUtil.isEmpty(roleIds)) {
             return success(buildPermissionInfo(user, Collections.emptyList(), Collections.emptyList()));
         }
         List<RoleDO> roles = roleService.getRoleList(roleIds);
-        List<RoleDO> enableRoles = filterList(roles, role -> CommonStatusEnum.isEnable(role.getStatus())); // 仅保留已启用的角色
+        List<RoleDO> enableRoles = filterList(roles, role -> CommonStatusEnum.isEnable(role.getStatus())); // 僅保留已啟用的角色
 
-        // 1.3 获得菜单列表
+        // 1.3 獲得選單列表
         Set<Long> menuIds = permissionService.getMenuIdListByRoleIds(convertSet(enableRoles, RoleDO::getId));
         List<MenuDO> menuList = menuService.getMenuList(menuIds);
         menuList = menuService.filterDisableMenus(menuList);
 
-        // 2. 拼接结果返回
+        // 2. 拼接結果返回
         return success(buildPermissionInfo(user, enableRoles, menuList));
     }
 
     @PostMapping("/register")
     @PermitAll
-    @Operation(summary = "注册用户")
+    @Operation(summary = "註冊使用者")
     public CommonResult<AuthLoginRespVO> register(@RequestBody @Valid AuthRegisterReqVO registerReqVO) {
         return success(authService.register(registerReqVO));
     }
 
-    // ========== 短信登录相关 ==========
+    // ========== 簡訊登入相關 ==========
 
     @PostMapping("/sms-login")
     @PermitAll
-    @Operation(summary = "使用短信验证码登录")
-    // 可按需开启限流：https://github.com/YunaiV/ruoyi-vue-pro/issues/851
+    @Operation(summary = "使用簡訊驗證碼登入")
+    // 可按需開啟限流：https://github.com/YunaiV/ruoyi-vue-pro/issues/851
     // @RateLimiter(time = 60, count = 6, keyResolver = ExpressionRateLimiterKeyResolver.class, keyArg = "#reqVO.mobile")
     public CommonResult<AuthLoginRespVO> smsLogin(@RequestBody @Valid AuthSmsLoginReqVO reqVO) {
         return success(authService.smsLogin(reqVO));
@@ -149,7 +149,7 @@ public class AuthController {
 
     @PostMapping("/send-sms-code")
     @PermitAll
-    @Operation(summary = "发送手机验证码")
+    @Operation(summary = "傳送手機驗證碼")
     public CommonResult<Boolean> sendSmsCode(@RequestBody @Valid AuthSmsSendReqVO reqVO) {
         authService.sendSmsCode(reqVO);
         return success(true);
@@ -157,20 +157,20 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     @PermitAll
-    @Operation(summary = "重置密码")
+    @Operation(summary = "重置密碼")
     public CommonResult<Boolean> resetPassword(@RequestBody @Valid AuthResetPasswordReqVO reqVO) {
         authService.resetPassword(reqVO);
         return success(true);
     }
 
-    // ========== 社交登录相关 ==========
+    // ========== 社交登入相關 ==========
 
     @GetMapping("/social-auth-redirect")
     @PermitAll
-    @Operation(summary = "社交授权的跳转")
+    @Operation(summary = "社交授權的跳轉")
     @Parameters({
-            @Parameter(name = "type", description = "社交类型", required = true),
-            @Parameter(name = "redirectUri", description = "回调路径")
+            @Parameter(name = "type", description = "社交型別", required = true),
+            @Parameter(name = "redirectUri", description = "回撥路徑")
     })
     public CommonResult<String> socialAuthRedirect(@RequestParam("type") Integer type,
                                                    @RequestParam("redirectUri") String redirectUri) {
@@ -180,23 +180,23 @@ public class AuthController {
 
     @PostMapping("/social-login")
     @PermitAll
-    @Operation(summary = "社交快捷登录，使用 code 授权码", description = "适合未登录的用户，但是社交账号已绑定用户")
+    @Operation(summary = "社交快捷登入，使用 code 授權碼", description = "適合未登入的使用者，但是社交帳號已繫結使用者")
     public CommonResult<AuthLoginRespVO> socialLogin(@RequestBody @Valid AuthSocialLoginReqVO reqVO) {
         return success(authService.socialLogin(reqVO));
     }
 
-    // ========== 扫码登录相关 ==========
+    // ========== 掃碼登入相關 ==========
 
     @PostMapping("/create-qrcode")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @Operation(summary = "生成扫码登录二维码")
+    @Operation(summary = "生成掃碼登入二維碼")
     public CommonResult<AuthQrcodeCreateRespVO> createAuthQrcode() {
         return success(authQrcodeService.createAuthQrcode());
     }
 
     @PostMapping("/confirm-qrcode")
-    @Operation(summary = "手机确认扫码登录")
+    @Operation(summary = "手機確認掃碼登入")
     public CommonResult<Boolean> confirmAuthQrcode(@RequestBody @Valid AuthQrcodeConfirmReqVO reqVO) {
         authQrcodeService.confirmAuthQrcode(reqVO.getQrcodeId(), getLoginUserId());
         return success(true);
@@ -205,72 +205,72 @@ public class AuthController {
     @PostMapping("/qrcode-login")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @Operation(summary = "电脑轮询领取扫码登录结果")
+    @Operation(summary = "電腦輪詢領取掃碼登入結果")
     public CommonResult<AuthQrcodePollRespVO> qrcodeLogin(@RequestBody @Valid AuthQrcodePollReqVO reqVO) {
         return success(authService.qrcodeLogin(reqVO));
     }
 
-    // ========== VO 拼装 ==========
+    // ========== VO 拼裝 ==========
 
     /**
-     * 拼装登录用户的权限信息
+     * 拼裝登入使用者的許可權資訊
      *
-     * 权限标识要包含按钮，而构建菜单树时会把按钮从 menuList 移除，所以权限标识必须先于菜单树取值
+     * 許可權標識要包含按鈕，而構建選單樹時會把按鈕從 menuList 移除，所以許可權標識必須先於選單樹取值
      *
-     * @param user 登录用户
-     * @param roleList 已启用的角色列表
-     * @param menuList 已启用的菜单列表，会被构建菜单树的过程修改
-     * @return 权限信息
+     * @param user 登入使用者
+     * @param roleList 已啟用的角色列表
+     * @param menuList 已啟用的選單列表，會被構建選單樹的過程修改
+     * @return 許可權資訊
      */
     private AuthPermissionInfoRespVO buildPermissionInfo(AdminUserDO user, List<RoleDO> roleList, List<MenuDO> menuList) {
         return AuthPermissionInfoRespVO.builder()
                 .user(BeanUtils.toBean(user, AuthPermissionInfoRespVO.UserVO.class))
                 .roles(convertSet(roleList, RoleDO::getCode))
-                // 权限标识信息
+                // 許可權標識資訊
                 .permissions(convertSet(menuList, MenuDO::getPermission))
-                // 菜单树
+                // 選單樹
                 .menus(buildMenuTree(menuList))
                 .build();
     }
 
     /**
-     * 将菜单列表，构建成菜单树
+     * 將選單列表，構建成選單樹
      *
-     * 会直接移除 menuList 里的按钮并按 sort 排序；找不到父菜单的节点只打印日志，不挂到树上
+     * 會直接移除 menuList 裡的按鈕並按 sort 排序；找不到父選單的節點只列印日誌，不掛到樹上
      *
-     * @param menuList 菜单列表
-     * @return 菜单树
+     * @param menuList 選單列表
+     * @return 選單樹
      */
     private List<AuthPermissionInfoRespVO.MenuVO> buildMenuTree(List<MenuDO> menuList) {
         if (CollUtil.isEmpty(menuList)) {
             return Collections.emptyList();
         }
-        // 移除按钮
+        // 移除按鈕
         menuList.removeIf(menu -> menu.getType().equals(MenuTypeEnum.BUTTON.getType()));
-        // 排序，保证菜单的有序性
+        // 排序，保證選單的有序性
         menuList.sort(Comparator.comparing(MenuDO::getSort));
 
-        // 构建菜单树
-        // 使用 LinkedHashMap 的原因，是为了排序 。实际也可以用 Stream API ，就是太丑了。
+        // 構建選單樹
+        // 使用 LinkedHashMap 的原因，是為了排序 。實際也可以用 Stream API ，就是太醜了。
         Map<Long, AuthPermissionInfoRespVO.MenuVO> treeNodeMap = new LinkedHashMap<>();
         menuList.forEach(menu -> treeNodeMap.put(menu.getId(),
                 BeanUtils.toBean(menu, AuthPermissionInfoRespVO.MenuVO.class)));
-        // 处理父子关系
+        // 處理父子關係
         treeNodeMap.values().stream().filter(node -> ObjUtil.notEqual(node.getParentId(), ID_ROOT)).forEach(childNode -> {
-            // 获得父节点
+            // 獲得父節點
             AuthPermissionInfoRespVO.MenuVO parentNode = treeNodeMap.get(childNode.getParentId());
             if (parentNode == null) {
-                log.error("[buildRouterTree][resource({}) 找不到父资源({})]",
+                log.error("[buildRouterTree][resource({}) 找不到父資源({})]",
                         childNode.getId(), childNode.getParentId());
                 return;
             }
-            // 将自己添加到父节点中
+            // 將自己新增到父節點中
             if (parentNode.getChildren() == null) {
                 parentNode.setChildren(new ArrayList<>());
             }
             parentNode.getChildren().add(childNode);
         });
-        // 获得到所有的根节点
+        // 獲得到所有的根節點
         return filterList(treeNodeMap.values(), node -> ID_ROOT.equals(node.getParentId()));
     }
 

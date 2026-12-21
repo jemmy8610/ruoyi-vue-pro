@@ -22,33 +22,33 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 基于钉钉 WebHook 实现的调试的短信客户端实现类
+ * 基於釘釘 WebHook 實現的除錯的簡訊客戶端實現類
  *
- * 考虑到省钱，我们使用钉钉 WebHook 模拟发送短信，方便调试。
+ * 考慮到省錢，我們使用釘釘 WebHook 模擬傳送簡訊，方便除錯。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class DebugDingTalkSmsClient extends AbstractSmsClient {
 
     public DebugDingTalkSmsClient(SmsChannelProperties properties) {
         super(properties);
-        Assert.notEmpty(properties.getApiKey(), "apiKey 不能为空");
-        Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能为空");
+        Assert.notEmpty(properties.getApiKey(), "apiKey 不能為空");
+        Assert.notEmpty(properties.getApiSecret(), "apiSecret 不能為空");
     }
 
     @Override
     public SmsSendRespDTO sendSms(Long sendLogId, String mobile,
                                   String apiTemplateId, List<KeyValue<String, Object>> templateParams) throws Throwable {
-        // 构建请求
+        // 構建請求
         String url = buildUrl("robot/send");
         Map<String, Object> params = new HashMap<>();
         params.put("msgtype", "text");
-        String content = String.format("【模拟短信】\n手机号：%s\n短信日志编号：%d\n模板参数：%s",
+        String content = String.format("【模擬簡訊】\n手機號：%s\n簡訊日誌編號：%d\n模板引數：%s",
                 mobile, sendLogId, MapUtils.convertMap(templateParams));
         params.put("text", MapUtil.builder().put("content", content).build());
-        // 执行请求
+        // 執行請求
         String responseText = HttpUtil.post(url, JsonUtils.toJsonString(params));
-        // 解析结果
+        // 解析結果
         Map<?, ?> responseObj = JsonUtils.parseObject(responseText, Map.class);
         String errorCode = MapUtil.getStr(responseObj, "errcode");
         return new SmsSendRespDTO().setSuccess(ObjUtil.equals(errorCode, "0")).setSerialNo(StrUtil.uuid())
@@ -56,12 +56,12 @@ public class DebugDingTalkSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 构建请求地址
+     * 構建請求地址
      *
-     * 参见 <a href="https://developers.dingtalk.com/document/app/custom-robot-access/title-nfv-794-g71">文档</a>
+     * 參見 <a href="https://developers.dingtalk.com/document/app/custom-robot-access/title-nfv-794-g71">文件</a>
      *
-     * @param path 请求路径
-     * @return 请求地址
+     * @param path 請求路徑
+     * @return 請求地址
      */
     @SuppressWarnings("SameParameterValue")
     private String buildUrl(String path) {
@@ -72,14 +72,14 @@ public class DebugDingTalkSmsClient extends AbstractSmsClient {
         String stringToSign = timestamp + "\n" + secret;
         byte[] signData = DigestUtil.hmac(HmacAlgorithm.HmacSHA256, StrUtil.bytes(secret)).digest(stringToSign);
         String sign = Base64.encode(signData);
-        // 构建最终 URL
+        // 構建最終 URL
         return String.format("https://oapi.dingtalk.com/%s?access_token=%s&timestamp=%d&sign=%s",
                 path, properties.getApiKey(), timestamp, sign);
     }
 
     @Override
     public List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) {
-        throw new UnsupportedOperationException("模拟短信客户端，暂时无需解析回调");
+        throw new UnsupportedOperationException("模擬簡訊客戶端，暫時無需解析回撥");
     }
 
     @Override

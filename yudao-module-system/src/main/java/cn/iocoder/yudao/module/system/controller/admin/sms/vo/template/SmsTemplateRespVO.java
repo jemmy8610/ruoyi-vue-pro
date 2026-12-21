@@ -11,59 +11,59 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理后台 - 短信模板 Response VO")
+@Schema(description = "管理後臺 - 簡訊模板 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class SmsTemplateRespVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("编号")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @ExcelProperty("編號")
     private Long id;
 
-    @Schema(description = "短信类型，参见 SmsTemplateTypeEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "短信签名", converter = DictConvert.class)
+    @Schema(description = "簡訊型別，參見 SmsTemplateTypeEnum 列舉類", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty(value = "簡訊簽名", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.SMS_TEMPLATE_TYPE)
     private Integer type;
 
-    @Schema(description = "开启状态，参见 CommonStatusEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "开启状态", converter = DictConvert.class)
+    @Schema(description = "開啟狀態，參見 CommonStatusEnum 列舉類", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty(value = "開啟狀態", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 
-    @Schema(description = "模板编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "test_01")
-    @ExcelProperty("模板编码")
+    @Schema(description = "模板編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "test_01")
+    @ExcelProperty("模板編碼")
     private String code;
 
-    @Schema(description = "模板名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
-    @ExcelProperty("模板名称")
+    @Schema(description = "模板名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
+    @ExcelProperty("模板名稱")
     private String name;
 
-    @Schema(description = "模板内容", requiredMode = Schema.RequiredMode.REQUIRED, example = "你好，{name}。你长的太{like}啦！")
-    @ExcelProperty("模板内容")
+    @Schema(description = "模板內容", requiredMode = Schema.RequiredMode.REQUIRED, example = "你好，{name}。你長的太{like}啦！")
+    @ExcelProperty("模板內容")
     private String content;
 
-    @Schema(description = "参数数组", example = "name,code")
+    @Schema(description = "引數陣列", example = "name,code")
     private List<String> params;
 
-    @Schema(description = "备注", example = "哈哈哈")
-    @ExcelProperty("备注")
+    @Schema(description = "備註", example = "哈哈哈")
+    @ExcelProperty("備註")
     private String remark;
 
-    @Schema(description = "短信 API 的模板编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "4383920")
-    @ExcelProperty("短信 API 的模板编号")
+    @Schema(description = "簡訊 API 的模板編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "4383920")
+    @ExcelProperty("簡訊 API 的模板編號")
     private String apiTemplateId;
 
-    @Schema(description = "短信渠道编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
-    @ExcelProperty("短信渠道编号")
+    @Schema(description = "簡訊渠道編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
+    @ExcelProperty("簡訊渠道編號")
     private Long channelId;
 
-    @Schema(description = "短信渠道编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "ALIYUN")
-    @ExcelProperty(value = "短信渠道编码", converter = DictConvert.class)
+    @Schema(description = "簡訊渠道編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "ALIYUN")
+    @ExcelProperty(value = "簡訊渠道編碼", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.SMS_CHANNEL_CODE)
     private String channelCode;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @Schema(description = "建立時間", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("建立時間")
     private LocalDateTime createTime;
 
 }

@@ -8,40 +8,40 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 操作日志表
+ * 操作日誌表
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "system_operate_log", autoResultMap = true)
-@KeySequence("system_operate_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_operate_log_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class OperateLogDO extends BaseDO {
 
     /**
-     * 日志主键
+     * 日誌主鍵
      */
     @TableId
     private Long id;
     /**
-     * 链路追踪编号
+     * 鏈路追蹤編號
      *
-     * 一般来说，通过链路追踪编号，可以将访问日志，错误日志，链路追踪日志，logger 打印日志等，结合在一起，从而进行排错。
+     * 一般來說，透過鏈路追蹤編號，可以將訪問日誌，錯誤日誌，鏈路追蹤日誌，logger 列印日誌等，結合在一起，從而進行排錯。
      */
     private String traceId;
     /**
-     * 用户编号
+     * 使用者編號
      *
-     * 关联 MemberUserDO 的 id 属性，或者 AdminUserDO 的 id 属性
+     * 關聯 MemberUserDO 的 id 屬性，或者 AdminUserDO 的 id 屬性
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 关联 {@link  UserTypeEnum}
+     * 關聯 {@link  UserTypeEnum}
      */
     private Integer userType;
     /**
-     * 操作模块类型
+     * 操作模組型別
      */
     private String type;
     /**
@@ -49,36 +49,36 @@ public class OperateLogDO extends BaseDO {
      */
     private String subType;
     /**
-     * 操作模块业务编号
+     * 操作模組業務編號
      */
     private Long bizId;
     /**
-     * 日志内容，记录整个操作的明细
+     * 日誌內容，記錄整個操作的明細
      *
-     * 例如说，修改编号为 1 的用户信息，将性别从男改成女，将姓名从芋道改成源码。
+     * 例如說，修改編號為 1 的使用者資訊，將性別從男改成女，將姓名從芋道改成原始碼。
      */
     private String action;
     /**
-     * 拓展字段，有些复杂的业务，需要记录一些字段 ( JSON 格式 )
+     * 拓展欄位，有些複雜的業務，需要記錄一些欄位 ( JSON 格式 )
      *
-     * 例如说，记录订单编号，{ orderId: "1"}
+     * 例如說，記錄訂單編號，{ orderId: "1"}
      */
     private String extra;
 
     /**
-     * 请求方法名
+     * 請求方法名
      */
     private String requestMethod;
     /**
-     * 请求地址
+     * 請求地址
      */
     private String requestUrl;
     /**
-     * 用户 IP
+     * 使用者 IP
      */
     private String userIp;
     /**
-     * 浏览器 UA
+     * 瀏覽器 UA
      */
     private String userAgent;
 

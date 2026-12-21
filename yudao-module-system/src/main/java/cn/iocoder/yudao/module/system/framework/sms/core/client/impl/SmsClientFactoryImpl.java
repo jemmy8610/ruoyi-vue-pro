@@ -13,7 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 
 /**
- * 短信客户端工厂接口
+ * 簡訊客戶端工廠介面
  *
  * @author zzf
  */
@@ -22,27 +22,27 @@ import java.util.concurrent.ConcurrentMap;
 public class SmsClientFactoryImpl implements SmsClientFactory {
 
     /**
-     * 短信客户端 Map
-     * key：渠道编号，使用 {@link SmsChannelProperties#getId()}
+     * 簡訊客戶端 Map
+     * key：渠道編號，使用 {@link SmsChannelProperties#getId()}
      */
     private final ConcurrentMap<Long, AbstractSmsClient> channelIdClients = new ConcurrentHashMap<>();
 
     /**
-     * 短信客户端 Map
-     * key：渠道编码，使用 {@link SmsChannelProperties#getCode()} ()}
+     * 簡訊客戶端 Map
+     * key：渠道編碼，使用 {@link SmsChannelProperties#getCode()} ()}
      *
-     * 注意，一些场景下，需要获得某个渠道类型的客户端，所以需要使用它。
-     * 例如说，解析短信接收结果，是相对通用的，不需要使用某个渠道编号的 {@link #channelIdClients}
+     * 注意，一些場景下，需要獲得某個渠道型別的客戶端，所以需要使用它。
+     * 例如說，解析簡訊接收結果，是相對通用的，不需要使用某個渠道編號的 {@link #channelIdClients}
      */
     private final ConcurrentMap<String, AbstractSmsClient> channelCodeClients = new ConcurrentHashMap<>();
 
     public SmsClientFactoryImpl() {
         // 初始化 channelCodeClients 集合
         Arrays.stream(SmsChannelEnum.values()).forEach(channel -> {
-            // 创建一个空的 SmsChannelProperties 对象
+            // 建立一個空的 SmsChannelProperties 物件
             SmsChannelProperties properties = new SmsChannelProperties().setCode(channel.getCode())
                     .setApiKey("default default").setApiSecret("default");
-            // 创建 Sms 客户端
+            // 建立 Sms 客戶端
             AbstractSmsClient smsClient = createSmsClient(properties);
             channelCodeClients.put(channel.getCode(), smsClient);
         });
@@ -73,8 +73,8 @@ public class SmsClientFactoryImpl implements SmsClientFactory {
 
     private AbstractSmsClient createSmsClient(SmsChannelProperties properties) {
         SmsChannelEnum channelEnum = SmsChannelEnum.getByCode(properties.getCode());
-        Assert.notNull(channelEnum, String.format("渠道类型(%s) 为空", channelEnum));
-        // 创建客户端
+        Assert.notNull(channelEnum, String.format("渠道型別(%s) 為空", channelEnum));
+        // 建立客戶端
         switch (channelEnum) {
             case ALIYUN: return new AliyunSmsClient(properties);
             case DEBUG_DING_TALK: return new DebugDingTalkSmsClient(properties);
@@ -82,9 +82,9 @@ public class SmsClientFactoryImpl implements SmsClientFactory {
             case HUAWEI: return  new HuaweiSmsClient(properties);
             case QINIU: return new QiniuSmsClient(properties);
         }
-        // 创建失败，错误日志 + 抛出异常
-        log.error("[createSmsClient][配置({}) 找不到合适的客户端实现]", properties);
-        throw new IllegalArgumentException(String.format("配置(%s) 找不到合适的客户端实现", properties));
+        // 建立失敗，錯誤日誌 + 丟擲異常
+        log.error("[createSmsClient][配置({}) 找不到合適的客戶端實現]", properties);
+        throw new IllegalArgumentException(String.format("配置(%s) 找不到合適的客戶端實現", properties));
     }
 
 }

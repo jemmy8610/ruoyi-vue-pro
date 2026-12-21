@@ -27,14 +27,14 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
 /**
- * 提供给外部应用调用为主
+ * 提供給外部應用呼叫為主
  *
- * 1. 在 getUserInfo 方法上，添加 @PreAuthorize("@ss.hasScope('user.read')") 注解，声明需要满足 scope = user.read
- * 2. 在 updateUserInfo 方法上，添加 @PreAuthorize("@ss.hasScope('user.write')") 注解，声明需要满足 scope = user.write
+ * 1. 在 getUserInfo 方法上，新增 @PreAuthorize("@ss.hasScope('user.read')") 註解，宣告需要滿足 scope = user.read
+ * 2. 在 updateUserInfo 方法上，新增 @PreAuthorize("@ss.hasScope('user.write')") 註解，宣告需要滿足 scope = user.write
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@Tag(name = "管理后台 - OAuth2.0 用户")
+@Tag(name = "管理後臺 - OAuth2.0 使用者")
 @RestController
 @RequestMapping("/system/oauth2/user")
 @Validated
@@ -49,18 +49,18 @@ public class OAuth2UserController {
     private PostService postService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得用户基本信息")
+    @Operation(summary = "獲得使用者基本資訊")
     @PreAuthorize("@ss.hasScope('user.read')") //
     public CommonResult<OAuth2UserInfoRespVO> getUserInfo() {
-        // 获得用户基本信息
+        // 獲得使用者基本資訊
         AdminUserDO user = userService.getUser(getLoginUserId());
         OAuth2UserInfoRespVO resp = BeanUtils.toBean(user, OAuth2UserInfoRespVO.class);
-        // 获得部门信息
+        // 獲得部門資訊
         if (user.getDeptId() != null) {
             DeptDO dept = deptService.getDept(user.getDeptId());
             resp.setDept(BeanUtils.toBean(dept, OAuth2UserInfoRespVO.Dept.class));
         }
-        // 获得岗位信息
+        // 獲得崗位資訊
         if (CollUtil.isNotEmpty(user.getPostIds())) {
             List<PostDO> posts = postService.getPostList(user.getPostIds());
             resp.setPosts(BeanUtils.toBean(posts, OAuth2UserInfoRespVO.Post.class));
@@ -69,11 +69,11 @@ public class OAuth2UserController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新用户基本信息")
+    @Operation(summary = "更新使用者基本資訊")
     @PreAuthorize("@ss.hasScope('user.write')")
     public CommonResult<Boolean> updateUserInfo(@Valid @RequestBody OAuth2UserUpdateReqVO reqVO) {
-        // 这里将 UserProfileUpdateReqVO =》UserProfileUpdateReqVO 对象，实现接口的复用。
-        // 主要是，AdminUserService 没有自己的 BO 对象，所以复用只能这么做
+        // 這裡將 UserProfileUpdateReqVO =》UserProfileUpdateReqVO 物件，實現介面的複用。
+        // 主要是，AdminUserService 沒有自己的 BO 物件，所以複用只能這麼做
         userService.updateUserProfile(getLoginUserId(), BeanUtils.toBean(reqVO, UserProfileUpdateReqVO.class));
         return success(true);
     }

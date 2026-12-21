@@ -8,40 +8,40 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 岗位表
+ * 崗位表
  *
  * @author ruoyi
  */
 @TableName("system_post")
-@KeySequence("system_post_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_post_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class PostDO extends BaseDO {
 
     /**
-     * 岗位序号
+     * 崗位序號
      */
     @TableId
     private Long id;
     /**
-     * 岗位名称
+     * 崗位名稱
      */
     private String name;
     /**
-     * 岗位编码
+     * 崗位編碼
      */
     private String code;
     /**
-     * 岗位排序
+     * 崗位排序
      */
     private Integer sort;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
 

@@ -13,9 +13,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 字典数据 Mapper
+ * 字典資料 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface DictDataMapper extends BaseMapperX<DictDataDO> {

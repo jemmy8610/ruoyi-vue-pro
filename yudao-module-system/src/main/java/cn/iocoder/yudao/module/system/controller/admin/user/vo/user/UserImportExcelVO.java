@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 /**
- * 用户 Excel 导入 VO
+ * 使用者 Excel 匯入 VO
  */
 @Data
 @Builder
@@ -18,26 +18,26 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 @NoArgsConstructor
 public class UserImportExcelVO {
 
-    @ExcelProperty("登录名称")
+    @ExcelProperty("登入名稱")
     private String username;
 
-    @ExcelProperty("用户名称")
+    @ExcelProperty("使用者名稱")
     private String nickname;
 
-    @ExcelProperty("部门编号")
+    @ExcelProperty("部門編號")
     private Long deptId;
 
-    @ExcelProperty("用户邮箱")
+    @ExcelProperty("使用者郵箱")
     private String email;
 
-    @ExcelProperty("手机号码")
+    @ExcelProperty("手機號碼")
     private String mobile;
 
-    @ExcelProperty(value = "用户性别", converter = DictConvert.class)
+    @ExcelProperty(value = "使用者性別", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.USER_SEX)
     private Integer sex;
 
-    @ExcelProperty(value = "账号状态", converter = DictConvert.class)
+    @ExcelProperty(value = "帳號狀態", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 

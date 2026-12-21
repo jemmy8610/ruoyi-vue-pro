@@ -7,48 +7,48 @@ import cn.iocoder.yudao.module.system.api.social.dto.SocialUserUnbindReqDTO;
 import jakarta.validation.Valid;
 
 /**
- * 社交用户的 API 接口
+ * 社交使用者的 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SocialUserApi {
 
     /**
-     * 绑定社交用户
+     * 繫結社交使用者
      *
-     * @param reqDTO 绑定信息
-     * @return 社交用户 openid
+     * @param reqDTO 繫結資訊
+     * @return 社交使用者 openid
      */
     String bindSocialUser(@Valid SocialUserBindReqDTO reqDTO);
 
     /**
-     * 取消绑定社交用户
+     * 取消繫結社交使用者
      *
-     * @param reqDTO 解绑
+     * @param reqDTO 解綁
      */
     void unbindSocialUser(@Valid SocialUserUnbindReqDTO reqDTO);
 
     /**
-     * 获得社交用户，基于 userId
+     * 獲得社交使用者，基於 userId
      *
-     * @param userType   用户类型
-     * @param userId     用户编号
-     * @param socialType 社交平台的类型
-     * @return 社交用户
+     * @param userType   使用者型別
+     * @param userId     使用者編號
+     * @param socialType 社交平臺的型別
+     * @return 社交使用者
      */
     SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType);
 
     /**
-     * 获得社交用户
+     * 獲得社交使用者
      *
-     * 在认证信息不正确的情况下，也会抛出 {@link ServiceException} 业务异常
+     * 在認證資訊不正確的情況下，也會丟擲 {@link ServiceException} 業務異常
      *
-     * @param userType   用户类型
-     * @param socialType 社交平台的类型
-     * @param code       授权码
+     * @param userType   使用者型別
+     * @param socialType 社交平臺的型別
+     * @param code       授權碼
      * @param state      state
-     * @param redirectUri 发起授权时的回调地址，换取令牌时需与其一致；为空时使用配置中的回调地址
-     * @return 社交用户
+     * @param redirectUri 發起授權時的回撥地址，換取令牌時需與其一致；為空時使用配置中的回撥地址
+     * @return 社交使用者
      */
     SocialUserRespDTO getSocialUserByCode(Integer userType, Integer socialType, String code, String state, String redirectUri);
 

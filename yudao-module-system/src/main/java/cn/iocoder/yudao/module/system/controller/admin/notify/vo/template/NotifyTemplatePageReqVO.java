@@ -11,21 +11,21 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 站内信模版分页 Request VO")
+@Schema(description = "管理後臺 - 站內信模版分頁 Request VO")
 @Data
 public class NotifyTemplatePageReqVO extends PageParam {
 
-    @Schema(description = "模版编码", example = "test_01")
+    @Schema(description = "模版編碼", example = "test_01")
     private String code;
 
-    @Schema(description = "模版名称", example = "我是名称")
+    @Schema(description = "模版名稱", example = "我是名稱")
     private String name;
 
-    @Schema(description = "状态，参见 CommonStatusEnum 枚举类", example = "1")
-    @InEnum(value = CommonStatusEnum.class, message = "状态必须是 {value}")
+    @Schema(description = "狀態，參見 CommonStatusEnum 列舉類", example = "1")
+    @InEnum(value = CommonStatusEnum.class, message = "狀態必須是 {value}")
     private Integer status;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 

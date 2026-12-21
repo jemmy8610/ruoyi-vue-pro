@@ -10,9 +10,9 @@ import org.springframework.stereotype.Component;
 import jakarta.annotation.Resource;
 
 /**
- * 针对 {@link MailSendMessage} 的消费者
+ * 針對 {@link MailSendMessage} 的消費者
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Component
 @Slf4j
@@ -22,9 +22,9 @@ public class MailSendConsumer {
     private MailSendService mailSendService;
 
     @EventListener
-    @Async // Spring Event 默认在 Producer 发送的线程，通过 @Async 实现异步
+    @Async // Spring Event 預設在 Producer 傳送的執行緒，透過 @Async 實現非同步
     public void onMessage(MailSendMessage message) {
-        log.info("[onMessage][消息内容({})]", message);
+        log.info("[onMessage][訊息內容({})]", message);
         mailSendService.doSendMail(message);
     }
 

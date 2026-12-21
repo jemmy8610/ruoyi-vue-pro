@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * 短信日志 Service 接口
+ * 簡訊日誌 Service 介面
  *
  * @author zzf
  * @since 13:48 2021/3/2
@@ -17,60 +17,60 @@ import java.util.Map;
 public interface SmsLogService {
 
     /**
-     * 创建短信日志
+     * 建立簡訊日誌
      *
-     * @param mobile 手机号
-     * @param userId 用户编号
-     * @param userType 用户类型
-     * @param isSend 是否发送
-     * @param template 短信模板
-     * @param templateContent 短信内容
-     * @param templateParams 短信参数
-     * @return 发送日志编号
+     * @param mobile 手機號
+     * @param userId 使用者編號
+     * @param userType 使用者型別
+     * @param isSend 是否傳送
+     * @param template 簡訊模板
+     * @param templateContent 簡訊內容
+     * @param templateParams 簡訊引數
+     * @return 傳送日誌編號
      */
     Long createSmsLog(String mobile, Long userId, Integer userType, Boolean isSend,
                       SmsTemplateDO template, String templateContent, Map<String, Object> templateParams);
 
     /**
-     * 更新日志的发送结果
+     * 更新日誌的傳送結果
      *
-     * @param id 日志编号
-     * @param success 发送是否成功
-     * @param apiSendCode 短信 API 发送结果的编码
-     * @param apiSendMsg 短信 API 发送失败的提示
-     * @param apiRequestId 短信 API 发送返回的唯一请求 ID
-     * @param apiSerialNo 短信 API 发送返回的序号
+     * @param id 日誌編號
+     * @param success 傳送是否成功
+     * @param apiSendCode 簡訊 API 傳送結果的編碼
+     * @param apiSendMsg 簡訊 API 傳送失敗的提示
+     * @param apiRequestId 簡訊 API 傳送返回的唯一請求 ID
+     * @param apiSerialNo 簡訊 API 傳送返回的序號
      */
     void updateSmsSendResult(Long id, Boolean success,
                              String apiSendCode, String apiSendMsg,
                              String apiRequestId, String apiSerialNo);
 
     /**
-     * 更新日志的接收结果
+     * 更新日誌的接收結果
      *
-     * @param id 日志编号
-     * @param apiSerialNo 发送编号
+     * @param id 日誌編號
+     * @param apiSerialNo 傳送編號
      * @param success 是否接收成功
-     * @param receiveTime 用户接收时间
-     * @param apiReceiveCode API 接收结果的编码
-     * @param apiReceiveMsg API 接收结果的说明
+     * @param receiveTime 使用者接收時間
+     * @param apiReceiveCode API 接收結果的編碼
+     * @param apiReceiveMsg API 接收結果的說明
      */
     void updateSmsReceiveResult(Long id, String apiSerialNo, Boolean success,
                                 LocalDateTime receiveTime, String apiReceiveCode, String apiReceiveMsg);
 
     /**
-     * 获得短信日志
+     * 獲得簡訊日誌
      *
-     * @param id 日志编号
-     * @return 短信日志
+     * @param id 日誌編號
+     * @return 簡訊日誌
      */
     SmsLogDO getSmsLog(Long id);
 
     /**
-     * 获得短信日志分页
+     * 獲得簡訊日誌分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 短信日志分页
+     * @param pageReqVO 分頁查詢
+     * @return 簡訊日誌分頁
      */
     PageResult<SmsLogDO> getSmsLogPage(SmsLogPageReqVO pageReqVO);
 

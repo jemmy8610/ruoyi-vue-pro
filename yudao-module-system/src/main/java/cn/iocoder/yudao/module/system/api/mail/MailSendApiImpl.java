@@ -8,7 +8,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 /**
- * 邮件发送 API 实现类
+ * 郵件傳送 API 實現類
  *
  * @author wangjingyi
  */

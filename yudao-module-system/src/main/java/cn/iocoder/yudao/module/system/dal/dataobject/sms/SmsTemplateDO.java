@@ -13,76 +13,76 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 短信模板 DO
+ * 簡訊模板 DO
  *
  * @author zzf
  * @since 2021-01-25
  */
 @TableName(value = "system_sms_template", autoResultMap = true)
-@KeySequence("system_sms_template_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_sms_template_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class SmsTemplateDO extends BaseDO {
 
     /**
-     * 自增编号
+     * 自增編號
      */
     private Long id;
 
-    // ========= 模板相关字段 =========
+    // ========= 模板相關欄位 =========
 
     /**
-     * 短信类型
+     * 簡訊型別
      *
-     * 枚举 {@link SmsTemplateTypeEnum}
+     * 列舉 {@link SmsTemplateTypeEnum}
      */
     private Integer type;
     /**
-     * 启用状态
+     * 啟用狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 模板编码，保证唯一
+     * 模板編碼，保證唯一
      */
     private String code;
     /**
-     * 模板名称
+     * 模板名稱
      */
     private String name;
     /**
-     * 模板内容
+     * 模板內容
      *
-     * 内容的参数，使用 {} 包括，例如说 {name}
+     * 內容的引數，使用 {} 包括，例如說 {name}
      */
     private String content;
     /**
-     * 参数数组(自动根据内容生成)
+     * 引數陣列(自動根據內容生成)
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> params;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
     /**
-     * 短信 API 的模板编号
+     * 簡訊 API 的模板編號
      */
     private String apiTemplateId;
 
-    // ========= 渠道相关字段 =========
+    // ========= 渠道相關欄位 =========
 
     /**
-     * 短信渠道编号
+     * 簡訊渠道編號
      *
-     * 关联 {@link SmsChannelDO#getId()}
+     * 關聯 {@link SmsChannelDO#getId()}
      */
     private Long channelId;
     /**
-     * 短信渠道编码
+     * 簡訊渠道編碼
      *
-     * 冗余 {@link SmsChannelDO#getCode()}
+     * 冗餘 {@link SmsChannelDO#getCode()}
      */
     private String channelCode;
 

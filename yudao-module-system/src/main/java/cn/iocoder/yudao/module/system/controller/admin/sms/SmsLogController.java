@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 短信日志")
+@Tag(name = "管理後臺 - 簡訊日誌")
 @RestController
 @RequestMapping("/system/sms-log")
 @Validated
@@ -39,7 +39,7 @@ public class SmsLogController {
     private SmsLogService smsLogService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得短信日志分页")
+    @Operation(summary = "獲得簡訊日誌分頁")
     @PreAuthorize("@ss.hasPermission('system:sms-log:query')")
     public CommonResult<PageResult<SmsLogRespVO>> getSmsLogPage(@Valid SmsLogPageReqVO pageReqVO) {
         PageResult<SmsLogDO> pageResult = smsLogService.getSmsLogPage(pageReqVO);
@@ -47,8 +47,8 @@ public class SmsLogController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得短信日志")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得簡訊日誌")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:sms-log:query')")
     public CommonResult<SmsLogRespVO> getSmsLog(@RequestParam("id") Long id) {
         SmsLogDO smsLog = smsLogService.getSmsLog(id);
@@ -56,15 +56,15 @@ public class SmsLogController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出短信日志 Excel")
+    @Operation(summary = "匯出簡訊日誌 Excel")
     @PreAuthorize("@ss.hasPermission('system:sms-log:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSmsLogExcel(@Valid SmsLogPageReqVO exportReqVO,
                                   HttpServletResponse response) throws IOException {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<SmsLogDO> list = smsLogService.getSmsLogPage(exportReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "短信日志.xls", "数据", SmsLogRespVO.class,
+        // 匯出 Excel
+        ExcelUtils.write(response, "簡訊日誌.xls", "資料", SmsLogRespVO.class,
                 BeanUtils.toBean(list, SmsLogRespVO.class));
     }
 

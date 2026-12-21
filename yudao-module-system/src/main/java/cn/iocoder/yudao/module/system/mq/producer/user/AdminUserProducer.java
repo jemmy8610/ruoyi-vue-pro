@@ -7,9 +7,9 @@ import org.springframework.context.ApplicationContext;
 import org.springframework.stereotype.Component;
 
 /**
- * 管理员用户 Producer
+ * 管理員使用者 Producer
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @Component
@@ -19,11 +19,11 @@ public class AdminUserProducer {
     private ApplicationContext applicationContext;
 
     /**
-     * 发送 {@link AdminUserProfileUpdateMessage} 消息
+     * 傳送 {@link AdminUserProfileUpdateMessage} 訊息
      *
-     * @param userId   用户编号
-     * @param nickname 变更后的昵称（无变更传 null）
-     * @param avatar   变更后的头像（无变更传 null）
+     * @param userId   使用者編號
+     * @param nickname 變更後的暱稱（無變更傳 null）
+     * @param avatar   變更後的頭像（無變更傳 null）
      */
     public void sendUserProfileUpdateMessage(Long userId, String nickname, String avatar) {
         applicationContext.publishEvent(new AdminUserProfileUpdateMessage()

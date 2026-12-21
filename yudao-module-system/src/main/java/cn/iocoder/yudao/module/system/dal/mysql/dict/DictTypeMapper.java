@@ -12,9 +12,9 @@ import org.apache.ibatis.annotations.Update;
 import java.time.LocalDateTime;
 
 /**
- * 字典类型 Mapper
+ * 字典型別 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface DictTypeMapper extends BaseMapperX<DictTypeDO> {

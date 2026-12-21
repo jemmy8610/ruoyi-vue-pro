@@ -11,9 +11,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 岗位 Mapper
+ * 崗位 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface PostMapper extends BaseMapperX<PostDO> {

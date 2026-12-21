@@ -7,9 +7,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
- * Member Service 实现类
+ * Member Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class MemberServiceImpl implements MemberService {
@@ -38,9 +38,9 @@ public class MemberServiceImpl implements MemberService {
     }
 
     /**
-     * 获得会员用户，返回会员模块的用户 DTO；编号为空时返回 null
+     * 獲得會員使用者，返回會員模組的使用者 DTO；編號為空時返回 null
      *
-     * 返回 Object 并反射取字段，原因见 {@link #getMemberUserApi()}
+     * 返回 Object 並反射取欄位，原因見 {@link #getMemberUserApi()}
      */
     private Object getMemberUser(Long id) {
         if (id == null) {
@@ -50,9 +50,9 @@ public class MemberServiceImpl implements MemberService {
     }
 
     /**
-     * 首次使用时按 basePackage 拼出类名，从 Spring 容器获取会员模块的 MemberUserApi
+     * 首次使用時按 basePackage 拼出類名，從 Spring 容器獲取會員模組的 MemberUserApi
      *
-     * system 模块不依赖可选的 member 模块，因此不能直接注入该接口；未启用 member 模块时会在此处抛出异常
+     * system 模組不依賴可選的 member 模組，因此不能直接注入該介面；未啟用 member 模組時會在此處丟擲異常
      */
     private Object getMemberUserApi() {
         if (memberUserApi == null) {

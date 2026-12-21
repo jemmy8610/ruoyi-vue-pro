@@ -12,32 +12,32 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 短信模板分页 Request VO")
+@Schema(description = "管理後臺 - 簡訊模板分頁 Request VO")
 @Data
 public class SmsTemplatePageReqVO extends PageParam {
 
-    @Schema(description = "短信类型，参见 SmsTemplateTypeEnum 枚举类", example = "1")
-    @InEnum(value = SmsTemplateTypeEnum.class, message = "短信类型必须是 {value}")
+    @Schema(description = "簡訊型別，參見 SmsTemplateTypeEnum 列舉類", example = "1")
+    @InEnum(value = SmsTemplateTypeEnum.class, message = "簡訊型別必須是 {value}")
     private Integer type;
 
-    @Schema(description = "开启状态，参见 CommonStatusEnum 枚举类", example = "1")
-    @InEnum(value = CommonStatusEnum.class, message = "开启状态必须是 {value}")
+    @Schema(description = "開啟狀態，參見 CommonStatusEnum 列舉類", example = "1")
+    @InEnum(value = CommonStatusEnum.class, message = "開啟狀態必須是 {value}")
     private Integer status;
 
-    @Schema(description = "模板编码，模糊匹配", example = "test_01")
+    @Schema(description = "模板編碼，模糊匹配", example = "test_01")
     private String code;
 
-    @Schema(description = "模板内容，模糊匹配", example = "你好，{name}。你长的太{like}啦！")
+    @Schema(description = "模板內容，模糊匹配", example = "你好，{name}。你長的太{like}啦！")
     private String content;
 
-    @Schema(description = "短信 API 的模板编号，模糊匹配", example = "4383920")
+    @Schema(description = "簡訊 API 的模板編號，模糊匹配", example = "4383920")
     private String apiTemplateId;
 
-    @Schema(description = "短信渠道编号", example = "10")
+    @Schema(description = "簡訊渠道編號", example = "10")
     private Long channelId;
 
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     private LocalDateTime[] createTime;
 
 }

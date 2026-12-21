@@ -13,33 +13,33 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 用户分页 Request VO")
+@Schema(description = "管理後臺 - 使用者分頁 Request VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class UserPageReqVO extends PageParam {
 
-    @Schema(description = "用户账号，模糊匹配", example = "yudao")
+    @Schema(description = "使用者帳號，模糊匹配", example = "yudao")
     private String username;
 
-    @Schema(description = "用户昵称，模糊匹配", example = "芋艿")
+    @Schema(description = "使用者暱稱，模糊匹配", example = "芋艿")
     private String nickname;
 
-    @Schema(description = "手机号码，模糊匹配", example = "yudao")
+    @Schema(description = "手機號碼，模糊匹配", example = "yudao")
     private String mobile;
 
-    @Schema(description = "展示状态，参见 CommonStatusEnum 枚举类", example = "1")
-    @InEnum(value = CommonStatusEnum.class, message = "展示状态必须是 {value}")
+    @Schema(description = "展示狀態，參見 CommonStatusEnum 列舉類", example = "1")
+    @InEnum(value = CommonStatusEnum.class, message = "展示狀態必須是 {value}")
     private Integer status;
 
-    @Schema(description = "创建时间", example = "[2022-07-01 00:00:00, 2022-07-01 23:59:59]")
+    @Schema(description = "建立時間", example = "[2022-07-01 00:00:00, 2022-07-01 23:59:59]")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 
-    @Schema(description = "部门编号，同时筛选子部门", example = "1024")
+    @Schema(description = "部門編號，同時篩選子部門", example = "1024")
     private Long deptId;
 
-    @Schema(description = "角色编号", example = "1024")
+    @Schema(description = "角色編號", example = "1024")
     private Long roleId;
 
 }

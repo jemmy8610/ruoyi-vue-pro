@@ -5,9 +5,9 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 消息接收 Response DTO
+ * 訊息接收 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class SmsReceiveRespDTO {
@@ -17,31 +17,31 @@ public class SmsReceiveRespDTO {
      */
     private Boolean success;
     /**
-     * API 接收结果的编码
+     * API 接收結果的編碼
      */
     private String errorCode;
     /**
-     * API 接收结果的说明
+     * API 接收結果的說明
      */
     private String errorMsg;
 
     /**
-     * 手机号
+     * 手機號
      */
     private String mobile;
     /**
-     * 用户接收时间
+     * 使用者接收時間
      */
     private LocalDateTime receiveTime;
 
     /**
-     * 短信 API 发送返回的序号
+     * 簡訊 API 傳送返回的序號
      */
     private String serialNo;
     /**
-     * 短信日志编号
+     * 簡訊日誌編號
      *
-     * 对应 SysSmsLogDO 的编号
+     * 對應 SysSmsLogDO 的編號
      */
     private Long logId;
 

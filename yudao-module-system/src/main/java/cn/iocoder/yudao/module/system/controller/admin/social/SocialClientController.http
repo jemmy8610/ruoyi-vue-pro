@@ -1,4 +1,4 @@
-### 请求 /system/social-client/send-subscribe-message 接口 => 发送测试订阅消息
+### 請求 /system/social-client/send-subscribe-message 介面 => 傳送測試訂閱訊息
 POST {{baseUrl}}/system/social-client/send-subscribe-message
 Authorization: Bearer {{token}}
 Content-Type: application/json

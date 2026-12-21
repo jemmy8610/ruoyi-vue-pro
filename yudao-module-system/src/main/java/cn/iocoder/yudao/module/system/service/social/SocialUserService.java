@@ -12,78 +12,78 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 社交用户 Service 接口，例如说社交平台的授权登录
+ * 社交使用者 Service 介面，例如說社交平臺的授權登入
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SocialUserService {
 
     /**
-     * 获得指定用户的社交用户列表
+     * 獲得指定使用者的社交使用者列表
      *
-     * @param userId   用户编号
-     * @param userType 用户类型
-     * @return 社交用户列表
+     * @param userId   使用者編號
+     * @param userType 使用者型別
+     * @return 社交使用者列表
      */
     List<SocialUserDO> getSocialUserList(Long userId, Integer userType);
 
     /**
-     * 绑定社交用户
+     * 繫結社交使用者
      *
-     * @param reqDTO 绑定信息
-     * @return 社交用户 openid
+     * @param reqDTO 繫結資訊
+     * @return 社交使用者 openid
      */
     String bindSocialUser(@Valid SocialUserBindReqDTO reqDTO);
 
     /**
-     * 取消绑定社交用户
+     * 取消繫結社交使用者
      *
-     * @param userId 用户编号
-     * @param userType 全局用户类型
-     * @param socialType 社交平台的类型 {@link SocialTypeEnum}
-     * @param openid 社交平台的 openid
+     * @param userId 使用者編號
+     * @param userType 全域性使用者型別
+     * @param socialType 社交平臺的型別 {@link SocialTypeEnum}
+     * @param openid 社交平臺的 openid
      */
     void unbindSocialUser(Long userId, Integer userType, Integer socialType, String openid);
 
     /**
-     * 获得社交用户，基于 userId
+     * 獲得社交使用者，基於 userId
      *
-     * @param userType 用户类型
-     * @param userId 用户编号
-     * @param socialType 社交平台的类型
-     * @return 社交用户
+     * @param userType 使用者型別
+     * @param userId 使用者編號
+     * @param socialType 社交平臺的型別
+     * @return 社交使用者
      */
     SocialUserRespDTO getSocialUserByUserId(Integer userType, Long userId, Integer socialType);
 
     /**
-     * 获得社交用户
+     * 獲得社交使用者
      *
-     * 在认证信息不正确的情况下，也会抛出 {@link ServiceException} 业务异常
+     * 在認證資訊不正確的情況下，也會丟擲 {@link ServiceException} 業務異常
      *
-     * @param userType 用户类型
-     * @param socialType 社交平台的类型
-     * @param code 授权码
+     * @param userType 使用者型別
+     * @param socialType 社交平臺的型別
+     * @param code 授權碼
      * @param state state
-     * @param redirectUri 发起授权时的回调地址，换取令牌时需与其一致；为空时使用配置中的回调地址
-     * @return 社交用户
+     * @param redirectUri 發起授權時的回撥地址，換取令牌時需與其一致；為空時使用配置中的回撥地址
+     * @return 社交使用者
      */
     SocialUserRespDTO getSocialUserByCode(Integer userType, Integer socialType, String code, String state, String redirectUri);
 
-    // ==================== 社交用户 CRUD ====================
+    // ==================== 社交使用者 CRUD ====================
 
     /**
-     * 获得社交用户
+     * 獲得社交使用者
      *
-     * @param id 编号
-     * @return 社交用户
+     * @param id 編號
+     * @return 社交使用者
      */
     SocialUserDO getSocialUser(Long id);
 
     /**
-     * 获得社交用户分页
+     * 獲得社交使用者分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 社交用户分页
+     * @param pageReqVO 分頁查詢
+     * @return 社交使用者分頁
      */
     PageResult<SocialUserDO> getSocialUserPage(SocialUserPageReqVO pageReqVO);
 

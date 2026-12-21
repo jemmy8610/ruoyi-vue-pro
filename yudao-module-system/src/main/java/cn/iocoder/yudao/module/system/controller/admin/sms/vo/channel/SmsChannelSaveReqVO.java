@@ -9,39 +9,39 @@ import org.hibernate.validator.constraints.URL;
 
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理后台 - 短信渠道创建/修改 Request VO")
+@Schema(description = "管理後臺 - 簡訊渠道建立/修改 Request VO")
 @Data
 public class SmsChannelSaveReqVO {
 
-    @Schema(description = "编号", example = "1024")
+    @Schema(description = "編號", example = "1024")
     private Long id;
 
-    @Schema(description = "短信签名", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道源码")
-    @NotNull(message = "短信签名不能为空")
+    @Schema(description = "簡訊簽名", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道原始碼")
+    @NotNull(message = "簡訊簽名不能為空")
     private String signature;
 
-    @Schema(description = "渠道编码，参见 SmsChannelEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "ALIYUN")
-    @NotNull(message = "渠道编码不能为空")
-    @InEnum(value = SmsChannelEnum.class, message = "渠道编码必须是 {value}")
+    @Schema(description = "渠道編碼，參見 SmsChannelEnum 列舉類", requiredMode = Schema.RequiredMode.REQUIRED, example = "ALIYUN")
+    @NotNull(message = "渠道編碼不能為空")
+    @InEnum(value = SmsChannelEnum.class, message = "渠道編碼必須是 {value}")
     private String code;
 
-    @Schema(description = "启用状态，参见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "启用状态不能为空")
-    @InEnum(value = CommonStatusEnum.class, message = "启用状态必须是 {value}")
+    @Schema(description = "啟用狀態，參見 CommonStatusEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "啟用狀態不能為空")
+    @InEnum(value = CommonStatusEnum.class, message = "啟用狀態必須是 {value}")
     private Integer status;
 
-    @Schema(description = "备注", example = "好吃！")
+    @Schema(description = "備註", example = "好吃！")
     private String remark;
 
-    @Schema(description = "短信 API 的账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
-    @NotNull(message = "短信 API 的账号不能为空")
+    @Schema(description = "簡訊 API 的帳號", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
+    @NotNull(message = "簡訊 API 的帳號不能為空")
     private String apiKey;
 
-    @Schema(description = "短信 API 的密钥", example = "yuanma")
+    @Schema(description = "簡訊 API 的金鑰", example = "yuanma")
     private String apiSecret;
 
-    @Schema(description = "短信发送回调 URL", example = "http://www.iocoder.cn")
-    @URL(message = "回调 URL 格式不正确")
+    @Schema(description = "簡訊傳送回撥 URL", example = "http://www.iocoder.cn")
+    @URL(message = "回撥 URL 格式不正確")
     private String callbackUrl;
 
 }

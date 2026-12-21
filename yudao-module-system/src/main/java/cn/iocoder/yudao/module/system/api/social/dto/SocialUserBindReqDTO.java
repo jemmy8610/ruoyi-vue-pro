@@ -11,9 +11,9 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * 取消绑定社交用户 Request DTO
+ * 取消繫結社交使用者 Request DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @NoArgsConstructor
@@ -21,37 +21,37 @@ import jakarta.validation.constraints.NotNull;
 public class SocialUserBindReqDTO {
 
     /**
-     * 用户编号
+     * 使用者編號
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "使用者編號不能為空")
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      */
     @InEnum(UserTypeEnum.class)
-    @NotNull(message = "用户类型不能为空")
+    @NotNull(message = "使用者型別不能為空")
     private Integer userType;
 
     /**
-     * 社交平台的类型
+     * 社交平臺的型別
      */
     @InEnum(SocialTypeEnum.class)
-    @NotNull(message = "社交平台的类型不能为空")
+    @NotNull(message = "社交平臺的型別不能為空")
     private Integer socialType;
     /**
-     * 授权码
+     * 授權碼
      */
-    @NotEmpty(message = "授权码不能为空")
+    @NotEmpty(message = "授權碼不能為空")
     private String code;
     /**
      * state
      */
-    @NotNull(message = "state 不能为空")
+    @NotNull(message = "state 不能為空")
     private String state;
     /**
-     * 发起授权时的回调地址
+     * 發起授權時的回撥地址
      *
-     * 网页授权换取令牌时需与发起授权时一致；小程序等直接使用 code 的平台为空
+     * 網頁授權換取令牌時需與發起授權時一致；小程式等直接使用 code 的平臺為空
      */
     private String redirectUri;
 

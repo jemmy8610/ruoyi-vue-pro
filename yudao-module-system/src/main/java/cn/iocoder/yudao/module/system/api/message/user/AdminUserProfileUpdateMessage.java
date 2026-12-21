@@ -4,27 +4,27 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
- * 管理员用户资料（昵称 / 头像）变更消息
+ * 管理員使用者資料（暱稱 / 頭像）變更訊息
  * <p>
- * 仅当 nickname 或 avatar 真的发生变化时才发送；订阅方据此做下游分发，
- * 例如 IM 模块向该用户的所有好友推送 FRIEND_INFO_UPDATED 通知
+ * 僅當 nickname 或 avatar 真的發生變化時才傳送；訂閱方據此做下游分發，
+ * 例如 IM 模組向該使用者的所有好友推送 FRIEND_INFO_UPDATED 通知
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class AdminUserProfileUpdateMessage {
 
     /**
-     * 用户编号
+     * 使用者編號
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "使用者編號不能為空")
     private Long userId;
     /**
-     * 变更后的昵称（无变更时为 null）
+     * 變更後的暱稱（無變更時為 null）
      */
     private String nickname;
     /**
-     * 变更后的头像（无变更时为 null）
+     * 變更後的頭像（無變更時為 null）
      */
     private String avatar;
 

@@ -16,7 +16,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 站内信 Service 实现类
+ * 站內信 Service 實現類
  *
  * @author xrcoder
  */

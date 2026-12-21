@@ -4,29 +4,29 @@ import cn.iocoder.yudao.module.system.framework.sms.core.enums.SmsTemplateAuditS
 import lombok.Data;
 
 /**
- * 短信模板 Response DTO
+ * 簡訊模板 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class SmsTemplateRespDTO {
 
     /**
-     * 模板编号
+     * 模板編號
      */
     private String id;
     /**
-     * 短信内容
+     * 簡訊內容
      */
     private String content;
     /**
-     * 审核状态
+     * 稽核狀態
      *
-     * 枚举 {@link SmsTemplateAuditStatusEnum}
+     * 列舉 {@link SmsTemplateAuditStatusEnum}
      */
     private Integer auditStatus;
     /**
-     * 审核未通过的理由
+     * 稽核未透過的理由
      */
     private String auditReason;
 

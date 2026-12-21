@@ -12,12 +12,12 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 /**
- * 验证码的配置类
+ * 驗證碼的配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
-@ImportAutoConfiguration(AjCaptchaAutoConfiguration.class) // 目的：解决 aj-captcha 针对 SpringBoot 3.X 自动配置不生效的问题
+@ImportAutoConfiguration(AjCaptchaAutoConfiguration.class) // 目的：解決 aj-captcha 針對 SpringBoot 3.X 自動配置不生效的問題
 public class YudaoCaptchaConfiguration {
 
     @Bean(name = "AjCaptchaCacheService")

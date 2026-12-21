@@ -9,51 +9,51 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 短信渠道 DO
+ * 簡訊渠道 DO
  *
  * @author zzf
  * @since 2021-01-25
  */
 @TableName(value = "system_sms_channel", autoResultMap = true)
-@KeySequence("system_sms_channel_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_sms_channel_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class SmsChannelDO extends BaseDO {
 
     /**
-     * 渠道编号
+     * 渠道編號
      */
     private Long id;
     /**
-     * 短信签名
+     * 簡訊簽名
      */
     private String signature;
     /**
-     * 渠道编码
+     * 渠道編碼
      *
-     * 枚举 {@link SmsChannelEnum}
+     * 列舉 {@link SmsChannelEnum}
      */
     private String code;
     /**
-     * 启用状态
+     * 啟用狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
     /**
-     * 短信 API 的账号
+     * 簡訊 API 的帳號
      */
     private String apiKey;
     /**
-     * 短信 API 的密钥
+     * 簡訊 API 的金鑰
      */
     private String apiSecret;
     /**
-     * 短信发送回调 URL
+     * 簡訊傳送回撥 URL
      */
     private String callbackUrl;
 

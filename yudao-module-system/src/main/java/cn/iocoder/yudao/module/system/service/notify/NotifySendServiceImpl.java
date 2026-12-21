@@ -15,7 +15,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 站内信发送 Service 实现类
+ * 站內信傳送 Service 實現類
  *
  * @author xrcoder
  */
@@ -41,25 +41,25 @@ public class NotifySendServiceImpl implements NotifySendService {
 
     @Override
     public Long sendSingleNotify(Long userId, Integer userType, String templateCode, Map<String, Object> templateParams) {
-        // 校验模版
+        // 校驗模版
         NotifyTemplateDO template = validateNotifyTemplate(templateCode);
         if (CommonStatusEnum.isDisable(template.getStatus())) {
-            log.info("[sendSingleNotify][模版({})已经关闭，无法给用户({}/{})发送]", templateCode, userId, userType);
+            log.info("[sendSingleNotify][模版({})已經關閉，無法給使用者({}/{})傳送]", templateCode, userId, userType);
             return null;
         }
-        // 校验参数
+        // 校驗引數
         validateTemplateParams(template, templateParams);
 
-        // 发送站内信
+        // 傳送站內信
         String content = notifyTemplateService.formatNotifyTemplateContent(template.getContent(), templateParams);
         return notifyMessageService.createNotifyMessage(userId, userType, template, content, templateParams);
     }
 
     @VisibleForTesting
     public NotifyTemplateDO validateNotifyTemplate(String templateCode) {
-        // 获得站内信模板。考虑到效率，从缓存中获取
+        // 獲得站內信模板。考慮到效率，從快取中獲取
         NotifyTemplateDO template = notifyTemplateService.getNotifyTemplateByCodeFromCache(templateCode);
-        // 站内信模板不存在
+        // 站內信模板不存在
         if (template == null) {
             throw exception(NOTIFY_TEMPLATE_NOT_EXISTS);
         }
@@ -67,10 +67,10 @@ public class NotifySendServiceImpl implements NotifySendService {
     }
 
     /**
-     * 校验站内信模版参数是否确实
+     * 校驗站內信模版引數是否確實
      *
-     * @param template 邮箱模板
-     * @param templateParams 参数列表
+     * @param template 郵箱模板
+     * @param templateParams 引數列表
      */
     @VisibleForTesting
     public void validateTemplateParams(NotifyTemplateDO template, Map<String, Object> templateParams) {

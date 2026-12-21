@@ -7,62 +7,62 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - OAuth2 获得用户基本信息 Response VO")
+@Schema(description = "管理後臺 - OAuth2 獲得使用者基本資訊 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class OAuth2UserInfoRespVO {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "使用者編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long id;
 
-    @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
+    @Schema(description = "使用者帳號", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
     private String username;
 
-    @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
+    @Schema(description = "使用者暱稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
     private String nickname;
 
-    @Schema(description = "用户邮箱", example = "yudao@iocoder.cn")
+    @Schema(description = "使用者郵箱", example = "yudao@iocoder.cn")
     private String email;
-    @Schema(description = "手机号码", example = "15601691300")
+    @Schema(description = "手機號碼", example = "15601691300")
     private String mobile;
 
-    @Schema(description = "用户性别，参见 SexEnum 枚举类", example = "1")
+    @Schema(description = "使用者性別，參見 SexEnum 列舉類", example = "1")
     private Integer sex;
 
-    @Schema(description = "用户头像", example = "https://www.iocoder.cn/xxx.png")
+    @Schema(description = "使用者頭像", example = "https://www.iocoder.cn/xxx.png")
     private String avatar;
 
     /**
-     * 所在部门
+     * 所在部門
      */
     private Dept dept;
 
     /**
-     * 所属岗位数组
+     * 所屬崗位陣列
      */
     private List<Post> posts;
 
-    @Schema(description = "部门")
+    @Schema(description = "部門")
     @Data
     public static class Dept {
 
-        @Schema(description = "部门编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+        @Schema(description = "部門編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
         private Long id;
 
-        @Schema(description = "部门名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "研发部")
+        @Schema(description = "部門名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "研發部")
         private String name;
 
     }
 
-    @Schema(description = "岗位")
+    @Schema(description = "崗位")
     @Data
     public static class Post {
 
-        @Schema(description = "岗位编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+        @Schema(description = "崗位編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
         private Long id;
 
-        @Schema(description = "岗位名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "开发")
+        @Schema(description = "崗位名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "開發")
         private String name;
 
     }

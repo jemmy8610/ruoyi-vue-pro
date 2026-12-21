@@ -58,3 +58,6 @@ application-my.yaml
 /output
 /.playwright-cli
 /.playwright-mcp
+
+# Graphify knowledge graph (large local index)
+/graphify-out/

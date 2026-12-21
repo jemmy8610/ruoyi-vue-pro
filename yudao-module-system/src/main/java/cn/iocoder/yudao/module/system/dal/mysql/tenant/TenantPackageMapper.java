@@ -10,9 +10,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 租户套餐 Mapper
+ * 租戶套餐 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface TenantPackageMapper extends BaseMapperX<TenantPackageDO> {

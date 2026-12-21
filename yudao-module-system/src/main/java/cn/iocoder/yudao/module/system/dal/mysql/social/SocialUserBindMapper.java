@@ -8,9 +8,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 社交用户绑定 Mapper
+ * 社交使用者繫結 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface SocialUserBindMapper extends BaseMapperX<SocialUserBindDO> {

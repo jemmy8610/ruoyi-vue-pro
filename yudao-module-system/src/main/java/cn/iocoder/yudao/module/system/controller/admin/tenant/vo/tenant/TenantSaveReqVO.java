@@ -15,60 +15,60 @@ import org.hibernate.validator.constraints.Length;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理后台 - 租户创建/修改 Request VO")
+@Schema(description = "管理後臺 - 租戶建立/修改 Request VO")
 @Data
 public class TenantSaveReqVO {
 
-    @Schema(description = "租户编号", example = "1024")
+    @Schema(description = "租戶編號", example = "1024")
     private Long id;
 
-    @Schema(description = "租户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
-    @NotNull(message = "租户名不能为空")
+    @Schema(description = "租戶名", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
+    @NotNull(message = "租戶名不能為空")
     private String name;
 
-    @Schema(description = "联系人", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
-    @NotNull(message = "联系人不能为空")
+    @Schema(description = "聯絡人", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
+    @NotNull(message = "聯絡人不能為空")
     private String contactName;
 
-    @Schema(description = "联系手机", example = "15601691300")
+    @Schema(description = "聯絡手機", example = "15601691300")
     private String contactMobile;
 
-    @Schema(description = "租户状态，参见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "租户状态")
-    @InEnum(value = CommonStatusEnum.class, message = "租户状态必须是 {value}")
+    @Schema(description = "租戶狀態，參見 CommonStatusEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "租戶狀態")
+    @InEnum(value = CommonStatusEnum.class, message = "租戶狀態必須是 {value}")
     private Integer status;
 
-    @Schema(description = "绑定域名数组", example = "https://www.iocoder.cn")
+    @Schema(description = "繫結域名陣列", example = "https://www.iocoder.cn")
     private List<String> websites;
 
-    @Schema(description = "租户套餐编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "租户套餐编号不能为空")
+    @Schema(description = "租戶套餐編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotNull(message = "租戶套餐編號不能為空")
     private Long packageId;
 
-    @Schema(description = "过期时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "过期时间不能为空")
+    @Schema(description = "過期時間", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "過期時間不能為空")
     private LocalDateTime expireTime;
 
-    @Schema(description = "账号数量", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "账号数量不能为空")
+    @Schema(description = "帳號數量", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotNull(message = "帳號數量不能為空")
     private Integer accountCount;
 
-    // ========== 仅【创建】时，需要传递的字段 ==========
+    // ========== 僅【建立】時，需要傳遞的欄位 ==========
 
-    @Schema(description = "用户账号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
-    @Pattern(regexp = "^[a-zA-Z0-9]{4,30}$", message = "用户账号由 数字、字母 组成")
-    @Size(min = 4, max = 30, message = "用户账号长度为 4-30 个字符")
+    @Schema(description = "使用者帳號", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
+    @Pattern(regexp = "^[a-zA-Z0-9]{4,30}$", message = "使用者帳號由 數字、字母 組成")
+    @Size(min = 4, max = 30, message = "使用者帳號長度為 4-30 個字元")
     private String username;
 
-    @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
-    @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
+    @Schema(description = "密碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
+    @Length(min = 4, max = 16, message = "密碼長度為 4-16 位")
     private String password;
 
-    @AssertTrue(message = "用户账号、密码不能为空")
+    @AssertTrue(message = "使用者帳號、密碼不能為空")
     @JsonIgnore
     public boolean isUsernameValid() {
-        return id != null // 修改时，不需要传递
-                || (ObjectUtil.isAllNotEmpty(username, password)); // 新增时，必须都传递 username、password
+        return id != null // 修改時，不需要傳遞
+                || (ObjectUtil.isAllNotEmpty(username, password)); // 新增時，必須都傳遞 username、password
     }
 
 }

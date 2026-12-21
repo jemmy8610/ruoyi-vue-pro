@@ -9,7 +9,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 微信小程序订阅消息发送 Request DTO
+ * 微信小程式訂閱訊息傳送 Request DTO
  *
  * @author HUIHUI
  */
@@ -17,36 +17,36 @@ import java.util.Map;
 public class SocialWxaSubscribeMessageSendReqDTO {
 
     /**
-     * 用户编号
+     * 使用者編號
      *
-     * 关联 MemberUserDO 的 id 编号
-     * 关联 AdminUserDO 的 id 编号
+     * 關聯 MemberUserDO 的 id 編號
+     * 關聯 AdminUserDO 的 id 編號
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "使用者編號不能為空")
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 关联 {@link UserTypeEnum}
+     * 關聯 {@link UserTypeEnum}
      */
-    @NotNull(message = "用户类型不能为空")
+    @NotNull(message = "使用者型別不能為空")
     private Integer userType;
 
     /**
-     * 消息模版标题
+     * 訊息模版標題
      */
-    @NotEmpty(message = "消息模版标题不能为空")
+    @NotEmpty(message = "訊息模版標題不能為空")
     private String templateTitle;
 
     /**
-     * 点击模板卡片后的跳转页面，仅限本小程序内的页面
+     * 點選模板卡片後的跳轉頁面，僅限本小程式內的頁面
      *
-     * 支持带参数，（示例 index?foo=bar ）。该字段不填则模板无跳转。
+     * 支援帶引數，（示例 index?foo=bar ）。該欄位不填則模板無跳轉。
      */
     private String page;
 
     /**
-     * 模板内容的参数
+     * 模板內容的引數
      */
     private Map<String, String> messages;
 

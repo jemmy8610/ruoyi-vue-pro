@@ -23,7 +23,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 菜单")
+@Tag(name = "管理後臺 - 選單")
 @RestController
 @RequestMapping("/system/menu")
 @Validated
@@ -33,7 +33,7 @@ public class MenuController {
     private MenuService menuService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建菜单")
+    @Operation(summary = "建立選單")
     @PreAuthorize("@ss.hasPermission('system:menu:create')")
     public CommonResult<Long> createMenu(@Valid @RequestBody MenuSaveVO createReqVO) {
         Long menuId = menuService.createMenu(createReqVO);
@@ -41,7 +41,7 @@ public class MenuController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改菜单")
+    @Operation(summary = "修改選單")
     @PreAuthorize("@ss.hasPermission('system:menu:update')")
     public CommonResult<Boolean> updateMenu(@Valid @RequestBody MenuSaveVO updateReqVO) {
         menuService.updateMenu(updateReqVO);
@@ -49,8 +49,8 @@ public class MenuController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除菜单")
-    @Parameter(name = "id", description = "菜单编号", required= true, example = "1024")
+    @Operation(summary = "刪除選單")
+    @Parameter(name = "id", description = "選單編號", required= true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:menu:delete')")
     public CommonResult<Boolean> deleteMenu(@RequestParam("id") Long id) {
         menuService.deleteMenu(id);
@@ -58,8 +58,8 @@ public class MenuController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除菜单")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "批次刪除選單")
+    @Parameter(name = "ids", description = "編號列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:menu:delete')")
     public CommonResult<Boolean> deleteMenuList(@RequestParam("ids") List<Long> ids) {
         menuService.deleteMenuList(ids);
@@ -67,7 +67,7 @@ public class MenuController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获取菜单列表", description = "用于【菜单管理】界面。超级管理员的查询范围不受租户套餐限制")
+    @Operation(summary = "獲取選單列表", description = "用於【選單管理】介面。超級管理員的查詢範圍不受租戶套餐限制")
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
     public CommonResult<List<MenuRespVO>> getMenuList(@Valid MenuListReqVO reqVO) {
         List<MenuDO> list = menuService.getMenuListByTenant(reqVO);
@@ -76,8 +76,8 @@ public class MenuController {
     }
 
     @GetMapping({"/list-all-simple", "simple-list"})
-    @Operation(summary = "获取菜单精简信息列表",
-            description = "只包含被开启的菜单，用于【角色分配菜单】等功能的选项。超级管理员的查询范围不受租户套餐限制")
+    @Operation(summary = "獲取選單精簡資訊列表",
+            description = "只包含被開啟的選單，用於【角色分配選單】等功能的選項。超級管理員的查詢範圍不受租戶套餐限制")
     public CommonResult<List<MenuSimpleRespVO>> getSimpleMenuList() {
         List<MenuDO> list = menuService.getMenuListByTenant(
                 new MenuListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus()));
@@ -87,7 +87,7 @@ public class MenuController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获取菜单信息")
+    @Operation(summary = "獲取選單資訊")
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
     public CommonResult<MenuRespVO> getMenu(@RequestParam("id") Long id) {
         MenuDO menu = menuService.getMenu(id);

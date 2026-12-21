@@ -23,9 +23,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 租户套餐 Service 实现类
+ * 租戶套餐 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -35,12 +35,12 @@ public class TenantPackageServiceImpl implements TenantPackageService {
     private TenantPackageMapper tenantPackageMapper;
 
     @Resource
-    @Lazy // 避免循环依赖的报错
+    @Lazy // 避免迴圈依賴的報錯
     private TenantService tenantService;
 
     @Override
     public Long createTenantPackage(TenantPackageSaveReqVO createReqVO) {
-        // 校验套餐名是否重复
+        // 校驗套餐名是否重複
         validateTenantPackageNameUnique(null, createReqVO.getName());
         // 插入
         TenantPackageDO tenantPackage = BeanUtils.toBean(createReqVO, TenantPackageDO.class);
@@ -50,16 +50,16 @@ public class TenantPackageServiceImpl implements TenantPackageService {
     }
 
     @Override
-    @DSTransactional // 多数据源，使用 @DSTransactional 保证本地事务，以及数据源的切换
+    @DSTransactional // 多資料來源，使用 @DSTransactional 保證本地事務，以及資料來源的切換
     public void updateTenantPackage(TenantPackageSaveReqVO updateReqVO) {
-        // 校验存在
+        // 校驗存在
         TenantPackageDO tenantPackage = validateTenantPackageExists(updateReqVO.getId());
-        // 校验套餐名是否重复
+        // 校驗套餐名是否重複
         validateTenantPackageNameUnique(updateReqVO.getId(), updateReqVO.getName());
         // 更新
         TenantPackageDO updateObj = BeanUtils.toBean(updateReqVO, TenantPackageDO.class);
         tenantPackageMapper.updateById(updateObj);
-        // 如果菜单发生变化，则修改每个租户的菜单
+        // 如果選單發生變化，則修改每個租戶的選單
         if (!CollUtil.isEqualList(tenantPackage.getMenuIds(), updateReqVO.getMenuIds())) {
             List<TenantDO> tenants = tenantService.getTenantListByPackageId(tenantPackage.getId());
             tenants.forEach(tenant -> tenantService.updateTenantRoleMenu(tenant.getId(), updateReqVO.getMenuIds()));
@@ -68,24 +68,24 @@ public class TenantPackageServiceImpl implements TenantPackageService {
 
     @Override
     public void deleteTenantPackage(Long id) {
-        // 校验存在
+        // 校驗存在
         validateTenantPackageExists(id);
-        // 校验正在使用
+        // 校驗正在使用
         validateTenantUsed(id);
-        // 删除
+        // 刪除
         tenantPackageMapper.deleteById(id);
     }
 
     @Override
     public void deleteTenantPackageList(List<Long> ids) {
-        // 1. 校验是否有租户正在使用该套餐
+        // 1. 校驗是否有租戶正在使用該套餐
         for (Long id : ids) {
             if (tenantService.getTenantCountByPackageId(id) > 0) {
                 throw exception(TENANT_PACKAGE_USED);
             }
         }
 
-        // 2. 批量删除
+        // 2. 批次刪除
         tenantPackageMapper.deleteByIds(ids);
     }
 
@@ -140,7 +140,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
         if (tenantPackage == null) {
             return;
         }
-        // 如果 id 为空，说明不用比较是否为相同 id 的用户
+        // 如果 id 為空，說明不用比較是否為相同 id 的使用者
         if (id == null) {
             throw exception(TENANT_PACKAGE_NAME_DUPLICATE);
         }

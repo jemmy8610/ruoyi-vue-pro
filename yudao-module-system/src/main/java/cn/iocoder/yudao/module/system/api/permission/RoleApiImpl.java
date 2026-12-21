@@ -11,9 +11,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 角色 API 实现类
+ * 角色 API 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class RoleApiImpl implements RoleApi {

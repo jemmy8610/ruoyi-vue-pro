@@ -28,7 +28,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 字典类型")
+@Tag(name = "管理後臺 - 字典型別")
 @RestController
 @RequestMapping("/system/dict-type")
 @Validated
@@ -38,7 +38,7 @@ public class DictTypeController {
     private DictTypeService dictTypeService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建字典类型")
+    @Operation(summary = "建立字典型別")
     @PreAuthorize("@ss.hasPermission('system:dict:create')")
     public CommonResult<Long> createDictType(@Valid @RequestBody DictTypeSaveReqVO createReqVO) {
         Long dictTypeId = dictTypeService.createDictType(createReqVO);
@@ -46,7 +46,7 @@ public class DictTypeController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改字典类型")
+    @Operation(summary = "修改字典型別")
     @PreAuthorize("@ss.hasPermission('system:dict:update')")
     public CommonResult<Boolean> updateDictType(@Valid @RequestBody DictTypeSaveReqVO updateReqVO) {
         dictTypeService.updateDictType(updateReqVO);
@@ -54,8 +54,8 @@ public class DictTypeController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除字典类型")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "刪除字典型別")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
     public CommonResult<Boolean> deleteDictType(@RequestParam("id") Long id) {
         dictTypeService.deleteDictType(id);
@@ -63,8 +63,8 @@ public class DictTypeController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除字典类型")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "批次刪除字典型別")
+    @Parameter(name = "ids", description = "編號列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:dict:delete')")
     public CommonResult<Boolean> deleteDictTypeList(@RequestParam("ids") List<Long> ids) {
         dictTypeService.deleteDictTypeList(ids);
@@ -72,15 +72,15 @@ public class DictTypeController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得字典类型的分页列表")
+    @Operation(summary = "獲得字典型別的分頁列表")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<PageResult<DictTypeRespVO>> getDictTypePage(@Valid DictTypePageReqVO pageReqVO) {
         PageResult<DictTypeDO> pageResult = dictTypeService.getDictTypePage(pageReqVO);
         return success(BeanUtils.toBean(pageResult, DictTypeRespVO.class));
     }
 
-    @Operation(summary = "/查询字典类型详细")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "/查詢字典型別詳細")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @GetMapping(value = "/get")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     public CommonResult<DictTypeRespVO> getDictType(@RequestParam("id") Long id) {
@@ -89,22 +89,22 @@ public class DictTypeController {
     }
 
     @GetMapping(value = {"/list-all-simple", "simple-list"})
-    @Operation(summary = "获得全部字典类型列表", description = "包括开启 + 禁用的字典类型，主要用于前端的下拉选项")
-    // 无需添加权限认证，因为前端全局都需要
+    @Operation(summary = "獲得全部字典型別列表", description = "包括開啟 + 禁用的字典型別，主要用於前端的下拉選項")
+    // 無需新增許可權認證，因為前端全域性都需要
     public CommonResult<List<DictTypeSimpleRespVO>> getSimpleDictTypeList() {
         List<DictTypeDO> list = dictTypeService.getDictTypeList();
         return success(BeanUtils.toBean(list, DictTypeSimpleRespVO.class));
     }
 
-    @Operation(summary = "导出数据类型")
+    @Operation(summary = "匯出資料型別")
     @GetMapping("/export-excel")
     @PreAuthorize("@ss.hasPermission('system:dict:query')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportDictTypeExcel(HttpServletResponse response, @Valid DictTypePageReqVO exportReqVO) throws IOException {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<DictTypeDO> list = dictTypeService.getDictTypePage(exportReqVO).getList();
-        // 导出
-        ExcelUtils.write(response, "字典类型.xls", "数据", DictTypeRespVO.class,
+        // 匯出
+        ExcelUtils.write(response, "字典型別.xls", "資料", DictTypeRespVO.class,
                 BeanUtils.toBean(list, DictTypeRespVO.class));
     }
 

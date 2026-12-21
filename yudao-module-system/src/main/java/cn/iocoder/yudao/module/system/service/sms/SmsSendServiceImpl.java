@@ -31,9 +31,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 短信发送 Service 发送的实现
+ * 簡訊傳送 Service 傳送的實現
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Slf4j
@@ -54,49 +54,49 @@ public class SmsSendServiceImpl implements SmsSendService {
     private SmsProducer smsProducer;
 
     @Override
-    @DataPermission(enable = false) // 发送短信时，无需考虑数据权限
+    @DataPermission(enable = false) // 傳送簡訊時，無需考慮資料許可權
     public Long sendSingleSmsToAdmin(String mobile, Long userId, String templateCode, Map<String, Object> templateParams) {
-        // 如果 mobile 为空，则加载用户编号对应的手机号
+        // 如果 mobile 為空，則載入使用者編號對應的手機號
         if (StrUtil.isEmpty(mobile)) {
             AdminUserDO user = adminUserService.getUser(userId);
             if (user != null) {
                 mobile = user.getMobile();
             }
         }
-        // 执行发送
+        // 執行傳送
         return sendSingleSms(mobile, userId, UserTypeEnum.ADMIN.getValue(), templateCode, templateParams);
     }
 
     @Override
     public Long sendSingleSmsToMember(String mobile, Long userId, String templateCode, Map<String, Object> templateParams) {
-        // 如果 mobile 为空，则加载用户编号对应的手机号
+        // 如果 mobile 為空，則載入使用者編號對應的手機號
         if (StrUtil.isEmpty(mobile)) {
             mobile = memberService.getMemberUserMobile(userId);
         }
-        // 执行发送
+        // 執行傳送
         return sendSingleSms(mobile, userId, UserTypeEnum.MEMBER.getValue(), templateCode, templateParams);
     }
 
     @Override
     public Long sendSingleSms(String mobile, Long userId, Integer userType,
                               String templateCode, Map<String, Object> templateParams) {
-        // 校验短信模板是否合法
+        // 校驗簡訊模板是否合法
         SmsTemplateDO template = validateSmsTemplate(templateCode);
-        // 校验短信渠道是否合法
+        // 校驗簡訊渠道是否合法
         SmsChannelDO smsChannel = validateSmsChannel(template.getChannelId());
 
-        // 校验手机号码是否存在
+        // 校驗手機號碼是否存在
         mobile = validateMobile(mobile);
-        // 构建有序的模板参数。为什么放在这个位置，是提前保证模板参数的正确性，而不是到了插入发送日志
+        // 構建有序的模板引數。為什麼放在這個位置，是提前保證模板引數的正確性，而不是到了插入傳送日誌
         List<KeyValue<String, Object>> newTemplateParams = buildTemplateParams(template, templateParams);
 
-        // 创建发送日志。如果模板被禁用，则不发送短信，只记录日志
+        // 建立傳送日誌。如果模板被禁用，則不傳送簡訊，只記錄日誌
         Boolean isSend = CommonStatusEnum.isEnable(template.getStatus())
                 && CommonStatusEnum.isEnable(smsChannel.getStatus());
         String content = smsTemplateService.formatSmsTemplateContent(template.getContent(), templateParams);
         Long sendLogId = smsLogService.createSmsLog(mobile, userId, userType, isSend, template, content, templateParams);
 
-        // 发送 MQ 消息，异步执行发送短信
+        // 傳送 MQ 訊息，非同步執行傳送簡訊
         if (isSend) {
             smsProducer.sendSmsSendMessage(sendLogId, mobile, template.getChannelId(),
                     template.getApiTemplateId(), newTemplateParams);
@@ -106,9 +106,9 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @VisibleForTesting
     SmsChannelDO validateSmsChannel(Long channelId) {
-        // 获得短信模板。考虑到效率，从缓存中获取
+        // 獲得簡訊模板。考慮到效率，從快取中獲取
         SmsChannelDO channelDO = smsChannelService.getSmsChannel(channelId);
-        // 短信模板不存在
+        // 簡訊模板不存在
         if (channelDO == null) {
             throw exception(SMS_CHANNEL_NOT_EXISTS);
         }
@@ -117,9 +117,9 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @VisibleForTesting
     SmsTemplateDO validateSmsTemplate(String templateCode) {
-        // 获得短信模板。考虑到效率，从缓存中获取
+        // 獲得簡訊模板。考慮到效率，從快取中獲取
         SmsTemplateDO template = smsTemplateService.getSmsTemplateByCodeFromCache(templateCode);
-        // 短信模板不存在
+        // 簡訊模板不存在
         if (template == null) {
             throw exception(SMS_SEND_TEMPLATE_NOT_EXISTS);
         }
@@ -127,13 +127,13 @@ public class SmsSendServiceImpl implements SmsSendService {
     }
 
     /**
-     * 将参数模板，处理成有序的 KeyValue 数组
+     * 將引數模板，處理成有序的 KeyValue 陣列
      * <p>
-     * 原因是，部分短信平台并不是使用 key 作为参数，而是数组下标，例如说 <a href="https://cloud.tencent.com/document/product/382/39023">腾讯云</a>
+     * 原因是，部分簡訊平臺並不是使用 key 作為引數，而是陣列下標，例如說 <a href="https://cloud.tencent.com/document/product/382/39023">騰訊雲</a>
      *
-     * @param template       短信模板
-     * @param templateParams 原始参数
-     * @return 处理后的参数
+     * @param template       簡訊模板
+     * @param templateParams 原始引數
+     * @return 處理後的引數
      */
     @VisibleForTesting
     List<KeyValue<String, Object>> buildTemplateParams(SmsTemplateDO template, Map<String, Object> templateParams) {
@@ -156,10 +156,10 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @Override
     public void doSendSms(SmsSendMessage message) {
-        // 获得渠道对应的 SmsClient 客户端
+        // 獲得渠道對應的 SmsClient 客戶端
         SmsClient smsClient = smsChannelService.getSmsClient(message.getChannelId());
-        Assert.notNull(smsClient, "短信客户端({}) 不存在", message.getChannelId());
-        // 发送短信
+        Assert.notNull(smsClient, "簡訊客戶端({}) 不存在", message.getChannelId());
+        // 傳送簡訊
         try {
             SmsSendRespDTO sendResponse = smsClient.sendSms(message.getLogId(), message.getMobile(),
                     message.getApiTemplateId(), message.getTemplateParams());
@@ -167,7 +167,7 @@ public class SmsSendServiceImpl implements SmsSendService {
                     sendResponse.getApiCode(), sendResponse.getApiMsg(),
                     sendResponse.getApiRequestId(), sendResponse.getSerialNo());
         } catch (Throwable ex) {
-            log.error("[doSendSms][发送短信异常，日志编号({})]", message.getLogId(), ex);
+            log.error("[doSendSms][傳送簡訊異常，日誌編號({})]", message.getLogId(), ex);
             smsLogService.updateSmsSendResult(message.getLogId(), false,
                     "EXCEPTION", ExceptionUtil.getRootCauseMessage(ex), null, null);
         }
@@ -175,15 +175,15 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @Override
     public void receiveSmsStatus(String channelCode, String text) throws Throwable {
-        // 获得渠道对应的 SmsClient 客户端
+        // 獲得渠道對應的 SmsClient 客戶端
         SmsClient smsClient = smsChannelService.getSmsClient(channelCode);
-        Assert.notNull(smsClient, "短信客户端({}) 不存在", channelCode);
-        // 解析内容
+        Assert.notNull(smsClient, "簡訊客戶端({}) 不存在", channelCode);
+        // 解析內容
         List<SmsReceiveRespDTO> receiveResults = smsClient.parseSmsReceiveStatus(text);
         if (CollUtil.isEmpty(receiveResults)) {
             return;
         }
-        // 更新短信日志的接收结果. 因为量一般不大，所以先使用 for 循环更新
+        // 更新簡訊日誌的接收結果. 因為量一般不大，所以先使用 for 迴圈更新
         receiveResults.forEach(result -> smsLogService.updateSmsReceiveResult(result.getLogId(), result.getSerialNo(),
                 result.getSuccess(), result.getReceiveTime(), result.getErrorCode(), result.getErrorMsg()));
     }

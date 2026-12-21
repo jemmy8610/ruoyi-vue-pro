@@ -10,97 +10,97 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 菜单 DO
+ * 選單 DO
  *
  * @author ruoyi
  */
 @TableName("system_menu")
-@KeySequence("system_menu_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_menu_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class MenuDO extends BaseDO {
 
     /**
-     * 菜单编号 - 根节点
+     * 選單編號 - 根節點
      */
     public static final Long ID_ROOT = 0L;
 
     /**
-     * 菜单编号
+     * 選單編號
      */
     @TableId
     private Long id;
     /**
-     * 菜单名称
+     * 選單名稱
      */
     private String name;
     /**
-     * 权限标识
+     * 許可權標識
      *
-     * 一般格式为：${系统}:${模块}:${操作}
-     * 例如说：system:admin:add，即 system 服务的添加管理员。
+     * 一般格式為：${系統}:${模組}:${操作}
+     * 例如說：system:admin:add，即 system 服務的新增管理員。
      *
-     * 当我们把该 MenuDO 赋予给角色后，意味着该角色有该资源：
-     * - 对于后端，配合 @PreAuthorize 注解，配置 API 接口需要该权限，从而对 API 接口进行权限控制。
-     * - 对于前端，配合前端标签，配置按钮是否展示，避免用户没有该权限时，结果可以看到该操作。
+     * 當我們把該 MenuDO 賦予給角色後，意味著該角色有該資源：
+     * - 對於後端，配合 @PreAuthorize 註解，配置 API 介面需要該許可權，從而對 API 介面進行許可權控制。
+     * - 對於前端，配合前端標籤，配置按鈕是否展示，避免使用者沒有該許可權時，結果可以看到該操作。
      */
     private String permission;
     /**
-     * 菜单类型
+     * 選單型別
      *
-     * 枚举 {@link MenuTypeEnum}
+     * 列舉 {@link MenuTypeEnum}
      */
     private Integer type;
     /**
-     * 显示顺序
+     * 顯示順序
      */
     private Integer sort;
     /**
-     * 父菜单ID
+     * 父選單ID
      */
     private Long parentId;
     /**
      * 路由地址
      *
-     * 如果 path 为 http(s) 时，则它是外链
+     * 如果 path 為 http(s) 時，則它是外鏈
      */
     private String path;
     /**
-     * 菜单图标
+     * 選單圖示
      */
     private String icon;
     /**
-     * 组件路径
+     * 元件路徑
      */
     private String component;
     /**
-     * 组件名
+     * 元件名
      */
     private String componentName;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 是否可见
+     * 是否可見
      *
-     * 只有菜单、目录使用
-     * 当设置为 true 时，该菜单不会展示在侧边栏，但是路由还是存在。例如说，一些独立的编辑页面 /edit/1024 等等
+     * 只有選單、目錄使用
+     * 當設定為 true 時，該選單不會展示在側邊欄，但是路由還是存在。例如說，一些獨立的編輯頁面 /edit/1024 等等
      */
     private Boolean visible;
     /**
-     * 是否缓存
+     * 是否快取
      *
-     * 只有菜单、目录使用，否使用 Vue 路由的 keep-alive 特性
-     * 注意：如果开启缓存，则必须填写 {@link #componentName} 属性，否则无法缓存
+     * 只有選單、目錄使用，否使用 Vue 路由的 keep-alive 特性
+     * 注意：如果開啟快取，則必須填寫 {@link #componentName} 屬性，否則無法快取
      */
     private Boolean keepAlive;
     /**
-     * 是否总是显示
+     * 是否總是顯示
      *
-     * 如果为 false 时，当该菜单只有一个子菜单时，不展示自己，直接展示子菜单
+     * 如果為 false 時，當該選單隻有一個子選單時，不展示自己，直接展示子選單
      */
     private Boolean alwaysShow;
 

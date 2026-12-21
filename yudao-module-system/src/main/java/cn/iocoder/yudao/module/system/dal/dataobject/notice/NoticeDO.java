@@ -13,7 +13,7 @@ import lombok.Data;
  * @author ruoyi
  */
 @TableName("system_notice")
-@KeySequence("system_notice_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_notice_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class NoticeDO extends BaseDO {
 
@@ -22,23 +22,23 @@ public class NoticeDO extends BaseDO {
      */
     private Long id;
     /**
-     * 公告标题
+     * 公告標題
      */
     private String title;
     /**
-     * 公告类型
+     * 公告型別
      *
-     * 枚举 {@link NoticeTypeEnum}
+     * 列舉 {@link NoticeTypeEnum}
      */
     private Integer type;
     /**
-     * 公告内容
+     * 公告內容
      */
     private String content;
     /**
-     * 公告状态
+     * 公告狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 

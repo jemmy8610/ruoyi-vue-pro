@@ -15,8 +15,8 @@
         <!-- 各种 module 拓展 -->
         <module>yudao-module-system</module>
         <module>yudao-module-infra</module>
-<!--        <module>yudao-module-member</module>-->
-<!--        <module>yudao-module-bpm</module>-->
+        <module>yudao-module-member</module>
+        <module>yudao-module-bpm</module>
 <!--        <module>yudao-module-report</module>-->
 <!--        <module>yudao-module-mp</module>-->
 <!--        <module>yudao-module-pay</module>-->
@@ -29,7 +29,7 @@
 <!--        <module>yudao-module-hrm</module>-->
 <!--        <module>yudao-module-fms</module>-->
 <!--        <module>yudao-module-pms</module>-->
-<!--        <module>yudao-module-oa</module>-->
+       <module>yudao-module-oa</module>
 <!--        <module>yudao-module-im</module>-->
 <!-- 请参考 https://doc.iocoder.cn/ai/build/ 文档，启动 AI Agent 平台（SpringAI）！！！ -->
 <!--        <module>yudao-module-ai1-springai</module>-->

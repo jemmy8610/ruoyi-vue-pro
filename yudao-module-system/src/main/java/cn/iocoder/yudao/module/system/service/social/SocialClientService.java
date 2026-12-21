@@ -18,153 +18,153 @@ import me.zhyd.oauth.model.AuthUser;
 import java.util.List;
 
 /**
- * 社交应用 Service 接口
+ * 社交應用 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SocialClientService {
 
     /**
-     * 获得社交平台的授权 URL
+     * 獲得社交平臺的授權 URL
      *
-     * @param socialType  社交平台的类型 {@link SocialTypeEnum}
-     * @param userType    用户类型
+     * @param socialType  社交平臺的型別 {@link SocialTypeEnum}
+     * @param userType    使用者型別
      * @param redirectUri 重定向 URL
-     * @return 社交平台的授权 URL
+     * @return 社交平臺的授權 URL
      */
     String getAuthorizeUrl(Integer socialType, Integer userType, String redirectUri);
 
     /**
-     * 请求社交平台，获得授权的用户
+     * 請求社交平臺，獲得授權的使用者
      *
-     * @param socialType 社交平台的类型
-     * @param userType   用户类型
-     * @param code        授权码
-     * @param state       授权 state
-     * @param redirectUri 发起授权时的回调地址，换取令牌时需与其一致；为空时使用配置中的回调地址
-     * @return 授权的用户
+     * @param socialType 社交平臺的型別
+     * @param userType   使用者型別
+     * @param code        授權碼
+     * @param state       授權 state
+     * @param redirectUri 發起授權時的回撥地址，換取令牌時需與其一致；為空時使用配置中的回撥地址
+     * @return 授權的使用者
      */
     AuthUser getAuthUser(Integer socialType, Integer userType, String code, String state, String redirectUri);
 
     /**
-     * 获得指定用户类型下，已具备授权配置的社交平台类型列表
+     * 獲得指定使用者型別下，已具備授權配置的社交平臺型別列表
      *
-     * 启用的社交应用覆盖配置文件中的全局配置，未启用时使用全局配置；只判断配置完整，不请求社交平台校验凭据
+     * 啟用的社交應用覆蓋配置檔案中的全域性配置，未啟用時使用全域性配置；只判斷配置完整，不請求社交平臺校驗憑據
      *
-     * @param userType 用户类型
-     * @return 社交平台的类型列表 {@link SocialTypeEnum}；未开启 JustAuth 时返回空列表
+     * @param userType 使用者型別
+     * @return 社交平臺的型別列表 {@link SocialTypeEnum}；未開啟 JustAuth 時返回空列表
      */
     List<Integer> getAvailableSocialTypeList(Integer userType);
 
-    // =================== 微信公众号独有 ===================
+    // =================== 微信公眾號獨有 ===================
 
     /**
-     * 创建微信公众号的 JS SDK 初始化所需的签名
+     * 建立微信公眾號的 JS SDK 初始化所需的簽名
      *
-     * @param userType 用户类型
-     * @param url      访问的 URL 地址
-     * @return 签名
+     * @param userType 使用者型別
+     * @param url      訪問的 URL 地址
+     * @return 簽名
      */
     WxJsapiSignature createWxMpJsapiSignature(Integer userType, String url);
 
-    // =================== 微信小程序独有 ===================
+    // =================== 微信小程式獨有 ===================
 
     /**
-     * 获得微信小程序的手机信息
+     * 獲得微信小程式的手機資訊
      *
-     * @param userType  用户类型
-     * @param phoneCode 手机授权码
-     * @return 手机信息
+     * @param userType  使用者型別
+     * @param phoneCode 手機授權碼
+     * @return 手機資訊
      */
     WxMaPhoneNumberInfo getWxMaPhoneNumberInfo(Integer userType, String phoneCode);
 
     /**
-     * 获得小程序二维码
+     * 獲得小程式二維碼
      *
-     * @param reqVO 请求信息
-     * @return 小程序二维码
+     * @param reqVO 請求資訊
+     * @return 小程式二維碼
      */
     byte[] getWxaQrcode(SocialWxQrcodeReqDTO reqVO);
 
     /**
-     * 获得微信小程订阅模板
+     * 獲得微信小程訂閱模板
      *
-     * 缓存的目的：考虑到微信小程序订阅消息选择好模版后几乎不会变动，缓存增加查询效率
+     * 快取的目的：考慮到微信小程式訂閱訊息選擇好模版後幾乎不會變動，快取增加查詢效率
      *
-     * @param userType 用户类型
-     * @return 微信小程订阅模板
+     * @param userType 使用者型別
+     * @return 微信小程訂閱模板
      */
     List<TemplateInfo> getSubscribeTemplateList(Integer userType);
 
     /**
-     * 发送微信小程序订阅消息
+     * 傳送微信小程式訂閱訊息
      *
-     * @param reqDTO     请求
-     * @param templateId 模版编号
-     * @param openId     会员 openId
+     * @param reqDTO     請求
+     * @param templateId 模版編號
+     * @param openId     會員 openId
      */
     void sendSubscribeMessage(SocialWxaSubscribeMessageSendReqDTO reqDTO, String templateId, String openId);
 
     /**
-     * 上传订单发货到微信小程序
+     * 上傳訂單發貨到微信小程式
      *
-     * @param userType 用户类型
-     * @param reqDTO 请求
+     * @param userType 使用者型別
+     * @param reqDTO 請求
      */
     void uploadWxaOrderShippingInfo(Integer userType, SocialWxaOrderUploadShippingInfoReqDTO reqDTO);
 
     /**
-     * 通知订单收货到微信小程序
+     * 通知訂單收貨到微信小程式
      *
-     * @param userType 用户类型
-     * @param reqDTO 请求
+     * @param userType 使用者型別
+     * @param reqDTO 請求
      */
     void notifyWxaOrderConfirmReceive(Integer userType, SocialWxaOrderNotifyConfirmReceiveReqDTO reqDTO);
 
-    // =================== 客户端管理 ===================
+    // =================== 客戶端管理 ===================
 
     /**
-     * 创建社交客户端
+     * 建立社交客戶端
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createSocialClient(@Valid SocialClientSaveReqVO createReqVO);
 
     /**
-     * 更新社交客户端
+     * 更新社交客戶端
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateSocialClient(@Valid SocialClientSaveReqVO updateReqVO);
 
     /**
-     * 删除社交客户端
+     * 刪除社交客戶端
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteSocialClient(Long id);
 
     /**
-     * 批量删除社交客户端
+     * 批次刪除社交客戶端
      *
-     * @param ids 编号数组
+     * @param ids 編號陣列
      */
     void deleteSocialClientList(List<Long> ids);
 
     /**
-     * 获得社交客户端
+     * 獲得社交客戶端
      *
-     * @param id 编号
-     * @return 社交客户端
+     * @param id 編號
+     * @return 社交客戶端
      */
     SocialClientDO getSocialClient(Long id);
 
     /**
-     * 获得社交客户端分页
+     * 獲得社交客戶端分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 社交客户端分页
+     * @param pageReqVO 分頁查詢
+     * @return 社交客戶端分頁
      */
     PageResult<SocialClientDO> getSocialClientPage(SocialClientPageReqVO pageReqVO);
 

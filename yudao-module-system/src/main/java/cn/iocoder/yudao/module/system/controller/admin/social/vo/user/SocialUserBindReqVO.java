@@ -11,24 +11,24 @@ import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理后台 - 社交绑定 Request VO，使用 code 授权码")
+@Schema(description = "管理後臺 - 社交繫結 Request VO，使用 code 授權碼")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class SocialUserBindReqVO {
 
-    @Schema(description = "社交平台的类型，参见 SocialTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
+    @Schema(description = "社交平臺的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     @InEnum(SocialTypeEnum.class)
-    @NotNull(message = "社交平台的类型不能为空")
+    @NotNull(message = "社交平臺的型別不能為空")
     private Integer type;
 
-    @Schema(description = "授权码", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotEmpty(message = "授权码不能为空")
+    @Schema(description = "授權碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotEmpty(message = "授權碼不能為空")
     private String code;
 
     @Schema(description = "state", requiredMode = Schema.RequiredMode.REQUIRED, example = "9b2ffbc1-7425-4155-9894-9d5c08541d62")
-    @NotEmpty(message = "state 不能为空")
+    @NotEmpty(message = "state 不能為空")
     private String state;
 
 }

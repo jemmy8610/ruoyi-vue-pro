@@ -6,72 +6,72 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 短信发送 Service 接口
+ * 簡訊傳送 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SmsSendService {
 
     /**
-     * 发送单条短信给管理后台的用户
+     * 傳送單條簡訊給管理後臺的使用者
      *
-     * 在 mobile 为空时，使用 userId 加载对应管理员的手机号
+     * 在 mobile 為空時，使用 userId 載入對應管理員的手機號
      *
-     * @param mobile 手机号
-     * @param userId 用户编号
-     * @param templateCode 短信模板编号
-     * @param templateParams 短信模板参数
-     * @return 发送日志编号
+     * @param mobile 手機號
+     * @param userId 使用者編號
+     * @param templateCode 簡訊模板編號
+     * @param templateParams 簡訊模板引數
+     * @return 傳送日誌編號
      */
     Long sendSingleSmsToAdmin(String mobile, Long userId,
                               String templateCode, Map<String, Object> templateParams);
 
     /**
-     * 发送单条短信给用户 APP 的用户
+     * 傳送單條簡訊給使用者 APP 的使用者
      *
-     * 在 mobile 为空时，使用 userId 加载对应会员的手机号
+     * 在 mobile 為空時，使用 userId 載入對應會員的手機號
      *
-     * @param mobile 手机号
-     * @param userId 用户编号
-     * @param templateCode 短信模板编号
-     * @param templateParams 短信模板参数
-     * @return 发送日志编号
+     * @param mobile 手機號
+     * @param userId 使用者編號
+     * @param templateCode 簡訊模板編號
+     * @param templateParams 簡訊模板引數
+     * @return 傳送日誌編號
      */
     Long sendSingleSmsToMember(String mobile, Long userId,
                                String templateCode, Map<String, Object> templateParams);
 
     /**
-     * 发送单条短信给用户
+     * 傳送單條簡訊給使用者
      *
-     * @param mobile 手机号
-     * @param userId 用户编号
-     * @param userType 用户类型
-     * @param templateCode 短信模板编号
-     * @param templateParams 短信模板参数
-     * @return 发送日志编号
+     * @param mobile 手機號
+     * @param userId 使用者編號
+     * @param userType 使用者型別
+     * @param templateCode 簡訊模板編號
+     * @param templateParams 簡訊模板引數
+     * @return 傳送日誌編號
      */
     Long sendSingleSms(String mobile, Long userId, Integer userType,
                        String templateCode, Map<String, Object> templateParams);
 
     default void sendBatchSms(List<String> mobiles, List<Long> userIds, Integer userType,
                               String templateCode, Map<String, Object> templateParams) {
-        throw new UnsupportedOperationException("暂时不支持该操作，感兴趣可以实现该功能哟！");
+        throw new UnsupportedOperationException("暫時不支援該操作，感興趣可以實現該功能喲！");
     }
 
     /**
-     * 执行真正的短信发送
-     * 注意，该方法仅仅提供给 MQ Consumer 使用
+     * 執行真正的簡訊傳送
+     * 注意，該方法僅僅提供給 MQ Consumer 使用
      *
-     * @param message 短信
+     * @param message 簡訊
      */
     void doSendSms(SmsSendMessage message);
 
     /**
-     * 接收短信的接收结果
+     * 接收簡訊的接收結果
      *
-     * @param channelCode 渠道编码
-     * @param text 结果内容
-     * @throws Throwable 处理失败时，抛出异常
+     * @param channelCode 渠道編碼
+     * @param text 結果內容
+     * @throws Throwable 處理失敗時，丟擲異常
      */
     void receiveSmsStatus(String channelCode, String text) throws Throwable;
 

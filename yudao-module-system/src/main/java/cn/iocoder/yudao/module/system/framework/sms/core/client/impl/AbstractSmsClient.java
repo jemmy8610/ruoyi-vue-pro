@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.system.framework.sms.core.property.SmsChannelProp
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 短信客户端的抽象类，提供模板方法，减少子类的冗余代码
+ * 簡訊客戶端的抽象類，提供模板方法，減少子類的冗餘程式碼
  *
  * @author zzf
  * @since 2021/2/1 9:28
@@ -14,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 public abstract class AbstractSmsClient implements SmsClient {
 
     /**
-     * 短信渠道配置
+     * 簡訊渠道配置
      */
     protected volatile SmsChannelProperties properties;
 
@@ -30,11 +30,11 @@ public abstract class AbstractSmsClient implements SmsClient {
     }
 
     public final void refresh(SmsChannelProperties properties) {
-        // 判断是否更新
+        // 判斷是否更新
         if (properties.equals(this.properties)) {
             return;
         }
-        log.info("[refresh][配置({})发生变化，重新初始化]", properties);
+        log.info("[refresh][配置({})發生變化，重新初始化]", properties);
         this.properties = properties;
         // 初始化
         this.init();

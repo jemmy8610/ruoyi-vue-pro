@@ -1,8 +1,8 @@
 /**
- * 验证码拓展
+ * 驗證碼拓展
  *
- * 基于 aj-captcha 实现滑块验证码，文档：https://ajcaptcha.beliefteam.cn/captcha-doc/
+ * 基於 aj-captcha 實現滑塊驗證碼，文件：https://ajcaptcha.beliefteam.cn/captcha-doc/
  *
- * @author 星语
+ * @author 星語
  */
 package cn.iocoder.yudao.module.system.framework.captcha;

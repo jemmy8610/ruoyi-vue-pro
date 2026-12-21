@@ -32,6 +32,18 @@ services:
         read_only: true
         bind:
           create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/member.sql
+        target: /docker-entrypoint-initdb.d/03-member.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/bpm.sql
+        target: /docker-entrypoint-initdb.d/04-bpm.sql
+        read_only: true
+        bind:
+          create_host_path: false
     # 默认不对宿主机开放；需要本机客户端连接时，取消注释（避免与本机已有 3306 冲突）
     # ports:
     #   - "127.0.0.1:13306:3306"

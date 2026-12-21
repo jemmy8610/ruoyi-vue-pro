@@ -10,42 +10,42 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 部门 API 接口
+ * 部門 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface DeptApi {
 
     /**
-     * 获得部门信息
+     * 獲得部門資訊
      *
-     * @param id 部门编号
-     * @return 部门信息
+     * @param id 部門編號
+     * @return 部門資訊
      */
     DeptRespDTO getDept(Long id);
 
     /**
-     * 获得部门信息数组
+     * 獲得部門資訊陣列
      *
-     * @param ids 部门编号数组
-     * @return 部门信息数组
+     * @param ids 部門編號陣列
+     * @return 部門資訊陣列
      */
     List<DeptRespDTO> getDeptList(Collection<Long> ids);
 
     /**
-     * 校验部门们是否有效。如下情况，视为无效：
-     * 1. 部门编号不存在
-     * 2. 部门被禁用
+     * 校驗部門們是否有效。如下情況，視為無效：
+     * 1. 部門編號不存在
+     * 2. 部門被禁用
      *
-     * @param ids 角色编号数组
+     * @param ids 角色編號陣列
      */
     void validateDeptList(Collection<Long> ids);
 
     /**
-     * 获得指定编号的部门 Map
+     * 獲得指定編號的部門 Map
      *
-     * @param ids 部门编号数组
-     * @return 部门 Map
+     * @param ids 部門編號陣列
+     * @return 部門 Map
      */
     default Map<Long, DeptRespDTO> getDeptMap(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -56,30 +56,30 @@ public interface DeptApi {
     }
 
     /**
-     * 获得指定部门的所有子部门
+     * 獲得指定部門的所有子部門
      *
-     * @param id 部门编号
-     * @return 子部门列表
+     * @param id 部門編號
+     * @return 子部門列表
      */
     default List<DeptRespDTO> getChildDeptList(Long id) {
         return getChildDeptList(Collections.singleton(id));
     }
 
     /**
-     * 获得指定部门的所有子部门
+     * 獲得指定部門的所有子部門
      *
-     * @param ids 部门编号数组
-     * @return 子部门列表
+     * @param ids 部門編號陣列
+     * @return 子部門列表
      */
     List<DeptRespDTO> getChildDeptList(Collection<Long> ids);
 
     /**
-     * 获得指定部门的所有父部门
+     * 獲得指定部門的所有父部門
      *
-     * 按直属父部门到根部门的顺序返回，不包含指定部门自身。
+     * 按直屬父部門到根部門的順序返回，不包含指定部門自身。
      *
-     * @param id 部门编号
-     * @return 父部门列表
+     * @param id 部門編號
+     * @return 父部門列表
      */
     List<DeptRespDTO> getParentDeptList(Long id);
 

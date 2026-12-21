@@ -30,9 +30,9 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 部门 Service 实现类
+ * 部門 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -43,22 +43,22 @@ public class DeptServiceImpl implements DeptService {
     private DeptMapper deptMapper;
 
     @Resource
-    @Lazy // 延迟，避免循环依赖报错
+    @Lazy // 延遲，避免迴圈依賴報錯
     private PermissionService permissionService;
 
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
-            allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
+            allEntries = true) // allEntries 清空所有快取，因為操作一個部門，涉及到多個快取
     public Long createDept(DeptSaveReqVO createReqVO) {
         if (createReqVO.getParentId() == null) {
             createReqVO.setParentId(DeptDO.PARENT_ID_ROOT);
         }
-        // 校验父部门的有效性
+        // 校驗父部門的有效性
         validateParentDept(null, createReqVO.getParentId());
-        // 校验部门名的唯一性
+        // 校驗部門名的唯一性
         validateDeptNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
 
-        // 插入部门
+        // 插入部門
         DeptDO dept = BeanUtils.toBean(createReqVO, DeptDO.class);
         deptMapper.insert(dept);
         return dept.getId();
@@ -66,69 +66,69 @@ public class DeptServiceImpl implements DeptService {
 
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
-            allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
+            allEntries = true) // allEntries 清空所有快取，因為操作一個部門，涉及到多個快取
     public void updateDept(DeptSaveReqVO updateReqVO) {
         if (updateReqVO.getParentId() == null) {
             updateReqVO.setParentId(DeptDO.PARENT_ID_ROOT);
         }
-        // 校验自己存在
+        // 校驗自己存在
         validateDeptExists(updateReqVO.getId());
-        // 校验父部门的有效性
+        // 校驗父部門的有效性
         validateParentDept(updateReqVO.getId(), updateReqVO.getParentId());
-        // 校验部门名的唯一性
+        // 校驗部門名的唯一性
         validateDeptNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
 
-        // 更新部门
+        // 更新部門
         DeptDO updateObj = BeanUtils.toBean(updateReqVO, DeptDO.class);
         deptMapper.updateById(updateObj);
     }
 
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
-            allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
+            allEntries = true) // allEntries 清空所有快取，因為操作一個部門，涉及到多個快取
     public void deleteDept(Long id) {
-        // 校验是否存在
+        // 校驗是否存在
         validateDeptExists(id);
-        // 校验是否有子部门
+        // 校驗是否有子部門
         if (deptMapper.selectCountByParentId(id) > 0) {
             throw exception(DEPT_EXITS_CHILDREN);
         }
-        // 删除部门
+        // 刪除部門
         deptMapper.deleteById(id);
     }
 
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
-            allEntries = true) // allEntries 清空所有缓存，因为操作一个部门，涉及到多个缓存
+            allEntries = true) // allEntries 清空所有快取，因為操作一個部門，涉及到多個快取
     public void deleteDeptList(List<Long> ids, Long userId) {
-        // 校验数据权限
+        // 校驗資料許可權
         validateDeptListDataScope(ids, userId);
-        // 校验是否有子部门
+        // 校驗是否有子部門
         for (Long id : ids) {
             if (deptMapper.selectCountByParentId(id) > 0) {
                 throw exception(DEPT_EXITS_CHILDREN);
             }
         }
 
-        // 批量删除部门
+        // 批次刪除部門
         deptMapper.deleteByIds(ids);
     }
 
     /**
-     * 校验部门们是否都在用户的数据权限范围内，任一不在则整体拒绝
+     * 校驗部門們是否都在使用者的資料許可權範圍內，任一不在則整體拒絕
      *
-     * 原因：数据权限插件只会删除范围内的部门，导致批量删除时“部分成功”
-     * 相关 PR：https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1582
+     * 原因：資料許可權外掛只會刪除範圍內的部門，導致批次刪除時“部分成功”
+     * 相關 PR：https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1582
      *
-     * @param ids 部门编号数组
-     * @param userId 用户编号
+     * @param ids 部門編號陣列
+     * @param userId 使用者編號
      */
     @VisibleForTesting
     void validateDeptListDataScope(Collection<Long> ids, Long userId) {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 特殊：跨租户访问、忽略数据权限时，与数据权限插件保持一致，无需校验
+        // 特殊：跨租戶訪問、忽略資料許可權時，與資料許可權外掛保持一致，無需校驗
         if (skipPermissionCheck()) {
             return;
         }
@@ -137,7 +137,7 @@ public class DeptServiceImpl implements DeptService {
             return;
         }
 
-        // 校验每个部门：与 DeptDataPermissionRule 对部门表的过滤保持一致
+        // 校驗每個部門：與 DeptDataPermissionRule 對部門表的過濾保持一致
         DeptDataPermissionRespDTO deptDataPermission = permissionService.getDeptDataPermission(userId);
         if (Boolean.TRUE.equals(deptDataPermission.getAll())) {
             return;
@@ -165,26 +165,26 @@ public class DeptServiceImpl implements DeptService {
         if (parentId == null || DeptDO.PARENT_ID_ROOT.equals(parentId)) {
             return;
         }
-        // 1. 不能设置自己为父部门
+        // 1. 不能設定自己為父部門
         if (ObjUtil.equals(id, parentId)) {
             throw exception(DEPT_PARENT_ERROR);
         }
-        // 2. 父部门不存在
+        // 2. 父部門不存在
         DeptDO parentDept = deptMapper.selectById(parentId);
         if (parentDept == null) {
             throw exception(DEPT_PARENT_NOT_EXITS);
         }
-        // 3. 递归校验父部门，如果父部门是自己的子部门，则报错，避免形成环路
-        if (id == null) { // id 为空，说明新增，不需要考虑环路
+        // 3. 遞迴校驗父部門，如果父部門是自己的子部門，則報錯，避免形成環路
+        if (id == null) { // id 為空，說明新增，不需要考慮環路
             return;
         }
         for (int i = 0; i < Short.MAX_VALUE; i++) {
-            // 3.1 校验环路
+            // 3.1 校驗環路
             parentId = parentDept.getParentId();
             if (ObjUtil.equals(id, parentId)) {
                 throw exception(DEPT_PARENT_IS_CHILD);
             }
-            // 3.2 继续递归下一级父部门
+            // 3.2 繼續遞迴下一級父部門
             if (parentId == null || DeptDO.PARENT_ID_ROOT.equals(parentId)) {
                 break;
             }
@@ -201,7 +201,7 @@ public class DeptServiceImpl implements DeptService {
         if (dept == null) {
             return;
         }
-        // 如果 id 为空，说明不用比较是否为相同 id 的部门
+        // 如果 id 為空，說明不用比較是否為相同 id 的部門
         if (id == null) {
             throw exception(DEPT_NAME_DUPLICATE);
         }
@@ -233,16 +233,16 @@ public class DeptServiceImpl implements DeptService {
     @Override
     public List<DeptDO> getChildDeptList(Collection<Long> ids) {
         List<DeptDO> children = new LinkedList<>();
-        // 遍历每一层
+        // 遍歷每一層
         Collection<Long> parentIds = ids;
-        for (int i = 0; i < Short.MAX_VALUE; i++) { // 使用 Short.MAX_VALUE 避免 bug 场景下，存在死循环
-            // 查询当前层，所有的子部门
+        for (int i = 0; i < Short.MAX_VALUE; i++) { // 使用 Short.MAX_VALUE 避免 bug 場景下，存在死迴圈
+            // 查詢當前層，所有的子部門
             List<DeptDO> depts = deptMapper.selectListByParentId(parentIds);
-            // 1. 如果没有子部门，则结束遍历
+            // 1. 如果沒有子部門，則結束遍歷
             if (CollUtil.isEmpty(depts)) {
                 break;
             }
-            // 2. 如果有子部门，继续遍历
+            // 2. 如果有子部門，繼續遍歷
             children.addAll(depts);
             parentIds = convertSet(depts, DeptDO::getId);
         }
@@ -277,7 +277,7 @@ public class DeptServiceImpl implements DeptService {
     }
 
     @Override
-    @DataPermission(enable = false) // 禁用数据权限，避免建立不正确的缓存
+    @DataPermission(enable = false) // 禁用資料許可權，避免建立不正確的快取
     @Cacheable(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST, key = "#id")
     public Set<Long> getChildDeptIdListFromCache(Long id) {
         List<DeptDO> children = getChildDeptList(id);
@@ -289,9 +289,9 @@ public class DeptServiceImpl implements DeptService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 获得科室信息
+        // 獲得科室資訊
         Map<Long, DeptDO> deptMap = getDeptMap(ids);
-        // 校验
+        // 校驗
         ids.forEach(id -> {
             DeptDO dept = deptMap.get(id);
             if (dept == null) {

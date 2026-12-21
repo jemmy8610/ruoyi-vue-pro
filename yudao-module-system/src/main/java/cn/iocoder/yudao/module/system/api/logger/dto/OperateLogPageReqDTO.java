@@ -4,7 +4,7 @@ import cn.iocoder.yudao.framework.common.pojo.PageParam;
 import lombok.Data;
 
 /**
- * 操作日志分页 Request DTO
+ * 操作日誌分頁 Request DTO
  *
  * @author HUIHUI
  */
@@ -12,16 +12,16 @@ import lombok.Data;
 public class OperateLogPageReqDTO extends PageParam {
 
     /**
-     * 模块类型
+     * 模組型別
      */
     private String type;
     /**
-     * 模块数据编号
+     * 模組資料編號
      */
     private Long bizId;
 
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
 

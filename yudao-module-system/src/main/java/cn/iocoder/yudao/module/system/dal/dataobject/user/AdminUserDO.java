@@ -15,12 +15,12 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 /**
- * 管理后台的用户 DO
+ * 管理後臺的使用者 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@TableName(value = "system_users", autoResultMap = true) // 由于 SQL Server 的 system_user 是关键字，所以使用 system_users
-@KeySequence("system_users_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@TableName(value = "system_users", autoResultMap = true) // 由於 SQL Server 的 system_user 是關鍵字，所以使用 system_users
+@KeySequence("system_users_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -28,67 +28,67 @@ import java.util.Set;
 public class AdminUserDO extends TenantBaseDO {
 
     /**
-     * 用户ID
+     * 使用者ID
      */
     @TableId
     private Long id;
     /**
-     * 用户账号
+     * 使用者帳號
      */
     private String username;
     /**
-     * 加密后的密码
+     * 加密後的密碼
      *
-     * 因为目前使用 {@link BCryptPasswordEncoder} 加密器，所以无需自己处理 salt 盐
+     * 因為目前使用 {@link BCryptPasswordEncoder} 加密器，所以無需自己處理 salt 鹽
      */
     private String password;
     /**
-     * 用户昵称
+     * 使用者暱稱
      */
     private String nickname;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
     /**
-     * 部门 ID
+     * 部門 ID
      */
     private Long deptId;
     /**
-     * 岗位编号数组
+     * 崗位編號陣列
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private Set<Long> postIds;
     /**
-     * 用户邮箱
+     * 使用者郵箱
      */
     private String email;
     /**
-     * 手机号码
+     * 手機號碼
      */
     private String mobile;
     /**
-     * 用户性别
+     * 使用者性別
      *
-     * 枚举类 {@link SexEnum}
+     * 列舉類 {@link SexEnum}
      */
     private Integer sex;
     /**
-     * 用户头像
+     * 使用者頭像
      */
     private String avatar;
     /**
-     * 帐号状态
+     * 帳號狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 最后登录IP
+     * 最後登入IP
      */
     private String loginIp;
     /**
-     * 最后登录时间
+     * 最後登入時間
      */
     private LocalDateTime loginDate;
 

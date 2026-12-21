@@ -12,61 +12,61 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 邮件模版 DO
+ * 郵件模版 DO
  *
  * @author wangjingyi
  * @since 2022-03-21
  */
 @TableName(value = "system_mail_template", autoResultMap = true)
-@KeySequence("system_mail_template_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_mail_template_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class MailTemplateDO extends BaseDO {
 
     /**
-     * 主键
+     * 主鍵
      */
     private Long id;
     /**
-     * 模版名称
+     * 模版名稱
      */
     private String name;
     /**
-     * 模版编号
+     * 模版編號
      */
     private String code;
     /**
-     * 发送的邮箱账号编号
+     * 傳送的郵箱帳號編號
      *
-     * 关联 {@link MailAccountDO#getId()}
+     * 關聯 {@link MailAccountDO#getId()}
      */
     private Long accountId;
 
     /**
-     * 发送人名称
+     * 傳送人名稱
      */
     private String nickname;
     /**
-     * 标题
+     * 標題
      */
     private String title;
     /**
-     * 内容
+     * 內容
      */
     private String content;
     /**
-     * 参数数组(自动根据内容生成)
+     * 引數陣列(自動根據內容生成)
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> params;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
 

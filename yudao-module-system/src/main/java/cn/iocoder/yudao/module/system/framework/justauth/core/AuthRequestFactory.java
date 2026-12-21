@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2019-2029, xkcoding & Yangkai.Shen & 沈扬凯 (237497819@qq.com & xkcoding.com).
+ * Copyright (c) 2019-2029, xkcoding & Yangkai.Shen & 沈揚凱 (237497819@qq.com & xkcoding.com).
  * <p>
  * Licensed under the GNU LESSER GENERAL PUBLIC LICENSE 3.0;
  * you may not use this file except in compliance with the License.
@@ -43,10 +43,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
-// TODO @芋艿：等官方发布 1.4.1！！！
+// TODO @芋艿：等官方釋出 1.4.1！！！
 /**
  * <p>
- * AuthRequest工厂类
+ * AuthRequest工廠類
  * </p>
  *
  * @author yangkai.shen
@@ -59,21 +59,21 @@ public class AuthRequestFactory {
     private final AuthStateCache authStateCache;
 
     /**
-     * 返回当前Oauth列表
+     * 返回當前Oauth列表
      *
      * @return Oauth列表
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
     public List<String> oauthList() {
-        // 默认列表
+        // 預設列表
         List<String> defaultList = new ArrayList<>(properties.getType().keySet());
-        // 扩展列表
+        // 擴充套件列表
         List<String> extendList = new ArrayList<>();
         ExtendProperties extend = properties.getExtend();
         if (null != extend) {
             Class enumClass = extend.getEnumClass();
             List<String> names = EnumUtil.getNames(enumClass);
-            // 扩展列表
+            // 擴充套件列表
             extendList = extend.getConfig()
                     .keySet()
                     .stream()
@@ -81,12 +81,12 @@ public class AuthRequestFactory {
                     .collect(Collectors.toList());
         }
 
-        // 合并
+        // 合併
         return (List<String>) CollUtil.addAll(defaultList, extendList);
     }
 
     /**
-     * 返回AuthRequest对象
+     * 返回AuthRequest物件
      *
      * @param source {@link AuthSource}
      * @return {@link AuthRequest}
@@ -96,10 +96,10 @@ public class AuthRequestFactory {
             throw new AuthException(AuthResponseStatus.NO_AUTH_SOURCE);
         }
 
-        // 获取 JustAuth 中已存在的
+        // 獲取 JustAuth 中已存在的
         AuthRequest authRequest = getDefaultRequest(source);
 
-        // 如果获取不到则尝试取自定义的
+        // 如果獲取不到則嘗試取自定義的
         if (authRequest == null) {
             authRequest = getExtendRequest(properties.getExtend().getEnumClass(), source);
         }
@@ -112,9 +112,9 @@ public class AuthRequestFactory {
     }
 
     /**
-     * 获取自定义的 request
+     * 獲取自定義的 request
      *
-     * @param clazz  枚举类 {@link AuthSource}
+     * @param clazz  列舉類 {@link AuthSource}
      * @param source {@link AuthSource}
      * @return {@link AuthRequest}
      */
@@ -124,13 +124,13 @@ public class AuthRequestFactory {
         try {
             EnumUtil.fromString(clazz, upperSource);
         } catch (IllegalArgumentException e) {
-            // 无自定义匹配
+            // 無自定義匹配
             return null;
         }
 
         Map<String, ExtendProperties.ExtendRequestConfig> extendConfig = properties.getExtend().getConfig();
 
-        // key 转大写
+        // key 轉大寫
         Map<String, ExtendProperties.ExtendRequestConfig> upperConfig = new HashMap<>(6);
         extendConfig.forEach((k, v) -> upperConfig.put(k.toUpperCase(), v));
 
@@ -143,7 +143,7 @@ public class AuthRequestFactory {
             Class<? extends AuthRequest> requestClass = extendRequestConfig.getRequestClass();
 
             if (requestClass != null) {
-                // 反射获取 Request 对象，所以必须实现 2 个参数的构造方法
+                // 反射獲取 Request 物件，所以必須實現 2 個引數的構造方法
                 return ReflectUtil.newInstance(requestClass, (AuthConfig) extendRequestConfig, authStateCache);
             }
         }
@@ -153,7 +153,7 @@ public class AuthRequestFactory {
 
 
     /**
-     * 获取默认的 Request
+     * 獲取預設的 Request
      *
      * @param source {@link AuthSource}
      * @return {@link AuthRequest}
@@ -164,12 +164,12 @@ public class AuthRequestFactory {
         try {
             authDefaultSource = EnumUtil.fromString(AuthDefaultSource.class, source.toUpperCase());
         } catch (IllegalArgumentException e) {
-            // 无自定义匹配
+            // 無自定義匹配
             return null;
         }
 
         AuthConfig config = properties.getType().get(authDefaultSource.name());
-        // 找不到对应关系，直接返回空
+        // 找不到對應關係，直接返回空
         if (config == null) {
             return null;
         }
@@ -293,13 +293,13 @@ public class AuthRequestFactory {
     }
 
     /**
-     * 配置 http 相关的配置
+     * 配置 http 相關的配置
      *
-     * 只有该平台配置了代理时，才设置 authConfig 的 HttpConfig（超时时间与代理一起设置）
+     * 只有該平臺配置了代理時，才設定 authConfig 的 HttpConfig（超時時間與代理一起設定）
      *
      * @param authSource {@link AuthSource}
      * @param authConfig {@link AuthConfig}
-     * @param httpConfig 全局的 http 配置，为空时不处理
+     * @param httpConfig 全域性的 http 配置，為空時不處理
      */
     private void configureHttpConfig(String authSource, AuthConfig authConfig, JustAuthProperties.JustAuthHttpConfig httpConfig) {
         if (null == httpConfig) {

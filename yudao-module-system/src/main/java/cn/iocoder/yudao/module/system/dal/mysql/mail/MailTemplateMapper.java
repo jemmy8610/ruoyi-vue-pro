@@ -10,9 +10,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 邮件模版 Mapper
+ * 郵件模版 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface MailTemplateMapper extends BaseMapperX<MailTemplateDO> {

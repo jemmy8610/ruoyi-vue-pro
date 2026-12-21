@@ -32,7 +32,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - 用户个人中心")
+@Tag(name = "管理後臺 - 使用者個人中心")
 @RestController
 @RequestMapping("/system/user/profile")
 @Validated
@@ -51,18 +51,18 @@ public class UserProfileController {
     private RoleService roleService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得登录用户信息")
-    @DataPermission(enable = false) // 关闭数据权限，避免只查看自己时，查询不到部门。
+    @Operation(summary = "獲得登入使用者資訊")
+    @DataPermission(enable = false) // 關閉資料許可權，避免只檢視自己時，查詢不到部門。
     public CommonResult<UserProfileRespVO> getUserProfile() {
-        // 获得用户基本信息
+        // 獲得使用者基本資訊
         AdminUserDO user = userService.getUser(getLoginUserId());
-        // 获得用户角色
+        // 獲得使用者角色
         List<RoleDO> userRoles = roleService.getRoleListFromCache(permissionService.getUserRoleIdListByUserId(user.getId()));
-        // 获得部门信息
+        // 獲得部門資訊
         DeptDO dept = user.getDeptId() != null ? deptService.getDept(user.getDeptId()) : null;
-        // 获得岗位信息
+        // 獲得崗位資訊
         List<PostDO> posts = CollUtil.isNotEmpty(user.getPostIds()) ? postService.getPostList(user.getPostIds()) : null;
-        // 拼接数据：没有部门、岗位时，dept、posts 保持为 null
+        // 拼接資料：沒有部門、崗位時，dept、posts 保持為 null
         UserProfileRespVO userVO = BeanUtils.toBean(user, UserProfileRespVO.class)
                 .setRoles(BeanUtils.toBean(userRoles, RoleSimpleRespVO.class))
                 .setDept(BeanUtils.toBean(dept, DeptSimpleRespVO.class))
@@ -71,14 +71,14 @@ public class UserProfileController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改用户个人信息")
+    @Operation(summary = "修改使用者個人資訊")
     public CommonResult<Boolean> updateUserProfile(@Valid @RequestBody UserProfileUpdateReqVO reqVO) {
         userService.updateUserProfile(getLoginUserId(), reqVO);
         return success(true);
     }
 
     @PutMapping("/update-password")
-    @Operation(summary = "修改用户个人密码")
+    @Operation(summary = "修改使用者個人密碼")
     public CommonResult<Boolean> updateUserProfilePassword(@Valid @RequestBody UserProfileUpdatePasswordReqVO reqVO) {
         userService.updateUserPassword(getLoginUserId(), reqVO);
         return success(true);

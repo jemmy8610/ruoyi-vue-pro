@@ -10,32 +10,32 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理后台 - 字典类型信息 Response VO")
+@Schema(description = "管理後臺 - 字典型別資訊 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class DictTypeRespVO {
 
-    @Schema(description = "字典类型编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("字典主键")
+    @Schema(description = "字典型別編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @ExcelProperty("字典主鍵")
     private Long id;
 
-    @Schema(description = "字典名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "性别")
-    @ExcelProperty("字典名称")
+    @Schema(description = "字典名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "性別")
+    @ExcelProperty("字典名稱")
     private String name;
 
-    @Schema(description = "字典类型", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
-    @ExcelProperty("字典类型")
+    @Schema(description = "字典型別", requiredMode = Schema.RequiredMode.REQUIRED, example = "sys_common_sex")
+    @ExcelProperty("字典型別")
     private String type;
 
-    @Schema(description = "状态，参见 CommonStatusEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "状态", converter = DictConvert.class)
+    @Schema(description = "狀態，參見 CommonStatusEnum 列舉類", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty(value = "狀態", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 
-    @Schema(description = "备注", example = "快乐的备注")
+    @Schema(description = "備註", example = "快樂的備註")
     private String remark;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED, example = "时间戳格式")
+    @Schema(description = "建立時間", requiredMode = Schema.RequiredMode.REQUIRED, example = "時間戳格式")
     private LocalDateTime createTime;
 
 }

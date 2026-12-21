@@ -6,19 +6,19 @@ import lombok.Data;
 import jakarta.validation.constraints.NotNull;
 import java.util.Map;
 
-@Schema(description = "管理后台 - 短信模板的发送 Request VO")
+@Schema(description = "管理後臺 - 簡訊模板的傳送 Request VO")
 @Data
 public class SmsTemplateSendReqVO {
 
-    @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "15601691300")
-    @NotNull(message = "手机号不能为空")
+    @Schema(description = "手機號", requiredMode = Schema.RequiredMode.REQUIRED, example = "15601691300")
+    @NotNull(message = "手機號不能為空")
     private String mobile;
 
-    @Schema(description = "模板编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "test_01")
-    @NotNull(message = "模板编码不能为空")
+    @Schema(description = "模板編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "test_01")
+    @NotNull(message = "模板編碼不能為空")
     private String templateCode;
 
-    @Schema(description = "模板参数")
+    @Schema(description = "模板引數")
     private Map<String, Object> templateParams;
 
 }

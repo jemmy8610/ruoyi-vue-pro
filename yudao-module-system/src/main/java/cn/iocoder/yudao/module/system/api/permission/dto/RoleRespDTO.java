@@ -6,31 +6,31 @@ import lombok.Data;
 /**
  * 角色 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class RoleRespDTO {
 
     /**
-     * 角色编号
+     * 角色編號
      */
     private Long id;
     /**
-     * 角色名称
+     * 角色名稱
      */
     private String name;
     /**
-     * 角色编码
+     * 角色編碼
      */
     private String code;
     /**
-     * 显示顺序
+     * 顯示順序
      */
     private Integer sort;
     /**
-     * 角色状态
+     * 角色狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 

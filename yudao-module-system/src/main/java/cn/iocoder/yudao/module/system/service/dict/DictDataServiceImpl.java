@@ -24,7 +24,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 字典数据 Service 实现类
+ * 字典資料 Service 實現類
  *
  * @author ruoyi
  */
@@ -64,12 +64,12 @@ public class DictDataServiceImpl implements DictDataService {
 
     @Override
     public Long createDictData(DictDataSaveReqVO createReqVO) {
-        // 校验字典类型有效
+        // 校驗字典型別有效
         validateDictTypeExists(createReqVO.getDictType());
-        // 校验字典数据的值的唯一性
+        // 校驗字典資料的值的唯一性
         validateDictDataValueUnique(null, createReqVO.getDictType(), createReqVO.getValue());
 
-        // 插入字典类型
+        // 插入字典型別
         DictDataDO dictData = BeanUtils.toBean(createReqVO, DictDataDO.class);
         dictDataMapper.insert(dictData);
         return dictData.getId();
@@ -77,24 +77,24 @@ public class DictDataServiceImpl implements DictDataService {
 
     @Override
     public void updateDictData(DictDataSaveReqVO updateReqVO) {
-        // 校验自己存在
+        // 校驗自己存在
         validateDictDataExists(updateReqVO.getId());
-        // 校验字典类型有效
+        // 校驗字典型別有效
         validateDictTypeExists(updateReqVO.getDictType());
-        // 校验字典数据的值的唯一性
+        // 校驗字典資料的值的唯一性
         validateDictDataValueUnique(updateReqVO.getId(), updateReqVO.getDictType(), updateReqVO.getValue());
 
-        // 更新字典类型
+        // 更新字典型別
         DictDataDO updateObj = BeanUtils.toBean(updateReqVO, DictDataDO.class);
         dictDataMapper.updateById(updateObj);
     }
 
     @Override
     public void deleteDictData(Long id) {
-        // 校验是否存在
+        // 校驗是否存在
         validateDictDataExists(id);
 
-        // 删除字典数据
+        // 刪除字典資料
         dictDataMapper.deleteById(id);
     }
 
@@ -114,7 +114,7 @@ public class DictDataServiceImpl implements DictDataService {
         if (dictData == null) {
             return;
         }
-        // 如果 id 为空，说明不用比较是否为相同 id 的字典数据
+        // 如果 id 為空，說明不用比較是否為相同 id 的字典資料
         if (id == null) {
             throw exception(DICT_DATA_VALUE_DUPLICATE);
         }
@@ -152,7 +152,7 @@ public class DictDataServiceImpl implements DictDataService {
         }
         Map<String, DictDataDO> dictDataMap = CollectionUtils.convertMap(
                 dictDataMapper.selectListByDictTypeAndValues(dictType, values), DictDataDO::getValue);
-        // 校验
+        // 校驗
         values.forEach(value -> {
             DictDataDO dictData = dictDataMap.get(value);
             if (dictData == null) {

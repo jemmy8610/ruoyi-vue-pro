@@ -5,16 +5,16 @@ import cn.iocoder.yudao.module.system.api.logger.dto.LoginLogCreateReqDTO;
 import jakarta.validation.Valid;
 
 /**
- * 登录日志的 API 接口
+ * 登入日誌的 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface LoginLogApi {
 
     /**
-     * 创建登录日志
+     * 建立登入日誌
      *
-     * @param reqDTO 日志信息
+     * @param reqDTO 日誌資訊
      */
     void createLoginLog(@Valid LoginLogCreateReqDTO reqDTO);
 

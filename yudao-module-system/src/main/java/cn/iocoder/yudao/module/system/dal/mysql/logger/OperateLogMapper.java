@@ -9,9 +9,9 @@ import cn.iocoder.yudao.module.system.dal.dataobject.logger.OperateLogDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 操作日志 Mapper
+ * 操作日誌 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface OperateLogMapper extends BaseMapperX<OperateLogDO> {

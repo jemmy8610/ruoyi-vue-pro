@@ -23,7 +23,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 社交客户端")
+@Tag(name = "管理後臺 - 社交客戶端")
 @RestController
 @RequestMapping("/system/social-client")
 @Validated
@@ -35,14 +35,14 @@ public class SocialClientController {
     private SocialClientApi socialClientApi;
 
     @PostMapping("/create")
-    @Operation(summary = "创建社交客户端")
+    @Operation(summary = "建立社交客戶端")
     @PreAuthorize("@ss.hasPermission('system:social-client:create')")
     public CommonResult<Long> createSocialClient(@Valid @RequestBody SocialClientSaveReqVO createReqVO) {
         return success(socialClientService.createSocialClient(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新社交客户端")
+    @Operation(summary = "更新社交客戶端")
     @PreAuthorize("@ss.hasPermission('system:social-client:update')")
     public CommonResult<Boolean> updateSocialClient(@Valid @RequestBody SocialClientSaveReqVO updateReqVO) {
         socialClientService.updateSocialClient(updateReqVO);
@@ -50,8 +50,8 @@ public class SocialClientController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除社交客户端")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "刪除社交客戶端")
+    @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('system:social-client:delete')")
     public CommonResult<Boolean> deleteSocialClient(@RequestParam("id") Long id) {
         socialClientService.deleteSocialClient(id);
@@ -59,8 +59,8 @@ public class SocialClientController {
     }
 
     @DeleteMapping("/delete-list")
-    @Parameter(name = "ids", description = "编号列表", required = true)
-    @Operation(summary = "批量删除社交客户端")
+    @Parameter(name = "ids", description = "編號列表", required = true)
+    @Operation(summary = "批次刪除社交客戶端")
     @PreAuthorize("@ss.hasPermission('system:social-client:delete')")
     public CommonResult<Boolean> deleteSocialClientList(@RequestParam("ids") List<Long> ids) {
         socialClientService.deleteSocialClientList(ids);
@@ -68,8 +68,8 @@ public class SocialClientController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得社交客户端")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得社交客戶端")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:social-client:query')")
     public CommonResult<SocialClientRespVO> getSocialClient(@RequestParam("id") Long id) {
         SocialClientDO client = socialClientService.getSocialClient(id);
@@ -77,7 +77,7 @@ public class SocialClientController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得社交客户端分页")
+    @Operation(summary = "獲得社交客戶端分頁")
     @PreAuthorize("@ss.hasPermission('system:social-client:query')")
     public CommonResult<PageResult<SocialClientRespVO>> getSocialClientPage(@Valid SocialClientPageReqVO pageVO) {
         PageResult<SocialClientDO> pageResult = socialClientService.getSocialClientPage(pageVO);
@@ -85,7 +85,7 @@ public class SocialClientController {
     }
 
     @PostMapping("/send-subscribe-message")
-    @Operation(summary = "发送订阅消息") // 用于测试
+    @Operation(summary = "傳送訂閱訊息") // 用於測試
     @PreAuthorize("@ss.hasPermission('system:social-client:query')")
     public void sendSubscribeMessage(@RequestBody SocialWxaSubscribeMessageSendReqDTO reqDTO) {
         socialClientApi.sendWxaSubscribeMessage(reqDTO);

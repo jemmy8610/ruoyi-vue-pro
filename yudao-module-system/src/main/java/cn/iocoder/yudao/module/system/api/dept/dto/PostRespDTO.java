@@ -4,33 +4,33 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import lombok.Data;
 
 /**
- * 岗位 Response DTO
+ * 崗位 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class PostRespDTO {
 
     /**
-     * 岗位序号
+     * 崗位序號
      */
     private Long id;
     /**
-     * 岗位名称
+     * 崗位名稱
      */
     private String name;
     /**
-     * 岗位编码
+     * 崗位編碼
      */
     private String code;
     /**
-     * 岗位排序
+     * 崗位排序
      */
     private Integer sort;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 

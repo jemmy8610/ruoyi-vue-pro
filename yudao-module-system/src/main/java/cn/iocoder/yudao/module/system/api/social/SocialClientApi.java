@@ -7,87 +7,87 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 社交应用的 API 接口
+ * 社交應用的 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SocialClientApi {
 
     /**
-     * 获得社交平台的授权 URL
+     * 獲得社交平臺的授權 URL
      *
-     * @param socialType  社交平台的类型 {@link SocialTypeEnum}
-     * @param userType    用户类型
+     * @param socialType  社交平臺的型別 {@link SocialTypeEnum}
+     * @param userType    使用者型別
      * @param redirectUri 重定向 URL
-     * @return 社交平台的授权 URL
+     * @return 社交平臺的授權 URL
      */
     String getAuthorizeUrl(Integer socialType, Integer userType, String redirectUri);
 
     /**
-     * 获得指定用户类型下，已具备授权配置的社交平台类型列表
+     * 獲得指定使用者型別下，已具備授權配置的社交平臺型別列表
      *
-     * 只返回平台类型，不包含任何凭据；只判断配置完整，不请求社交平台校验凭据
+     * 只返回平臺型別，不包含任何憑據；只判斷配置完整，不請求社交平臺校驗憑據
      *
-     * @param userType 用户类型
-     * @return 社交平台的类型列表 {@link SocialTypeEnum}；未开启 JustAuth 时返回空列表
+     * @param userType 使用者型別
+     * @return 社交平臺的型別列表 {@link SocialTypeEnum}；未開啟 JustAuth 時返回空列表
      */
     List<Integer> getAvailableSocialTypeList(Integer userType);
 
     /**
-     * 创建微信公众号 JS SDK 初始化所需的签名
+     * 建立微信公眾號 JS SDK 初始化所需的簽名
      *
-     * @param userType 用户类型
-     * @param url      访问的 URL 地址
-     * @return 签名
+     * @param userType 使用者型別
+     * @param url      訪問的 URL 地址
+     * @return 簽名
      */
     SocialWxJsapiSignatureRespDTO createWxMpJsapiSignature(Integer userType, String url);
 
-    //======================= 微信小程序独有 =======================
+    //======================= 微信小程式獨有 =======================
 
     /**
-     * 获得微信小程序的手机信息
+     * 獲得微信小程式的手機資訊
      *
-     * @param userType  用户类型
-     * @param phoneCode 手机授权码
-     * @return 手机信息
+     * @param userType  使用者型別
+     * @param phoneCode 手機授權碼
+     * @return 手機資訊
      */
     SocialWxPhoneNumberInfoRespDTO getWxMaPhoneNumberInfo(Integer userType, String phoneCode);
 
     /**
-     * 获得小程序二维码
+     * 獲得小程式二維碼
      *
-     * @param reqVO 请求信息
-     * @return 小程序二维码
+     * @param reqVO 請求資訊
+     * @return 小程式二維碼
      */
     byte[] getWxaQrcode(@Valid SocialWxQrcodeReqDTO reqVO);
 
     /**
-     * 获得微信小程订阅模板
+     * 獲得微信小程訂閱模板
      *
-     * @return 小程序订阅消息模版
+     * @return 小程式訂閱訊息模版
      */
     List<SocialWxaSubscribeTemplateRespDTO> getWxaSubscribeTemplateList(Integer userType);
 
     /**
-     * 发送微信小程序订阅消息
+     * 傳送微信小程式訂閱訊息
      *
-     * @param reqDTO 请求
+     * @param reqDTO 請求
      */
     void sendWxaSubscribeMessage(SocialWxaSubscribeMessageSendReqDTO reqDTO);
 
     /**
-     * 上传订单发货到微信小程序
+     * 上傳訂單發貨到微信小程式
      *
-     * @param userType 用户类型
-     * @param reqDTO 请求
+     * @param userType 使用者型別
+     * @param reqDTO 請求
      */
     void uploadWxaOrderShippingInfo(Integer userType, SocialWxaOrderUploadShippingInfoReqDTO reqDTO);
 
     /**
-     * 通知订单收货到微信小程序
+     * 通知訂單收貨到微信小程式
      *
-     * @param userType 用户类型
-     * @param reqDTO 请求
+     * @param userType 使用者型別
+     * @param reqDTO 請求
      */
     void notifyWxaOrderConfirmReceive(Integer userType, SocialWxaOrderNotifyConfirmReceiveReqDTO reqDTO);
 

@@ -5,25 +5,25 @@ import lombok.Data;
 import lombok.ToString;
 
 /**
- * 扫码登录二维码 Response VO
+ * 掃碼登入二維碼 Response VO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@Schema(description = "管理后台 - 扫码登录二维码 Response VO")
+@Schema(description = "管理後臺 - 掃碼登入二維碼 Response VO")
 @Data
 public class AuthQrcodeCreateRespVO {
 
-    @Schema(description = "二维码编号", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "二維碼編號", requiredMode = Schema.RequiredMode.REQUIRED)
     private String qrcodeId;
 
-    @Schema(description = "电脑领取凭证，仅保存在生成二维码的页面", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "電腦領取憑證，僅儲存在生成二維碼的頁面", requiredMode = Schema.RequiredMode.REQUIRED)
     @ToString.Exclude
     private String secret;
 
-    @Schema(description = "二维码内容，不含领取凭证", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "二維碼內容，不含領取憑證", requiredMode = Schema.RequiredMode.REQUIRED)
     private String qrContent;
 
-    @Schema(description = "有效期，单位：秒", requiredMode = Schema.RequiredMode.REQUIRED, example = "180")
+    @Schema(description = "有效期，單位：秒", requiredMode = Schema.RequiredMode.REQUIRED, example = "180")
     private Integer expiresIn;
 
 }

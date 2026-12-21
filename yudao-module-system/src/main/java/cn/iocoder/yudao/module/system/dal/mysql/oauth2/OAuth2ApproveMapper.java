@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * OAuth2 批准 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface OAuth2ApproveMapper extends BaseMapperX<OAuth2ApproveDO> {

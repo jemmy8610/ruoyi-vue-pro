@@ -8,15 +8,15 @@ import cn.iocoder.yudao.module.system.dal.dataobject.notice.NoticeDO;
 import java.util.List;
 
 /**
- * 通知公告 Service 接口
+ * 通知公告 Service 介面
  */
 public interface NoticeService {
 
     /**
-     * 创建通知公告
+     * 建立通知公告
      *
      * @param createReqVO 通知公告
-     * @return 编号
+     * @return 編號
      */
     Long createNotice(NoticeSaveReqVO createReqVO);
 
@@ -28,31 +28,31 @@ public interface NoticeService {
     void updateNotice(NoticeSaveReqVO reqVO);
 
     /**
-     * 删除通知公告
+     * 刪除通知公告
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteNotice(Long id);
 
     /**
-     * 批量删除通知公告
+     * 批次刪除通知公告
      *
-     * @param ids 编号列表
+     * @param ids 編號列表
      */
     void deleteNoticeList(List<Long> ids);
 
     /**
-     * 获得通知公告分页列表
+     * 獲得通知公告分頁列表
      *
-     * @param reqVO 分页条件
-     * @return 部门分页列表
+     * @param reqVO 分頁條件
+     * @return 部門分頁列表
      */
     PageResult<NoticeDO> getNoticePage(NoticePageReqVO reqVO);
 
     /**
-     * 获得通知公告
+     * 獲得通知公告
      *
-     * @param id 编号
+     * @param id 編號
      * @return 通知公告
      */
     NoticeDO getNotice(Long id);

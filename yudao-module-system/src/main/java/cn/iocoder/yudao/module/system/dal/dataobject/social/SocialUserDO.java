@@ -8,12 +8,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 社交（三方）用户
+ * 社交（三方）使用者
  *
  * @author weir
  */
 @TableName(value = "system_social_user", autoResultMap = true)
-@KeySequence("system_social_user_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_social_user_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,14 +21,14 @@ import lombok.*;
 public class SocialUserDO extends BaseDO {
 
     /**
-     * 自增主键
+     * 自增主鍵
      */
     @TableId
     private Long id;
     /**
-     * 社交平台的类型
+     * 社交平臺的型別
      *
-     * 枚举 {@link SocialTypeEnum}
+     * 列舉 {@link SocialTypeEnum}
      */
     private Integer type;
 
@@ -41,29 +41,29 @@ public class SocialUserDO extends BaseDO {
      */
     private String token;
     /**
-     * 原始 Token 数据，一般是 JSON 格式
+     * 原始 Token 資料，一般是 JSON 格式
      */
     private String rawTokenInfo;
 
     /**
-     * 用户昵称
+     * 使用者暱稱
      */
     private String nickname;
     /**
-     * 用户头像
+     * 使用者頭像
      */
     private String avatar;
     /**
-     * 原始用户数据，一般是 JSON 格式
+     * 原始使用者資料，一般是 JSON 格式
      */
     private String rawUserInfo;
 
     /**
-     * 最后一次的认证 code
+     * 最後一次的認證 code
      */
     private String code;
     /**
-     * 最后一次的认证 state
+     * 最後一次的認證 state
      */
     private String state;
 

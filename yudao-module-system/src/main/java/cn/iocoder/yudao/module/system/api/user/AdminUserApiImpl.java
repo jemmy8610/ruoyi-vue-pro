@@ -21,9 +21,9 @@ import java.util.Set;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
 /**
- * Admin 用户 API 实现类
+ * Admin 使用者 API 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class AdminUserApiImpl implements AdminUserApi {
@@ -34,14 +34,14 @@ public class AdminUserApiImpl implements AdminUserApi {
     private DeptService deptService;
 
     @Override
-    @DataPermission(enable = false) // 忽略数据权限，避免因为过滤，导致无法查询用户。类似：https://github.com/YunaiV/ruoyi-vue-pro/issues/1051
+    @DataPermission(enable = false) // 忽略資料許可權，避免因為過濾，導致無法查詢使用者。類似：https://github.com/YunaiV/ruoyi-vue-pro/issues/1051
     public AdminUserRespDTO getUser(Long id) {
         AdminUserDO user = userService.getUser(id);
         return BeanUtils.toBean(user, AdminUserRespDTO.class);
     }
 
     @Override
-    @DataPermission(enable = false) // 忽略数据权限，指定手机号的 API 查询用于跨模块数据拼接
+    @DataPermission(enable = false) // 忽略資料許可權，指定手機號的 API 查詢用於跨模組資料拼接
     public AdminUserRespDTO getUserByMobile(String mobile) {
         AdminUserDO user = userService.getUserByMobile(mobile);
         return BeanUtils.toBean(user, AdminUserRespDTO.class);
@@ -49,19 +49,19 @@ public class AdminUserApiImpl implements AdminUserApi {
 
     @Override
     public List<AdminUserRespDTO> getUserListBySubordinate(Long id) {
-        // 1.1 获取用户负责的部门
+        // 1.1 獲取使用者負責的部門
         List<DeptDO> depts = deptService.getDeptListByLeaderUserId(id);
         if (CollUtil.isEmpty(depts)) {
             return Collections.emptyList();
         }
-        // 1.2 获取所有子部门
+        // 1.2 獲取所有子部門
         Set<Long> deptIds = convertSet(depts, DeptDO::getId);
         List<DeptDO> childDeptList = deptService.getChildDeptList(deptIds);
         if (CollUtil.isNotEmpty(childDeptList)) {
             deptIds.addAll(convertSet(childDeptList, DeptDO::getId));
         }
 
-        // 2. 获取部门对应的用户信息
+        // 2. 獲取部門對應的使用者資訊
         List<AdminUserDO> users = userService.getUserListByDeptIds(deptIds);
         users.removeIf(item -> ObjUtil.equals(item.getId(), id)); // 排除自己
         return BeanUtils.toBean(users, AdminUserRespDTO.class);
@@ -69,7 +69,7 @@ public class AdminUserApiImpl implements AdminUserApi {
 
     @Override
     public List<AdminUserRespDTO> getUserList(Collection<Long> ids) {
-        return DataPermissionUtils.executeIgnore(() -> { // 禁用数据权限。原因是，一般基于指定 id 的 API 查询，都是数据拼接为主
+        return DataPermissionUtils.executeIgnore(() -> { // 禁用資料許可權。原因是，一般基於指定 id 的 API 查詢，都是資料拼接為主
             List<AdminUserDO> users = userService.getUserList(ids);
             return BeanUtils.toBean(users, AdminUserRespDTO.class);
         });

@@ -17,7 +17,7 @@ import java.time.LocalDateTime;
 import java.util.Map;
 
 /**
- * 短信日志 Service 实现类
+ * 簡訊日誌 Service 實現類
  *
  * @author zzf
  */
@@ -32,21 +32,21 @@ public class SmsLogServiceImpl implements SmsLogService {
     public Long createSmsLog(String mobile, Long userId, Integer userType, Boolean isSend,
                              SmsTemplateDO template, String templateContent, Map<String, Object> templateParams) {
         SmsLogDO.SmsLogDOBuilder logBuilder = SmsLogDO.builder();
-        // 根据是否要发送，设置状态
+        // 根據是否要傳送，設定狀態
         logBuilder.sendStatus(ObjUtil.equals(isSend, true) ? SmsSendStatusEnum.INIT.getStatus()
                 : SmsSendStatusEnum.IGNORE.getStatus());
-        // 设置手机相关字段
+        // 設定手機相關欄位
         logBuilder.mobile(mobile).userId(userId).userType(userType);
-        // 设置模板相关字段
+        // 設定模板相關欄位
         logBuilder.templateId(template.getId()).templateCode(template.getCode()).templateType(template.getType());
         logBuilder.templateContent(templateContent).templateParams(templateParams)
                 .apiTemplateId(template.getApiTemplateId());
-        // 设置渠道相关字段
+        // 設定渠道相關欄位
         logBuilder.channelId(template.getChannelId()).channelCode(template.getChannelCode());
-        // 设置接收相关字段
+        // 設定接收相關欄位
         logBuilder.receiveStatus(SmsReceiveStatusEnum.INIT.getStatus());
 
-        // 插入数据库
+        // 插入資料庫
         SmsLogDO logDO = logBuilder.build();
         smsLogMapper.insert(logDO);
         return logDO.getId();

@@ -8,7 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 物理删除过期 N 天的令牌的 Job
+ * 物理刪除過期 N 天的令牌的 Job
  *
  * @author preschooler
  */
@@ -20,12 +20,12 @@ public class TokenCleanJob implements JobHandler {
     private OAuth2TokenService oauth2TokenService;
 
     /**
-     * 清理过期（14）天的令牌
+     * 清理過期（14）天的令牌
      */
     private static final Integer JOB_CLEAN_RETAIN_DAY = 14;
 
     /**
-     * 每次删除间隔的条数，如果值太高可能会造成数据库的压力过大
+     * 每次刪除間隔的條數，如果值太高可能會造成資料庫的壓力過大
      */
     private static final Integer DELETE_LIMIT = 100;
 
@@ -33,10 +33,10 @@ public class TokenCleanJob implements JobHandler {
     @TenantIgnore
     public String execute(String param) {
         Integer refreshCount = oauth2TokenService.cleanRefreshToken(JOB_CLEAN_RETAIN_DAY, DELETE_LIMIT);
-        log.info("[execute][定时执行清理刷新令牌数量 ({}) 个]", refreshCount);
+        log.info("[execute][定時執行清理重新整理令牌數量 ({}) 個]", refreshCount);
         Integer accessCount = oauth2TokenService.cleanAccessToken(JOB_CLEAN_RETAIN_DAY, DELETE_LIMIT);
-        log.info("[execute][定时执行清理访问令牌数量 ({}) 个]", accessCount);
-        return String.format("定时执行清理刷新令牌数量 %s 个，访问令牌数量 %s 个", refreshCount, accessCount);
+        log.info("[execute][定時執行清理訪問令牌數量 ({}) 個]", accessCount);
+        return String.format("定時執行清理重新整理令牌數量 %s 個，訪問令牌數量 %s 個", refreshCount, accessCount);
     }
 
 }

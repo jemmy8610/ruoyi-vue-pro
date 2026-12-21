@@ -14,12 +14,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 租户 DO
+ * 租戶 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "system_tenant", autoResultMap = true)
-@KeySequence("system_tenant_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_tenant_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @AllArgsConstructor
@@ -28,59 +28,59 @@ import java.util.List;
 public class TenantDO extends BaseDO {
 
     /**
-     * 套餐编号 - 系统
+     * 套餐編號 - 系統
      */
     public static final Long PACKAGE_ID_SYSTEM = 0L;
 
     /**
-     * 租户编号，自增
+     * 租戶編號，自增
      */
     private Long id;
     /**
-     * 租户名，唯一
+     * 租戶名，唯一
      */
     private String name;
     /**
-     * 联系人的用户编号
+     * 聯絡人的使用者編號
      *
-     * 关联 {@link AdminUserDO#getId()}
+     * 關聯 {@link AdminUserDO#getId()}
      */
     private Long contactUserId;
     /**
-     * 联系人
+     * 聯絡人
      */
     private String contactName;
     /**
-     * 联系手机
+     * 聯絡手機
      */
     private String contactMobile;
     /**
-     * 租户状态
+     * 租戶狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 绑定域名列表
+     * 繫結域名列表
      *
-     * 1. 考虑到对微信小程序的兼容，也允许传递 appid
-     * 2. 为什么是数组，考虑到管理后台、会员前台都有独立的域名，又或者多个管理后台
+     * 1. 考慮到對微信小程式的相容，也允許傳遞 appid
+     * 2. 為什麼是陣列，考慮到管理後臺、會員前臺都有獨立的域名，又或者多個管理後臺
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> websites;
     /**
-     * 租户套餐编号
+     * 租戶套餐編號
      *
-     * 关联 {@link TenantPackageDO#getId()}
-     * 特殊逻辑：系统内置租户，不使用套餐，暂时使用 {@link #PACKAGE_ID_SYSTEM} 标识
+     * 關聯 {@link TenantPackageDO#getId()}
+     * 特殊邏輯：系統內建租戶，不使用套餐，暫時使用 {@link #PACKAGE_ID_SYSTEM} 標識
      */
     private Long packageId;
     /**
-     * 过期时间
+     * 過期時間
      */
     private LocalDateTime expireTime;
     /**
-     * 账号数量
+     * 帳號數量
      */
     private Integer accountCount;
 

@@ -12,9 +12,9 @@ import java.util.Set;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
 /**
- * 权限 API 实现类
+ * 許可權 API 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class PermissionApiImpl implements PermissionApi {

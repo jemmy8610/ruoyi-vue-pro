@@ -11,9 +11,9 @@ import jakarta.validation.constraints.NotNull;
 import lombok.NoArgsConstructor;
 
 /**
- * 社交绑定 Request DTO，使用 code 授权码
+ * 社交繫結 Request DTO，使用 code 授權碼
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @AllArgsConstructor
@@ -21,28 +21,28 @@ import lombok.NoArgsConstructor;
 public class SocialUserUnbindReqDTO {
 
     /**
-     * 用户编号
+     * 使用者編號
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "使用者編號不能為空")
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      */
     @InEnum(UserTypeEnum.class)
-    @NotNull(message = "用户类型不能为空")
+    @NotNull(message = "使用者型別不能為空")
     private Integer userType;
 
     /**
-     * 社交平台的类型
+     * 社交平臺的型別
      */
     @InEnum(SocialTypeEnum.class)
-    @NotNull(message = "社交平台的类型不能为空")
+    @NotNull(message = "社交平臺的型別不能為空")
     private Integer socialType;
 
     /**
-     * 社交平台的 openid
+     * 社交平臺的 openid
      */
-    @NotEmpty(message = "社交平台的 openid 不能为空")
+    @NotEmpty(message = "社交平臺的 openid 不能為空")
     private String openid;
 
 }

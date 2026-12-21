@@ -22,9 +22,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 岗位 Service 实现类
+ * 崗位 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -35,10 +35,10 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public Long createPost(PostSaveReqVO createReqVO) {
-        // 校验正确性
+        // 校驗正確性
         validatePostForCreateOrUpdate(null, createReqVO.getName(), createReqVO.getCode());
 
-        // 插入岗位
+        // 插入崗位
         PostDO post = BeanUtils.toBean(createReqVO, PostDO.class);
         postMapper.insert(post);
         return post.getId();
@@ -46,19 +46,19 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void updatePost(PostSaveReqVO updateReqVO) {
-        // 校验正确性
+        // 校驗正確性
         validatePostForCreateOrUpdate(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getCode());
 
-        // 更新岗位
+        // 更新崗位
         PostDO updateObj = BeanUtils.toBean(updateReqVO, PostDO.class);
         postMapper.updateById(updateObj);
     }
 
     @Override
     public void deletePost(Long id) {
-        // 校验是否存在
+        // 校驗是否存在
         validatePostExists(id);
-        // 删除岗位
+        // 刪除崗位
         postMapper.deleteById(id);
     }
 
@@ -68,11 +68,11 @@ public class PostServiceImpl implements PostService {
     }
 
     private void validatePostForCreateOrUpdate(Long id, String name, String code) {
-        // 校验自己存在
+        // 校驗自己存在
         validatePostExists(id);
-        // 校验岗位名的唯一性
+        // 校驗崗位名的唯一性
         validatePostNameUnique(id, name);
-        // 校验岗位编码的唯一性
+        // 校驗崗位編碼的唯一性
         validatePostCodeUnique(id, code);
     }
 
@@ -81,7 +81,7 @@ public class PostServiceImpl implements PostService {
         if (post == null) {
             return;
         }
-        // 如果 id 为空，说明不用比较是否为相同 id 的岗位
+        // 如果 id 為空，說明不用比較是否為相同 id 的崗位
         if (id == null) {
             throw exception(POST_NAME_DUPLICATE);
         }
@@ -95,7 +95,7 @@ public class PostServiceImpl implements PostService {
         if (post == null) {
             return;
         }
-        // 如果 id 为空，说明不用比较是否为相同 id 的岗位
+        // 如果 id 為空，說明不用比較是否為相同 id 的崗位
         if (id == null) {
             throw exception(POST_CODE_DUPLICATE);
         }
@@ -141,10 +141,10 @@ public class PostServiceImpl implements PostService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 获得岗位信息
+        // 獲得崗位資訊
         List<PostDO> posts = postMapper.selectByIds(ids);
         Map<Long, PostDO> postMap = convertMap(posts, PostDO::getId);
-        // 校验
+        // 校驗
         ids.forEach(id -> {
             PostDO post = postMap.get(id);
             if (post == null) {

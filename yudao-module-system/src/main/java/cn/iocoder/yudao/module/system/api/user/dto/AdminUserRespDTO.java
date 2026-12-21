@@ -6,54 +6,54 @@ import lombok.Data;
 import java.util.Set;
 
 /**
- * Admin 用户 Response DTO
+ * Admin 使用者 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class AdminUserRespDTO {
 
     /**
-     * 用户ID
+     * 使用者ID
      */
     private Long id;
     /**
-     * 用户账号
+     * 使用者帳號
      */
     private String username;
     /**
-     * 用户昵称
+     * 使用者暱稱
      */
     private String nickname;
     /**
-     * 帐号状态
+     * 帳號狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 
     /**
-     * 部门ID
+     * 部門ID
      */
     private Long deptId;
     /**
-     * 岗位编号数组
+     * 崗位編號陣列
      */
     private Set<Long> postIds;
     /**
-     * 手机号码
+     * 手機號碼
      */
     private String mobile;
     /**
-     * 用户邮箱
+     * 使用者郵箱
      */
     private String email;
     /**
-     * 用户性别
+     * 使用者性別
      */
     private Integer sex;
     /**
-     * 用户头像
+     * 使用者頭像
      */
     private String avatar;
 

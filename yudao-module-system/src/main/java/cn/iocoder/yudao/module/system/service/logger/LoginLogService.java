@@ -8,30 +8,30 @@ import cn.iocoder.yudao.module.system.dal.dataobject.logger.LoginLogDO;
 import jakarta.validation.Valid;
 
 /**
- * 登录日志 Service 接口
+ * 登入日誌 Service 介面
  */
 public interface LoginLogService {
 
     /**
-     * 获得登录日志
+     * 獲得登入日誌
      *
-     * @param id 编号
-     * @return 登录日志
+     * @param id 編號
+     * @return 登入日誌
      */
     LoginLogDO getLoginLog(Long id);
 
     /**
-     * 获得登录日志分页
+     * 獲得登入日誌分頁
      *
-     * @param pageReqVO 分页条件
-     * @return 登录日志分页
+     * @param pageReqVO 分頁條件
+     * @return 登入日誌分頁
      */
     PageResult<LoginLogDO> getLoginLogPage(LoginLogPageReqVO pageReqVO);
 
     /**
-     * 创建登录日志
+     * 建立登入日誌
      *
-     * @param reqDTO 日志信息
+     * @param reqDTO 日誌資訊
      */
     void createLoginLog(@Valid LoginLogCreateReqDTO reqDTO);
 

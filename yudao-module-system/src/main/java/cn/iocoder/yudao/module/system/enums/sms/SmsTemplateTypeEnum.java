@@ -7,23 +7,23 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 短信的模板类型枚举
+ * 簡訊的模板型別列舉
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public enum SmsTemplateTypeEnum implements ArrayValuable<Integer> {
 
-    VERIFICATION_CODE(1), // 验证码
+    VERIFICATION_CODE(1), // 驗證碼
     NOTICE(2), // 通知
-    PROMOTION(3), // 营销
+    PROMOTION(3), // 營銷
     ;
 
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(SmsTemplateTypeEnum::getType).toArray(Integer[]::new);
 
     /**
-     * 类型
+     * 型別
      */
     private final int type;
 

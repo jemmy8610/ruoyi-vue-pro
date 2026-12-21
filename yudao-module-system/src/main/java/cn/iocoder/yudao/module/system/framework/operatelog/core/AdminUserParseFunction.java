@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 管理员名字的 {@link IParseFunction} 实现类
+ * 管理員名字的 {@link IParseFunction} 實現類
  *
  * @author HUIHUI
  */
@@ -34,13 +34,13 @@ public class AdminUserParseFunction implements IParseFunction {
             return "";
         }
 
-        // 获取用户信息
+        // 獲取使用者資訊
         AdminUserDO user = adminUserService.getUser(Convert.toLong(value));
         if (user == null) {
-            log.warn("[apply][获取用户{{}}为空", value);
+            log.warn("[apply][獲取使用者{{}}為空", value);
             return "";
         }
-        // 返回格式 芋道源码(13888888888)
+        // 返回格式 芋道原始碼(13888888888)
         String nickname = user.getNickname();
         if (StrUtil.isEmpty(user.getMobile())) {
             return nickname;

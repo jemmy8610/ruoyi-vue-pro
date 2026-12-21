@@ -7,9 +7,9 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 性别的枚举值
+ * 性別的列舉值
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
@@ -25,7 +25,7 @@ public enum SexEnum implements ArrayValuable<Integer> {
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(SexEnum::getSex).toArray(Integer[]::new);
 
     /**
-     * 性别
+     * 性別
      */
     private final Integer sex;
 

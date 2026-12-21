@@ -8,20 +8,20 @@ import lombok.Data;
 
 import jakarta.validation.constraints.Size;
 
-@Schema(description = "管理后台 - 字典类型分页列表 Request VO")
+@Schema(description = "管理後臺 - 字典型別分頁列表 Request VO")
 @Data
 public class DictDataPageReqVO extends PageParam {
 
-    @Schema(description = "字典标签", example = "芋道")
-    @Size(max = 100, message = "字典标签长度不能超过100个字符")
+    @Schema(description = "字典標籤", example = "芋道")
+    @Size(max = 100, message = "字典標籤長度不能超過100個字元")
     private String label;
 
-    @Schema(description = "字典类型，模糊匹配", example = "sys_common_sex")
-    @Size(max = 100, message = "字典类型类型长度不能超过100个字符")
+    @Schema(description = "字典型別，模糊匹配", example = "sys_common_sex")
+    @Size(max = 100, message = "字典型別型別長度不能超過100個字元")
     private String dictType;
 
-    @Schema(description = "展示状态，参见 CommonStatusEnum 枚举类", example = "1")
-    @InEnum(value = CommonStatusEnum.class, message = "修改状态必须是 {value}")
+    @Schema(description = "展示狀態，參見 CommonStatusEnum 列舉類", example = "1")
+    @InEnum(value = CommonStatusEnum.class, message = "修改狀態必須是 {value}")
     private Integer status;
 
 }

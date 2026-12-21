@@ -3,9 +3,9 @@ package cn.iocoder.yudao.module.system.framework.sms.core.client.dto;
 import lombok.Data;
 
 /**
- * 短信发送 Response DTO
+ * 簡訊傳送 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class SmsSendRespDTO {
@@ -16,23 +16,23 @@ public class SmsSendRespDTO {
     private Boolean success;
 
     /**
-     * API 请求编号
+     * API 請求編號
      */
     private String apiRequestId;
 
-    // ==================== 成功时字段 ====================
+    // ==================== 成功時欄位 ====================
 
     /**
-     * 短信 API 发送返回的序号
+     * 簡訊 API 傳送返回的序號
      */
     private String serialNo;
 
-    // ==================== 失败时字段 ====================
+    // ==================== 失敗時欄位 ====================
 
     /**
-     * API 返回错误码
+     * API 返回錯誤碼
      *
-     * 由于第三方的错误码可能是字符串，所以使用 String 类型
+     * 由於第三方的錯誤碼可能是字串，所以使用 String 型別
      */
     private String apiCode;
     /**

@@ -15,7 +15,7 @@ import java.util.List;
 /**
  * 角色 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface RoleMapper extends BaseMapperX<RoleDO> {

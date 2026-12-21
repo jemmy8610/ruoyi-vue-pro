@@ -10,7 +10,7 @@ import org.springframework.stereotype.Component;
 import jakarta.annotation.Resource;
 
 /**
- * 针对 {@link SmsSendMessage} 的消费者
+ * 針對 {@link SmsSendMessage} 的消費者
  *
  * @author zzf
  */
@@ -22,9 +22,9 @@ public class SmsSendConsumer {
     private SmsSendService smsSendService;
 
     @EventListener
-    @Async // Spring Event 默认在 Producer 发送的线程，通过 @Async 实现异步
+    @Async // Spring Event 預設在 Producer 傳送的執行緒，透過 @Async 實現非同步
     public void onMessage(SmsSendMessage message) {
-        log.info("[onMessage][消息内容({})]", message);
+        log.info("[onMessage][訊息內容({})]", message);
         smsSendService.doSendSms(message);
     }
 

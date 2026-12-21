@@ -22,9 +22,9 @@ import static cn.hutool.core.collection.CollUtil.findOne;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 社交应用的 API 实现类
+ * 社交應用的 API 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -52,7 +52,7 @@ public class SocialClientApiImpl implements SocialClientApi {
         return BeanUtils.toBean(signature, SocialWxJsapiSignatureRespDTO.class);
     }
 
-    //======================= 微信小程序独有 =======================
+    //======================= 微信小程式獨有 =======================
 
     @Override
     public SocialWxPhoneNumberInfoRespDTO getWxMaPhoneNumberInfo(Integer userType, String phoneCode) {
@@ -73,29 +73,29 @@ public class SocialClientApiImpl implements SocialClientApi {
 
     @Override
     public void sendWxaSubscribeMessage(SocialWxaSubscribeMessageSendReqDTO reqDTO) {
-        // 1.1 获得订阅模版列表
+        // 1.1 獲得訂閱模版列表
         List<TemplateInfo> templateList = socialClientService.getSubscribeTemplateList(reqDTO.getUserType());
         if (CollUtil.isEmpty(templateList)) {
-            log.warn("[sendSubscribeMessage][reqDTO({}) 发送订阅消息失败，原因：没有找到订阅模板]", reqDTO);
+            log.warn("[sendSubscribeMessage][reqDTO({}) 傳送訂閱訊息失敗，原因：沒有找到訂閱模板]", reqDTO);
             return;
         }
-        // 1.2 获得需要使用的模版
+        // 1.2 獲得需要使用的模版
         TemplateInfo template = findOne(templateList, item ->
                 ObjUtil.equals(item.getTitle(), reqDTO.getTemplateTitle()));
         if (template == null) {
-            log.warn("[sendWxaSubscribeMessage][reqDTO({}) 发送订阅消息失败，原因：没有找到订阅模板]", reqDTO);
+            log.warn("[sendWxaSubscribeMessage][reqDTO({}) 傳送訂閱訊息失敗，原因：沒有找到訂閱模板]", reqDTO);
             return;
         }
 
-        // 2. 获得社交用户
+        // 2. 獲得社交使用者
         SocialUserRespDTO socialUser = socialUserService.getSocialUserByUserId(reqDTO.getUserType(), reqDTO.getUserId(),
                 SocialTypeEnum.WECHAT_MINI_PROGRAM.getType());
         if (ObjUtil.isNull(socialUser) || StrUtil.isBlankIfStr(socialUser.getOpenid())) {
-            log.warn("[sendWxaSubscribeMessage][reqDTO({}) 发送订阅消息失败，原因：会员 openid 缺失]", reqDTO);
+            log.warn("[sendWxaSubscribeMessage][reqDTO({}) 傳送訂閱訊息失敗，原因：會員 openid 缺失]", reqDTO);
             return;
         }
 
-        // 3. 发送订阅消息
+        // 3. 傳送訂閱訊息
         socialClientService.sendSubscribeMessage(reqDTO, template.getPriTmplId(), socialUser.getOpenid());
     }
 

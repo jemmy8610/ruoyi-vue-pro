@@ -13,9 +13,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 站内信 Mapper
+ * 站內信 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface NotifyMessageMapper extends BaseMapperX<NotifyMessageDO> {

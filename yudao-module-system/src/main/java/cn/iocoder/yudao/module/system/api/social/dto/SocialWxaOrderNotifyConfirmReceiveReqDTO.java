@@ -7,24 +7,24 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 小程序订单上传购物详情
+ * 小程式訂單上傳購物詳情
  *
- * @see <a href="https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/shopping-order/normal-shopping-detail/uploadShoppingInfo.html">上传购物详情</a>
- * @author 芋道源码
+ * @see <a href="https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/shopping-order/normal-shopping-detail/uploadShoppingInfo.html">上傳購物詳情</a>
+ * @author 芋道原始碼
  */
 @Data
 public class SocialWxaOrderNotifyConfirmReceiveReqDTO {
 
     /**
-     * 原支付交易对应的微信订单号
+     * 原支付交易對應的微信訂單號
      */
-    @NotEmpty(message = "原支付交易对应的微信订单号不能为空")
+    @NotEmpty(message = "原支付交易對應的微信訂單號不能為空")
     private String transactionId;
 
     /**
-     * 快递签收时间
+     * 快遞簽收時間
      */
-    @NotNull(message = "快递签收时间不能为空")
+    @NotNull(message = "快遞簽收時間不能為空")
     private LocalDateTime receivedTime;
 
 }

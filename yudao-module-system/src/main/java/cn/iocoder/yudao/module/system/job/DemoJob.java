@@ -17,11 +17,11 @@ public class DemoJob implements JobHandler {
     private AdminUserMapper adminUserMapper;
 
     @Override
-    @TenantJob // 标记多租户
+    @TenantJob // 標記多租戶
     public String execute(String param) {
-        System.out.println("当前租户：" + TenantContextHolder.getTenantId());
+        System.out.println("當前租戶：" + TenantContextHolder.getTenantId());
         List<AdminUserDO> users = adminUserMapper.selectList();
-        return "用户数量：" + users.size();
+        return "使用者數量：" + users.size();
     }
 
 }

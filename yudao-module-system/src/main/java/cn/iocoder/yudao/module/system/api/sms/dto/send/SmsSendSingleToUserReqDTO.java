@@ -7,29 +7,29 @@ import jakarta.validation.constraints.NotEmpty;
 import java.util.Map;
 
 /**
- * 短信发送给 Admin 或者 Member 用户
+ * 簡訊傳送給 Admin 或者 Member 使用者
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class SmsSendSingleToUserReqDTO {
 
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 手机号
+     * 手機號
      */
     @Mobile
     private String mobile;
     /**
-     * 短信模板编号
+     * 簡訊模板編號
      */
-    @NotEmpty(message = "短信模板编号不能为空")
+    @NotEmpty(message = "簡訊模板編號不能為空")
     private String templateCode;
     /**
-     * 短信模板参数
+     * 簡訊模板引數
      */
     private Map<String, Object> templateParams;
 

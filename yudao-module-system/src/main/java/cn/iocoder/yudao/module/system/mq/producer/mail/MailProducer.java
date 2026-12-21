@@ -10,7 +10,7 @@ import java.io.File;
 import java.util.Collection;
 
 /**
- * Mail 邮件相关消息的 Producer
+ * Mail 郵件相關訊息的 Producer
  *
  * @author wangjingyi
  * @since 2021/4/19 13:33
@@ -23,16 +23,16 @@ public class MailProducer {
     private ApplicationContext applicationContext;
 
     /**
-     * 发送 {@link MailSendMessage} 消息
+     * 傳送 {@link MailSendMessage} 訊息
      *
-     * @param sendLogId   发送日志编码
-     * @param toMails     接收邮件地址
-     * @param ccMails     抄送邮件地址
-     * @param bccMails    密送邮件地址
-     * @param accountId   邮件账号编号
-     * @param nickname    邮件发件人
-     * @param title       邮件标题
-     * @param content     邮件内容
+     * @param sendLogId   傳送日誌編碼
+     * @param toMails     接收郵件地址
+     * @param ccMails     抄送郵件地址
+     * @param bccMails    密送郵件地址
+     * @param accountId   郵件帳號編號
+     * @param nickname    郵件發件人
+     * @param title       郵件標題
+     * @param content     郵件內容
      * @param attachments 附件
      */
     public void sendMailSendMessage(Long sendLogId,

@@ -20,25 +20,25 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 地区")
+@Tag(name = "管理後臺 - 地區")
 @RestController
 @RequestMapping("/system/area")
 @Validated
 public class AreaController {
 
     @GetMapping("/tree")
-    @Operation(summary = "获得地区树")
+    @Operation(summary = "獲得地區樹")
     public CommonResult<List<AreaNodeRespVO>> getAreaTree() {
         Area area = AreaUtils.getArea(Area.ID_CHINA);
-        Assert.notNull(area, "获取不到中国");
+        Assert.notNull(area, "獲取不到中國");
         return success(BeanUtils.toBean(area.getChildren(), AreaNodeRespVO.class));
     }
 
     @GetMapping("/get-by-ip")
-    @Operation(summary = "获得 IP 对应的地区名")
+    @Operation(summary = "獲得 IP 對應的地區名")
     @Parameter(name = "ip", description = "IP", required = true)
     public CommonResult<String> getAreaByIp(@RequestParam("ip") String ip) {
-        // 获得城市
+        // 獲得城市
         Area area = IPUtils.getArea(ip);
         if (area == null) {
             return success("未知");

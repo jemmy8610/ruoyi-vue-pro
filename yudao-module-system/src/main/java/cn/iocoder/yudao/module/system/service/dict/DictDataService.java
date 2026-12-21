@@ -10,107 +10,107 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 字典数据 Service 接口
+ * 字典資料 Service 介面
  *
  * @author ruoyi
  */
 public interface DictDataService {
 
     /**
-     * 创建字典数据
+     * 建立字典資料
      *
-     * @param createReqVO 字典数据信息
-     * @return 字典数据编号
+     * @param createReqVO 字典資料資訊
+     * @return 字典資料編號
      */
     Long createDictData(DictDataSaveReqVO createReqVO);
 
     /**
-     * 更新字典数据
+     * 更新字典資料
      *
-     * @param updateReqVO 字典数据信息
+     * @param updateReqVO 字典資料資訊
      */
     void updateDictData(DictDataSaveReqVO updateReqVO);
 
     /**
-     * 删除字典数据
+     * 刪除字典資料
      *
-     * @param id 字典数据编号
+     * @param id 字典資料編號
      */
     void deleteDictData(Long id);
 
     /**
-     * 批量删除字典数据
+     * 批次刪除字典資料
      *
-     * @param ids 字典数据编号列表
+     * @param ids 字典資料編號列表
      */
     void deleteDictDataList(List<Long> ids);
 
     /**
-     * 获得字典数据列表
+     * 獲得字典資料列表
      *
-     * @param status   状态
-     * @param dictType 字典类型
-     * @return 字典数据全列表
+     * @param status   狀態
+     * @param dictType 字典型別
+     * @return 字典資料全列表
      */
     List<DictDataDO> getDictDataList(@Nullable Integer status, @Nullable String dictType);
 
     /**
-     * 获得字典数据分页列表
+     * 獲得字典資料分頁列表
      *
-     * @param pageReqVO 分页请求
-     * @return 字典数据分页列表
+     * @param pageReqVO 分頁請求
+     * @return 字典資料分頁列表
      */
     PageResult<DictDataDO> getDictDataPage(DictDataPageReqVO pageReqVO);
 
     /**
-     * 获得字典数据详情
+     * 獲得字典資料詳情
      *
-     * @param id 字典数据编号
-     * @return 字典数据
+     * @param id 字典資料編號
+     * @return 字典資料
      */
     DictDataDO getDictData(Long id);
 
     /**
-     * 获得指定字典类型的数据数量
+     * 獲得指定字典型別的資料數量
      *
-     * @param dictType 字典类型
-     * @return 数据数量
+     * @param dictType 字典型別
+     * @return 資料數量
      */
     long getDictDataCountByDictType(String dictType);
 
     /**
-     * 校验字典数据们是否有效。如下情况，视为无效：
-     * 1. 字典数据不存在
-     * 2. 字典数据被禁用
+     * 校驗字典資料們是否有效。如下情況，視為無效：
+     * 1. 字典資料不存在
+     * 2. 字典資料被禁用
      *
-     * @param dictType 字典类型
-     * @param values   字典数据值的数组
+     * @param dictType 字典型別
+     * @param values   字典資料值的陣列
      */
     void validateDictDataList(String dictType, Collection<String> values);
 
     /**
-     * 获得指定的字典数据
+     * 獲得指定的字典資料
      *
-     * @param dictType 字典类型
-     * @param value    字典数据值
-     * @return 字典数据
+     * @param dictType 字典型別
+     * @param value    字典資料值
+     * @return 字典資料
      */
     DictDataDO getDictDataByDictTypeAndValue(String dictType, String value);
 
     /**
-     * 解析获得指定的字典数据，从缓存中
+     * 解析獲得指定的字典資料，從快取中
      *
-     * @param dictType 字典类型
-     * @param label    字典数据标签
-     * @return 字典数据
+     * @param dictType 字典型別
+     * @param label    字典資料標籤
+     * @return 字典資料
      */
     DictDataDO parseDictData(String dictType, String label);
 
     /**
-     * 获得指定数据类型的字典数据列表
+     * 獲得指定資料型別的字典資料列表
      *
-     * @param dictType 字典类型
-     * @return 字典数据列表
+     * @param dictType 字典型別
+     * @return 字典資料列表
      */
     List<DictDataDO> getDictDataListByDictType(String dictType);
 

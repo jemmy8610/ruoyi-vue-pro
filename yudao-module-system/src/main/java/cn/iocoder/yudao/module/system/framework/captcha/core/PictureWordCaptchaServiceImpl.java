@@ -17,7 +17,7 @@ import java.awt.image.BufferedImage;
 import java.util.Properties;
 
 /**
- * 图片文字验证码
+ * 圖片文字驗證碼
  *
  * @author Tsui
  * @since 2025/7/23 20:44
@@ -25,11 +25,11 @@ import java.util.Properties;
 public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
 
     /**
-     * 验证码的基础字符
+     * 驗證碼的基礎字元
      */
     private static final String CHARACTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
     /**
-     * 验证码长度
+     * 驗證碼長度
      */
     private static final Integer LENGTH = 4;
 
@@ -56,7 +56,7 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
     public ResponseModel get(CaptchaVO captchaVO) {
         String text = generateRandomText(LENGTH);
         CaptchaVO imageData = getImageData(text);
-        // pointJson 不传到前端，只做后端校验，测试时放开
+        // pointJson 不傳到前端，只做後端校驗，測試時放開
 //        imageData.setPointJson(text);
         return ResponseModel.successData(imageData);
     }
@@ -68,31 +68,31 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
             return r;
         }
 
-        // 取出验证码
+        // 取出驗證碼
         String codeKey = String.format(REDIS_CAPTCHA_KEY, captchaVO.getToken());
         if (!CaptchaServiceFactory.getCache(cacheType).exists(codeKey)) {
             return ResponseModel.errorMsg(RepCodeEnum.API_CAPTCHA_INVALID);
         }
-        // 正确的验证码
+        // 正確的驗證碼
         String codeValue = CaptchaServiceFactory.getCache(cacheType).get(codeKey);
         String code = getCodeByCodeValue(codeValue);
         String secretKey = getSecretKeyByCodeValue(codeValue);
-        // 验证码只用一次，即刻失效
+        // 驗證碼只用一次，即刻失效
         CaptchaServiceFactory.getCache(cacheType).delete(codeKey);
 
-        // 用户输入的验证码(CaptchaVO 中 没有预留字段，暂时用 pointJson 无需加解密)
+        // 使用者輸入的驗證碼(CaptchaVO 中 沒有預留欄位，暫時用 pointJson 無需加解密)
         String userCode = captchaVO.getPointJson();
         if (!Strings.CI.equals(code, userCode)) {
             afterValidateFail(captchaVO);
             return ResponseModel.errorMsg(RepCodeEnum.API_CAPTCHA_COORDINATE_ERROR);
         }
 
-        // 校验成功，将信息存入缓存
+        // 校驗成功，將資訊存入快取
         String value;
         try {
             value = AESUtil.aesEncrypt(captchaVO.getToken().concat("---").concat(userCode), secretKey);
         } catch (Exception e) {
-            logger.error("AES 加密失败", e);
+            logger.error("AES 加密失敗", e);
             afterValidateFail(captchaVO);
             return ResponseModel.errorMsg(e.getMessage());
         }
@@ -114,10 +114,10 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
             if (!CaptchaServiceFactory.getCache(cacheType).exists(codeKey)) {
                 return ResponseModel.errorMsg(RepCodeEnum.API_CAPTCHA_INVALID);
             }
-            // 二次校验取值后，即刻失效
+            // 二次校驗取值後，即刻失效
             CaptchaServiceFactory.getCache(cacheType).delete(codeKey);
         } catch (Exception e) {
-            logger.error("验证码解析失败", e);
+            logger.error("驗證碼解析失敗", e);
             return ResponseModel.errorMsg(e.getMessage());
         }
         return ResponseModel.success();
@@ -125,19 +125,19 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
 
 
     /**
-     * 绘制文字验证码图片，并以新生成的 token 为 key 把校验数据写入缓存
+     * 繪製文字驗證碼圖片，並以新生成的 token 為 key 把校驗資料寫入快取
      *
-     * 缓存值格式为「文本,密钥」；只有开启 captchaAesStatus 时才生成 AES 密钥并返回给前端，否则密钥部分为 null
+     * 快取值格式為「文字,金鑰」；只有開啟 captchaAesStatus 時才生成 AES 金鑰並返回給前端，否則金鑰部分為 null
      */
     private CaptchaVO getImageData(String text) {
         CaptchaVO dataVO = new CaptchaVO();
         BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
         Graphics2D g = image.createGraphics();
 
-        // 设置背景色
+        // 設定背景色
         g.setColor(getRandomColor(200, 250));
         g.fillRect(0, 0, WIDTH, HEIGHT);
-        // 绘制干扰线
+        // 繪製干擾線
         for (int i = 0; i < LINES; i++) {
             g.setColor(getRandomColor(100, 200));
             int x1 = RandomUtil.randomInt(WIDTH);
@@ -146,21 +146,21 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
             int y2 = RandomUtil.randomInt(HEIGHT);
             g.drawLine(x1, y1, x2, y2);
         }
-        // 设置字体
+        // 設定字型
         g.setFont(new Font("Arial", Font.BOLD, 24));
-        // 绘制验证码文本
+        // 繪製驗證碼文字
         for (int i = 0; i < text.length(); i++) {
             g.setColor(getRandomColor(20, 130));
-            // 文字旋转
+            // 文字旋轉
             AffineTransform affineTransform = new AffineTransform();
             int x = 20 + i * 20;
             int y = 24 + RandomUtil.randomInt(8);
-            // 旋转范围 -45 ~ 45
+            // 旋轉範圍 -45 ~ 45
             affineTransform.setToRotation(Math.toRadians(RandomUtil.randomInt(-45, 45)), x, y);
             g.setTransform(affineTransform);
             g.drawString(text.charAt(i) + "", x, y);
         }
-        // 添加噪点
+        // 新增噪點
         for (int i = 0; i < 100; i++) {
             int x = RandomUtil.randomInt(WIDTH);
             int y = RandomUtil.randomInt(HEIGHT);
@@ -177,7 +177,7 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
         dataVO.setOriginalImageBase64(ImageUtils.getImageToBase64Str(image).replaceAll("\r|\n", ""));
         dataVO.setToken(RandomUtils.getUUID());
 //        dataVO.setSecretKey(secretKey);
-        // 将坐标信息存入 redis 中
+        // 將座標資訊存入 redis 中
         String codeKey = String.format(REDIS_CAPTCHA_KEY, dataVO.getToken());
         CaptchaServiceFactory.getCache(cacheType).set(codeKey, getCodeValue(text, secretKey), EXPIRESIN_SECONDS);
         return dataVO;
@@ -205,9 +205,9 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
     }
 
     /**
-     * 生成指定长度的随机字符串
+     * 生成指定長度的隨機字串
      *
-     * @param length 长度
+     * @param length 長度
      * @return {@link String}
      */
     public static String generateRandomText(int length) {

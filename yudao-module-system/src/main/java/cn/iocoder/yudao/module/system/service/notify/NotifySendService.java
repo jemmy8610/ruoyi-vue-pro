@@ -4,52 +4,52 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 站内信发送 Service 接口
+ * 站內信傳送 Service 介面
  *
  * @author xrcoder
  */
 public interface NotifySendService {
 
     /**
-     * 发送单条站内信给管理后台的用户
+     * 傳送單條站內信給管理後臺的使用者
      *
-     * 在 mobile 为空时，使用 userId 加载对应管理员的手机号
+     * 在 mobile 為空時，使用 userId 載入對應管理員的手機號
      *
-     * @param userId 用户编号
-     * @param templateCode 短信模板编号
-     * @param templateParams 短信模板参数
-     * @return 发送日志编号
+     * @param userId 使用者編號
+     * @param templateCode 簡訊模板編號
+     * @param templateParams 簡訊模板引數
+     * @return 傳送日誌編號
      */
     Long sendSingleNotifyToAdmin(Long userId,
                                  String templateCode, Map<String, Object> templateParams);
     /**
-     * 发送单条站内信给用户 APP 的用户
+     * 傳送單條站內信給使用者 APP 的使用者
      *
-     * 在 mobile 为空时，使用 userId 加载对应会员的手机号
+     * 在 mobile 為空時，使用 userId 載入對應會員的手機號
      *
-     * @param userId 用户编号
-     * @param templateCode 站内信模板编号
-     * @param templateParams 站内信模板参数
-     * @return 发送日志编号
+     * @param userId 使用者編號
+     * @param templateCode 站內信模板編號
+     * @param templateParams 站內信模板引數
+     * @return 傳送日誌編號
      */
     Long sendSingleNotifyToMember(Long userId,
                                   String templateCode, Map<String, Object> templateParams);
 
     /**
-     * 发送单条站内信给用户
+     * 傳送單條站內信給使用者
      *
-     * @param userId 用户编号
-     * @param userType 用户类型
-     * @param templateCode 站内信模板编号
-     * @param templateParams 站内信模板参数
-     * @return 发送日志编号
+     * @param userId 使用者編號
+     * @param userType 使用者型別
+     * @param templateCode 站內信模板編號
+     * @param templateParams 站內信模板引數
+     * @return 傳送日誌編號
      */
     Long sendSingleNotify( Long userId, Integer userType,
                            String templateCode, Map<String, Object> templateParams);
 
     default void sendBatchNotify(List<String> mobiles, List<Long> userIds, Integer userType,
                                  String templateCode, Map<String, Object> templateParams) {
-        throw new UnsupportedOperationException("暂时不支持该操作，感兴趣可以实现该功能哟！");
+        throw new UnsupportedOperationException("暫時不支援該操作，感興趣可以實現該功能喲！");
     }
 
 }

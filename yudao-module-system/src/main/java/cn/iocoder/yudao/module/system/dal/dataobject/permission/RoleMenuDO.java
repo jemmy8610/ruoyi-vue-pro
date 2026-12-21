@@ -7,17 +7,17 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 角色和菜单关联
+ * 角色和選單關聯
  *
  * @author ruoyi
  */
 @TableName("system_role_menu")
-@KeySequence("system_role_menu_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_role_menu_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class RoleMenuDO extends TenantBaseDO {
 
     /**
-     * 自增主键
+     * 自增主鍵
      */
     @TableId
     private Long id;
@@ -26,7 +26,7 @@ public class RoleMenuDO extends TenantBaseDO {
      */
     private Long roleId;
     /**
-     * 菜单ID
+     * 選單ID
      */
     private Long menuId;
 

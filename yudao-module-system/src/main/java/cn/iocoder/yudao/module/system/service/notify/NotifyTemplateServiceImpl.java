@@ -26,7 +26,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.NOTIFY_TEM
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.NOTIFY_TEMPLATE_NOT_EXISTS;
 
 /**
- * 站内信模版 Service 实现类
+ * 站內信模版 Service 實現類
  *
  * @author xrcoder
  */
@@ -36,7 +36,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.NOTIFY_TEM
 public class NotifyTemplateServiceImpl implements NotifyTemplateService {
 
     /**
-     * 正则表达式，匹配 {} 中的变量
+     * 正規表示式，匹配 {} 中的變數
      */
     private static final Pattern PATTERN_PARAMS = Pattern.compile("\\{(.*?)}");
 
@@ -45,7 +45,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
 
     @Override
     public Long createNotifyTemplate(NotifyTemplateSaveReqVO createReqVO) {
-        // 校验站内信编码是否重复
+        // 校驗站內信編碼是否重複
         validateNotifyTemplateCodeDuplicate(null, createReqVO.getCode());
 
         // 插入
@@ -57,11 +57,11 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
 
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE,
-            allEntries = true) // allEntries 清空所有缓存，因为可能修改到 code 字段，不好清理
+            allEntries = true) // allEntries 清空所有快取，因為可能修改到 code 欄位，不好清理
     public void updateNotifyTemplate(NotifyTemplateSaveReqVO updateReqVO) {
-        // 校验存在
+        // 校驗存在
         validateNotifyTemplateExists(updateReqVO.getId());
-        // 校验站内信编码是否重复
+        // 校驗站內信編碼是否重複
         validateNotifyTemplateCodeDuplicate(updateReqVO.getId(), updateReqVO.getCode());
 
         // 更新
@@ -77,17 +77,17 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
 
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE,
-            allEntries = true) // allEntries 清空所有缓存，因为 id 不是直接的缓存 code，不好清理
+            allEntries = true) // allEntries 清空所有快取，因為 id 不是直接的快取 code，不好清理
     public void deleteNotifyTemplate(Long id) {
-        // 校验存在
+        // 校驗存在
         validateNotifyTemplateExists(id);
-        // 删除
+        // 刪除
         notifyTemplateMapper.deleteById(id);
     }
 
     @Override
     @CacheEvict(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE,
-            allEntries = true) // allEntries 清空所有缓存，因为 id 不是直接的缓存 code，不好清理
+            allEntries = true) // allEntries 清空所有快取，因為 id 不是直接的快取 code，不好清理
     public void deleteNotifyTemplateList(List<Long> ids) {
         notifyTemplateMapper.deleteByIds(ids);
     }
@@ -126,7 +126,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
         if (template == null) {
             return;
         }
-        // 如果 id 为空，说明不用比较是否为相同 id 的字典类型
+        // 如果 id 為空，說明不用比較是否為相同 id 的字典型別
         if (id == null) {
             throw exception(NOTIFY_TEMPLATE_CODE_DUPLICATE, code);
         }
@@ -136,11 +136,11 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     }
 
     /**
-     * 格式化站内信内容
+     * 格式化站內信內容
      *
-     * @param content 站内信模板的内容
-     * @param params  站内信内容的参数
-     * @return 格式化后的内容
+     * @param content 站內信模板的內容
+     * @param params  站內信內容的引數
+     * @return 格式化後的內容
      */
     @Override
     public String formatNotifyTemplateContent(String content, Map<String, Object> params) {

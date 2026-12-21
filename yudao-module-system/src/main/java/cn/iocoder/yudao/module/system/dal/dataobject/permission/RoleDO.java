@@ -19,7 +19,7 @@ import java.util.Set;
  * @author ruoyi
  */
 @TableName(value = "system_role", autoResultMap = true)
-@KeySequence("system_role_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_role_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class RoleDO extends TenantBaseDO {
 
@@ -29,13 +29,13 @@ public class RoleDO extends TenantBaseDO {
     @TableId
     private Long id;
     /**
-     * 角色名称
+     * 角色名稱
      */
     private String name;
     /**
-     * 角色标识
+     * 角色標識
      *
-     * 枚举
+     * 列舉
      */
     private String code;
     /**
@@ -43,32 +43,32 @@ public class RoleDO extends TenantBaseDO {
      */
     private Integer sort;
     /**
-     * 角色状态
+     * 角色狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 角色类型
+     * 角色型別
      *
-     * 枚举 {@link RoleTypeEnum}
+     * 列舉 {@link RoleTypeEnum}
      */
     private Integer type;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
 
     /**
-     * 数据范围
+     * 資料範圍
      *
-     * 枚举 {@link DataScopeEnum}
+     * 列舉 {@link DataScopeEnum}
      */
     private Integer dataScope;
     /**
-     * 数据范围(指定部门数组)
+     * 資料範圍(指定部門陣列)
      *
-     * 适用于 {@link #dataScope} 的值为 {@link DataScopeEnum#DEPT_CUSTOM} 时
+     * 適用於 {@link #dataScope} 的值為 {@link DataScopeEnum#DEPT_CUSTOM} 時
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private Set<Long> dataScopeDeptIds;

@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 岗位名字的 {@link IParseFunction} 实现类
+ * 崗位名字的 {@link IParseFunction} 實現類
  *
  * @author HUIHUI
  */
@@ -34,10 +34,10 @@ public class PostParseFunction implements IParseFunction {
             return "";
         }
 
-        // 获取岗位信息
+        // 獲取崗位資訊
         PostDO post = postService.getPost(Convert.toLong(value));
         if (post == null) {
-            log.warn("[apply][获取岗位{{}}为空", value);
+            log.warn("[apply][獲取崗位{{}}為空", value);
             return "";
         }
         return post.getName();

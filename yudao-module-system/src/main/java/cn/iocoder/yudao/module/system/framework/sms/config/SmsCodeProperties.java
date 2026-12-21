@@ -13,46 +13,46 @@ import java.time.Duration;
 public class SmsCodeProperties {
 
     /**
-     * 过期时间
+     * 過期時間
      */
-    @NotNull(message = "过期时间不能为空")
+    @NotNull(message = "過期時間不能為空")
     private Duration expireTimes;
     /**
-     * 短信发送频率
+     * 簡訊傳送頻率
      */
-    @NotNull(message = "短信发送频率不能为空")
+    @NotNull(message = "簡訊傳送頻率不能為空")
     private Duration sendFrequency;
     /**
-     * 每日发送最大数量
+     * 每日傳送最大數量
      */
-    @NotNull(message = "每日发送最大数量不能为空")
+    @NotNull(message = "每日傳送最大數量不能為空")
     private Integer sendMaximumQuantityPerDay;
     /**
-     * 每个 IP 每日发送最大数量，跨手机号累计
+     * 每個 IP 每日傳送最大數量，跨手機號累計
      */
-    @NotNull(message = "每个 IP 每日发送最大数量不能为空")
+    @NotNull(message = "每個 IP 每日傳送最大數量不能為空")
     private Integer sendMaximumQuantityPerIpPerDay = 20;
     /**
-     * 每个 IP 每小时发送最大数量，跨手机号累计，按自然小时计算
+     * 每個 IP 每小時傳送最大數量，跨手機號累計，按自然小時計算
      *
-     * 默认为每日数量的一半，避免短时间内耗尽当日额度
+     * 預設為每日數量的一半，避免短時間內耗盡當日額度
      */
-    @NotNull(message = "每个 IP 每小时发送最大数量不能为空")
+    @NotNull(message = "每個 IP 每小時傳送最大數量不能為空")
     private Integer sendMaximumQuantityPerIpPerHour = 10;
     /**
-     * 每个验证码最大校验错误次数，达到后验证码作废，需要重新获取
+     * 每個驗證碼最大校驗錯誤次數，達到後驗證碼作廢，需要重新獲取
      */
-    @NotNull(message = "验证码最大校验错误次数不能为空")
+    @NotNull(message = "驗證碼最大校驗錯誤次數不能為空")
     private Integer validateMaximumQuantity = 5;
     /**
-     * 验证码最小值
+     * 驗證碼最小值
      */
-    @NotNull(message = "验证码最小值不能为空")
+    @NotNull(message = "驗證碼最小值不能為空")
     private Integer beginCode;
     /**
-     * 验证码最大值
+     * 驗證碼最大值
      */
-    @NotNull(message = "验证码最大值不能为空")
+    @NotNull(message = "驗證碼最大值不能為空")
     private Integer endCode;
 
 }

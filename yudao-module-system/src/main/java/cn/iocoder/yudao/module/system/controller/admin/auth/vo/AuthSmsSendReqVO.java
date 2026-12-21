@@ -12,20 +12,20 @@ import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理后台 - 发送手机验证码 Request VO")
+@Schema(description = "管理後臺 - 傳送手機驗證碼 Request VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class AuthSmsSendReqVO extends CaptchaVerificationReqVO {
 
-    @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudaoyuanma")
-    @NotEmpty(message = "手机号不能为空")
+    @Schema(description = "手機號", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudaoyuanma")
+    @NotEmpty(message = "手機號不能為空")
     @Mobile
     private String mobile;
 
-    @Schema(description = "短信场景", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "发送场景不能为空")
+    @Schema(description = "簡訊場景", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "傳送場景不能為空")
     @InEnum(SmsSceneEnum.class)
     private Integer scene;
 

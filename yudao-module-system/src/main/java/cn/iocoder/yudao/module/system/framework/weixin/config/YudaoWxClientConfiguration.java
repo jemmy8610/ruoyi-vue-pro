@@ -22,17 +22,17 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 /**
- * 微信公众号、小程序（weixin-java）的配置类
+ * 微信公眾號、小程式（weixin-java）的配置類
  *
  * weixin-java 4.8.x 的 {@code AbstractWxMpConfigStorageConfiguration} / {@code AbstractWxMaConfigStorageConfiguration}
- * 在初始化 config storage 时，会无条件调用 {@code DefaultApacheHttpClientBuilder.get()}，后者在类加载时引用
- * Apache HttpClient 4.x 的 {@code org.apache.http.ssl.TrustStrategy} 等类，导致启动报
- * {@code NoClassDefFoundError}（Spring Boot 4.x / 新版 Spring Cloud Alibaba 不再传递 HttpClient 4.x）。
+ * 在初始化 config storage 時，會無條件呼叫 {@code DefaultApacheHttpClientBuilder.get()}，後者在類載入時引用
+ * Apache HttpClient 4.x 的 {@code org.apache.http.ssl.TrustStrategy} 等類，導致啟動報
+ * {@code NoClassDefFoundError}（Spring Boot 4.x / 新版 Spring Cloud Alibaba 不再傳遞 HttpClient 4.x）。
  *
- * 本配置类自行创建 {@link WxMpConfigStorage} / {@link WxMaConfig} bean，绕过官方的初始化逻辑，
- * 配合 {@code http-client-type: HttpComponents} 配置，只依赖 Apache HttpClient 5.x。
+ * 本配置類自行建立 {@link WxMpConfigStorage} / {@link WxMaConfig} bean，繞過官方的初始化邏輯，
+ * 配合 {@code http-client-type: HttpComponents} 配置，只依賴 Apache HttpClient 5.x。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
 @Slf4j
@@ -63,7 +63,7 @@ public class YudaoWxClientConfiguration {
     }
 
     /**
-     * 把公众号配置写入 Redis 存储的 WxMpConfigStorage：基础凭证、HTTP 代理，以及配置了 apiHost 时的自定义域名
+     * 把公眾號配置寫入 Redis 儲存的 WxMpConfigStorage：基礎憑證、HTTP 代理，以及配置了 apiHost 時的自定義域名
      */
     private void applyWxMpConfig(WxMpDefaultConfigImpl config, WxMpProperties properties) {
         config.setAppId(properties.getAppId());
@@ -90,9 +90,9 @@ public class YudaoWxClientConfiguration {
     }
 
     /**
-     * 把小程序配置写入 Redis 存储的 WxMaConfig：基础凭证与接口地址（空白值视为未配置）、HTTP 代理和重试参数
+     * 把小程式配置寫入 Redis 儲存的 WxMaConfig：基礎憑證與介面地址（空白值視為未配置）、HTTP 代理和重試引數
      *
-     * 重试间隔至少 1000 毫秒，重试次数不小于 0
+     * 重試間隔至少 1000 毫秒，重試次數不小於 0
      */
     private void applyWxMaConfig(WxMaDefaultConfigImpl config, WxMaProperties properties) {
         WxMaProperties.ConfigStorage storage = properties.getConfigStorage();

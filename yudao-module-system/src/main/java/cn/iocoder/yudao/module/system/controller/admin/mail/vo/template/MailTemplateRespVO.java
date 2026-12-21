@@ -6,41 +6,41 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理后台 - 邮件末班 Response VO")
+@Schema(description = "管理後臺 - 郵件末班 Response VO")
 @Data
 public class MailTemplateRespVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "模版名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "测试名字")
+    @Schema(description = "模版名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "測試名字")
     private String name;
 
-    @Schema(description = "模版编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
+    @Schema(description = "模版編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
     private String code;
 
-    @Schema(description = "发送的邮箱账号编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "傳送的郵箱帳號編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long accountId;
 
-    @Schema(description = "发送人名称", example = "芋头")
+    @Schema(description = "傳送人名稱", example = "芋頭")
     private String nickname;
 
-    @Schema(description = "标题", requiredMode = Schema.RequiredMode.REQUIRED, example = "注册成功")
+    @Schema(description = "標題", requiredMode = Schema.RequiredMode.REQUIRED, example = "註冊成功")
     private String title;
 
-    @Schema(description = "内容", requiredMode = Schema.RequiredMode.REQUIRED, example = "你好，注册成功啦")
+    @Schema(description = "內容", requiredMode = Schema.RequiredMode.REQUIRED, example = "你好，註冊成功啦")
     private String content;
 
-    @Schema(description = "参数数组", example = "name,code")
+    @Schema(description = "引數陣列", example = "name,code")
     private List<String> params;
 
-    @Schema(description = "状态，参见 CommonStatusEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "狀態，參見 CommonStatusEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer status;
 
-    @Schema(description = "备注", example = "奥特曼")
+    @Schema(description = "備註", example = "奧特曼")
     private String remark;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "建立時間", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;
 
 }

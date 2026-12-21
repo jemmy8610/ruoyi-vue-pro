@@ -5,29 +5,29 @@ import cn.iocoder.yudao.module.system.api.sms.dto.send.SmsSendSingleToUserReqDTO
 import jakarta.validation.Valid;
 
 /**
- * 短信发送 API 接口
+ * 簡訊傳送 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SmsSendApi {
 
     /**
-     * 发送单条短信给 Admin 用户
+     * 傳送單條簡訊給 Admin 使用者
      *
-     * 在 mobile 为空时，使用 userId 加载对应 Admin 的手机号
+     * 在 mobile 為空時，使用 userId 載入對應 Admin 的手機號
      *
-     * @param reqDTO 发送请求
-     * @return 发送日志编号
+     * @param reqDTO 傳送請求
+     * @return 傳送日誌編號
      */
     Long sendSingleSmsToAdmin(@Valid SmsSendSingleToUserReqDTO reqDTO);
 
     /**
-     * 发送单条短信给 Member 用户
+     * 傳送單條簡訊給 Member 使用者
      *
-     * 在 mobile 为空时，使用 userId 加载对应 Member 的手机号
+     * 在 mobile 為空時，使用 userId 載入對應 Member 的手機號
      *
-     * @param reqDTO 发送请求
-     * @return 发送日志编号
+     * @param reqDTO 傳送請求
+     * @return 傳送日誌編號
      */
     Long sendSingleSmsToMember(@Valid SmsSendSingleToUserReqDTO reqDTO);
 

@@ -8,19 +8,19 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * OAuth2 授权类型（模式）的枚举
+ * OAuth2 授權型別（模式）的列舉
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 @Getter
 public enum OAuth2GrantTypeEnum implements ArrayValuable<String> {
 
-    PASSWORD("password"), // 密码模式
-    AUTHORIZATION_CODE("authorization_code"), // 授权码模式
-    IMPLICIT("implicit"), // 简化模式
-    CLIENT_CREDENTIALS("client_credentials"), // 客户端模式
-    REFRESH_TOKEN("refresh_token"), // 刷新模式
+    PASSWORD("password"), // 密碼模式
+    AUTHORIZATION_CODE("authorization_code"), // 授權碼模式
+    IMPLICIT("implicit"), // 簡化模式
+    CLIENT_CREDENTIALS("client_credentials"), // 客戶端模式
+    REFRESH_TOKEN("refresh_token"), // 重新整理模式
     ;
 
     public static final String[] ARRAYS = Arrays.stream(values()).map(OAuth2GrantTypeEnum::getGrantType).toArray(String[]::new);

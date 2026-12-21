@@ -8,9 +8,9 @@ import cn.iocoder.yudao.module.system.dal.dataobject.mail.MailAccountDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 邮箱账号 Mapper
+ * 郵箱帳號 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface MailAccountMapper extends BaseMapperX<MailAccountDO> {

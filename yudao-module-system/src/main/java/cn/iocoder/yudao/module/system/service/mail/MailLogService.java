@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 邮件日志 Service 接口
+ * 郵件日誌 Service 介面
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -19,35 +19,35 @@ import java.util.Map;
 public interface MailLogService {
 
     /**
-     * 邮件日志分页
+     * 郵件日誌分頁
      *
-     * @param pageVO 分页参数
-     * @return 分页结果
+     * @param pageVO 分頁引數
+     * @return 分頁結果
      */
     PageResult<MailLogDO> getMailLogPage(MailLogPageReqVO pageVO);
 
     /**
-     * 获得指定编号的邮件日志
+     * 獲得指定編號的郵件日誌
      *
-     * @param id 日志编号
-     * @return 邮件日志
+     * @param id 日誌編號
+     * @return 郵件日誌
      */
     MailLogDO getMailLog(Long id);
 
     /**
-     * 创建邮件日志
+     * 建立郵件日誌
      *
-     * @param userId          用户编码
-     * @param userType        用户类型
-     * @param toMails         收件人邮件
-     * @param ccMails         收件人邮件
-     * @param bccMails        收件人邮件
-     * @param account         邮件账号信息
-     * @param template        模版信息
-     * @param templateContent 模版内容
-     * @param templateParams  模版参数
-     * @param isSend          是否发送成功
-     * @return 日志编号
+     * @param userId          使用者編碼
+     * @param userType        使用者型別
+     * @param toMails         收件人郵件
+     * @param ccMails         收件人郵件
+     * @param bccMails        收件人郵件
+     * @param account         郵件帳號資訊
+     * @param template        模版資訊
+     * @param templateContent 模版內容
+     * @param templateParams  模版引數
+     * @param isSend          是否傳送成功
+     * @return 日誌編號
      */
     Long createMailLog(Long userId, Integer userType,
                        Collection<String> toMails, Collection<String> ccMails, Collection<String> bccMails,
@@ -55,11 +55,11 @@ public interface MailLogService {
                        String templateContent, Map<String, Object> templateParams, Boolean isSend);
 
     /**
-     * 更新邮件发送结果
+     * 更新郵件傳送結果
      *
-     * @param logId  日志编号
-     * @param messageId 发送后的消息编号
-     * @param exception 发送异常
+     * @param logId  日誌編號
+     * @param messageId 傳送後的訊息編號
+     * @param exception 傳送異常
      */
     void updateMailSendResult(Long logId, String messageId, Exception exception);
 

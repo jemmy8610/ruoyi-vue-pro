@@ -8,9 +8,9 @@ import cn.iocoder.yudao.module.system.dal.dataobject.social.SocialUserDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 社交（三方）用户 Mapper
+ * 社交（三方）使用者 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface SocialUserMapper extends BaseMapperX<SocialUserDO> {

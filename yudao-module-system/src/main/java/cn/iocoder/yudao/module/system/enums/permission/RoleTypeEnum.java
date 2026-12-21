@@ -8,11 +8,11 @@ import lombok.Getter;
 public enum RoleTypeEnum {
 
     /**
-     * 内置角色
+     * 內建角色
      */
     SYSTEM(1),
     /**
-     * 自定义角色
+     * 自定義角色
      */
     CUSTOM(2);
 

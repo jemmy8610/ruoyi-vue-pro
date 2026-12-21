@@ -3,24 +3,24 @@ package cn.iocoder.yudao.module.system.api.social.dto;
 import lombok.Data;
 
 /**
- * 微信小程序的手机信息 Response DTO
+ * 微信小程式的手機資訊 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class SocialWxPhoneNumberInfoRespDTO {
 
     /**
-     * 用户绑定的手机号（国外手机号会有区号）
+     * 使用者繫結的手機號（國外手機號會有區號）
      */
     private String phoneNumber;
 
     /**
-     * 没有区号的手机号
+     * 沒有區號的手機號
      */
     private String purePhoneNumber;
     /**
-     * 区号
+     * 區號
      */
     private String countryCode;
 

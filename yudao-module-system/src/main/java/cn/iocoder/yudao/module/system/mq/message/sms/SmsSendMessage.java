@@ -7,35 +7,35 @@ import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
- * 短信发送消息
+ * 簡訊傳送訊息
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class SmsSendMessage {
 
     /**
-     * 短信日志编号
+     * 簡訊日誌編號
      */
-    @NotNull(message = "短信日志编号不能为空")
+    @NotNull(message = "簡訊日誌編號不能為空")
     private Long logId;
     /**
-     * 手机号
+     * 手機號
      */
-    @NotNull(message = "手机号不能为空")
+    @NotNull(message = "手機號不能為空")
     private String mobile;
     /**
-     * 短信渠道编号
+     * 簡訊渠道編號
      */
-    @NotNull(message = "短信渠道编号不能为空")
+    @NotNull(message = "簡訊渠道編號不能為空")
     private Long channelId;
     /**
-     * 短信 API 的模板编号
+     * 簡訊 API 的模板編號
      */
-    @NotNull(message = "短信 API 的模板编号不能为空")
+    @NotNull(message = "簡訊 API 的模板編號不能為空")
     private String apiTemplateId;
     /**
-     * 短信模板参数
+     * 簡訊模板引數
      */
     private List<KeyValue<String, Object>> templateParams;
 

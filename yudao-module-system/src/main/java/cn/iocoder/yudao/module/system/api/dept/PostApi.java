@@ -10,18 +10,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 岗位 API 接口
+ * 崗位 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface PostApi {
 
     /**
-     * 校验岗位们是否有效。如下情况，视为无效：
-     * 1. 岗位编号不存在
-     * 2. 岗位被禁用
+     * 校驗崗位們是否有效。如下情況，視為無效：
+     * 1. 崗位編號不存在
+     * 2. 崗位被禁用
      *
-     * @param ids 岗位编号数组
+     * @param ids 崗位編號陣列
      */
     void validPostList(Collection<Long> ids);
 

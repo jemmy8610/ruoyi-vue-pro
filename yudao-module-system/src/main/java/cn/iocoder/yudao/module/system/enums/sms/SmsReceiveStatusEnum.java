@@ -7,9 +7,9 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 短信的接收状态枚举
+ * 簡訊的接收狀態列舉
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  * @date 2021/2/1 13:39
  */
 @Getter
@@ -18,7 +18,7 @@ public enum SmsReceiveStatusEnum implements ArrayValuable<Integer> {
 
     INIT(0), // 初始化
     SUCCESS(10), // 接收成功
-    FAILURE(20), // 接收失败
+    FAILURE(20), // 接收失敗
     ;
 
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(SmsReceiveStatusEnum::getStatus).toArray(Integer[]::new);

@@ -1,26 +1,26 @@
 package cn.iocoder.yudao.module.system.enums;
 
 /**
- * System 字典类型的枚举类
+ * System 字典型別的列舉類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface DictTypeConstants {
 
-    String USER_TYPE = "user_type"; // 用户类型
-    String COMMON_STATUS = "common_status"; // 系统状态
+    String USER_TYPE = "user_type"; // 使用者型別
+    String COMMON_STATUS = "common_status"; // 系統狀態
 
-    // ========== SYSTEM 模块 ==========
+    // ========== SYSTEM 模組 ==========
 
-    String USER_SEX = "system_user_sex"; // 用户性别
-    String DATA_SCOPE = "system_data_scope"; // 数据范围
+    String USER_SEX = "system_user_sex"; // 使用者性別
+    String DATA_SCOPE = "system_data_scope"; // 資料範圍
 
-    String LOGIN_TYPE = "system_login_type"; // 登录日志的类型
-    String LOGIN_RESULT = "system_login_result"; // 登录结果
+    String LOGIN_TYPE = "system_login_type"; // 登入日誌的型別
+    String LOGIN_RESULT = "system_login_result"; // 登入結果
 
-    String SMS_CHANNEL_CODE = "system_sms_channel_code"; // 短信渠道编码
-    String SMS_TEMPLATE_TYPE = "system_sms_template_type"; // 短信模板类型
-    String SMS_SEND_STATUS = "system_sms_send_status"; // 短信发送状态
-    String SMS_RECEIVE_STATUS = "system_sms_receive_status"; // 短信接收状态
+    String SMS_CHANNEL_CODE = "system_sms_channel_code"; // 簡訊渠道編碼
+    String SMS_TEMPLATE_TYPE = "system_sms_template_type"; // 簡訊模板型別
+    String SMS_SEND_STATUS = "system_sms_send_status"; // 簡訊傳送狀態
+    String SMS_RECEIVE_STATUS = "system_sms_receive_status"; // 簡訊接收狀態
 
 }

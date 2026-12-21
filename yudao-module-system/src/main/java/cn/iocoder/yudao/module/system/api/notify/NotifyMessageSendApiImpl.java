@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import jakarta.annotation.Resource;
 
 /**
- * 站内信发送 API 实现类
+ * 站內信傳送 API 實現類
  *
  * @author xrcoder
  */

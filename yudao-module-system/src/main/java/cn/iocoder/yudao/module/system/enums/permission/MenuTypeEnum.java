@@ -4,21 +4,21 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 菜单类型枚举类
+ * 選單型別列舉類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public enum MenuTypeEnum {
 
-    DIR(1), // 目录
-    MENU(2), // 菜单
-    BUTTON(3) // 按钮
+    DIR(1), // 目錄
+    MENU(2), // 選單
+    BUTTON(3) // 按鈕
     ;
 
     /**
-     * 类型
+     * 型別
      */
     private final Integer type;
 

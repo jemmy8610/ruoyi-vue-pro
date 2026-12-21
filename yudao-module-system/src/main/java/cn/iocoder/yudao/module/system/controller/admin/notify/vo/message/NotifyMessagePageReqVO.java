@@ -11,24 +11,24 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 站内信分页 Request VO")
+@Schema(description = "管理後臺 - 站內信分頁 Request VO")
 @Data
 public class NotifyMessagePageReqVO extends PageParam {
 
-    @Schema(description = "用户编号", example = "25025")
+    @Schema(description = "使用者編號", example = "25025")
     private Long userId;
 
-    @Schema(description = "用户类型，参见 UserTypeEnum 枚举", example = "1")
-    @InEnum(value = UserTypeEnum.class, message = "用户类型必须是 {value}")
+    @Schema(description = "使用者型別，參見 UserTypeEnum 列舉", example = "1")
+    @InEnum(value = UserTypeEnum.class, message = "使用者型別必須是 {value}")
     private Integer userType;
 
-    @Schema(description = "模板编码", example = "test_01")
+    @Schema(description = "模板編碼", example = "test_01")
     private String templateCode;
 
-    @Schema(description = "模版类型，对应 system_notify_template_type 字典", example = "2")
+    @Schema(description = "模版型別，對應 system_notify_template_type 字典", example = "2")
     private Integer templateType;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 

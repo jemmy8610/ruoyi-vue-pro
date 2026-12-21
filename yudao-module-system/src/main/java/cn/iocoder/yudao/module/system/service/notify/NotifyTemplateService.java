@@ -10,79 +10,79 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 站内信模版 Service 接口
+ * 站內信模版 Service 介面
  *
  * @author xrcoder
  */
 public interface NotifyTemplateService {
 
     /**
-     * 创建站内信模版
+     * 建立站內信模版
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createNotifyTemplate(@Valid NotifyTemplateSaveReqVO createReqVO);
 
     /**
-     * 更新站内信模版
+     * 更新站內信模版
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateNotifyTemplate(@Valid NotifyTemplateSaveReqVO updateReqVO);
 
     /**
-     * 删除站内信模版
+     * 刪除站內信模版
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteNotifyTemplate(Long id);
 
     /**
-     * 批量删除站内信模版
+     * 批次刪除站內信模版
      *
-     * @param ids 编号列表
+     * @param ids 編號列表
      */
     void deleteNotifyTemplateList(List<Long> ids);
 
     /**
-     * 获得站内信模版
+     * 獲得站內信模版
      *
-     * @param id 编号
-     * @return 站内信模版
+     * @param id 編號
+     * @return 站內信模版
      */
     NotifyTemplateDO getNotifyTemplate(Long id);
 
     /**
-     * 获得站内信模板，从缓存中
+     * 獲得站內信模板，從快取中
      *
-     * @param code 模板编码
-     * @return 站内信模板
+     * @param code 模板編碼
+     * @return 站內信模板
      */
     NotifyTemplateDO getNotifyTemplateByCodeFromCache(String code);
 
     /**
-     * 获得站内信模版分页
+     * 獲得站內信模版分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 站内信模版分页
+     * @param pageReqVO 分頁查詢
+     * @return 站內信模版分頁
      */
     PageResult<NotifyTemplateDO> getNotifyTemplatePage(NotifyTemplatePageReqVO pageReqVO);
 
     /**
-     * 获得指定状态的站内信模版列表
+     * 獲得指定狀態的站內信模版列表
      *
-     * @param status 状态
-     * @return 站内信模版列表
+     * @param status 狀態
+     * @return 站內信模版列表
      */
     List<NotifyTemplateDO> getNotifyTemplateListByStatus(Integer status);
 
     /**
-     * 格式化站内信内容
+     * 格式化站內信內容
      *
-     * @param content 站内信模板的内容
-     * @param params 站内信内容的参数
-     * @return 格式化后的内容
+     * @param content 站內信模板的內容
+     * @param params 站內信內容的引數
+     * @return 格式化後的內容
      */
     String formatNotifyTemplateContent(String content, Map<String, Object> params);
 

@@ -9,7 +9,7 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 邮箱账号 Service 接口
+ * 郵箱帳號 Service 介面
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -17,62 +17,62 @@ import java.util.List;
 public interface MailAccountService {
 
     /**
-     * 创建邮箱账号
+     * 建立郵箱帳號
      *
-     * @param createReqVO 邮箱账号信息
-     * @return 编号
+     * @param createReqVO 郵箱帳號資訊
+     * @return 編號
      */
     Long createMailAccount(@Valid MailAccountSaveReqVO createReqVO);
 
     /**
-     * 修改邮箱账号
+     * 修改郵箱帳號
      *
-     * @param updateReqVO 邮箱账号信息
+     * @param updateReqVO 郵箱帳號資訊
      */
     void updateMailAccount(@Valid MailAccountSaveReqVO updateReqVO);
 
     /**
-     * 删除邮箱账号
+     * 刪除郵箱帳號
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteMailAccount(Long id);
 
     /**
-     * 批量删除邮箱账号
+     * 批次刪除郵箱帳號
      *
-     * @param ids 编号列表
+     * @param ids 編號列表
      */
     void deleteMailAccountList(List<Long> ids);
 
     /**
-     * 获取邮箱账号信息
+     * 獲取郵箱帳號資訊
      *
-     * @param id 编号
-     * @return 邮箱账号信息
+     * @param id 編號
+     * @return 郵箱帳號資訊
      */
     MailAccountDO getMailAccount(Long id);
 
     /**
-     * 从缓存中获取邮箱账号
+     * 從快取中獲取郵箱帳號
      *
-     * @param id 编号
-     * @return 邮箱账号
+     * @param id 編號
+     * @return 郵箱帳號
      */
     MailAccountDO getMailAccountFromCache(Long id);
 
     /**
-     * 获取邮箱账号分页信息
+     * 獲取郵箱帳號分頁資訊
      *
-     * @param pageReqVO 邮箱账号分页参数
-     * @return 邮箱账号分页信息
+     * @param pageReqVO 郵箱帳號分頁引數
+     * @return 郵箱帳號分頁資訊
      */
     PageResult<MailAccountDO> getMailAccountPage(MailAccountPageReqVO pageReqVO);
 
     /**
-     * 获取邮箱数组信息
+     * 獲取郵箱陣列資訊
      *
-     * @return 邮箱账号信息数组
+     * @return 郵箱帳號資訊陣列
      */
     List<MailAccountDO> getMailAccountList();
 

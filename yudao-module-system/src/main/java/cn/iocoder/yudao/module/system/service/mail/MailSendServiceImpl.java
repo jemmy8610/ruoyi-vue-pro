@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 邮箱发送 Service 实现类
+ * 郵箱傳送 Service 實現類
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -58,14 +58,14 @@ public class MailSendServiceImpl implements MailSendService {
                                Long userId, Integer userType,
                                String templateCode, Map<String, Object> templateParams,
                                File... attachments) {
-        // 1.1 校验邮箱模版是否合法
+        // 1.1 校驗郵箱模版是否合法
         MailTemplateDO template = validateMailTemplate(templateCode);
-        // 1.2 校验邮箱账号是否合法
+        // 1.2 校驗郵箱帳號是否合法
         MailAccountDO account = validateMailAccount(template.getAccountId());
-        // 1.3 校验邮件参数是否缺失
+        // 1.3 校驗郵件引數是否缺失
         validateTemplateParams(template, templateParams);
 
-        // 2. 组装邮箱
+        // 2. 組裝郵箱
         String userMail = getUserMail(userId, userType);
         Collection<String> toMailSet = new LinkedHashSet<>();
         Collection<String> ccMailSet = new LinkedHashSet<>();
@@ -86,13 +86,13 @@ public class MailSendServiceImpl implements MailSendService {
             throw exception(MAIL_SEND_MAIL_NOT_EXISTS);
         }
 
-        // 3. 创建发送日志。如果模板被禁用，则不发送邮件，只记录日志
+        // 3. 建立傳送日誌。如果模板被禁用，則不傳送郵件，只記錄日誌
         Boolean isSend = CommonStatusEnum.isEnable(template.getStatus());
         String title = formatMailTitle(template.getTitle(), templateParams);
         String content = mailTemplateService.formatMailTemplateContent(template.getContent(), templateParams);
         Long sendLogId = mailLogService.createMailLog(userId, userType, toMailSet, ccMailSet, bccMailSet,
                 account, template, content, templateParams, isSend);
-        // 4. 模板启用时，发送 MQ 消息，异步发送邮件
+        // 4. 模板啟用時，傳送 MQ 訊息，非同步傳送郵件
         if (isSend) {
             mailProducer.sendMailSendMessage(sendLogId, toMailSet, ccMailSet, bccMailSet,
                     account.getId(), template.getNickname(), title, content, attachments);
@@ -101,14 +101,14 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 格式化邮件标题
+     * 格式化郵件標題
      *
-     * 标题是纯文本，不按 HTML 正文解析（避免 < > 等字符被当作标签）：
-     * 只替换参数，并按原有的替换链反转义 HTML 实体（先替换一次 &amp;amp;，&amp;nbsp; 替换为空格）
+     * 標題是純文字，不按 HTML 正文解析（避免 < > 等字元被當作標籤）：
+     * 只替換引數，並按原有的替換鏈反轉義 HTML 實體（先替換一次 &amp;amp;，&amp;nbsp; 替換為空格）
      *
-     * @param title 标题模板
-     * @param params 参数
-     * @return 标题
+     * @param title 標題模板
+     * @param params 引數
+     * @return 標題
      */
     private static String formatMailTitle(String title, Map<String, Object> params) {
         String formattedTitle = StrUtil.format(title, params);
@@ -125,9 +125,9 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 按用户类型获得用户的邮箱：后台用户读用户表，会员读会员模块
+     * 按使用者型別獲得使用者的郵箱：後臺使用者讀使用者表，會員讀會員模組
      *
-     * 用户编号或类型为空、用户不存在、类型不支持时返回 null，由调用方与显式传入的收件人合并
+     * 使用者編號或型別為空、使用者不存在、型別不支援時返回 null，由呼叫方與顯式傳入的收件人合併
      */
     private String getUserMail(Long userId, Integer userType) {
         if (userId == null || userType == null) {
@@ -147,23 +147,23 @@ public class MailSendServiceImpl implements MailSendService {
 
     @Override
     public void doSendMail(MailSendMessage message) {
-        // 1. 创建发送账号
+        // 1. 建立傳送帳號
         MailAccountDO account = validateMailAccount(message.getAccountId());
         MailAccount mailAccount  = buildMailAccount(account, message.getNickname());
-        // 2. 发送邮件
+        // 2. 傳送郵件
         try {
             String messageId = MailUtil.send(mailAccount, message.getToMails(), message.getCcMails(), message.getBccMails(),
                     message.getTitle(), message.getContent(), true, message.getAttachments());
-            // 3. 更新结果（成功）
+            // 3. 更新結果（成功）
             mailLogService.updateMailSendResult(message.getLogId(), messageId, null);
         } catch (Exception e) {
-            // 3. 更新结果（异常）
+            // 3. 更新結果（異常）
             mailLogService.updateMailSendResult(message.getLogId(), null, e);
         }
     }
 
     /**
-     * 组装发送用的 SMTP 账号；有发件人昵称时，发件人写成「昵称 &lt;邮箱&gt;」
+     * 組裝傳送用的 SMTP 帳號；有發件人暱稱時，發件人寫成「暱稱 &lt;郵箱&gt;」
      */
     private MailAccount buildMailAccount(MailAccountDO account, String nickname) {
         String from = StrUtil.isNotEmpty(nickname) ? nickname + " <" + account.getMail() + ">" : account.getMail();
@@ -176,9 +176,9 @@ public class MailSendServiceImpl implements MailSendService {
 
     @VisibleForTesting
     MailTemplateDO validateMailTemplate(String templateCode) {
-        // 获得邮件模板。考虑到效率，从缓存中获取
+        // 獲得郵件模板。考慮到效率，從快取中獲取
         MailTemplateDO template = mailTemplateService.getMailTemplateByCodeFromCache(templateCode);
-        // 邮件模板不存在
+        // 郵件模板不存在
         if (template == null) {
             throw exception(MAIL_TEMPLATE_NOT_EXISTS);
         }
@@ -187,9 +187,9 @@ public class MailSendServiceImpl implements MailSendService {
 
     @VisibleForTesting
     MailAccountDO validateMailAccount(Long accountId) {
-        // 获得邮箱账号。考虑到效率，从缓存中获取
+        // 獲得郵箱帳號。考慮到效率，從快取中獲取
         MailAccountDO account = mailAccountService.getMailAccountFromCache(accountId);
-        // 邮箱账号不存在
+        // 郵箱帳號不存在
         if (account == null) {
             throw exception(MAIL_ACCOUNT_NOT_EXISTS);
         }
@@ -197,10 +197,10 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 校验邮件参数是否缺失
+     * 校驗郵件引數是否缺失
      *
-     * @param template 邮箱模板
-     * @param templateParams 参数列表
+     * @param template 郵箱模板
+     * @param templateParams 引數列表
      */
     @VisibleForTesting
     void validateTemplateParams(MailTemplateDO template, Map<String, Object> templateParams) {

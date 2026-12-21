@@ -26,7 +26,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 站内信模版")
+@Tag(name = "管理後臺 - 站內信模版")
 @RestController
 @RequestMapping("/system/notify-template")
 @Validated
@@ -39,14 +39,14 @@ public class NotifyTemplateController {
     private NotifySendService notifySendService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建站内信模版")
+    @Operation(summary = "建立站內信模版")
     @PreAuthorize("@ss.hasPermission('system:notify-template:create')")
     public CommonResult<Long> createNotifyTemplate(@Valid @RequestBody NotifyTemplateSaveReqVO createReqVO) {
         return success(notifyTemplateService.createNotifyTemplate(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新站内信模版")
+    @Operation(summary = "更新站內信模版")
     @PreAuthorize("@ss.hasPermission('system:notify-template:update')")
     public CommonResult<Boolean> updateNotifyTemplate(@Valid @RequestBody NotifyTemplateSaveReqVO updateReqVO) {
         notifyTemplateService.updateNotifyTemplate(updateReqVO);
@@ -54,8 +54,8 @@ public class NotifyTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除站内信模版")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "刪除站內信模版")
+    @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('system:notify-template:delete')")
     public CommonResult<Boolean> deleteNotifyTemplate(@RequestParam("id") Long id) {
         notifyTemplateService.deleteNotifyTemplate(id);
@@ -63,8 +63,8 @@ public class NotifyTemplateController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除站内信模版")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "批次刪除站內信模版")
+    @Parameter(name = "ids", description = "編號列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:notify-template:delete')")
     public CommonResult<Boolean> deleteNotifyTemplateList(@RequestParam("ids") List<Long> ids) {
         notifyTemplateService.deleteNotifyTemplateList(ids);
@@ -72,8 +72,8 @@ public class NotifyTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得站内信模版")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得站內信模版")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
     public CommonResult<NotifyTemplateRespVO> getNotifyTemplate(@RequestParam("id") Long id) {
         NotifyTemplateDO template = notifyTemplateService.getNotifyTemplate(id);
@@ -81,7 +81,7 @@ public class NotifyTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得站内信模版分页")
+    @Operation(summary = "獲得站內信模版分頁")
     @PreAuthorize("@ss.hasPermission('system:notify-template:query')")
     public CommonResult<PageResult<NotifyTemplateRespVO>> getNotifyTemplatePage(@Valid NotifyTemplatePageReqVO pageVO) {
         PageResult<NotifyTemplateDO> pageResult = notifyTemplateService.getNotifyTemplatePage(pageVO);
@@ -89,7 +89,7 @@ public class NotifyTemplateController {
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
-    @Operation(summary = "获得站内信模版精简列表", description = "只包含被开启的站内信模版，主要用于前端的下拉选项")
+    @Operation(summary = "獲得站內信模版精簡列表", description = "只包含被開啟的站內信模版，主要用於前端的下拉選項")
     public CommonResult<List<NotifyTemplateSimpleRespVO>> getSimpleNotifyTemplateList() {
         List<NotifyTemplateDO> list = notifyTemplateService.getNotifyTemplateListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
@@ -97,7 +97,7 @@ public class NotifyTemplateController {
     }
 
     @PostMapping("/send-notify")
-    @Operation(summary = "发送站内信")
+    @Operation(summary = "傳送站內信")
     @PreAuthorize("@ss.hasPermission('system:notify-template:send-notify')")
     public CommonResult<Long> sendNotify(@Valid @RequestBody NotifyTemplateSendReqVO sendReqVO) {
         if (UserTypeEnum.MEMBER.getValue().equals(sendReqVO.getUserType())) {

@@ -11,15 +11,15 @@ import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
 /**
- * 管理后台扫码登录二维码 Service 实现类
+ * 管理後臺掃碼登入二維碼 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class AdminAuthQrcodeServiceImpl implements AdminAuthQrcodeService {
 
     /**
-     * 手机端识别登录二维码的前缀，不包含电脑领取凭证
+     * 手機端識別登入二維碼的字首，不包含電腦領取憑證
      */
     private static final String QRCODE_PREFIX = "YuDaoLogin:";
 

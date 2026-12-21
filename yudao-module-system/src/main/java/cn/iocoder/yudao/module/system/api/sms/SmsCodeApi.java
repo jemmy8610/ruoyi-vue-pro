@@ -8,32 +8,32 @@ import cn.iocoder.yudao.module.system.api.sms.dto.code.SmsCodeUseReqDTO;
 import jakarta.validation.Valid;
 
 /**
- * 短信验证码 API 接口
+ * 簡訊驗證碼 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SmsCodeApi {
 
     /**
-     * 创建短信验证码，并进行发送
+     * 建立簡訊驗證碼，並進行傳送
      *
-     * @param reqDTO 发送请求
+     * @param reqDTO 傳送請求
      */
     void sendSmsCode(@Valid SmsCodeSendReqDTO reqDTO);
 
     /**
-     * 验证短信验证码，并进行使用
-     * 如果正确，则将验证码标记成已使用
-     * 如果错误，则抛出 {@link ServiceException} 异常
+     * 驗證簡訊驗證碼，並進行使用
+     * 如果正確，則將驗證碼標記成已使用
+     * 如果錯誤，則丟擲 {@link ServiceException} 異常
      *
-     * @param reqDTO 使用请求
+     * @param reqDTO 使用請求
      */
     void useSmsCode(@Valid SmsCodeUseReqDTO reqDTO);
 
     /**
-     * 检查验证码是否有效
+     * 檢查驗證碼是否有效
      *
-     * @param reqDTO 校验请求
+     * @param reqDTO 校驗請求
      */
     void validateSmsCode(@Valid SmsCodeValidateReqDTO reqDTO);
 

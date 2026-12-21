@@ -14,55 +14,55 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * OAuth2 客户端 DO
+ * OAuth2 客戶端 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "system_oauth2_client", autoResultMap = true)
-@KeySequence("system_oauth2_client_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_oauth2_client_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class OAuth2ClientDO extends BaseDO {
 
     /**
-     * 编号，数据库自增
+     * 編號，資料庫自增
      *
-     * 由于 SQL Server 在存储 String 主键有点问题，所以暂时使用 Long 类型
+     * 由於 SQL Server 在儲存 String 主鍵有點問題，所以暫時使用 Long 型別
      */
     @TableId
     private Long id;
     /**
-     * 客户端编号
+     * 客戶端編號
      */
     private String clientId;
     /**
-     * 客户端密钥
+     * 客戶端金鑰
      */
     private String secret;
     /**
-     * 应用名
+     * 應用名
      */
     private String name;
     /**
-     * 应用图标
+     * 應用圖示
      */
     private String logo;
     /**
-     * 应用描述
+     * 應用描述
      */
     private String description;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 访问令牌的有效期
+     * 訪問令牌的有效期
      */
     private Integer accessTokenValiditySeconds;
     /**
-     * 刷新令牌的有效期
+     * 重新整理令牌的有效期
      */
     private Integer refreshTokenValiditySeconds;
     /**
@@ -71,36 +71,36 @@ public class OAuth2ClientDO extends BaseDO {
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> redirectUris;
     /**
-     * 授权类型（模式）
+     * 授權型別（模式）
      *
-     * 枚举 {@link OAuth2GrantTypeEnum}
+     * 列舉 {@link OAuth2GrantTypeEnum}
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> authorizedGrantTypes;
     /**
-     * 授权范围
+     * 授權範圍
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> scopes;
     /**
-     * 自动授权的 Scope
+     * 自動授權的 Scope
      *
-     * code 授权时，如果 scope 在这个范围内，则自动通过
+     * code 授權時，如果 scope 在這個範圍內，則自動透過
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> autoApproveScopes;
     /**
-     * 权限
+     * 許可權
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> authorities;
     /**
-     * 资源
+     * 資源
      */
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private List<String> resourceIds;
     /**
-     * 附加信息，JSON 格式
+     * 附加資訊，JSON 格式
      */
     private String additionalInformation;
 

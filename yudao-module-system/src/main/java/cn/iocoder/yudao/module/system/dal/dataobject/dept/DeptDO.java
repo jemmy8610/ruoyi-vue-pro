@@ -9,55 +9,55 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 部门表
+ * 部門表
  *
  * @author ruoyi
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("system_dept")
-@KeySequence("system_dept_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_dept_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 public class DeptDO extends TenantBaseDO {
 
     public static final Long PARENT_ID_ROOT = 0L;
 
     /**
-     * 部门ID
+     * 部門ID
      */
     @TableId
     private Long id;
     /**
-     * 部门名称
+     * 部門名稱
      */
     private String name;
     /**
-     * 父部门ID
+     * 父部門ID
      *
-     * 关联 {@link #id}
+     * 關聯 {@link #id}
      */
     private Long parentId;
     /**
-     * 显示顺序
+     * 顯示順序
      */
     private Integer sort;
     /**
-     * 负责人
+     * 負責人
      *
-     * 关联 {@link AdminUserDO#getId()}
+     * 關聯 {@link AdminUserDO#getId()}
      */
     private Long leaderUserId;
     /**
-     * 联系电话
+     * 聯絡電話
      */
     private String phone;
     /**
-     * 邮箱
+     * 郵箱
      */
     private String email;
     /**
-     * 部门状态
+     * 部門狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 

@@ -11,25 +11,25 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 租户分页 Request VO")
+@Schema(description = "管理後臺 - 租戶分頁 Request VO")
 @Data
 public class TenantPageReqVO extends PageParam {
 
-    @Schema(description = "租户名", example = "芋道")
+    @Schema(description = "租戶名", example = "芋道")
     private String name;
 
-    @Schema(description = "联系人", example = "芋艿")
+    @Schema(description = "聯絡人", example = "芋艿")
     private String contactName;
 
-    @Schema(description = "联系手机", example = "15601691300")
+    @Schema(description = "聯絡手機", example = "15601691300")
     private String contactMobile;
 
-    @Schema(description = "租户状态，参见 CommonStatusEnum 枚举", example = "1")
-    @InEnum(value = CommonStatusEnum.class, message = "租户状态必须是 {value}")
+    @Schema(description = "租戶狀態，參見 CommonStatusEnum 列舉", example = "1")
+    @InEnum(value = CommonStatusEnum.class, message = "租戶狀態必須是 {value}")
     private Integer status;
 
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     private LocalDateTime[] createTime;
 
 }

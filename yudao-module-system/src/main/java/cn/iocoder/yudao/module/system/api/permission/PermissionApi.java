@@ -6,25 +6,25 @@ import java.util.Collection;
 import java.util.Set;
 
 /**
- * 权限 API 接口
+ * 許可權 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface PermissionApi extends PermissionCommonApi {
 
     /**
-     * 获得拥有多个角色的用户编号集合
+     * 獲得擁有多個角色的使用者編號集合
      *
-     * @param roleIds 角色编号集合
-     * @return 用户编号集合
+     * @param roleIds 角色編號集合
+     * @return 使用者編號集合
      */
     Set<Long> getUserRoleIdListByRoleIds(Collection<Long> roleIds);
 
     /**
-     * 获得用户拥有的、开启状态的角色标识集合
+     * 獲得使用者擁有的、開啟狀態的角色標識集合
      *
-     * @param userId 用户编号
-     * @return 角色标识集合
+     * @param userId 使用者編號
+     * @return 角色標識集合
      */
     Set<String> getEnabledUserRoleCodeList(Long userId);
 

@@ -8,7 +8,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 系统操作日志 Resp DTO
+ * 系統操作日誌 Resp DTO
  *
  * @author HUIHUI
  */
@@ -16,29 +16,29 @@ import java.time.LocalDateTime;
 public class OperateLogRespDTO implements VO {
 
     /**
-     * 日志编号
+     * 日誌編號
      */
     private Long id;
     /**
-     * 链路追踪编号
+     * 鏈路追蹤編號
      */
     private String traceId;
     /**
-     * 用户编号
+     * 使用者編號
      */
     @Trans(type = TransType.SIMPLE, targetClassName = "cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO",
             fields = "nickname", ref = "userName")
     private Long userId;
     /**
-     * 用户名称
+     * 使用者名稱
      */
     private String userName;
     /**
-     * 用户类型
+     * 使用者型別
      */
     private Integer userType;
     /**
-     * 操作模块类型
+     * 操作模組型別
      */
     private String type;
     /**
@@ -46,37 +46,37 @@ public class OperateLogRespDTO implements VO {
      */
     private String subType;
     /**
-     * 操作模块业务编号
+     * 操作模組業務編號
      */
     private Long bizId;
     /**
-     * 操作内容
+     * 操作內容
      */
     private String action;
     /**
-     * 拓展字段
+     * 拓展欄位
      */
     private String extra;
 
     /**
-     * 请求方法名
+     * 請求方法名
      */
     private String requestMethod;
     /**
-     * 请求地址
+     * 請求地址
      */
     private String requestUrl;
     /**
-     * 用户 IP
+     * 使用者 IP
      */
     private String userIp;
     /**
-     * 浏览器 UA
+     * 瀏覽器 UA
      */
     private String userAgent;
 
     /**
-     * 创建时间
+     * 建立時間
      */
     private LocalDateTime createTime;
 

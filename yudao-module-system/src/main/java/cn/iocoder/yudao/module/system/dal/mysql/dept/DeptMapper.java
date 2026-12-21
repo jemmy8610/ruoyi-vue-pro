@@ -10,9 +10,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 部门 Mapper
+ * 部門 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface DeptMapper extends BaseMapperX<DeptDO> {

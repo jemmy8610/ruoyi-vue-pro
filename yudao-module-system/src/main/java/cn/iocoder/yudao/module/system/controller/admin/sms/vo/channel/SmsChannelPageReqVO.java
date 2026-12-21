@@ -11,19 +11,19 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 短信渠道分页 Request VO")
+@Schema(description = "管理後臺 - 簡訊渠道分頁 Request VO")
 @Data
 public class SmsChannelPageReqVO extends PageParam {
 
-    @Schema(description = "启用状态，参见 CommonStatusEnum 枚举", example = "1")
-    @InEnum(value = CommonStatusEnum.class, message = "启用状态必须是 {value}")
+    @Schema(description = "啟用狀態，參見 CommonStatusEnum 列舉", example = "1")
+    @InEnum(value = CommonStatusEnum.class, message = "啟用狀態必須是 {value}")
     private Integer status;
 
-    @Schema(description = "短信签名，模糊匹配", example = "芋道源码")
+    @Schema(description = "簡訊簽名，模糊匹配", example = "芋道原始碼")
     private String signature;
 
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     private LocalDateTime[] createTime;
 
 }

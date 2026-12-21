@@ -37,9 +37,9 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.system.enums.LogRecordConstants.*;
 
 /**
- * 角色 Service 实现类
+ * 角色 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Slf4j
@@ -56,17 +56,17 @@ public class RoleServiceImpl implements RoleService {
     @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_CREATE_SUB_TYPE, bizNo = "{{#role.id}}",
             success = SYSTEM_ROLE_CREATE_SUCCESS)
     public Long createRole(RoleSaveReqVO createReqVO, Integer type) {
-        // 1. 校验角色
+        // 1. 校驗角色
         validateRoleDuplicate(createReqVO.getName(), createReqVO.getCode(), null);
 
-        // 2. 插入到数据库
+        // 2. 插入到資料庫
         RoleDO role = BeanUtils.toBean(createReqVO, RoleDO.class)
                 .setType(ObjectUtil.defaultIfNull(type, RoleTypeEnum.CUSTOM.getType()))
                 .setStatus(ObjUtil.defaultIfNull(createReqVO.getStatus(), CommonStatusEnum.ENABLE.getStatus()))
-                .setDataScope(DataScopeEnum.ALL.getScope()); // 默认可查看所有数据。原因是，可能一些项目不需要项目权限
+                .setDataScope(DataScopeEnum.ALL.getScope()); // 預設可檢視所有資料。原因是，可能一些專案不需要專案許可權
         roleMapper.insert(role);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("role", role);
         return role.getId();
     }
@@ -76,16 +76,16 @@ public class RoleServiceImpl implements RoleService {
     @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}",
             success = SYSTEM_ROLE_UPDATE_SUCCESS)
     public void updateRole(RoleSaveReqVO updateReqVO) {
-        // 1.1 校验是否可以更新
+        // 1.1 校驗是否可以更新
         RoleDO role = validateRoleForUpdate(updateReqVO.getId());
-        // 1.2 校验角色的唯一字段是否重复
+        // 1.2 校驗角色的唯一欄位是否重複
         validateRoleDuplicate(updateReqVO.getName(), updateReqVO.getCode(), updateReqVO.getId());
 
-        // 2. 更新到数据库
+        // 2. 更新到資料庫
         RoleDO updateObj = BeanUtils.toBean(updateReqVO, RoleDO.class);
         roleMapper.updateById(updateObj);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable(DiffParseFunction.OLD_OBJECT, BeanUtils.toBean(role, RoleSaveReqVO.class));
         LogRecordContext.putVariable("role", role);
     }
@@ -93,10 +93,10 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @CacheEvict(value = RedisKeyConstants.ROLE, key = "#id")
     public void updateRoleDataScope(Long id, Integer dataScope, Set<Long> dataScopeDeptIds) {
-        // 校验是否可以更新
+        // 校驗是否可以更新
         validateRoleForUpdate(id);
 
-        // 更新数据范围
+        // 更新資料範圍
         RoleDO updateObject = new RoleDO();
         updateObject.setId(id);
         updateObject.setDataScope(dataScope);
@@ -110,56 +110,56 @@ public class RoleServiceImpl implements RoleService {
     @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_DELETE_SUB_TYPE, bizNo = "{{#id}}",
             success = SYSTEM_ROLE_DELETE_SUCCESS)
     public void deleteRole(Long id) {
-        // 1. 校验是否可以更新
+        // 1. 校驗是否可以更新
         RoleDO role = validateRoleForUpdate(id);
 
-        // 2.1 标记删除
+        // 2.1 標記刪除
         roleMapper.deleteById(id);
-        // 2.2 删除相关数据
+        // 2.2 刪除相關資料
         permissionService.processRoleDeleted(id);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("role", role);
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteRoleList(List<Long> ids) {
-        // 1. 校验是否可以删除
+        // 1. 校驗是否可以刪除
         ids.forEach(this::validateRoleForUpdate);
 
-        // 2.1 标记删除
+        // 2.1 標記刪除
         roleMapper.deleteByIds(ids);
-        // 2.2 删除相关数据
+        // 2.2 刪除相關資料
         ids.forEach(id -> permissionService.processRoleDeleted(id));
     }
 
     /**
-     * 校验角色的唯一字段是否重复
+     * 校驗角色的唯一欄位是否重複
      *
      * 1. 是否存在相同名字的角色
-     * 2. 是否存在相同编码的角色
+     * 2. 是否存在相同編碼的角色
      *
      * @param name 角色名字
-     * @param code 角色额编码
-     * @param id 角色编号
+     * @param code 角色額編碼
+     * @param id 角色編號
      */
     @VisibleForTesting
     void validateRoleDuplicate(String name, String code, Long id) {
-        // 0. 超级管理员，不允许创建
+        // 0. 超級管理員，不允許建立
         if (RoleCodeEnum.isSuperAdmin(code)) {
             throw exception(ROLE_ADMIN_CODE_ERROR, code);
         }
-        // 1. 该 name 名字被其它角色所使用
+        // 1. 該 name 名字被其它角色所使用
         RoleDO role = roleMapper.selectByName(name);
         if (role != null && !role.getId().equals(id)) {
             throw exception(ROLE_NAME_DUPLICATE, name);
         }
-        // 2. 是否存在相同编码的角色
+        // 2. 是否存在相同編碼的角色
         if (!StringUtils.hasText(code)) {
             return;
         }
-        // 该 code 编码被其它角色所使用
+        // 該 code 編碼被其它角色所使用
         role = roleMapper.selectByCode(code);
         if (role != null && !role.getId().equals(id)) {
             throw exception(ROLE_CODE_DUPLICATE, code);
@@ -167,9 +167,9 @@ public class RoleServiceImpl implements RoleService {
     }
 
     /**
-     * 校验角色是否可以被更新
+     * 校驗角色是否可以被更新
      *
-     * @param id 角色编号
+     * @param id 角色編號
      */
     @VisibleForTesting
     RoleDO validateRoleForUpdate(Long id) {
@@ -177,7 +177,7 @@ public class RoleServiceImpl implements RoleService {
         if (role == null) {
             throw exception(ROLE_NOT_EXISTS);
         }
-        // 内置角色，不允许删除
+        // 內建角色，不允許刪除
         if (RoleTypeEnum.SYSTEM.getType().equals(role.getType())) {
             throw exception(ROLE_CAN_NOT_UPDATE_SYSTEM_TYPE_ROLE);
         }
@@ -220,7 +220,7 @@ public class RoleServiceImpl implements RoleService {
         if (CollectionUtil.isEmpty(ids)) {
             return Collections.emptyList();
         }
-        // 这里采用 for 循环从缓存中获取，主要考虑 Spring CacheManager 无法批量操作的问题
+        // 這裡採用 for 迴圈從快取中獲取，主要考慮 Spring CacheManager 無法批次操作的問題
         RoleServiceImpl self = getSelf();
         return CollectionUtils.convertList(ids, self::getRoleFromCache);
     }
@@ -247,10 +247,10 @@ public class RoleServiceImpl implements RoleService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 获得角色信息
+        // 獲得角色資訊
         List<RoleDO> roles = roleMapper.selectByIds(ids);
         Map<Long, RoleDO> roleMap = convertMap(roles, RoleDO::getId);
-        // 校验
+        // 校驗
         ids.forEach(id -> {
             RoleDO role = roleMap.get(id);
             if (role == null) {
@@ -263,7 +263,7 @@ public class RoleServiceImpl implements RoleService {
     }
 
     /**
-     * 获得自身的代理对象，解决 AOP 生效问题
+     * 獲得自身的代理物件，解決 AOP 生效問題
      *
      * @return 自己
      */

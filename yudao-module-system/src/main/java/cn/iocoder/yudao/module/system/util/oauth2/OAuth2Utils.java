@@ -11,21 +11,21 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 
 /**
- * OAuth2 相关的工具类
+ * OAuth2 相關的工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class OAuth2Utils {
 
     /**
-     * 构建授权码模式下，重定向的 URI
+     * 構建授權碼模式下，重定向的 URI
      *
-     * copy from Spring Security OAuth2 的 AuthorizationEndpoint 类的 getSuccessfulRedirect 方法
+     * copy from Spring Security OAuth2 的 AuthorizationEndpoint 類的 getSuccessfulRedirect 方法
      *
      * @param redirectUri 重定向 URI
-     * @param authorizationCode 授权码
-     * @param state 状态
-     * @return 授权码模式下的重定向 URI
+     * @param authorizationCode 授權碼
+     * @param state 狀態
+     * @return 授權碼模式下的重定向 URI
      */
     public static String buildAuthorizationCodeRedirectUri(String redirectUri, String authorizationCode, String state) {
         Map<String, String> query = new LinkedHashMap<>();
@@ -37,17 +37,17 @@ public class OAuth2Utils {
     }
 
     /**
-     * 构建简化模式下，重定向的 URI
+     * 構建簡化模式下，重定向的 URI
      *
-     * copy from Spring Security OAuth2 的 AuthorizationEndpoint 类的 appendAccessToken 方法
+     * copy from Spring Security OAuth2 的 AuthorizationEndpoint 類的 appendAccessToken 方法
      *
      * @param redirectUri 重定向 URI
-     * @param accessToken 访问令牌
-     * @param state 状态
-     * @param expireTime 过期时间
-     * @param scopes 授权范围
-     * @param additionalInformation 附加信息
-     * @return 简化授权模式下的重定向 URI
+     * @param accessToken 訪問令牌
+     * @param state 狀態
+     * @param expireTime 過期時間
+     * @param scopes 授權範圍
+     * @param additionalInformation 附加資訊
+     * @return 簡化授權模式下的重定向 URI
      */
     public static String buildImplicitRedirectUri(String redirectUri, String accessToken, String state, LocalDateTime expireTime,
                                                   Collection<String> scopes, Map<String, Object> additionalInformation) {

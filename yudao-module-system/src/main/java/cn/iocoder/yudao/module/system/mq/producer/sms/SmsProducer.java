@@ -10,7 +10,7 @@ import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
- * Sms 短信相关消息的 Producer
+ * Sms 簡訊相關訊息的 Producer
  *
  * @author zzf
  * @since 2021/3/9 16:35
@@ -23,13 +23,13 @@ public class SmsProducer {
     private ApplicationContext applicationContext;
 
     /**
-     * 发送 {@link SmsSendMessage} 消息
+     * 傳送 {@link SmsSendMessage} 訊息
      *
-     * @param logId 短信日志编号
-     * @param mobile 手机号
-     * @param channelId 渠道编号
-     * @param apiTemplateId 短信模板编号
-     * @param templateParams 短信模板参数
+     * @param logId 簡訊日誌編號
+     * @param mobile 手機號
+     * @param channelId 渠道編號
+     * @param apiTemplateId 簡訊模板編號
+     * @param templateParams 簡訊模板引數
      */
     public void sendSmsSendMessage(Long logId, String mobile,
                                    Long channelId, String apiTemplateId, List<KeyValue<String, Object>> templateParams) {

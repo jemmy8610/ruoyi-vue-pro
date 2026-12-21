@@ -4,49 +4,49 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 /**
- * 获取小程序码 Request DTO
+ * 獲取小程式碼 Request DTO
  *
  * @author HUIHUI
- * @see <a href="https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/qrcode-link/qr-code/getUnlimitedQRCode.html">获取不限制的小程序码</a>
+ * @see <a href="https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/qrcode-link/qr-code/getUnlimitedQRCode.html">獲取不限制的小程式碼</a>
  */
 @Data
 public class SocialWxQrcodeReqDTO {
 
     /**
-     * 页面路径不能携带参数（参数请放在scene字段里）
+     * 頁面路徑不能攜帶引數（引數請放在scene欄位裡）
      */
     public static final String SCENE = "";
     /**
-     * 二维码宽度
+     * 二維碼寬度
      */
     public static final Integer WIDTH = 430;
     /**
-     * 自动配置线条颜色，如果颜色依然是黑色，则说明不建议配置主色调
+     * 自動配置線條顏色，如果顏色依然是黑色，則說明不建議配置主色調
      */
     public static final Boolean AUTO_COLOR = true;
     /**
-     * 检查 page 是否存在
+     * 檢查 page 是否存在
      */
     public static final Boolean CHECK_PATH = true;
     /**
      * 是否需要透明底色
      *
-     * hyaline 为 true 时，生成透明底色的小程序码
+     * hyaline 為 true 時，生成透明底色的小程式碼
      */
     public static final Boolean HYALINE = true;
 
     /**
-     * 场景
+     * 場景
      */
-    @NotEmpty(message = "场景不能为空")
+    @NotEmpty(message = "場景不能為空")
     private String scene;
     /**
-     * 页面路径
+     * 頁面路徑
      */
-    @NotEmpty(message = "页面路径不能为空")
+    @NotEmpty(message = "頁面路徑不能為空")
     private String path;
     /**
-     * 二维码宽度
+     * 二維碼寬度
      */
     private Integer width;
 
@@ -55,7 +55,7 @@ public class SocialWxQrcodeReqDTO {
      */
     private Boolean autoColor;
     /**
-     * 是否检查 page 是否存在
+     * 是否檢查 page 是否存在
      */
     private Boolean checkPath;
     /**

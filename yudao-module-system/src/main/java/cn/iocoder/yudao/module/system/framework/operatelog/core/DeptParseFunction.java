@@ -10,7 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
- * 部门名字的 {@link IParseFunction} 实现类
+ * 部門名字的 {@link IParseFunction} 實現類
  *
  * @author HUIHUI
  */
@@ -34,10 +34,10 @@ public class DeptParseFunction implements IParseFunction {
             return "";
         }
 
-        // 获取部门信息
+        // 獲取部門資訊
         DeptDO dept = deptService.getDept(Convert.toLong(value));
         if (dept == null) {
-            log.warn("[apply][获取部门{{}}为空", value);
+            log.warn("[apply][獲取部門{{}}為空", value);
             return "";
         }
         return dept.getName();

@@ -18,18 +18,18 @@ import java.util.*;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
 /**
- * OAuth2 批准 Service 实现类
+ * OAuth2 批准 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
 public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
 
     /**
-     * 批准的过期时间，默认 30 天
+     * 批准的過期時間，預設 30 天
      */
-    private static final Integer TIMEOUT = 30 * 24 * 60 * 60; // 单位：秒
+    private static final Integer TIMEOUT = 30 * 24 * 60 * 60; // 單位：秒
 
     @Resource
     private OAuth2ApproveMapper oauth2ApproveMapper;
@@ -40,9 +40,9 @@ public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
     @Override
     @Transactional
     public boolean checkForPreApproval(Long userId, Integer userType, String clientId, Collection<String> requestedScopes) {
-        // 1. 基于 Client 的自动授权计算，如果 scopes 都在自动授权中，则返回 true 通过
+        // 1. 基於 Client 的自動授權計算，如果 scopes 都在自動授權中，則返回 true 透過
         OAuth2ClientDO clientDO = oauth2ClientService.validateOAuth2ClientFromCache(clientId);
-        Assert.notNull(clientDO, "客户端不能为空"); // 防御性编程
+        Assert.notNull(clientDO, "客戶端不能為空"); // 防禦性程式設計
         if (CollUtil.containsAll(clientDO.getAutoApproveScopes(), requestedScopes)) {
             // gh-877 - if all scopes are auto approved, approvals still need to be added to the approval store.
             LocalDateTime expireTime = LocalDateTime.now().plusSeconds(TIMEOUT);
@@ -52,23 +52,23 @@ public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
             return true;
         }
 
-        // 2. 算上用户已经批准的授权。如果 scopes 都包含，则返回 true
+        // 2. 算上使用者已經批准的授權。如果 scopes 都包含，則返回 true
         List<OAuth2ApproveDO> approveDOs = getApproveList(userId, userType, clientId);
         Set<String> scopes = convertSet(approveDOs, OAuth2ApproveDO::getScope,
-                OAuth2ApproveDO::getApproved); // 只保留未过期的 + 同意的
+                OAuth2ApproveDO::getApproved); // 只保留未過期的 + 同意的
         return CollUtil.containsAll(scopes, requestedScopes);
     }
 
     @Override
     @Transactional
     public boolean updateAfterApproval(Long userId, Integer userType, String clientId, Map<String, Boolean> requestedScopes) {
-        // 如果 requestedScopes 为空，说明没有要求，则返回 true 通过
+        // 如果 requestedScopes 為空，說明沒有要求，則返回 true 透過
         if (CollUtil.isEmpty(requestedScopes)) {
             return true;
         }
 
-        // 更新批准的信息
-        boolean success = false; // 需要至少有一个同意
+        // 更新批准的資訊
+        boolean success = false; // 需要至少有一個同意
         LocalDateTime expireTime = LocalDateTime.now().plusSeconds(TIMEOUT);
         for (Map.Entry<String, Boolean> entry : requestedScopes.entrySet()) {
             if (entry.getValue()) {
@@ -96,7 +96,7 @@ public class OAuth2ApproveServiceImpl implements OAuth2ApproveService {
         if (oauth2ApproveMapper.update(approveDO) == 1) {
             return;
         }
-        // 没有更新到记录，说明不存在，改为插入
+        // 沒有更新到記錄，說明不存在，改為插入
         oauth2ApproveMapper.insert(approveDO);
     }
 

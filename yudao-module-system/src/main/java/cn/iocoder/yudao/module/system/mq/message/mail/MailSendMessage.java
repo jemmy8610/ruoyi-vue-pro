@@ -8,50 +8,50 @@ import java.io.File;
 import java.util.Collection;
 
 /**
- * 邮箱发送消息
+ * 郵箱傳送訊息
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class MailSendMessage {
 
     /**
-     * 邮件日志编号
+     * 郵件日誌編號
      */
-    @NotNull(message = "邮件日志编号不能为空")
+    @NotNull(message = "郵件日誌編號不能為空")
     private Long logId;
     /**
-     * 接收邮件地址
+     * 接收郵件地址
      */
-    @NotEmpty(message = "接收邮件地址不能为空")
+    @NotEmpty(message = "接收郵件地址不能為空")
     private Collection<String> toMails;
     /**
-     * 抄送邮件地址
+     * 抄送郵件地址
      */
     private Collection<String> ccMails;
     /**
-     * 密送邮件地址
+     * 密送郵件地址
      */
     private Collection<String> bccMails;
     /**
-     * 邮件账号编号
+     * 郵件帳號編號
      */
-    @NotNull(message = "邮件账号编号不能为空")
+    @NotNull(message = "郵件帳號編號不能為空")
     private Long accountId;
 
     /**
-     * 邮件发件人
+     * 郵件發件人
      */
     private String nickname;
     /**
-     * 邮件标题
+     * 郵件標題
      */
-    @NotEmpty(message = "邮件标题不能为空")
+    @NotEmpty(message = "郵件標題不能為空")
     private String title;
     /**
-     * 邮件内容
+     * 郵件內容
      */
-    @NotEmpty(message = "邮件内容不能为空")
+    @NotEmpty(message = "郵件內容不能為空")
     private String content;
 
     /**

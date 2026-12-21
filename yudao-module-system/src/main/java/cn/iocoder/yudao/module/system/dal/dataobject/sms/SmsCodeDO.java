@@ -11,14 +11,14 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * 手机验证码 DO
+ * 手機驗證碼 DO
  *
- * idx_mobile 索引：基于 {@link #mobile} 字段
+ * idx_mobile 索引：基於 {@link #mobile} 欄位
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "system_sms_code", autoResultMap = true)
-@KeySequence("system_sms_code_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("system_sms_code_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -27,29 +27,29 @@ import java.time.LocalDateTime;
 public class SmsCodeDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     private Long id;
     /**
-     * 手机号
+     * 手機號
      */
     private String mobile;
     /**
-     * 验证码
+     * 驗證碼
      */
     private String code;
     /**
-     * 发送场景
+     * 傳送場景
      *
-     * 枚举 {@link SmsCodeDO}
+     * 列舉 {@link SmsCodeDO}
      */
     private Integer scene;
     /**
-     * 创建 IP
+     * 建立 IP
      */
     private String createIp;
     /**
-     * 今日发送的第几条
+     * 今日傳送的第幾條
      */
     private Integer todayIndex;
     /**
@@ -58,7 +58,7 @@ public class SmsCodeDO extends BaseDO {
     @TableField(typeHandler = IntegerBooleanTypeHandler.class)
     private Boolean used;
     /**
-     * 使用时间
+     * 使用時間
      */
     private LocalDateTime usedTime;
     /**

@@ -8,54 +8,54 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * 登录日志创建 Request DTO
+ * 登入日誌建立 Request DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class LoginLogCreateReqDTO {
 
     /**
-     * 日志类型
+     * 日誌型別
      */
-    @NotNull(message = "日志类型不能为空")
+    @NotNull(message = "日誌型別不能為空")
     private Integer logType;
     /**
-     * 链路追踪编号
+     * 鏈路追蹤編號
      */
     private String traceId;
 
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      */
-    @NotNull(message = "用户类型不能为空")
+    @NotNull(message = "使用者型別不能為空")
     private Integer userType;
     /**
-     * 用户账号
+     * 使用者帳號
      *
-     * 不再强制校验 username 非空，因为 Member 社交登录时，此时暂时没有 username(mobile）！
+     * 不再強制校驗 username 非空，因為 Member 社交登入時，此時暫時沒有 username(mobile）！
      */
     private String username;
 
     /**
-     * 登录结果
+     * 登入結果
      */
-    @NotNull(message = "登录结果不能为空")
+    @NotNull(message = "登入結果不能為空")
     private Integer result;
 
     /**
-     * 用户 IP
+     * 使用者 IP
      */
-    @NotEmpty(message = "用户 IP 不能为空")
+    @NotEmpty(message = "使用者 IP 不能為空")
     private String userIp;
     /**
-     * 浏览器 UserAgent
+     * 瀏覽器 UserAgent
      *
-     * 允许空，原因：Job 过期登出时，是无法传递 UserAgent 的
+     * 允許空，原因：Job 過期登出時，是無法傳遞 UserAgent 的
      */
     private String userAgent;
 

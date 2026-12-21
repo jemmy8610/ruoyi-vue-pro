@@ -6,90 +6,90 @@ import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import jakarta.validation.Valid;
 
 /**
- * 管理后台的认证 Service 接口
+ * 管理後臺的認證 Service 介面
  *
- * 提供用户的登录、登出的能力
+ * 提供使用者的登入、登出的能力
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AdminAuthService {
 
     /**
-     * 验证账号 + 密码。如果通过，则返回用户
+     * 驗證帳號 + 密碼。如果透過，則返回使用者
      *
-     * @param username 账号
-     * @param password 密码
-     * @return 用户
+     * @param username 帳號
+     * @param password 密碼
+     * @return 使用者
      */
     AdminUserDO authenticate(String username, String password);
 
     /**
-     * 账号登录
+     * 帳號登入
      *
-     * @param reqVO 登录信息
-     * @return 登录结果
+     * @param reqVO 登入資訊
+     * @return 登入結果
      */
     AuthLoginRespVO login(@Valid AuthLoginReqVO reqVO);
 
     /**
-     * 轮询二维码，确认后登录并签发电脑端令牌
+     * 輪詢二維碼，確認後登入並簽發電腦端令牌
      *
-     * @param reqVO 二维码编号及领取凭证
-     * @return 二维码状态及登录结果
+     * @param reqVO 二維碼編號及領取憑證
+     * @return 二維碼狀態及登入結果
      */
     AuthQrcodePollRespVO qrcodeLogin(@Valid AuthQrcodePollReqVO reqVO);
 
     /**
-     * 基于 token 退出登录
+     * 基於 token 退出登入
      *
      * @param token token
-     * @param logType 登出类型
+     * @param logType 登出型別
      */
     void logout(String token, Integer logType);
 
     /**
-     * 短信验证码发送
+     * 簡訊驗證碼傳送
      *
-     * @param reqVO 发送请求
+     * @param reqVO 傳送請求
      */
     void sendSmsCode(AuthSmsSendReqVO reqVO);
 
     /**
-     * 短信登录
+     * 簡訊登入
      *
-     * @param reqVO 登录信息
-     * @return 登录结果
+     * @param reqVO 登入資訊
+     * @return 登入結果
      */
     AuthLoginRespVO smsLogin(AuthSmsLoginReqVO reqVO);
 
     /**
-     * 社交快捷登录，使用 code 授权码
+     * 社交快捷登入，使用 code 授權碼
      *
-     * @param reqVO 登录信息
-     * @return 登录结果
+     * @param reqVO 登入資訊
+     * @return 登入結果
      */
     AuthLoginRespVO socialLogin(@Valid AuthSocialLoginReqVO reqVO);
 
     /**
-     * 刷新访问令牌
+     * 重新整理訪問令牌
      *
-     * @param refreshToken 刷新令牌
-     * @return 登录结果
+     * @param refreshToken 重新整理令牌
+     * @return 登入結果
      */
     AuthLoginRespVO refreshToken(String refreshToken);
 
     /**
-     * 用户注册
+     * 使用者註冊
      *
-     * @param createReqVO 注册用户
-     * @return 注册结果
+     * @param createReqVO 註冊使用者
+     * @return 註冊結果
      */
     AuthLoginRespVO register(AuthRegisterReqVO createReqVO);
 
     /**
-     * 重置密码
+     * 重置密碼
      *
-     * @param reqVO 验证码信息
+     * @param reqVO 驗證碼資訊
      */
     void resetPassword(AuthResetPasswordReqVO reqVO);
 

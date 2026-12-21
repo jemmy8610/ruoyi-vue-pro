@@ -7,26 +7,26 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 数据范围枚举类
+ * 資料範圍列舉類
  *
- * 用于实现数据级别的权限
+ * 用於實現資料級別的許可權
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public enum DataScopeEnum implements ArrayValuable<Integer> {
 
-    ALL(1), // 全部数据权限
+    ALL(1), // 全部資料許可權
 
-    DEPT_CUSTOM(2), // 指定部门数据权限
-    DEPT_ONLY(3), // 部门数据权限
-    DEPT_AND_CHILD(4), // 部门及以下数据权限
+    DEPT_CUSTOM(2), // 指定部門資料許可權
+    DEPT_ONLY(3), // 部門資料許可權
+    DEPT_AND_CHILD(4), // 部門及以下資料許可權
 
-    SELF(5); // 仅本人数据权限
+    SELF(5); // 僅本人資料許可權
 
     /**
-     * 范围
+     * 範圍
      */
     private final Integer scope;
 

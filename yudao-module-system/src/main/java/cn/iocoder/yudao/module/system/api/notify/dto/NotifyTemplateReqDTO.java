@@ -10,23 +10,23 @@ import jakarta.validation.constraints.NotNull;
 @Data
 public class NotifyTemplateReqDTO {
 
-    @NotEmpty(message = "模版名称不能为空")
+    @NotEmpty(message = "模版名稱不能為空")
     private String name;
 
-    @NotNull(message = "模版编码不能为空")
+    @NotNull(message = "模版編碼不能為空")
     private String code;
 
-    @NotNull(message = "模版类型不能为空")
+    @NotNull(message = "模版型別不能為空")
     private Integer type;
 
-    @NotEmpty(message = "发送人名称不能为空")
+    @NotEmpty(message = "傳送人名稱不能為空")
     private String nickname;
 
-    @NotEmpty(message = "模版内容不能为空")
+    @NotEmpty(message = "模版內容不能為空")
     private String content;
 
-    @NotNull(message = "状态不能为空")
-    @InEnum(value = CommonStatusEnum.class, message = "状态必须是 {value}")
+    @NotNull(message = "狀態不能為空")
+    @InEnum(value = CommonStatusEnum.class, message = "狀態必須是 {value}")
     private Integer status;
 
     private String remark;
