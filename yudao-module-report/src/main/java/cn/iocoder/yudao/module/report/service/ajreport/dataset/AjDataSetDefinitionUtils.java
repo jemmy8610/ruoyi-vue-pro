@@ -2,6 +2,7 @@ package cn.iocoder.yudao.module.report.service.ajreport.dataset;
 
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.module.report.service.ajreport.dataset.bo.AjDataSetDefinitionBO;
+import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.DeserializationFeature;
 import tools.jackson.databind.MapperFeature;
@@ -52,7 +53,11 @@ public class AjDataSetDefinitionUtils {
         if (content == null || StrUtil.isBlank(new String(content, StandardCharsets.UTF_8))) {
             return Collections.emptyList();
         }
-        return DATA_SET_JSON_READER.readValue(content);
+        try {
+            return DATA_SET_JSON_READER.readValue(content);
+        } catch (JacksonException ex) {
+            throw new IOException(ex.getMessage(), ex);
+        }
     }
 
 }

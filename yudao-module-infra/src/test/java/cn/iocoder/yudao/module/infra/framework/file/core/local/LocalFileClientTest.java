@@ -55,7 +55,7 @@ public class LocalFileClientTest {
         String url = client.upload(content, path, "text/plain");
 
         // 斷言
-        assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.txt", url);
+        assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%AA%94%E6%A1%88.txt", url);
         assertArrayEquals(content, FileUtil.readBytes(new File(tempDir, path)));
     }
 
@@ -71,7 +71,7 @@ public class LocalFileClientTest {
         String url = client.upload(new ByteArrayInputStream(content), content.length, path, "text/plain");
 
         // 斷言：邊讀邊寫到目標檔案，開啟的檔案流讀取到完整內容
-        assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/avatar/%E5%A4%A7%E6%96%87%E4%BB%B6.txt", url);
+        assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/avatar/%E5%A4%A7%E6%AA%94%E6%A1%88.txt", url);
         assertArrayEquals(content, FileUtil.readBytes(new File(tempDir, path)));
         try (InputStream input = client.getStream(path)) {
             assertArrayEquals(content, input.readAllBytes());

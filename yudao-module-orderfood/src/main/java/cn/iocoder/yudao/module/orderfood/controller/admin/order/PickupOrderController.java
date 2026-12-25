@@ -84,7 +84,7 @@ public class PickupOrderController {
     }
 
     @PutMapping("/confirm-refund")
-    @Operation(summary = "確認退款")
+    @Operation(summary = "標記為已線下退款")
     @Parameter(name = "id", description = "訂單編號", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('orderfood:pickup-order:refund')")
     public CommonResult<Boolean> confirmRefund(@RequestParam("id") Long id) {

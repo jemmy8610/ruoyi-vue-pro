@@ -99,7 +99,7 @@ CREATE TABLE IF NOT EXISTS `orderfood_pickup_order` (
   `deleted` bit(1) NOT NULL DEFAULT b'0' COMMENT '是否刪除',
   `tenant_id` bigint NOT NULL DEFAULT 0 COMMENT '租戶編號',
   PRIMARY KEY (`id`) USING BTREE,
-  INDEX `idx_orderfood_pickup_order_no`(`order_no` ASC) USING BTREE,
+  UNIQUE INDEX `uk_orderfood_pickup_order_tenant_no`(`tenant_id` ASC, `order_no` ASC) USING BTREE,
   INDEX `idx_orderfood_pickup_order_tenant_status`(`tenant_id` ASC, `status` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '點餐自取訂單表';
 
@@ -171,10 +171,10 @@ INSERT IGNORE INTO `system_menu` (`id`, `name`, `permission`, `type`, `sort`, `p
 (30024, '自取訂單退款', 'orderfood:pickup-order:refund', 3, 3, 30021, '', '', '', '', 0, b'1', b'1', b'1', '1', '1', b'0'),
 (30025, '自取訂單刪除', 'orderfood:pickup-order:delete', 3, 4, 30021, '', '', '', '', 0, b'1', b'1', b'1', '1', '1', b'0');
 
--- Grant menus to role_id = 1 (超級管理員) and role_id = 2 (普通角色) for tenant_id = 1
+-- Grant menus to role_id = 1 (超級管理員) for tenant_id = 1
 INSERT INTO `system_role_menu` (`role_id`, `menu_id`, `creator`, `updater`, `deleted`, `tenant_id`)
 SELECT r.role_id, m.id, '1', '1', b'0', 1
-FROM (SELECT 1 AS role_id UNION ALL SELECT 2 AS role_id) r
+FROM (SELECT 1 AS role_id) r
 CROSS JOIN `system_menu` m
 WHERE m.id IN (30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010, 30011, 30012, 30013, 30014, 30015, 30016, 30020, 30021, 30022, 30023, 30024, 30025)
   AND NOT EXISTS (
@@ -186,65 +186,5 @@ WHERE m.id IN (30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30
 UPDATE `system_tenant_package`
 SET `menu_ids` = CONCAT(LEFT(`menu_ids`, CHAR_LENGTH(`menu_ids`) - 1), ', 30001, 30002, 30003, 30004, 30005, 30006, 30007, 30008, 30009, 30010, 30011, 30012, 30013, 30014, 30015, 30016, 30020, 30021, 30022, 30023, 30024, 30025]')
 WHERE `id` = 111 AND `menu_ids` LIKE '[%]' AND `menu_ids` NOT LIKE '%30001%';
-
--- ----------------------------
--- Seed Data: Categories (tenant_id = 1)
--- ----------------------------
-INSERT IGNORE INTO `orderfood_category` (`id`, `name`, `store_name`, `pic_url`, `sort`, `status`, `description`, `creator`, `updater`, `deleted`, `tenant_id`) VALUES
-(1, '人氣招牌', '總店', '', 1, 0, '每日熱銷必點招牌餐點與主食', '1', '1', b'0', 1),
-(2, '精選咖啡', '總店', '', 2, 0, '嚴選中深焙單品與義式咖啡', '1', '1', b'0', 1),
-(3, '手搖茶飲', '總店', '', 3, 0, '臺灣高山茶葉現萃手搖飲品', '1', '1', b'0', 1),
-(4, '輕食甜點', '信義店', '', 4, 0, '每日手工現烤輕食與精緻甜點', '1', '1', b'0', 1);
-
--- ----------------------------
--- Seed Data: Spec Rules (tenant_id = 1)
--- ----------------------------
-INSERT IGNORE INTO `orderfood_spec_rule` (`id`, `rule_name`, `rule_value`, `creator`, `updater`, `deleted`, `tenant_id`) VALUES
-(1, '手搖飲品規格', '[{"value":"杯型","detail":["中杯","大杯"]},{"value":"甜度","detail":["正常糖","微糖","無糖"]},{"value":"冰塊","detail":["正常冰","少冰","去冰"]}]', '1', '1', b'0', 1),
-(2, '咖啡餐點規格', '[{"value":"杯型","detail":["標準杯","大杯"]},{"value":"溫度","detail":["冰","熱"]}]', '1', '1', b'0', 1);
-
--- ----------------------------
--- Seed Data: Products (tenant_id = 1)
--- ----------------------------
-INSERT IGNORE INTO `orderfood_product` (`id`, `store_name`, `name`, `category_id`, `pic_url`, `slider_pic_urls`, `introduction`, `description`, `price`, `cost_price`, `market_price`, `spec_type`, `spec_items`, `give_integral`, `sort`, `status`, `creator`, `updater`, `deleted`, `tenant_id`) VALUES
-(1, '總店', '黑糖珍珠鮮奶', 3, '', '[]', '手炒沖繩黑糖搭配 Q 彈珍珠與臺灣小農鮮乳', '<p>每日現煮黑糖珍珠，搭配香濃小農鮮奶，口感層次豐富。</p>', 65.00, 24.00, 75.00, 1, '[{"value":"杯型","detail":["中杯","大杯"]},{"value":"甜度","detail":["微糖","無糖"]}]', 6, 1, 1, '1', '1', b'0', 1),
-(2, '總店', '美式精品咖啡', 2, '', '[]', '衣索比亞日曬中淺焙豆，帶有柑橘與花香尾韻', '<p>精選單品咖啡豆現磨萃取，冰熱皆宜，清爽順口。</p>', 75.00, 22.00, 90.00, 1, '[{"value":"杯型","detail":["標準杯","大杯"]},{"value":"溫度","detail":["冰","熱"]}]', 8, 2, 1, '1', '1', b'0', 1),
-(3, '總店', '招牌臺式雞排便當', 1, '', '[]', '現炸酥脆厚切無骨雞排搭配三樣季節時蔬與滷蛋', '<p>使用臺灣溫體雞胸肉醃製入味，金黃酥脆，附贈古早味紅茶一杯。</p>', 135.00, 62.00, 150.00, 0, '[]', 13, 3, 1, '1', '1', b'0', 1),
-(4, '信義店', '宇治抹茶生乳捲', 4, '', '[]', '日本京都宇治抹茶粉搭配北海道十勝生乳鮮奶油', '<p>微苦回甘的抹茶海綿蛋糕包裹輕盈生乳內餡，適合下午茶享用。</p>', 95.00, 38.00, 110.00, 0, '[]', 10, 4, 0, '1', '1', b'0', 1);
-
--- ----------------------------
--- Seed Data: Pickup Orders (tenant_id = 1)
--- ----------------------------
-INSERT IGNORE INTO `orderfood_pickup_order` (`id`, `order_no`, `pickup_code`, `store_name`, `user_id`, `user_nickname`, `user_mobile`, `total_price`, `coupon_price`, `point_price`, `vip_price`, `pay_price`, `refund_price`, `pay_type`, `pay_status`, `pay_time`, `pay_serial_no`, `pickup_time`, `status`, `remark`, `creator`, `create_time`, `updater`, `deleted`, `tenant_id`) VALUES
-(1, 'OF202612220001', 'A001', '總店', 1001, '陳小明', '0912345678', 205.00, 10.00, 0.00, 0.00, 195.00, 0.00, 1, 1, '2026-12-22 11:30:00', 'WX2026122211300001', '2026-12-22 11:50:00', 10, '不要香菜，飲料去冰', '1', '2026-12-22 11:29:15', '1', b'0', 1),
-(2, 'OF202612220002', 'A002', '總店', 1002, '林雅婷', '0928765432', 160.00, 0.00, 0.00, 0.00, 160.00, 0.00, 2, 1, '2026-12-22 11:42:00', 'ALI2026122211420002', '2026-12-22 12:00:00', 20, '請附紙袋', '1', '2026-12-22 11:41:20', '1', b'0', 1),
-(3, 'OF202612220003', 'A003', '總店', 1003, '王志明', '0935112233', 230.00, 0.00, 10.00, 10.00, 210.00, 0.00, 3, 1, '2026-12-22 10:15:00', 'BAL2026122210150003', '2026-12-22 10:35:00', 30, '', '1', '2026-12-22 10:14:30', '1', b'0', 1),
-(4, 'OF202612220004', 'A004', '總店', 1004, '張美玲', '0988654321', 135.00, 0.00, 0.00, 0.00, 135.00, 0.00, 4, 1, '2026-12-22 12:05:00', 'CASH2026122212050004', '2026-12-22 12:25:00', 40, '買家臨時有事申請退款', '1', '2026-12-22 12:04:10', '1', b'0', 1);
-
--- ----------------------------
--- Seed Data: Pickup Order Items (tenant_id = 1)
--- ----------------------------
-INSERT IGNORE INTO `orderfood_pickup_order_item` (`id`, `order_id`, `product_id`, `product_name`, `sku_name`, `pic_url`, `price`, `quantity`, `serve_status`, `creator`, `updater`, `deleted`, `tenant_id`) VALUES
-(1, 1, 1, '黑糖珍珠鮮奶', '中杯,微糖', '', 65.00, 2, 1, '1', '1', b'0', 1),
-(2, 1, 2, '美式精品咖啡', '標準杯,冰', '', 75.00, 1, 0, '1', '1', b'0', 1),
-(3, 2, 2, '美式精品咖啡', '大杯,熱', '', 85.00, 1, 1, '1', '1', b'0', 1),
-(4, 2, 1, '黑糖珍珠鮮奶', '大杯,無糖', '', 75.00, 1, 1, '1', '1', b'0', 1),
-(5, 3, 3, '招牌臺式雞排便當', '預設規格', '', 135.00, 1, 1, '1', '1', b'0', 1),
-(6, 3, 4, '宇治抹茶生乳捲', '預設規格', '', 95.00, 1, 1, '1', '1', b'0', 1),
-(7, 4, 3, '招牌臺式雞排便當', '預設規格', '', 135.00, 1, 0, '1', '1', b'0', 1);
-
--- ----------------------------
--- Seed Data: Pickup Order Logs (tenant_id = 1)
--- ----------------------------
-INSERT IGNORE INTO `orderfood_pickup_order_log` (`id`, `order_id`, `content`, `operator`, `creator`, `create_time`, `updater`, `deleted`, `tenant_id`) VALUES
-(1, 1, '顧客下單並完成微信支付，金額 $195.00', '系統', '1', '2026-12-22 11:30:00', '1', b'0', 1),
-(2, 1, '餐點「黑糖珍珠鮮奶」已出餐', '管理員', '1', '2026-12-22 11:36:00', '1', b'0', 1),
-(3, 2, '顧客下單並完成支付寶支付，金額 $160.00', '系統', '1', '2026-12-22 11:42:00', '1', b'0', 1),
-(4, 2, '訂單已完成出單，等待顧客取餐', '管理員', '1', '2026-12-22 11:48:00', '1', b'0', 1),
-(5, 3, '顧客下單並完成餘額支付，金額 $210.00', '系統', '1', '2026-12-22 10:15:00', '1', b'0', 1),
-(6, 3, '訂單已完成出單，等待顧客取餐', '管理員', '1', '2026-12-22 10:25:00', '1', b'0', 1),
-(7, 3, '顧客已核銷取餐，訂單完成', '管理員', '1', '2026-12-22 10:34:00', '1', b'0', 1),
-(8, 4, '顧客下單並完成現金支付，金額 $135.00', '系統', '1', '2026-12-22 12:05:00', '1', b'0', 1),
-(9, 4, '顧客提出退款申請，等待管理員審核', '張美玲', '1', '2026-12-22 12:08:00', '1', b'0', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

@@ -20,7 +20,7 @@ script/docker-compose
 
 | 服務 | 映象 | 說明 |
 | --- | --- | --- |
-| `mysql` | `mysql:8.4` | 首次啟動匯入 `sql/mysql/ruoyi-vue-pro.sql`、`sql/mysql/quartz.sql`，資料卷 `yudao-boot_mysql-data` |
+| `mysql` | `mysql:8.4` | 首次啟動依序匯入 `sql/mysql/ruoyi-vue-pro.sql`、`quartz.sql`、`member.sql`、`report.sql`、`orderfood.sql`、`jimureport.sql`（選用示範資料見 `orderfood-demo.sql`），資料卷 `yudao-boot_mysql-data` |
 | `redis` | `redis:7.4-alpine` | 開啟密碼與 AOF，資料卷 `yudao-boot_redis-data` |
 | `yudao-server` | `yudao-server:${IMAGE_TAG}` | 由 `yudao-server/Dockerfile` 構建，埠 48080，只在 Compose 網路內訪問 |
 | `web` | `nginx:1.28-alpine` | 對宿主機開放 `${WEB_PORT}`（預設 8080） |
@@ -139,7 +139,7 @@ docker compose down
 docker compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" "$MYSQL_DATABASE"' < /path/to/upgrade.sql
 ```
 
-- 使用外部 MySQL 時：自行匯入 `sql/mysql/ruoyi-vue-pro.sql`、`sql/mysql/quartz.sql`，刪除 `docker-compose.yml` 中的 `mysql` 服務及 `yudao-server` 對它的 `depends_on`，並把 `SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_*`、`SLAVE_*` 改為外部地址；容器內的 `127.0.0.1` 指向容器自身，不是宿主機。
+- 使用外部 MySQL 時：自行匯入 `sql/mysql/ruoyi-vue-pro.sql`、`quartz.sql`、`member.sql`、`report.sql`、`orderfood.sql`、`jimureport.sql`（開發體驗可另匯入 `orderfood-demo.sql`），刪除 `docker-compose.yml` 中的 `mysql` 服務及 `yudao-server` 對它的 `depends_on`，並把 `SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_*`、`SLAVE_*` 改為外部地址；容器內的 `127.0.0.1` 指向容器自身，不是宿主機。
 
 ## 其他分支同步替換點
 

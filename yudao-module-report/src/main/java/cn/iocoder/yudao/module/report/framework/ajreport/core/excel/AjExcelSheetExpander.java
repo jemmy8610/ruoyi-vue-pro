@@ -1064,10 +1064,10 @@ public class AjExcelSheetExpander {
         }
         String cond = condition.trim();
         String text = value == null ? "" : (value instanceof BigDecimal ? ((BigDecimal) value).toPlainString() : value.toString()).trim();
-        if (ObjectUtils.equalsAny(cond, "空", "為空", "empty")) {
+        if (ObjectUtils.equalsAny(cond, "空", "為空", "为空", "empty")) {
             return text.isEmpty();
         }
-        if (ObjectUtils.equalsAny(cond, "非空", "不為空", "notEmpty")) {
+        if (ObjectUtils.equalsAny(cond, "非空", "不為空", "不为空", "notEmpty")) {
             return !text.isEmpty();
         }
         Matcher matcher = CONDITION.matcher(cond);

@@ -41,7 +41,7 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
 
         // 呼叫
         List<TableInfo> tables = databaseTableService.getTableList(dataSourceConfigId,
-                "config", "引數");
+                "config", "參數");
         // 斷言
         assertEquals(1, tables.size());
         assertTableInfo(tables.get(0));

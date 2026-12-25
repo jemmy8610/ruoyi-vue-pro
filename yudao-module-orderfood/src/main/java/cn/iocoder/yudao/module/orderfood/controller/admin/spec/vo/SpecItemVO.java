@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Schema(description = "管理後台 - 商品規格專案 VO")
+@Schema(description = "管理後台 - 商品規格項目 VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

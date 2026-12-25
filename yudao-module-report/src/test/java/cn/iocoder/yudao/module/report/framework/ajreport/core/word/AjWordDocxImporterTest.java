@@ -139,8 +139,8 @@ public class AjWordDocxImporterTest {
 
     @Test
     public void testRead_univerReference_thenWrite() throws Exception {
-        // 呼叫：yudao-univer 實際匯出的 docx（沒有 settings.xml）
-        AjWordDocxImporter.Result result = AjWordDocxImporter.read(univerReferenceDocx(), "採購合同");
+        // 呼叫：yudao-univer 實際匯出的 docx（沒有 settings.xml，夾具檔案內容為簡體中文）
+        AjWordDocxImporter.Result result = AjWordDocxImporter.read(univerReferenceDocx(), "采购合同");
         JSONObject snapshot = result.getSnapshot();
         writeSample("univer-reference-import.json", snapshot.toJSONString());
 
@@ -148,11 +148,11 @@ public class AjWordDocxImporterTest {
         assertEquals(Collections.emptyList(), result.getWarnings());
         JSONObject body = snapshot.getJSONObject("body");
         String stream = body.getString("dataStream");
-        assertTrue(stream.startsWith("採購合同\r合同號：HT-0001；客戶：華東集團\r\u001A"), stream);
+        assertTrue(stream.startsWith("采购合同\r合同号：HT-0001；客户：华东集团\r\u001A"), stream);
         assertTrue(stream.contains("\u000F\f附件：\b\r\n"), stream);
         JSONObject sdt = body.getJSONArray("customRanges").getJSONObject(0);
         assertEquals("header.customer", sdt.getJSONObject("properties").getString("tag"));
-        assertEquals("華東集團", stream.substring(sdt.getIntValue("startIndex"), sdt.getIntValue("endIndex") + 1));
+        assertEquals("华东集团", stream.substring(sdt.getIntValue("startIndex"), sdt.getIntValue("endIndex") + 1));
         JSONArray rows = snapshot.getJSONObject("tableSource").values().stream().map(o -> (JSONObject) o).findFirst().get()
                 .getJSONArray("tableRows");
         assertEquals(4, rows.size());
@@ -161,8 +161,8 @@ public class AjWordDocxImporterTest {
         JSONObject drawing = (JSONObject) snapshot.getJSONObject("drawings").values().iterator().next();
         assertEquals(80, drawing.getJSONObject("docTransform").getJSONObject("size").getDoubleValue("width"), 0.01);
         JSONObject style = snapshot.getJSONObject("documentStyle");
-        assertEquals("芋道合同頁首\r\n", storyStream(snapshot, "headers", style.getString("defaultHeaderId")));
-        assertEquals("芋道合同頁尾\r\n", storyStream(snapshot, "footers", style.getString("defaultFooterId")));
+        assertEquals("芋道合同页眉\r\n", storyStream(snapshot, "headers", style.getString("defaultHeaderId")));
+        assertEquals("芋道合同页脚\r\n", storyStream(snapshot, "footers", style.getString("defaultFooterId")));
         assertEquals(64, style.getDoubleValue("marginLeft"), 0.01);
         assertEquals(56, style.getDoubleValue("marginTop"), 0.01);
         assertNull(style.get("evenAndOddHeaders"));
@@ -174,7 +174,7 @@ public class AjWordDocxImporterTest {
         try (XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(docx))) {
             XWPFTable table = document.getTables().get(0);
             assertEquals(4, table.getNumberOfRows());
-            assertEquals("產品2", table.getRow(2).getCell(0).getText());
+            assertEquals("产品2", table.getRow(2).getCell(0).getText());
             assertEquals(1, document.getAllPictures().size());
             assertEquals(1, document.getHeaderList().size());
             assertEquals(1, document.getFooterList().size());

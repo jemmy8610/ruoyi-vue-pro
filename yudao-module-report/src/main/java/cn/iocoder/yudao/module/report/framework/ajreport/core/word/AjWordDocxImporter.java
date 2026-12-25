@@ -1551,7 +1551,7 @@ public final class AjWordDocxImporter {
             case "FLOATING_IMAGE_INLINE":
                 return count + " 張浮動錨定圖片已自動降級為行內嵌入圖片";
             case "COMPLEX_NUMBERING_SIMPLIFIED":
-                return count + " 個列表的編號格式超出預設（專案符號；1. a. i. 多級編號），已按預設樣式匯入";
+                return count + " 個列表的編號格式超出預設（項目符號；1. a. i. 多級編號），已按預設樣式匯入";
             case "NESTED_TABLE_FLATTENED":
                 return "檢測到 " + count + " 個巢狀表格，已把內容展開到外層單元格";
             case "UNSUPPORTED_HYPERLINK":

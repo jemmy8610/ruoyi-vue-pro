@@ -163,7 +163,7 @@ public class MailTemplateServiceImplTest extends BaseDbUnitTest {
     public void testGetMailTemplatePage() {
         // 準備引數
         MailTemplatePageReqVO reqVO = new MailTemplatePageReqVO();
-        reqVO.setName("源");
+        reqVO.setName("原");
         reqVO.setCode("est_01");
         reqVO.setAccountId(1L);
         reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());

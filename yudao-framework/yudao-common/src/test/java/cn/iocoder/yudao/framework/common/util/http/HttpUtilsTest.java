@@ -18,13 +18,13 @@ public class HttpUtilsTest {
         String result = HttpUtils.encodeUrlPath(path);
 
         // 斷言
-        assertEquals("avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.jpg", result);
+        assertEquals("avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%AA%94%E6%A1%88.jpg", result);
     }
 
     @Test
     public void testDecodeUrlPath() {
         // 準備引數：+ 是路徑字元，不應該按 query parameter 語義解碼為空格
-        String path = "avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.jpg";
+        String path = "avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%AA%94%E6%A1%88.jpg";
 
         // 呼叫
         String result = HttpUtils.decodeUrlPath(path);

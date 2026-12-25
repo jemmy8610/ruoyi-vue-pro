@@ -129,7 +129,8 @@ public final class AjXlsExportUtil {
     private static final Map<String, Integer> NUMBER_FORMAT_MAP = new HashMap<>();
 
     static {
-        String[] names = {"微軟雅黑", "宋體", "黑體", "楷體", "仿宋", "新宋體", "華文新魏", "華文行楷", "華文隸書",
+        // 字型識別名稱，必須與系統字型名稱一致，不可轉為繁體
+        String[] names = {"微软雅黑", "宋体", "黑体", "楷体", "仿宋", "新宋体", "华文新魏", "华文行楷", "华文隶书",
                 "Arial", "Times New Roman", "Tahoma", "Verdana"};
         for (int i = 0; i < names.length; i++) {
             FONT_NAMES.put(i, names[i]);

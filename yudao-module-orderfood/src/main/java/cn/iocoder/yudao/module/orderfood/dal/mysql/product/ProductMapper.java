@@ -5,6 +5,7 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.orderfood.controller.admin.product.vo.ProductPageReqVO;
 import cn.iocoder.yudao.module.orderfood.dal.dataobject.product.ProductDO;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
 import java.util.List;
@@ -26,8 +27,8 @@ public interface ProductMapper extends BaseMapperX<ProductDO> {
     }
 
     default List<ProductDO> selectStoreNameList() {
-        return selectList(new LambdaQueryWrapperX<ProductDO>()
-                .select(ProductDO::getStoreName));
+        return selectList(new QueryWrapper<ProductDO>()
+                .select("DISTINCT store_name"));
     }
 
     default Long selectCountByCategoryId(Long categoryId) {

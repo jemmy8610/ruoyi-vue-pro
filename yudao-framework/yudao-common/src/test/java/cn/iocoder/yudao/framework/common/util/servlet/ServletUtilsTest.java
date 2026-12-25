@@ -28,7 +28,7 @@ public class ServletUtilsTest {
         ServletUtils.writeAttachment(response, "憑證匯入範本.xlsx", CONTENT);
         // 斷言：寫內容時，預設的內容型別、中文附件名、內容長度都已設定
         assertEquals("application/octet-stream", response.contentTypeOnWrite);
-        assertEquals("attachment;filename=%E5%87%AD%E8%AF%81%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx",
+        assertEquals("attachment;filename=%E6%86%91%E8%AD%89%E5%8C%AF%E5%85%A5%E7%AF%84%E6%9C%AC.xlsx",
                 response.contentDispositionOnWrite);
         assertEquals(CONTENT.length, response.contentLengthOnWrite);
         assertArrayEquals(CONTENT, response.mock.getContentAsByteArray());
@@ -43,7 +43,7 @@ public class ServletUtilsTest {
         ServletUtils.writeAttachment(response, "銷售報表 2026.pdf", "application/pdf", CONTENT);
         // 斷言：使用指定的內容型別，附件名按 UTF-8 編碼（空格編碼為 +）
         assertEquals("application/pdf", response.contentTypeOnWrite);
-        assertEquals("attachment;filename=%E9%94%80%E5%94%AE%E6%8A%A5%E8%A1%A8+2026.pdf",
+        assertEquals("attachment;filename=%E9%8A%B7%E5%94%AE%E5%A0%B1%E8%A1%A8+2026.pdf",
                 response.contentDispositionOnWrite);
         assertEquals(CONTENT.length, response.contentLengthOnWrite);
         assertArrayEquals(CONTENT, response.mock.getContentAsByteArray());
@@ -58,7 +58,7 @@ public class ServletUtilsTest {
         ServletUtils.writeInline(response, "列印預覽.pdf", "application/pdf", CONTENT);
         // 斷言：Content-Disposition 為 inline，瀏覽器直接開啟
         assertEquals("application/pdf", response.contentTypeOnWrite);
-        assertEquals("inline;filename=%E6%89%93%E5%8D%B0%E9%A2%84%E8%A7%88.pdf", response.contentDispositionOnWrite);
+        assertEquals("inline;filename=%E5%88%97%E5%8D%B0%E9%A0%90%E8%A6%BD.pdf", response.contentDispositionOnWrite);
         assertEquals(CONTENT.length, response.contentLengthOnWrite);
         assertArrayEquals(CONTENT, response.mock.getContentAsByteArray());
     }

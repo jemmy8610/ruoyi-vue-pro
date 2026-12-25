@@ -40,7 +40,7 @@ public class S3FileClientTest {
         String result = client.presignGetUrl("avatar/中文 100%+檔案.jpg", 300);
 
         // 斷言
-        assertEquals("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.jpg", result);
+        assertEquals("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%AA%94%E6%A1%88.jpg", result);
     }
 
     @Test
@@ -52,10 +52,10 @@ public class S3FileClientTest {
         S3FileClient client = new S3FileClient(0L, config);
 
         // 呼叫
-        String result = client.presignGetUrl("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.jpg?token=1", 300);
+        String result = client.presignGetUrl("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%AA%94%E6%A1%88.jpg?token=1", 300);
 
         // 斷言
-        assertEquals("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.jpg", result);
+        assertEquals("https://static.iocoder.cn/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%AA%94%E6%A1%88.jpg", result);
     }
 
     @Test
@@ -77,7 +77,7 @@ public class S3FileClientTest {
 
         // 斷言
         assertTrue(result.contains("/yudao/avatar/%E4%B8%AD%E6%96%87%20100%25"));
-        assertTrue(result.contains("%E6%96%87%E4%BB%B6.jpg"));
+        assertTrue(result.contains("%E6%AA%94%E6%A1%88.jpg"));
         assertFalse(result.contains("%25E4%25B8%25AD"));
         assertFalse(result.contains("response-content-disposition"));
     }
@@ -99,13 +99,13 @@ public class S3FileClientTest {
         // 呼叫：新上傳的 SVG、已儲存的歷史簽名 URL 重新簽名
         String result = client.presignGetUrl("avatar/圖示.svg", 300);
         String historyResult = client.presignGetUrl(
-                "http://127.0.0.1:9000/yudao/avatar/%E5%9B%BE%E6%A0%87.svg?X-Amz-Signature=old", 300);
+                "http://127.0.0.1:9000/yudao/avatar/%E5%9C%96%E7%A4%BA.svg?X-Amz-Signature=old", 300);
         String putResult = client.presignPutUrl("avatar/圖示.svg");
 
         // 斷言：GET 簽名要求按附件下載；PUT 簽名不額外約束請求頭，相容前端直傳
-        assertTrue(result.contains("/yudao/avatar/%E5%9B%BE%E6%A0%87.svg"));
+        assertTrue(result.contains("/yudao/avatar/%E5%9C%96%E7%A4%BA.svg"));
         assertTrue(result.contains("response-content-disposition=attachment"));
-        assertTrue(historyResult.contains("/yudao/avatar/%E5%9B%BE%E6%A0%87.svg"));
+        assertTrue(historyResult.contains("/yudao/avatar/%E5%9C%96%E7%A4%BA.svg"));
         assertTrue(historyResult.contains("response-content-disposition=attachment"));
         assertFalse(historyResult.contains("X-Amz-Signature=old"));
         assertFalse(StrUtil.containsIgnoreCase(putResult, "content-disposition"));
@@ -138,7 +138,7 @@ public class S3FileClientTest {
         assertEquals(1, StrUtil.count(result, "X-Amz-Signature="));
         assertFalse(result.contains("#page"));
         // 斷言：SVG 重新簽名後仍按附件下載，簽名引數不重複
-        assertTrue(svgResult.startsWith("https://test-bucket.oss-cn-beijing.aliyuncs.com/ai1/ppt/%E5%9B%BE%E6%A0%87.svg?"), svgResult);
+        assertTrue(svgResult.startsWith("https://test-bucket.oss-cn-beijing.aliyuncs.com/ai1/ppt/%E5%9C%96%E7%A4%BA.svg?"), svgResult);
         assertEquals(1, StrUtil.count(svgResult, "response-content-disposition=attachment"));
         assertEquals(1, StrUtil.count(svgResult, "X-Amz-Signature="));
     }

@@ -1,5 +1,7 @@
 package cn.iocoder.yudao.module.orderfood.controller.admin.category.vo;
 
+import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
+import cn.iocoder.yudao.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
@@ -14,6 +16,7 @@ public class CategoryStatusUpdateReqVO {
 
     @Schema(description = "開啟狀態（0 開啟 1 關閉）", requiredMode = Schema.RequiredMode.REQUIRED, example = "0")
     @NotNull(message = "開啟狀態不能為空")
+    @InEnum(value = CommonStatusEnum.class, message = "開啟狀態必須是 {value}")
     private Integer status;
 
 }

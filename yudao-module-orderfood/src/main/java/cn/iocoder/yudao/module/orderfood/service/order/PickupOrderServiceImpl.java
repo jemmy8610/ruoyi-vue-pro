@@ -35,13 +35,12 @@ import static cn.iocoder.yudao.module.orderfood.enums.ErrorCodeConstants.*;
 @Validated
 public class PickupOrderServiceImpl implements PickupOrderService {
 
-    private static final int PAY_STATUS_PAID = 1;
-
-    private static final int STATUS_PREPARING = 10;
-    private static final int STATUS_WAIT_PICKUP = 20;
-    private static final int STATUS_COMPLETED = 30;
-    private static final int STATUS_REFUNDING = 40;
-    private static final int STATUS_REFUNDED = 50;
+    public static final int STATUS_UNPAID = 0;
+    public static final int STATUS_PREPARING = 10;
+    public static final int STATUS_WAIT_PICKUP = 20;
+    public static final int STATUS_COMPLETED = 30;
+    public static final int STATUS_REFUNDING = 40;
+    public static final int STATUS_REFUNDED = 50;
 
     private static final int SERVE_STATUS_SERVED = 1;
 
@@ -71,27 +70,13 @@ public class PickupOrderServiceImpl implements PickupOrderService {
 
     @Override
     public PickupOrderSummaryRespVO getOrderSummary(PickupOrderSummaryReqVO reqVO) {
-        List<PickupOrderDO> orders = pickupOrderMapper.selectListForSummary(reqVO);
-        BigDecimal totalTurnover = BigDecimal.ZERO;
-        BigDecimal refundAmount = BigDecimal.ZERO;
-        long validOrderCount = 0L;
-        for (PickupOrderDO order : orders) {
-            if (Objects.equals(order.getPayStatus(), PAY_STATUS_PAID) && order.getPayPrice() != null) {
-                totalTurnover = totalTurnover.add(order.getPayPrice());
-            }
-            if (Objects.equals(order.getStatus(), STATUS_REFUNDED) && order.getRefundPrice() != null) {
-                refundAmount = refundAmount.add(order.getRefundPrice());
-            }
-            if (Objects.equals(order.getStatus(), STATUS_PREPARING)
-                    || Objects.equals(order.getStatus(), STATUS_WAIT_PICKUP)
-                    || Objects.equals(order.getStatus(), STATUS_COMPLETED)) {
-                validOrderCount++;
-            }
-        }
-        BigDecimal estimatedIncome = totalTurnover.subtract(refundAmount);
+        Map<String, Object> row = pickupOrderMapper.selectOrderSummary(reqVO);
+        BigDecimal totalTurnover = toBigDecimal(getIgnoreCase(row, "total_turnover"));
+        BigDecimal refundAmount = toBigDecimal(getIgnoreCase(row, "refund_amount"));
+        long validOrderCount = toLong(getIgnoreCase(row, "valid_order_count"));
         return PickupOrderSummaryRespVO.builder()
                 .totalTurnover(totalTurnover)
-                .estimatedIncome(estimatedIncome)
+                .estimatedIncome(totalTurnover.subtract(refundAmount))
                 .validOrderCount(validOrderCount)
                 .refundAmount(refundAmount)
                 .build();
@@ -118,7 +103,10 @@ public class PickupOrderServiceImpl implements PickupOrderService {
         if (item == null) {
             throw exception(PICKUP_ORDER_ITEM_NOT_EXISTS);
         }
-        validateOrderExists(item.getOrderId());
+        PickupOrderDO order = validateOrderExists(item.getOrderId());
+        if (!Objects.equals(order.getStatus(), STATUS_PREPARING)) {
+            throw exception(PICKUP_ORDER_STATUS_ERROR);
+        }
         if (Objects.equals(item.getServeStatus(), SERVE_STATUS_SERVED)) {
             return;
         }
@@ -136,11 +124,12 @@ public class PickupOrderServiceImpl implements PickupOrderService {
         if (!Objects.equals(order.getStatus(), STATUS_PREPARING)) {
             throw exception(PICKUP_ORDER_STATUS_ERROR);
         }
+        int updated = pickupOrderMapper.updateByIdAndStatus(id, STATUS_PREPARING,
+                PickupOrderDO.builder().status(STATUS_WAIT_PICKUP).build());
+        if (updated == 0) {
+            throw exception(PICKUP_ORDER_STATUS_ERROR);
+        }
         pickupOrderItemMapper.updateServeStatusByOrderId(id, SERVE_STATUS_SERVED);
-        pickupOrderMapper.updateById(PickupOrderDO.builder()
-                .id(id)
-                .status(STATUS_WAIT_PICKUP)
-                .build());
         addLog(id, "訂單已完成出單，等待顧客取餐");
     }
 
@@ -151,10 +140,11 @@ public class PickupOrderServiceImpl implements PickupOrderService {
         if (!Objects.equals(order.getStatus(), STATUS_WAIT_PICKUP)) {
             throw exception(PICKUP_ORDER_STATUS_ERROR);
         }
-        pickupOrderMapper.updateById(PickupOrderDO.builder()
-                .id(id)
-                .status(STATUS_COMPLETED)
-                .build());
+        int updated = pickupOrderMapper.updateByIdAndStatus(id, STATUS_WAIT_PICKUP,
+                PickupOrderDO.builder().status(STATUS_COMPLETED).build());
+        if (updated == 0) {
+            throw exception(PICKUP_ORDER_STATUS_ERROR);
+        }
         addLog(id, "顧客已核銷取餐，訂單完成");
     }
 
@@ -165,13 +155,14 @@ public class PickupOrderServiceImpl implements PickupOrderService {
         if (!Objects.equals(order.getStatus(), STATUS_REFUNDING)) {
             throw exception(PICKUP_ORDER_STATUS_ERROR);
         }
+        // shortcut: 尚未串接第三方金流退款，開放線上收款前須改由支付退款回呼更新狀態
         BigDecimal refundPrice = order.getPayPrice() != null ? order.getPayPrice() : BigDecimal.ZERO;
-        pickupOrderMapper.updateById(PickupOrderDO.builder()
-                .id(id)
-                .status(STATUS_REFUNDED)
-                .refundPrice(refundPrice)
-                .build());
-        addLog(id, "管理員確認退款，退款金額 $" + refundPrice);
+        int updated = pickupOrderMapper.updateByIdAndStatus(id, STATUS_REFUNDING,
+                PickupOrderDO.builder().status(STATUS_REFUNDED).refundPrice(refundPrice).build());
+        if (updated == 0) {
+            throw exception(PICKUP_ORDER_STATUS_ERROR);
+        }
+        addLog(id, "管理員標記為已線下退款，退款金額 $" + refundPrice);
     }
 
     @Override
@@ -187,9 +178,49 @@ public class PickupOrderServiceImpl implements PickupOrderService {
     }
 
     @Override
+    @Transactional(rollbackFor = Exception.class)
     public void deleteOrder(Long id) {
-        validateOrderExists(id);
+        PickupOrderDO order = validateOrderExists(id);
+        if (!Objects.equals(order.getStatus(), STATUS_UNPAID)) {
+            throw exception(PICKUP_ORDER_STATUS_ERROR);
+        }
         pickupOrderMapper.deleteById(id);
+        addLog(id, "刪除未支付自取訂單");
+    }
+
+    private static Object getIgnoreCase(Map<String, Object> map, String key) {
+        if (map == null || map.isEmpty()) {
+            return null;
+        }
+        if (map.containsKey(key)) {
+            return map.get(key);
+        }
+        for (Map.Entry<String, Object> entry : map.entrySet()) {
+            if (entry.getKey() != null && entry.getKey().equalsIgnoreCase(key)) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    private static BigDecimal toBigDecimal(Object val) {
+        if (val == null) {
+            return BigDecimal.ZERO;
+        }
+        if (val instanceof BigDecimal) {
+            return (BigDecimal) val;
+        }
+        return new BigDecimal(val.toString());
+    }
+
+    private static long toLong(Object val) {
+        if (val == null) {
+            return 0L;
+        }
+        if (val instanceof Number) {
+            return ((Number) val).longValue();
+        }
+        return Long.parseLong(val.toString());
     }
 
     private PickupOrderDO validateOrderExists(Long id) {

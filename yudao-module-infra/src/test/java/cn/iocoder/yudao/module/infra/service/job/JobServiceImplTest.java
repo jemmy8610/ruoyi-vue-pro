@@ -232,7 +232,7 @@ public class JobServiceImplTest extends BaseDbUnitTest {
         jobMapper.insert(cloneIgnoreId(dbJob, o -> o.setHandlerName(randomString())));
         // 準備引數
         JobPageReqVO reqVo = new JobPageReqVO();
-        reqVo.setName("定時");
+        reqVo.setName("排程");
         reqVo.setStatus(JobStatusEnum.INIT.getStatus());
         reqVo.setHandlerName("單元");
 

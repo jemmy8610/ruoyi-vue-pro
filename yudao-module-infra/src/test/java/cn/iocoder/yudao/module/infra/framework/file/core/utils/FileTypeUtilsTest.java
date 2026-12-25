@@ -37,7 +37,7 @@ public class FileTypeUtilsTest {
 
         // 斷言
         assertEquals("attachment;filename=\"__ 100%+__.txt\";"
-                + "filename*=UTF-8''%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.txt",
+                + "filename*=UTF-8''%E4%B8%AD%E6%96%87%20100%25+%E6%AA%94%E6%A1%88.txt",
                 response.getHeader("Content-Disposition"));
         assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
         assertNull(response.getHeader("Content-Security-Policy"));
@@ -52,7 +52,7 @@ public class FileTypeUtilsTest {
         InputStream input = new BufferedInputStream(new ByteArrayInputStream(content));
 
         // 呼叫
-        String type = FileTypeUtils.getMineType(input, "QR Code.jpg");
+        String type = FileTypeUtils.getMineType(input, "二維碼.jpg");
 
         // 斷言：按檔案頭部識別型別，探測後流回到起點，後續讀取得到完整內容
         assertEquals("image/jpeg", type);
@@ -124,10 +124,10 @@ public class FileTypeUtilsTest {
         // 準備引數：與 Tika 預設相同，組合全部 Detector，其中一個與 Tika 4 介面不相容
         Tika tika = new Tika(new CompositeDetector(new IncompatibleDetector()));
         byte[] image = ResourceUtil.readBytes("file/erweima.jpg");
-        assertThrows(AbstractMethodError.class, () -> tika.detect(image, "QR Code.jpg"));
+        assertThrows(AbstractMethodError.class, () -> tika.detect(image, "二維碼.jpg"));
 
         // 呼叫，並斷言：不丟擲，按副檔名識別；副檔名不區分大小寫
-        assertEquals("image/jpeg", FileTypeUtils.detectContent(tika, image, "QR Code.jpg"));
+        assertEquals("image/jpeg", FileTypeUtils.detectContent(tika, image, "二維碼.jpg"));
         assertEquals("application/pdf", FileTypeUtils.detectContent(tika, image, "2026/11/REPORT.PDF"));
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                 FileTypeUtils.detectContent(tika, image, "合同.docx"));
@@ -157,11 +157,11 @@ public class FileTypeUtilsTest {
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
 
         // 呼叫
-        FileTypeUtils.writeAttachment(response, "QR Code.jpg", new ByteArrayInputStream(content));
+        FileTypeUtils.writeAttachment(response, "二維碼.jpg", new ByteArrayInputStream(content));
 
         // 斷言：普通點陣圖 inline 展示，不加沙箱，非 ASCII 檔名編碼，正文完整
         assertEquals("image/jpeg", response.getContentType());
-        assertEquals("inline;filename=\"___.jpg\";filename*=UTF-8''%E4%BA%8C%E7%BB%B4%E7%A0%81.jpg",
+        assertEquals("inline;filename=\"___.jpg\";filename*=UTF-8''%E4%BA%8C%E7%B6%AD%E7%A2%BC.jpg",
                 response.getHeader("Content-Disposition"));
         assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
         assertNull(response.getHeader("Content-Security-Policy"));
@@ -191,11 +191,11 @@ public class FileTypeUtilsTest {
         // 檔案下載介面走流式輸出：SVG、HTML、XML 檔案同樣按附件下載
         for (String[] document : new String[][]{
                 {"圖示.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>",
-                        "image/svg+xml", "attachment;filename=\"__.svg\";filename*=UTF-8''%E5%9B%BE%E6%A0%87.svg"},
+                        "image/svg+xml", "attachment;filename=\"__.svg\";filename*=UTF-8''%E5%9C%96%E7%A4%BA.svg"},
                 {"頁面.html", "<html><script>alert(1)</script></html>",
-                        "text/html", "attachment;filename=\"__.html\";filename*=UTF-8''%E9%A1%B5%E9%9D%A2.html"},
+                        "text/html", "attachment;filename=\"__.html\";filename*=UTF-8''%E9%A0%81%E9%9D%A2.html"},
                 {"資料.xml", "<?xml version=\"1.0\"?><root>test</root>",
-                        "application/xml", "attachment;filename=\"__.xml\";filename*=UTF-8''%E6%95%B0%E6%8D%AE.xml"}}) {
+                        "application/xml", "attachment;filename=\"__.xml\";filename*=UTF-8''%E8%B3%87%E6%96%99.xml"}}) {
             // 準備引數
             MockHttpServletResponse response = new MockHttpServletResponse();
             byte[] content = document[1].getBytes(StandardCharsets.UTF_8);
@@ -232,7 +232,7 @@ public class FileTypeUtilsTest {
 
         // 斷言：以內容識別的 SVG 型別為準，按附件下載；兩次探測都不吞掉頭部，正文完整
         assertEquals("image/svg+xml", response.getContentType());
-        assertEquals("attachment;filename=\"__.png\";filename*=UTF-8''%E5%9B%BE%E6%A0%87.png",
+        assertEquals("attachment;filename=\"__.png\";filename*=UTF-8''%E5%9C%96%E7%A4%BA.png",
                 response.getHeader("Content-Disposition"));
         assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
         assertEquals("sandbox", response.getHeader("Content-Security-Policy"));
@@ -268,7 +268,7 @@ public class FileTypeUtilsTest {
 
         // 斷言：普通點陣圖保持 inline，可直接預覽
         assertEquals("image/jpeg", response.getContentType());
-        assertEquals("inline;filename=\"__.jpg\";filename*=UTF-8''%E5%A4%B4%E5%83%8F.jpg",
+        assertEquals("inline;filename=\"__.jpg\";filename*=UTF-8''%E9%A0%AD%E5%83%8F.jpg",
                 response.getHeader("Content-Disposition"));
         assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
         assertNull(response.getHeader("Content-Security-Policy"));
@@ -280,11 +280,11 @@ public class FileTypeUtilsTest {
         // 歷史已上傳的 SVG、HTML、XML 檔案，沒有檔案記錄時按路徑中的檔名下載
         for (String[] document : new String[][]{
                 {"圖示.svg", "<svg xmlns=\"http://www.w3.org/2000/svg\"><script>alert(1)</script></svg>",
-                        "image/svg+xml", "attachment;filename=\"__.svg\";filename*=UTF-8''%E5%9B%BE%E6%A0%87.svg"},
+                        "image/svg+xml", "attachment;filename=\"__.svg\";filename*=UTF-8''%E5%9C%96%E7%A4%BA.svg"},
                 {"頁面.html", "<html><script>alert(1)</script></html>",
-                        "text/html", "attachment;filename=\"__.html\";filename*=UTF-8''%E9%A1%B5%E9%9D%A2.html"},
+                        "text/html", "attachment;filename=\"__.html\";filename*=UTF-8''%E9%A0%81%E9%9D%A2.html"},
                 {"資料.xml", "<?xml version=\"1.0\"?><root>test</root>",
-                        "application/xml", "attachment;filename=\"__.xml\";filename*=UTF-8''%E6%95%B0%E6%8D%AE.xml"}}) {
+                        "application/xml", "attachment;filename=\"__.xml\";filename*=UTF-8''%E8%B3%87%E6%96%99.xml"}}) {
             // 準備引數
             MockHttpServletResponse response = new MockHttpServletResponse();
             byte[] content = document[1].getBytes(StandardCharsets.UTF_8);
@@ -313,7 +313,7 @@ public class FileTypeUtilsTest {
 
         // 斷言：以內容識別的 SVG 型別為準，按附件下載
         assertEquals("image/svg+xml", response.getContentType());
-        assertEquals("attachment;filename=\"__.png\";filename*=UTF-8''%E5%9B%BE%E6%A0%87.png",
+        assertEquals("attachment;filename=\"__.png\";filename*=UTF-8''%E5%9C%96%E7%A4%BA.png",
                 response.getHeader("Content-Disposition"));
         assertEquals("nosniff", response.getHeader("X-Content-Type-Options"));
         assertEquals("sandbox", response.getHeader("Content-Security-Policy"));
