@@ -8,9 +8,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * 过滤 /admin-api、/app-api 等 API 请求的过滤器
+ * 過濾 /admin-api、/app-api 等 API 請求的過濾器
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @RequiredArgsConstructor
 public abstract class ApiRequestFilter extends OncePerRequestFilter {
@@ -19,7 +19,7 @@ public abstract class ApiRequestFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        // 只过滤 API 请求的地址
+        // 只過濾 API 請求的地址
         String apiUri = request.getRequestURI().substring(request.getContextPath().length());
         return !StrUtil.startWithAny(apiUri, webProperties.getAdminApi().getPrefix(), webProperties.getAppApi().getPrefix());
     }

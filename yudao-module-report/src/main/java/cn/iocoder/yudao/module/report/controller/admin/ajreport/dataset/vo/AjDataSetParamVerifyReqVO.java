@@ -5,36 +5,36 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "管理后台 - AJ 数据集参数校验 Request VO；字段同查询参数，整行提交，作为校验脚本的入参")
+@Schema(description = "管理後台 - AJ 資料集引數驗證 Request VO；欄位同查詢引數，整行提交，作為驗證指令碼的入參")
 @Data
 public class AjDataSetParamVerifyReqVO {
 
-    @Schema(description = "数据集编码", example = "order_list")
-    @Size(max = 50, message = "数据集编码长度不能超过 50")
+    @Schema(description = "資料集編碼", example = "order_list")
+    @Size(max = 50, message = "資料集編碼長度不能超過 50")
     private String setCode;
 
-    @Schema(description = "参数名", example = "orderNo")
-    @Size(max = 50, message = "参数名长度不能超过 50")
+    @Schema(description = "引數名", example = "orderNo")
+    @Size(max = 50, message = "引數名長度不能超過 50")
     private String name;
 
-    @Schema(description = "参数描述", example = "订单号")
-    @Size(max = 100, message = "参数描述长度不能超过 100")
+    @Schema(description = "引數描述", example = "訂單號")
+    @Size(max = 100, message = "引數描述長度不能超過 100")
     private String description;
 
-    @Schema(description = "参数类型", example = "string")
-    @Size(max = 255, message = "参数类型长度不能超过 255")
+    @Schema(description = "引數型別", example = "string")
+    @Size(max = 255, message = "引數型別長度不能超過 255")
     private String type;
 
     @Schema(description = "示例值", example = "10001")
-    @Size(max = 1080, message = "示例值长度不能超过 1080")
+    @Size(max = 1080, message = "示例值長度不能超過 1080")
     private String sampleValue;
 
     @Schema(description = "是否必填", example = "true")
     private Boolean required;
 
-    @Schema(description = "校验脚本（JS）", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "校验脚本不能为空")
-    @Size(max = 2048, message = "校验脚本长度不能超过 2048")
+    @Schema(description = "驗證指令碼（JS）", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "驗證指令碼不能為空")
+    @Size(max = 2048, message = "驗證指令碼長度不能超過 2048")
     private String validationScript;
 
     @Schema(description = "排序", example = "1")

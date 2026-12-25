@@ -7,11 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 分库分表示例订单 DO
+ * 分庫分表示例訂單 DO
  *
- * 逻辑表 demo_sharding_order，按 userId 分布到 2 个库 × 每库 2 张表，规则见 sharding/sharding.yaml
+ * 邏輯表 demo_sharding_order，按 userId 分佈到 2 個庫 × 每庫 2 張表，規則見 sharding/sharding.yaml
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("demo_sharding_order")
 @Data
@@ -23,20 +23,20 @@ import lombok.*;
 public class DemoShardingOrderDO extends TenantBaseDO {
 
     /**
-     * 编号
+     * 編號
      *
-     * 分库分表后无法使用数据库自增，由 MyBatis Plus 的雪花算法生成全局唯一编号
+     * 分庫分表後無法使用資料庫自增，由 MyBatis Plus 的雪花演算法生成全域性唯一編號
      */
     @TableId(type = IdType.ASSIGN_ID)
     private Long id;
     /**
-     * 用户编号，即分片键
+     * 使用者編號，即分片鍵
      *
-     * 新增时必须有值，创建后不允许修改
+     * 新增時必須有值，建立後不允許修改
      */
     private Long userId;
     /**
-     * 订单名称
+     * 訂單名稱
      */
     private String name;
 

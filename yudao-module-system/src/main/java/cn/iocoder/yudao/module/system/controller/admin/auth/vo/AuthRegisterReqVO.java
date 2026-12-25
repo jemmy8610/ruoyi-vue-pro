@@ -7,7 +7,7 @@ import org.hibernate.validator.constraints.Length;
 
 import jakarta.validation.constraints.*;
 
-@Schema(description = "管理後臺 - Register Request VO")
+@Schema(description = "管理後台 - Register Request VO")
 @Data
 public class AuthRegisterReqVO extends CaptchaVerificationReqVO {
 

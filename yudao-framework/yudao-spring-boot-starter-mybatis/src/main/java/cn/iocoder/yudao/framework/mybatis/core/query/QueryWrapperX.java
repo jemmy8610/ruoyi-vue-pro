@@ -8,11 +8,11 @@ import org.springframework.util.StringUtils;
 import java.util.Collection;
 
 /**
- * 拓展 MyBatis Plus QueryWrapper 类，主要增加如下功能：
+ * 拓展 MyBatis Plus QueryWrapper 類，主要增加如下功能：
  *
- * 1. 拼接条件的方法，增加 xxxIfPresent 方法，用于判断值不存在的时候，不要拼接到条件中。
+ * 1. 拼接條件的方法，增加 xxxIfPresent 方法，用於判斷值不存在的時候，不要拼接到條件中。
  *
- * @param <T> 数据类型
+ * @param <T> 資料型別
  */
 public class QueryWrapperX<T> extends QueryWrapper<T> {
 
@@ -105,7 +105,7 @@ public class QueryWrapperX<T> extends QueryWrapper<T> {
         return betweenIfPresent(column, val1, val2);
     }
 
-    // ========== 重写父类方法，方便链式调用 ==========
+    // ========== 重寫父類方法，方便鏈式呼叫 ==========
 
     @Override
     public QueryWrapperX<T> eq(boolean condition, String column, Object val) {

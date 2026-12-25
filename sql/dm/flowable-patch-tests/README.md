@@ -1,34 +1,34 @@
-# Flowable 达梦补丁回归测试
+# Flowable 達夢補丁迴歸測試
 
-本目录是独立的 Maven 测试工程，直接编译同级 `flowable-patch-${flowable.version}` 补丁目录的源码，验证补丁本身。它不加入主工程模块，不参与业务默认构建，也不要复制到业务模块。
+本目錄是獨立的 Maven 測試工程，直接編譯同級 `flowable-patch-${flowable.version}` 補丁目錄的原始碼，驗證補丁本身。它不加入主工程模組，不參與業務預設構建，也不要複製到業務模組。
 
-补丁安装请阅读项目文档《工作流（达梦适配）》，本文只说明如何测试。
+補丁安裝請閱讀專案文件《工作流（達夢適配）》，本文只說明如何測試。
 
-## 1. 版本矩阵
+## 1. 版本矩陣
 
-| Profile | JDK | Spring Boot | Flowable | 被测补丁 |
+| Profile | JDK | Spring Boot | Flowable | 被測補丁 |
 | --- | --- | --- | --- | --- |
 | `jdk8` | JDK8 | 2.7.18 | 6.8.0 | `flowable-patch-6.8.0` |
-| 默认 | JDK17 或 JDK25 | 3.5.15 | 8.0.0 | `flowable-patch-8.0.0` |
+| 預設 | JDK17 或 JDK25 | 3.5.15 | 8.0.0 | `flowable-patch-8.0.0` |
 | `sb4` | JDK25 | 4.1.1 | 8.0.0 | `flowable-patch-8.0.0` |
 
-各组合的编译输出位于 `target/<Spring Boot 版本>-<Flowable 版本>`，互不覆盖。
+各組合的編譯輸出位於 `target/<Spring Boot 版本>-<Flowable 版本>`，互不覆蓋。
 
-## 2. 准备数据库
+## 2. 準備資料庫
 
-先创建独立的非生产测试账号，只授予该测试 schema 的建表权限，**不要使用生产库**。6.8.0 与 8.0.0 请使用不同账号/schema 分别测试，不能在同一工作流 schema 混跑两个 Flowable 版本。
+先建立獨立的非生產測試帳號，只授予該測試 schema 的建表許可權，**不要使用生產庫**。6.8.0 與 8.0.0 請使用不同帳號/schema 分別測試，不能在同一工作流 schema 混跑兩個 Flowable 版本。
 
-通过环境变量指定数据库，密码由本地环境提供，不写入 Git：
+透過環境變數指定資料庫，密碼由本地環境提供，不寫入 Git：
 
 ```bash
 export DM_JDBC_URL='jdbc:dm://127.0.0.1:15236'
 export DM_JDBC_USER='FLOWABLE_TEST'
-export DM_JDBC_PASSWORD='本地测试密码'
+export DM_JDBC_PASSWORD='本地測試密碼'
 ```
 
-## 3. 执行测试
+## 3. 執行測試
 
-在 `ruoyi-vue-pro` 仓库根目录（包含 `sql/` 目录的一级）执行：
+在 `ruoyi-vue-pro` 倉庫根目錄（包含 `sql/` 目錄的一級）執行：
 
 ```bash
 # 使用 JDK8：Spring Boot 2.7.18 + Flowable 6.8.0
@@ -41,19 +41,19 @@ mvn -f sql/dm/flowable-patch-tests/pom.xml test
 mvn -f sql/dm/flowable-patch-tests/pom.xml -Psb4 test
 ```
 
-未配置 `DM_JDBC_URL` 时，只运行基于 H2 的非达梦检查（其它数据库不受补丁影响；6.8.0 另检查 SPI 注册顺序），真实达梦用例会在 Maven 输出中显示为 `Skipped`。此时**不能据此认定达梦适配通过**；验收时应确认真实达梦用例没有被跳过。
+未配置 `DM_JDBC_URL` 時，只執行基於 H2 的非達夢檢查（其它資料庫不受補丁影響；6.8.0 另檢查 SPI 註冊順序），真實達夢用例會在 Maven 輸出中顯示為 `Skipped`。此時**不能據此認定達夢適配透過**；驗收時應確認真實達夢用例沒有被跳過。
 
-## 4. 测试覆盖与边界
+## 4. 測試覆蓋與邊界
 
-覆盖 Spring Boot 自动装配（不手工关闭应用级 Liquibase）、首次建表与保持 `flowable.database-schema-update: true` 的重复启动、流程部署/发起/两级审批、退回与拒绝、取消、长文本和布尔变量、历史与分页、事务回滚、并行网关、定时 Job 执行、DMN 建表与决策，以及自动装配后一次部署多个 DMN/事件定义。6.8.0 另覆盖 Oracle/DM 两种 SPI 注册顺序，以及 DM 元数据与布尔类型识别。
+覆蓋 Spring Boot 自動裝配（不手工關閉應用級 Liquibase）、首次建表與保持 `flowable.database-schema-update: true` 的重複啟動、流程部署/發起/兩級審批、退回與拒絕、取消、長文字和布林變數、歷史與分頁、事務回滾、並行閘道器、定時 Job 執行、DMN 建表與決策，以及自動裝配後一次部署多個 DMN/事件定義。6.8.0 另覆蓋 Oracle/DM 兩種 SPI 註冊順序，以及 DM 後設資料與布林型別識別。
 
-不包含完整芋道 Web 服务（微服务的网关、注册中心等）及前端浏览器验收，也不代表已验证所有流程模型、并发性能、跨版本历史库升级，或所有第三方 Flowable 用法。补丁合并到业务模块后，仍需在实际项目中验证启动及流程功能。
+不包含完整芋道 Web 服務（微服務的閘道器、註冊中心等）及前端瀏覽器驗收，也不代表已驗證所有流程模型、併發效能、跨版本歷史庫升級，或所有第三方 Flowable 用法。補丁合併到業務模組後，仍需在實際專案中驗證啟動及流程功能。
 
-## 5. 实现说明
+## 5. 實現說明
 
-- 两个版本的 `DmFlowableConfiguration` 保持一致。通过 Spring `BeanPostProcessor`，在各个 Flowable 引擎配置 Bean 初始化前，按引擎实际连接的 JDBC 元数据识别达梦，设置工作流 Oracle 方言及普通插入，覆盖主引擎和 Spring 事件/DMN 子引擎。不修改 Flowable 原类，不替换全局 MyBatis `DatabaseIdProvider`，不依赖数据源名称或 `yudao.dameng.enabled` 开关。
-- 对达梦关闭 `INSERT ALL` 批量插入，避免部分 DM8 环境下普通用户访问 `SYS.SYSDUAL2` 失败，无需给业务账号授予 DBA。仅关闭主引擎不够，子引擎会将自己的批量实体重新注册到共享 SQL 工厂。代价是批量写入吞吐可能降低，需按实际负载压测。
-- 补丁只处理 Spring 管理的 Flowable 配置 Bean。手动 `new` 的非 Bean 配置、独立接入的其它引擎不会被自动覆盖，需要自行设置方言及插入策略。
-- 仅 6.8.0 使用 Liquibase SPI 注册 `DmDatabase extends OracleDatabase`，复用 Oracle 的字段、布尔值及 schema 识别逻辑，不覆盖 `BooleanType`。注册短名为独立的 `dm`，避免与原生 Oracle 实现竞争同一个注册键；Flowable 方言仍为 `oracle`，两者是不同机制。Flowable 6.8.0 自带的环境后处理器默认关闭 Spring Boot 应用级 Liquibase，内部事件/DMN 的 Liquibase 建表仍正常执行。
-- 8.0.0 的事件/DMN 已改用 SQL 脚本，补丁仅包含 Spring 配置，不引入 Liquibase。若额外加入 Liquibase 依赖，Boot 3 会默认查找应用级 changelog 导致启动失败；不要用 `spring.liquibase.enabled=false` 掩盖该问题。
-- DM 的 `COMPATIBLE_MODE` 是数据库配置，`oracle` 是 Flowable 方言，两者不是同一设置。不要在已有库上直接更换方言、重建表或混用两个 Flowable 版本；升级现有工作流数据库须另行备份、验证官方升级脚本，补丁不是升级脚本。
+- 兩個版本的 `DmFlowableConfiguration` 保持一致。透過 Spring `BeanPostProcessor`，在各個 Flowable 引擎配置 Bean 初始化前，按引擎實際連線的 JDBC 後設資料識別達夢，設定工作流 Oracle 方言及普通插入，覆蓋主引擎和 Spring 事件/DMN 子引擎。不修改 Flowable 原類，不替換全域性 MyBatis `DatabaseIdProvider`，不依賴資料來源名稱或 `yudao.dameng.enabled` 開關。
+- 對達夢關閉 `INSERT ALL` 批次插入，避免部分 DM8 環境下普通使用者訪問 `SYS.SYSDUAL2` 失敗，無需給業務帳號授予 DBA。僅關閉主引擎不夠，子引擎會將自己的批次實體重新註冊到共享 SQL 工廠。代價是批次寫入吞吐可能降低，需按實際負載壓測。
+- 補丁只處理 Spring 管理的 Flowable 配置 Bean。手動 `new` 的非 Bean 配置、獨立接入的其它引擎不會被自動覆蓋，需要自行設定方言及插入策略。
+- 僅 6.8.0 使用 Liquibase SPI 註冊 `DmDatabase extends OracleDatabase`，複用 Oracle 的欄位、布林值及 schema 識別邏輯，不覆蓋 `BooleanType`。註冊短名為獨立的 `dm`，避免與原生 Oracle 實現競爭同一個註冊鍵；Flowable 方言仍為 `oracle`，兩者是不同機制。Flowable 6.8.0 自帶的環境後處理器預設關閉 Spring Boot 應用級 Liquibase，內部事件/DMN 的 Liquibase 建表仍正常執行。
+- 8.0.0 的事件/DMN 已改用 SQL 指令碼，補丁僅包含 Spring 配置，不引入 Liquibase。若額外加入 Liquibase 依賴，Boot 3 會預設查詢應用級 changelog 導致啟動失敗；不要用 `spring.liquibase.enabled=false` 掩蓋該問題。
+- DM 的 `COMPATIBLE_MODE` 是資料庫配置，`oracle` 是 Flowable 方言，兩者不是同一設定。不要在已有庫上直接更換方言、重建表或混用兩個 Flowable 版本；升級現有工作流資料庫須另行備份、驗證官方升級指令碼，補丁不是升級指令碼。

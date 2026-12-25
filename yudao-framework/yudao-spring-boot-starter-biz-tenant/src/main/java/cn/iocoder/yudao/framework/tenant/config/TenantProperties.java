@@ -8,49 +8,49 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * 多租户配置
+ * 多租戶配置
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @ConfigurationProperties(prefix = "yudao.tenant")
 @Data
 public class TenantProperties {
 
     /**
-     * 租户是否开启
+     * 租戶是否開啟
      */
     private static final Boolean ENABLE_DEFAULT = true;
 
     /**
-     * 是否开启
+     * 是否開啟
      */
     private Boolean enable = ENABLE_DEFAULT;
 
     /**
-     * 需要忽略多租户的请求
+     * 需要忽略多租戶的請求
      *
-     * 默认情况下，每个请求需要带上 tenant-id 的请求头。但是，部分请求是无需带上的，例如说短信回调、支付回调等 Open API！
+     * 預設情況下，每個請求需要帶上 tenant-id 的請求頭。但是，部分請求是無需帶上的，例如說簡訊回撥、支付回撥等 Open API！
      */
     private Set<String> ignoreUrls = new HashSet<>();
 
     /**
-     * 需要忽略跨（切换）租户访问的请求
+     * 需要忽略跨（切換）租戶訪問的請求
      *
-     * 原因是：某些接口，访问的是个人信息，在跨租户是获取不到的！
+     * 原因是：某些介面，訪問的是個人資訊，在跨租戶是取得不到的！
      */
     private Set<String> ignoreVisitUrls = Collections.emptySet();
 
     /**
-     * 需要忽略多租户的表
+     * 需要忽略多租戶的表
      *
-     * 即默认所有表都开启多租户的功能，所以记得添加对应的 tenant_id 字段哟
+     * 即預設所有表都開啟多租戶的功能，所以記得新增對應的 tenant_id 欄位喲
      */
     private Set<String> ignoreTables = Collections.emptySet();
 
     /**
-     * 需要忽略多租户的 Spring Cache 缓存
+     * 需要忽略多租戶的 Spring Cache 快取
      *
-     * 即默认所有缓存都开启多租户的功能，所以记得添加对应的 tenant_id 字段哟
+     * 即預設所有快取都開啟多租戶的功能，所以記得新增對應的 tenant_id 欄位喲
      */
     private Set<String> ignoreCaches = Collections.emptySet();
 

@@ -13,34 +13,34 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - AJ 数据集测试预览 Request VO")
+@Schema(description = "管理後台 - AJ 資料集測試預覽 Request VO")
 @Data
 public class AjDataSetTestReqVO {
 
-    @Schema(description = "数据集编号；修改已有数据集时传入，没有脚本权限的用户在脚本未改动时也能测试预览", example = "1024")
+    @Schema(description = "資料集編號；修改已有資料集時傳入，沒有指令碼許可權的使用者在指令碼未改動時也能測試預覽", example = "1024")
     private Long id;
 
-    @Schema(description = "数据源编码；http 类型不需要", example = "mysql_ajreport")
-    @Size(max = 50, message = "数据源编码长度不能超过 50")
+    @Schema(description = "資料來源編碼；http 型別不需要", example = "mysql_ajreport")
+    @Size(max = 50, message = "資料來源編碼長度不能超過 50")
     private String sourceCode;
 
-    @Schema(description = "查询内容：sql 类型为查询 SQL；http 类型为请求信息 JSON")
-    @Size(max = AjDataSetSaveReqVO.QUERY_MAX_LENGTH, message = "查询内容长度不能超过 " + AjDataSetSaveReqVO.QUERY_MAX_LENGTH)
+    @Schema(description = "查詢內容：sql 型別為查詢 SQL；http 型別為請求資訊 JSON")
+    @Size(max = AjDataSetSaveReqVO.QUERY_MAX_LENGTH, message = "查詢內容長度不能超過 " + AjDataSetSaveReqVO.QUERY_MAX_LENGTH)
     private String query;
 
-    @Schema(description = "数据集类型，参见 AjDataSetTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "sql")
-    @NotBlank(message = "数据集类型不能为空")
-    @InEnum(value = AjDataSetTypeEnum.class, message = "数据集类型必须是 {value}")
+    @Schema(description = "資料集型別，參見 AjDataSetTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "sql")
+    @NotBlank(message = "資料集型別不能為空")
+    @InEnum(value = AjDataSetTypeEnum.class, message = "資料集型別必須是 {value}")
     private String type;
 
-    @Schema(description = "查询参数，参数值取示例值 sampleValue；带校验规则时需要脚本权限")
+    @Schema(description = "查詢引數，引數值取示例值 sampleValue；帶驗證規則時需要指令碼許可權")
     @Valid
-    @Size(max = 200, message = "查询参数不能超过 200 个")
-    private List<@NotNull(message = "查询参数不能为空") Param> params;
+    @Size(max = 200, message = "查詢引數不能超過 200 個")
+    private List<@NotNull(message = "查詢引數不能為空") Param> params;
 
-    @Schema(description = "数据转换；含 js、javaBean 脚本时需要脚本权限")
+    @Schema(description = "資料轉換；含 js、javaBean 指令碼時需要指令碼許可權")
     @Valid
-    @Size(max = 50, message = "数据转换不能超过 50 个")
-    private List<@NotNull(message = "数据转换不能为空") Transform> transforms;
+    @Size(max = 50, message = "資料轉換不能超過 50 個")
+    private List<@NotNull(message = "資料轉換不能為空") Transform> transforms;
 
 }

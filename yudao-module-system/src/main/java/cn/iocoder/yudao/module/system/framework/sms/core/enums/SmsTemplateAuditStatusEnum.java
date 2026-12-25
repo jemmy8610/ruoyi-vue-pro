@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 簡訊模板的稽核狀態列舉
+ * 簡訊範本的稽核狀態列舉
  *
  * @author 芋道原始碼
  */

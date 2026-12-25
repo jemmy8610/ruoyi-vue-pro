@@ -23,7 +23,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理後臺 - 部門")
+@Tag(name = "管理後台 - 部門")
 @RestController
 @RequestMapping("/system/dept")
 @Validated
@@ -67,7 +67,7 @@ public class DeptController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "獲取部門列表")
+    @Operation(summary = "取得部門列表")
     @PreAuthorize("@ss.hasPermission('system:dept:query')")
     public CommonResult<List<DeptRespVO>> getDeptList(@Valid DeptListReqVO reqVO) {
         List<DeptDO> list = deptService.getDeptList(reqVO);
@@ -75,7 +75,7 @@ public class DeptController {
     }
 
     @GetMapping(value = {"/list-all-simple", "/simple-list"})
-    @Operation(summary = "獲取部門精簡資訊列表", description = "只包含被開啟的部門，主要用於前端的下拉選項")
+    @Operation(summary = "取得部門精簡資訊列表", description = "只包含被開啟的部門，主要用於前端的下拉選項")
     public CommonResult<List<DeptSimpleRespVO>> getSimpleDeptList() {
         List<DeptDO> list = deptService.getDeptList(
                 new DeptListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus()));

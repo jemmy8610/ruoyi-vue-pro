@@ -34,10 +34,10 @@ public class DeptParseFunction implements IParseFunction {
             return "";
         }
 
-        // 獲取部門資訊
+        // 取得部門資訊
         DeptDO dept = deptService.getDept(Convert.toLong(value));
         if (dept == null) {
-            log.warn("[apply][獲取部門{{}}為空", value);
+            log.warn("[apply][取得部門{{}}為空", value);
             return "";
         }
         return dept.getName();

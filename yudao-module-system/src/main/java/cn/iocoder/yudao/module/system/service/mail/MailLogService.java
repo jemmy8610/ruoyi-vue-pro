@@ -43,9 +43,9 @@ public interface MailLogService {
      * @param ccMails         收件人郵件
      * @param bccMails        收件人郵件
      * @param account         郵件帳號資訊
-     * @param template        模版資訊
-     * @param templateContent 模版內容
-     * @param templateParams  模版引數
+     * @param template        範本資訊
+     * @param templateContent 範本內容
+     * @param templateParams  範本引數
      * @param isSend          是否傳送成功
      * @return 日誌編號
      */

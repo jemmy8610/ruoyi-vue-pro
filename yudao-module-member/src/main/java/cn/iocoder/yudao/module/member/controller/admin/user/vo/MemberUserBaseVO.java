@@ -14,63 +14,63 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY;
 
 /**
- * 会员用户 Base VO，提供给添加、修改、详细的子 VO 使用
- * 如果子 VO 存在差异的字段，请不要添加到这里，影响 Swagger 文档生成
+ * 會員使用者 Base VO，提供給新增、修改、詳細的子 VO 使用
+ * 如果子 VO 存在差異的欄位，請不要新增到這裡，影響 Swagger 文件生成
  */
 @Data
 public class MemberUserBaseVO {
 
-    @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED, example = "15601691300")
-    @NotNull(message = "手机号不能为空")
+    @Schema(description = "手機號碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "15601691300")
+    @NotNull(message = "手機號碼不能為空")
     private String mobile;
 
-    @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @NotNull(message = "状态不能为空")
+    @Schema(description = "狀態", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @NotNull(message = "狀態不能為空")
     private Byte status;
 
-    @Schema(description = "邮箱", example = "member@iocoder.cn")
-    @Email(message = "邮箱格式不正确")
-    @Size(max = 50, message = "邮箱长度不能超过 50 个字符")
+    @Schema(description = "信箱", example = "member@iocoder.cn")
+    @Email(message = "信箱格式不正確")
+    @Size(max = 50, message = "信箱長度不能超過 50 個字元")
     private String email;
 
-    @Schema(description = "用户昵称", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
-    @NotNull(message = "用户昵称不能为空")
+    @Schema(description = "使用者暱稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "李四")
+    @NotNull(message = "使用者暱稱不能為空")
     private String nickname;
 
-    @Schema(description = "个人简介", example = "热爱阅读与分享")
-    @Size(max = 500, message = "个人简介长度不能超过 500 个字符")
+    @Schema(description = "個人簡介", example = "熱愛閱讀與分享")
+    @Size(max = 500, message = "個人簡介長度不能超過 500 個字元")
     private String introduction;
 
-    @Schema(description = "头像", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn/x.png")
-    @URL(message = "头像必须是 URL 格式")
+    @Schema(description = "頭像", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn/x.png")
+    @URL(message = "頭像必須是 URL 格式")
     private String avatar;
 
-    @Schema(description = "用户昵称", example = "李四")
+    @Schema(description = "使用者暱稱", example = "李四")
     private String name;
 
-    @Schema(description = "用户性别", example = "1")
+    @Schema(description = "使用者性別", example = "1")
     private Integer sex;
 
-    @Schema(description = "所在地编号", example = "4371")
+    @Schema(description = "所在地編號", example = "4371")
     private Long areaId;
 
-    @Schema(description = "所在地全程", example = "上海上海市普陀区")
+    @Schema(description = "所在地全程", example = "上海上海市普陀區")
     private String areaName;
 
     @Schema(description = "出生日期", example = "2023-03-12")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY)
     private LocalDateTime birthday;
 
-    @Schema(description = "会员备注", example = "我是小备注")
+    @Schema(description = "會員備註", example = "我是小備註")
     private String mark;
 
-    @Schema(description = "会员标签", example = "[1, 2]")
+    @Schema(description = "會員標籤", example = "[1, 2]")
     private List<Long> tagIds;
 
-    @Schema(description = "会员等级编号", example = "1")
+    @Schema(description = "會員等級編號", example = "1")
     private Long levelId;
 
-    @Schema(description = "用户分组编号", example = "1")
+    @Schema(description = "使用者分組編號", example = "1")
     private Long groupId;
 
 }

@@ -79,42 +79,42 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link CodegenEngine} 的集合（多选 checkbox）字段测试
+ * {@link CodegenEngine} 的集合（多選 checkbox）欄位測試
  *
- * 集合字段使用 JSON 数组存储：javaType 保留元素类型，生成 List&lt;T&gt;，通过 Jackson3TypeHandler 转换。包括：
- * 1. 后端、前端：断言生成的代码
- * 2. 运行时：将真实生成的 DO、Mapper、VO 代码动态编译，基于 H2 + MyBatis Plus 验证 JSON 数组的保存、读取、更新、查询，
- * 以及基于真实 Excel 文件的导入、导出
+ * 集合欄位使用 JSON 陣列儲存：javaType 保留元素型別，生成 List&lt;T&gt;，透過 Jackson3TypeHandler 轉換。包括：
+ * 1. 後端、前端：斷言生成的程式碼
+ * 2. 執行時：將真實生成的 DO、Mapper、VO 程式碼動態編譯，基於 H2 + MyBatis Plus 驗證 JSON 陣列的儲存、讀取、更新、查詢，
+ * 以及基於真實 Excel 檔案的匯入、匯出
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     private static final String JAVA_SOURCE_ROOT = "/src/main/java/";
 
     /**
-     * 超过 JavaScript 安全整数范围的 Long，序列化为字符串
+     * 超過 JavaScript 安全整數範圍的 Long，序列化為字串
      */
     private static final long BIG_LONG = 9007199254740993L;
 
     @TempDir
     Path tempDir;
 
-    // ==================== 后端 ====================
+    // ==================== 後端 ====================
 
     @Test
     public void testExecute_backend_vo() {
-        // 准备参数
+        // 準備引數
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = buildCollectionColumns(getColumnList("student"));
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
         exportResult(result, "backend_vo");
 
-        // 断言：DO 开启 autoResultMap，集合字段使用 Jackson3TypeHandler + List<T>
+        // 斷言：DO 開啟 autoResultMap，集合欄位使用 Jackson3TypeHandler + List<T>
         String doContent = findFile(result, "/InfraStudentDO.java");
         assertTrue(doContent.contains("import com.baomidou.mybatisplus.extension.handlers.Jackson3TypeHandler;"));
         assertTrue(doContent.contains("@TableName(value = \"infra_student\", autoResultMap = true)"));
@@ -124,22 +124,22 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertTrue(doContent.contains("private List<Long> scores;"));
         assertTrue(doContent.contains("private Integer sex;"));
         assertDOLombokAnnotations(doContent, "InfraStudentDO");
-        // 断言：SaveReqVO 必填集合使用 @NotEmpty；仅展示的集合字段不在表单中
+        // 斷言：SaveReqVO 必填集合使用 @NotEmpty；僅展示的集合欄位不在表單中
         String saveReqVO = findFile(result, "/InfraStudentSaveReqVO.java");
-        assertTrue(saveReqVO.contains("@NotEmpty(message = \"标签不能为空\")\n    private List<String> tags;"));
-        assertFalse(saveReqVO.contains("等级不能为空"));
+        assertTrue(saveReqVO.contains("@NotEmpty(message = \"標籤不能為空\")\n    private List<String> tags;"));
+        assertFalse(saveReqVO.contains("等級不能為空"));
         assertFalse(saveReqVO.contains("scores"));
-        // 断言：RespVO 的 Excel 转换器：设置字典使用 MultiDictConvert；未设置字典使用 JsonConvert（仅导出）
+        // 斷言：RespVO 的 Excel 轉換器：設定字典使用 MultiDictConvert；未設定字典使用 JsonConvert（僅匯出）
         String respVO = findFile(result, "/InfraStudentRespVO.java");
-        assertTrue(respVO.contains("@ExcelProperty(value = \"标签\", converter = MultiDictConvert.class)\n"
+        assertTrue(respVO.contains("@ExcelProperty(value = \"標籤\", converter = MultiDictConvert.class)\n"
                 + "    @DictFormat(\"system_user_sex\")"));
-        assertTrue(respVO.contains("@ExcelProperty(value = \"分数\", converter = JsonConvert.class)\n"
+        assertTrue(respVO.contains("@ExcelProperty(value = \"分數\", converter = JsonConvert.class)\n"
                 + "    private List<Long> scores;"));
-        // 断言：PageReqVO 的筛选值为单个元素
+        // 斷言：PageReqVO 的篩選值為單個元素
         String pageReqVO = findFile(result, "/InfraStudentPageReqVO.java");
         assertTrue(pageReqVO.contains("private String tags;"));
         assertTrue(pageReqVO.contains("private Long refIds;"));
-        // 断言：Mapper 的查询条件：= 为包含该元素；!= 为空或不包含该元素
+        // 斷言：Mapper 的查詢條件：= 為包含該元素；!= 為空或不包含該元素
         String mapper = findFile(result, "/InfraStudentMapper.java");
         assertTrue(mapper.contains(
                 "                .and(ObjectUtil.isNotEmpty(reqVO.getTags()), jsonArrayContains(InfraStudentDO::getTags, reqVO.getTags()))\n"
@@ -150,7 +150,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         assertTrue(mapper.contains("private static Consumer<LambdaQueryWrapper<InfraStudentDO>> jsonArrayContains("
                 + "SFunction<InfraStudentDO, ?> column, Object value) {"));
         assertTrue(mapper.contains(".likeIfPresent(InfraStudentDO::getName, reqVO.getName())"));
-        // 断言：H2 建表使用 varchar
+        // 斷言：H2 建表使用 varchar
         String h2 = findFile(result, "sql/h2.sql");
         assertTrue(h2.contains("\"tags\" varchar NOT NULL,"));
         assertTrue(h2.contains("\"ref_ids\" varchar,"));
@@ -158,45 +158,45 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     @Test
     public void testExecute_backend_do() {
-        // 准备参数：DO 模式
+        // 準備引數：DO 模式
         codegenProperties.setVoType(CodegenVOTypeEnum.DO.getType());
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = buildCollectionColumns(getColumnList("student"));
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
         exportResult(result, "backend_do");
 
-        // 断言：DO 同时承担 VO 的 Excel 注解
+        // 斷言：DO 同時承擔 VO 的 Excel 註解
         String doContent = findFile(result, "/InfraStudentDO.java");
-        assertTrue(doContent.contains("@ExcelProperty(value = \"标签\", converter = MultiDictConvert.class)\n"
-                + "    @DictFormat(\"system_user_sex\") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中\n"
+        assertTrue(doContent.contains("@ExcelProperty(value = \"標籤\", converter = MultiDictConvert.class)\n"
+                + "    @DictFormat(\"system_user_sex\") // TODO 程式碼最佳化：建議設定到對應的 DictTypeConstants 列舉類中\n"
                 + "    @TableField(typeHandler = Jackson3TypeHandler.class)\n"
                 + "    private List<String> tags;"));
-        assertTrue(doContent.contains("@ExcelProperty(value = \"分数\", converter = JsonConvert.class)\n"
+        assertTrue(doContent.contains("@ExcelProperty(value = \"分數\", converter = JsonConvert.class)\n"
                 + "    @TableField(typeHandler = Jackson3TypeHandler.class)\n"
                 + "    private List<Long> scores;"));
         assertDOLombokAnnotations(doContent, "InfraStudentDO");
-        // 断言：ServiceImpl 直接使用 DO 新增、修改，clean() 语句完整
+        // 斷言：ServiceImpl 直接使用 DO 新增、修改，clean() 語句完整
         String serviceImpl = findFile(result, "/InfraStudentServiceImpl.java");
-        assertTrue(serviceImpl.contains("        student.clean(); // 清理掉创建、更新时间等相关属性值\n"
+        assertTrue(serviceImpl.contains("        student.clean(); // 清理掉建立、更新時間等相關屬性值\n"
                 + "        studentMapper.insert(student);"), serviceImpl);
-        assertTrue(serviceImpl.contains("        student.clean(); // 清理掉创建、更新时间等相关属性值\n"
+        assertTrue(serviceImpl.contains("        student.clean(); // 清理掉建立、更新時間等相關屬性值\n"
                 + "        studentMapper.updateById(student);"), serviceImpl);
-        // 断言：ServiceImplTest 使用 DO 作为新增、修改的入参，且 Resource 只导入一次
+        // 斷言：ServiceImplTest 使用 DO 作為新增、修改的入參，且 Resource 只匯入一次
         String serviceTest = findFile(result, "/InfraStudentServiceImplTest.java");
         assertTrue(serviceTest.contains("InfraStudentDO createReqVO = randomPojo(InfraStudentDO.class).setId(null);"), serviceTest);
         assertTrue(serviceTest.contains("InfraStudentDO updateReqVO = randomPojo(InfraStudentDO.class, o -> {"), serviceTest);
         assertTrue(serviceTest.contains("InfraStudentDO updateReqVO = randomPojo(InfraStudentDO.class);"), serviceTest);
         assertFalse(serviceTest.contains("SaveReqVO"), serviceTest);
-        // 断言：ServiceImplTest 更新成功用例只排除被 clean() 清空的审计字段，并校验创建信息保持不变
-        assertTrue(serviceTest.contains("        InfraStudentDO student = studentMapper.selectById(updateReqVO.getId()); // 获取最新的\n"
-                + "        // DO 模式：Service 会 clean() 清空请求中的审计字段，由数据库维护，因此只比较业务字段\n"
+        // 斷言：ServiceImplTest 更新成功用例只排除被 clean() 清空的審計欄位，並驗證建立資訊保持不變
+        assertTrue(serviceTest.contains("        InfraStudentDO student = studentMapper.selectById(updateReqVO.getId()); // 取得最新的\n"
+                + "        // DO 模式：Service 會 clean() 清空請求中的審計欄位，由資料庫維護，因此只比較業務欄位\n"
                 + "        assertPojoEquals(updateReqVO, student, \"creator\", \"createTime\", \"updater\", \"updateTime\");\n"
-                + "        // 校验创建信息保持不变\n"
+                + "        // 驗證建立資訊保持不變\n"
                 + "        assertEquals(dbStudent.getCreator(), student.getCreator());\n"
                 + "        assertEquals(dbStudent.getCreateTime(), student.getCreateTime());\n"
                 + "    }"), serviceTest);
@@ -207,7 +207,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     @ParameterizedTest
     @EnumSource(CodegenVOTypeEnum.class)
     public void testExecute_backend_tree_app(CodegenVOTypeEnum voType) {
-        // 准备参数：用户 APP 场景的树表
+        // 準備引數：使用者 APP 場景的樹表
         codegenProperties.setVoType(voType.getType());
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = getTable("category").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
@@ -215,45 +215,45 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 .setScene(CodegenSceneEnum.APP.getScene());
         List<CodegenColumnDO> columns = getColumnList("category");
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
 
-        // 断言：导出使用绑定的 respVOClass（VO 模式带 App 前缀；DO 模式直接使用 DO）
+        // 斷言：匯出使用繫結的 respVOClass（VO 模式帶 App 字首；DO 模式直接使用 DO）
         String respVOClass = voType == CodegenVOTypeEnum.VO ? "AppInfraCategoryRespVO" : "InfraCategoryDO";
         String controller = findFile(result, "/AppInfraCategoryController.java");
-        assertTrue(controller.contains("ExcelUtils.write(response, \"分类.xls\", \"数据\", " + respVOClass + ".class,\n"
+        assertTrue(controller.contains("ExcelUtils.write(response, \"分類.xls\", \"資料\", " + respVOClass + ".class,\n"
                 + "                        BeanUtils.toBean(list, " + respVOClass + ".class));"), controller);
         assertFalse(controller.contains(" InfraCategoryRespVO.class"), controller);
-        // 断言：树表 ServiceImpl 使用带前缀的真实 DO 类名
+        // 斷言：樹表 ServiceImpl 使用帶字首的真實 DO 類名
         String serviceImpl = findFile(result, "/InfraCategoryServiceImpl.java");
         assertTrue(serviceImpl.contains("InfraCategoryDO.PARENT_ID_ROOT.equals(parentId)"), serviceImpl);
         assertTrue(serviceImpl.contains("InfraCategoryDO parentCategory = categoryMapper.selectById(parentId);"), serviceImpl);
         assertFalse(serviceImpl.matches("(?s).*[^a-zA-Z]CategoryDO.*"), serviceImpl);
-        // 断言：树表 ServiceImplTest 的新增、修改使用根节点作为父节点
+        // 斷言：樹表 ServiceImplTest 的新增、修改使用根節點作為父節點
         String serviceTest = findFile(result, "/InfraCategoryServiceImplTest.java");
-        assertTrue(serviceTest.contains("createReqVO.setParentId(InfraCategoryDO.PARENT_ID_ROOT); // 父节点使用根节点"), serviceTest);
-        assertTrue(serviceTest.contains("o.setParentId(InfraCategoryDO.PARENT_ID_ROOT); // 父节点使用根节点"), serviceTest);
+        assertTrue(serviceTest.contains("createReqVO.setParentId(InfraCategoryDO.PARENT_ID_ROOT); // 父節點使用根節點"), serviceTest);
+        assertTrue(serviceTest.contains("o.setParentId(InfraCategoryDO.PARENT_ID_ROOT); // 父節點使用根節點"), serviceTest);
     }
 
     @Test
     public void testExecute_backend_importEnable() {
-        // 准备参数
+        // 準備引數
         codegenProperties.setImportEnable(true);
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = getTable("student").setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = buildCollectionColumns(getColumnList("student"));
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
         exportResult(result, "backend_import");
 
-        // 断言：设置字典的集合字段，使用 MultiDictConvert 双向转换
+        // 斷言：設定字典的集合欄位，使用 MultiDictConvert 雙向轉換
         String importVO = findFile(result, "/InfraStudentImportExcelVO.java");
         assertTrue(importVO.contains("import cn.iocoder.yudao.framework.excel.core.convert.MultiDictConvert;"));
-        assertTrue(importVO.contains("@ExcelProperty(value = \"标签\", converter = MultiDictConvert.class)"));
+        assertTrue(importVO.contains("@ExcelProperty(value = \"標籤\", converter = MultiDictConvert.class)"));
         assertTrue(importVO.contains("private List<String> tags;"));
         assertTrue(importVO.contains("private List<Long> refIds;"));
         assertFalse(importVO.contains("scores"));
@@ -262,10 +262,10 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     @ParameterizedTest
     @EnumSource(value = CodegenTemplateTypeEnum.class, names = {"MASTER_NORMAL", "MASTER_ERP", "MASTER_INNER"})
     public void testExecute_backend_subTable(CodegenTemplateTypeEnum templateType) {
-        // 调用：主表无集合字段，子表有集合字段
+        // 呼叫：主表無集合欄位，子表有集合欄位
         Map<String, String> result = generateSubTable(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL, templateType);
 
-        // 断言：主表、子表分别判断 autoResultMap
+        // 斷言：主表、子表分別判斷 autoResultMap
         String studentDO = findFile(result, "/InfraStudentDO.java");
         assertTrue(studentDO.contains("@TableName(\"infra_student\")"));
         assertFalse(studentDO.contains("Jackson3TypeHandler"));
@@ -276,7 +276,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         String teacherDO = findFile(result, "/InfraStudentTeacherDO.java");
         assertTrue(teacherDO.contains("@TableName(value = \"infra_student_teacher\", autoResultMap = true)"));
         assertTrue(teacherDO.contains("@TableField(typeHandler = Jackson3TypeHandler.class)\n    private List<Integer> levels;"));
-        // 断言：主表、子表的 DO 都不显式声明 callSuper
+        // 斷言：主表、子表的 DO 都不顯式宣告 callSuper
         assertDOLombokAnnotations(studentDO, "InfraStudentDO");
         assertDOLombokAnnotations(contactDO, "InfraStudentContactDO");
         assertDOLombokAnnotations(teacherDO, "InfraStudentTeacherDO");
@@ -287,17 +287,17 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {"VUE3_VBEN2_ANTD_SCHEMA"}, mode = EnumSource.Mode.EXCLUDE)
     public void testExecute_frontend_one(CodegenFrontTypeEnum frontType) {
-        // 准备参数
+        // 準備引數
         CodegenTableDO table = getTable("student").setFrontType(frontType.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = buildCollectionColumns(getColumnList("student"));
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         assertNoUnresolvedReference(result);
         exportResult(result, "one_" + frontType.name());
 
-        // 断言：回显时 null 归一化为空数组；Long 集合使用字符串，避免精度丢失
+        // 斷言：回顯時 null 歸一化為空陣列；Long 集合使用字串，避免精度丟失
         switch (frontType) {
             case VUE2_ELEMENT_UI: {
                 String form = findFile(result, "/StudentForm.vue");
@@ -306,12 +306,12 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
             }
             case VUE3_ELEMENT_PLUS: {
                 String api = findFile(result, "/index.ts");
-                assertTrue(api.contains(": string[]; // 标签"));
-                assertTrue(api.contains(": number[]; // 等级"));
-                assertTrue(api.contains(": (number | string)[]; // 关联编号"));
+                assertTrue(api.contains(": string[]; // 標籤"));
+                assertTrue(api.contains(": number[]; // 等級"));
+                assertTrue(api.contains(": (number | string)[]; // 關聯編號"));
                 String form = findFile(result, "/StudentForm.vue");
-                // 注意：tags 是最后一个必填规则，末尾逗号会被 prettyCode 去除
-                assertTrue(form.contains("tags: [{ required: true, type: 'array', message: '标签不能为空', trigger: 'change' }]"));
+                // 注意：tags 是最後一個必填規則，末尾逗號會被 prettyCode 去除
+                assertTrue(form.contains("tags: [{ required: true, type: 'array', message: '標籤不能為空', trigger: 'change' }]"));
                 assertTrue(form.contains("formData.value.tags = formData.value.tags ?? []"));
                 assertTrue(form.contains("formData.value.refIds = (formData.value.refIds ?? []).map(String)"));
                 assertTrue(form.contains("getStrDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"));
@@ -351,18 +351,18 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 break;
             }
             default:
-                fail("未覆盖的前端类型：" + frontType);
+                fail("未覆蓋的前端型別：" + frontType);
         }
     }
 
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {"VUE3_VBEN2_ANTD_SCHEMA"}, mode = EnumSource.Mode.EXCLUDE)
     public void testExecute_frontend_masterNormal(CodegenFrontTypeEnum frontType) {
-        // 调用
+        // 呼叫
         Map<String, String> result = generateSubTable(frontType, CodegenTemplateTypeEnum.MASTER_NORMAL);
         exportResult(result, "master_normal_" + frontType.name());
 
-        // 断言：子表数据回显时，null 归一化为空数组；Long 集合转换为字符串
+        // 斷言：子表資料回顯時，null 歸一化為空陣列；Long 集合轉換為字串
         switch (frontType) {
             case VUE2_ELEMENT_UI: {
                 String contactForm = findFile(result, "/components/StudentContactForm.vue");
@@ -397,21 +397,21 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 assertTrue(form.contains("item.refIds = (item.refIds ?? []).map(String)"));
                 assertTrue(form.contains("(Array.isArray(value) && value.length === 0)"));
                 String detail = findFile(result, "/demo/detail/index.vue");
-                assertTrue(detail.contains("标签：<dict-tag :type=\"DICT_TYPE.SYSTEM_USER_SEX\" :value=\"item.tags\" />"));
+                assertTrue(detail.contains("標籤：<dict-tag :type=\"DICT_TYPE.SYSTEM_USER_SEX\" :value=\"item.tags\" />"));
                 break;
             }
             default:
-                fail("未覆盖的前端类型：" + frontType);
+                fail("未覆蓋的前端型別：" + frontType);
         }
     }
 
     @ParameterizedTest
     @EnumSource(value = CodegenFrontTypeEnum.class, names = {"VUE3_VBEN2_ANTD_SCHEMA"}, mode = EnumSource.Mode.EXCLUDE)
     public void testExecute_frontend_masterErpAndInner(CodegenFrontTypeEnum frontType) {
-        // 调用：ERP 模式，子表独立表单
+        // 呼叫：ERP 模式，子表獨立表單
         Map<String, String> erpResult = generateSubTable(frontType, CodegenTemplateTypeEnum.MASTER_ERP);
         exportResult(erpResult, "master_erp_" + frontType.name());
-        // 断言
+        // 斷言
         if (frontType == CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT) {
             String contactForm = findFile(erpResult, "/student-contact/form/index.vue");
             assertTrue(contactForm.contains("<wd-checkbox-group v-model=\"formData.tags\">"));
@@ -421,26 +421,26 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
             assertTrue(contactForm.contains("tags ??= []"));
         }
 
-        // 调用：内嵌模式，仅校验可以正常渲染
+        // 呼叫：內嵌模式，僅驗證可以正常渲染
         exportResult(generateSubTable(frontType, CodegenTemplateTypeEnum.MASTER_INNER), "master_inner_" + frontType.name());
     }
 
-    // ==================== 运行时：H2 ====================
+    // ==================== 執行時：H2 ====================
 
     @ParameterizedTest
     @EnumSource(CodegenVOTypeEnum.class)
     public void testExecute_runtime_h2(CodegenVOTypeEnum voType) throws Exception {
-        // 准备参数
+        // 準備引數
         codegenProperties.setVoType(voType.getType()).setImportEnable(true);
         codegenEngine.initGlobalBindingMap();
         CodegenTableDO table = new CodegenTableDO().setId(1L).setScene(CodegenSceneEnum.ADMIN.getScene())
-                .setTableName("infra_codegen_collection").setTableComment("代码生成集合字段测试表")
+                .setTableName("infra_codegen_collection").setTableComment("程式碼產生集合欄位測試表")
                 .setModuleName("infra").setBusinessName("collectiontest")
-                .setClassName("InfraCodegenCollection").setClassComment("集合字段测试").setAuthor("芋道源码")
+                .setClassName("InfraCodegenCollection").setClassComment("集合欄位測試").setAuthor("芋道原始碼")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
 
-        // 调用：生成代码，并编译 DO、Mapper、VO
+        // 呼叫：生成程式碼，並編譯 DO、Mapper、VO
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, buildRuntimeColumns(), null, null);
         Map<String, String> sources = filterJavaSources(result);
         Path classesDir = compile(sources);
@@ -454,7 +454,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 assertSaveReqVOJson(classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionSaveReqVO.java")));
             }
             assertDOCallSuper(doClass);
-            // 断言：数据库的保存、读取、查询、更新
+            // 斷言：資料庫的儲存、讀取、查詢、更新
             DataSource dataSource = createDataSource(voType.name().toLowerCase(), h2Sql);
             try (SqlSession sqlSession = createSqlSessionFactory(dataSource, mapperClass).openSession(true)) {
                 @SuppressWarnings("unchecked")
@@ -462,7 +462,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 assertCrudAndQuery(mapper, doClass, mapperClass.getMethod("selectPage", pageReqVOClass),
                         pageReqVOClass, dataSource);
             }
-            // 断言：基于真实 Excel 文件的导入、导出
+            // 斷言：基於真實 Excel 檔案的匯入、匯出
             Class<?> importExcelVOClass = classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionImportExcelVO.java"));
             Class<?> exportClass = voType == CodegenVOTypeEnum.VO
                     ? classLoader.loadClass(findClassName(sources, "/InfraCodegenCollectionRespVO.java")) : doClass;
@@ -471,7 +471,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 断言：JSON 数组的保存、读取，Mapper 生成的“包含该元素”“不包含该元素”查询，以及更新
+     * 斷言：JSON 陣列的儲存、讀取，Mapper 生成的“包含該元素”“不包含該元素”查詢，以及更新
      */
     private void assertCrudAndQuery(BaseMapperX<Object> mapper, Class<?> doClass, Method selectPage,
                                     Class<?> pageReqVOClass, DataSource dataSource) throws Exception {
@@ -485,30 +485,30 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         Long idA = (Long) get(a, "id");
         Long idB = (Long) get(b, "id");
 
-        // 断言：数据库存储为 JSON 数组字符串；null 存储为 NULL，[] 存储为 "[]"
+        // 斷言：資料庫儲存為 JSON 陣列字串；null 儲存為 NULL，[] 儲存為 "[]"
         assertEquals("[\"1\",\"2\"]", selectRaw(dataSource, idA, "tags"));
         assertEquals("[1,\"" + BIG_LONG + "\"]", selectRaw(dataSource, idA, "ref_ids"));
         assertEquals("[]", selectRaw(dataSource, idB, "levels"));
         assertNull(selectRaw(dataSource, idB, "ref_ids"));
-        // 断言：读取时转换为 List，元素类型正确，超过 JavaScript 安全整数的 Long 不丢失精度
+        // 斷言：讀取時轉換為 List，元素型別正確，超過 JavaScript 安全整數的 Long 不丟失精度
         Object dbA = mapper.selectById(idA);
         assertEquals(List.of("1", "2"), get(dbA, "tags"));
         assertEquals(List.of(1, 12), get(dbA, "levels"));
         assertEquals(List.of(1L, BIG_LONG), get(dbA, "refIds"));
         assertEquals(Collections.emptyList(), get(mapper.selectById(idB), "levels"));
 
-        // 断言：= 包含该元素，按元素边界匹配，"1" 不会匹配 "12"
+        // 斷言：= 包含該元素，按元素邊界匹配，"1" 不會匹配 "12"
         assertEquals(Set.of("a"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "1"));
         assertEquals(Set.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "2"));
         assertEquals(Set.of("c"), selectNames(mapper, selectPage, pageReqVOClass, "tags", "12"));
         assertEquals(Set.of("a"), selectNames(mapper, selectPage, pageReqVOClass, "levels", 12));
-        // 断言：!= 为空，或不包含该元素
+        // 斷言：!= 為空，或不包含該元素
         assertEquals(Set.of("b", "c"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", BIG_LONG));
         assertEquals(Set.of("a", "b"), selectNames(mapper, selectPage, pageReqVOClass, "refIds", 2L));
-        // 断言：未传筛选值时不过滤
+        // 斷言：未傳篩選值時不過濾
         assertEquals(Set.of("a", "b", "c"), selectNames(mapper, selectPage, pageReqVOClass, null, null));
 
-        // 更新：清空为 []；null 不覆盖（MyBatis Plus 默认 NOT_NULL 更新策略）
+        // 更新：清空為 []；null 不覆蓋（MyBatis Plus 預設 NOT_NULL 更新策略）
         Object updateA = newInstance(doClass);
         set(updateA, "id", idA);
         set(updateA, "levels", Collections.emptyList());
@@ -518,16 +518,16 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 断言：DO 省略显式的 callSuper 注解后，equals、hashCode、toString 仍然包含 BaseDO 的字段
+     * 斷言：DO 省略顯式的 callSuper 註解後，equals、hashCode、toString 仍然包含 BaseDO 的欄位
      *
-     * 依赖 lombok.config 的 callsuper=CALL 生效，只靠源码断言看不出来，所以用编译后的类验证。
+     * 依賴 lombok.config 的 callsuper=CALL 生效，只靠原始碼斷言看不出來，所以用編譯後的類驗證。
      */
     private static void assertDOCallSuper(Class<?> doClass) throws Exception {
         Object a = newInstance(doClass);
         Object b = newInstance(doClass);
         assertEquals(a, b);
         assertEquals(a.hashCode(), b.hashCode());
-        // creator 是 BaseDO 的字段
+        // creator 是 BaseDO 的欄位
         set(b, "creator", "1");
         assertNotEquals(a, b);
         assertTrue(b.toString().contains("super=BaseDO("), b.toString());
@@ -535,7 +535,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 断言：SaveReqVO 按 JSON 数组反序列化为对应元素类型的 List；必填集合使用 @NotEmpty
+     * 斷言：SaveReqVO 按 JSON 陣列反序列化為對應元素型別的 List；必填集合使用 @NotEmpty
      */
     private static void assertSaveReqVOJson(Class<?> saveReqVOClass) throws Exception {
         Object reqVO = JsonUtils.parseObject("{\"name\":\"a\",\"tags\":[\"1\"],\"levels\":[1,2],\"refIds\":[\""
@@ -547,40 +547,40 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 断言：Excel 导入、导出
+     * 斷言：Excel 匯入、匯出
      *
-     * 1. 设置字典：MultiDictConvert，Excel 中为“、”分隔的字典标签，导入后元素的值、类型不变
-     * 2. 未设置字典：JsonConvert 导出 JSON 数组
+     * 1. 設定字典：MultiDictConvert，Excel 中為“、”分隔的字典標籤，匯入後元素的值、型別不變
+     * 2. 未設定字典：JsonConvert 匯出 JSON 陣列
      */
     private static void assertExcel(Class<?> importExcelVOClass, Class<?> exportClass) throws Exception {
-        // 导入：写入真实的 Excel 文件后，按照项目的导入方式读取
+        // 匯入：寫入真實的 Excel 檔案後，按照專案的匯入方式讀取
         Object row = newInstance(importExcelVOClass);
         set(row, "name", "a");
         set(row, "tags", List.of("1", "2"));
         set(row, "levels", List.of(2));
         set(row, "refIds", List.of(1L, BIG_LONG));
         byte[] excel = writeExcel(importExcelVOClass, List.of(row));
-        assertEquals("男、女", readExcelRows(excel).get(0).get("标签"));
+        assertEquals("男、女", readExcelRows(excel).get(0).get("標籤"));
         List<?> list = ExcelUtils.read(new MockMultipartFile("file", "import.xlsx", null, excel), importExcelVOClass);
         assertEquals(1, list.size());
         assertEquals(List.of("1", "2"), get(list.get(0), "tags"));
         assertEquals(List.of(2), get(list.get(0), "levels"));
         assertEquals(List.of(1L, BIG_LONG), get(list.get(0), "refIds"));
 
-        // 导出
+        // 匯出
         Object export = newInstance(exportClass);
         set(export, "name", "a");
         set(export, "refIds", List.of(BIG_LONG));
         set(export, "scores", List.of(1L, BIG_LONG));
         Map<String, String> exportRow = readExcelRows(writeExcel(exportClass, List.of(export))).get(0);
-        assertEquals("大号", exportRow.get("关联编号"));
-        assertEquals("[1,\"" + BIG_LONG + "\"]", exportRow.get("分数"));
+        assertEquals("大號", exportRow.get("關聯編號"));
+        assertEquals("[1,\"" + BIG_LONG + "\"]", exportRow.get("分數"));
     }
 
     /**
-     * 按一个筛选字段调用生成的分页查询，返回命中记录的 name 集合
+     * 按一個篩選欄位呼叫生成的分頁查詢，返回命中記錄的 name 集合
      *
-     * field 为 null 时不设置筛选条件。同时断言 total 与列表条数一致，确认分页计数也带上了该条件。
+     * field 為 null 時不設定篩選條件。同時斷言 total 與列表條數一致，確認分頁計數也帶上了該條件。
      */
     @SuppressWarnings("unchecked")
     private static Set<String> selectNames(BaseMapperX<Object> mapper, Method selectPage, Class<?> pageReqVOClass,
@@ -598,38 +598,38 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return names;
     }
 
-    // ==================== 运行时：准备数据 ====================
+    // ==================== 執行時：準備資料 ====================
 
     /**
-     * 运行时的字段：
+     * 執行時的欄位：
      *
-     * 1. tags：String + 字典，必填，“=” 查询
-     * 2. levels：Integer + 字典，非必填，“=” 查询
-     * 3. refIds：Long + 字典，非必填，“!=” 查询
-     * 4. scores：Long，未设置字典，仅列表展示（以及 Excel 导出）
+     * 1. tags：String + 字典，必填，“=” 查詢
+     * 2. levels：Integer + 字典，非必填，“=” 查詢
+     * 3. refIds：Long + 字典，非必填，“!=” 查詢
+     * 4. scores：Long，未設定字典，僅列表展示（以及 Excel 匯出）
      */
     private static List<CodegenColumnDO> buildRuntimeColumns() {
         List<CodegenColumnDO> columns = new ArrayList<>();
-        columns.add(buildScalarColumn("id", "id", "Long", "input", "编号")
+        columns.add(buildScalarColumn("id", "id", "Long", "input", "編號")
                 .setPrimaryKey(true).setUpdateOperation(true).setListOperationResult(true));
         columns.add(buildScalarColumn("name", "name", "String", "input", "名字")
                 .setNullable(false).setCreateOperation(true).setUpdateOperation(true)
                 .setListOperation(true).setListOperationCondition("LIKE").setListOperationResult(true));
         columns.addAll(buildCollectionColumns(List.of()));
-        // BaseDO 的字段：不会生成到 DO 中，但需要生成到 H2 建表语句中
-        columns.add(buildScalarColumn("creator", "creator", "String", "input", "创建者"));
-        columns.add(buildScalarColumn("create_time", "createTime", "LocalDateTime", "datetime", "创建时间")
+        // BaseDO 的欄位：不會生成到 DO 中，但需要生成到 H2 建表語句中
+        columns.add(buildScalarColumn("creator", "creator", "String", "input", "建立者"));
+        columns.add(buildScalarColumn("create_time", "createTime", "LocalDateTime", "datetime", "建立時間")
                 .setListOperation(true).setListOperationCondition("BETWEEN").setListOperationResult(true));
         columns.add(buildScalarColumn("updater", "updater", "String", "input", "更新者"));
-        columns.add(buildScalarColumn("update_time", "updateTime", "LocalDateTime", "datetime", "更新时间"));
-        columns.add(buildScalarColumn("deleted", "deleted", "Boolean", "radio", "是否删除"));
+        columns.add(buildScalarColumn("update_time", "updateTime", "LocalDateTime", "datetime", "更新時間"));
+        columns.add(buildScalarColumn("deleted", "deleted", "Boolean", "radio", "是否刪除"));
         return columns;
     }
 
     /**
-     * 构建普通字段，默认可空、无字典，且不参与新增、修改和列表
+     * 構建普通欄位，預設可空、無字典，且不參與新增、修改和列表
      *
-     * 需要参与的操作由调用方链式开启。
+     * 需要參與的操作由呼叫方鏈式開啟。
      */
     private static CodegenColumnDO buildScalarColumn(String columnName, String javaField, String javaType,
                                                      String htmlType, String comment) {
@@ -650,10 +650,10 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return object;
     }
 
-    // ==================== 运行时：编译、数据库、Excel ====================
+    // ==================== 執行時：編譯、資料庫、Excel ====================
 
     /**
-     * 获得需要编译的 Java 代码：DO、Mapper、VO
+     * 獲得需要編譯的 Java 程式碼：DO、Mapper、VO
      */
     private static Map<String, String> filterJavaSources(Map<String, String> result) {
         return result.entrySet().stream()
@@ -663,17 +663,17 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 把生成的 Java 代码编译到临时目录，返回 classes 目录
+     * 把生成的 Java 程式碼編譯到臨時目錄，返回 classes 目錄
      *
-     * 先写出源码和与项目一致的 lombok.config，再用当前 classpath 开启 Lombok 注解处理器编译。
-     * 编译失败时断言信息里带上全部错误诊断。需要在 JDK 下运行。
+     * 先寫出原始碼和與專案一致的 lombok.config，再用目前 classpath 開啟 Lombok 註解處理器編譯。
+     * 編譯失敗時斷言資訊裡帶上全部錯誤診斷。需要在 JDK 下執行。
      */
     private Path compile(Map<String, String> sources) throws IOException {
         JavaCompiler compiler = ToolProvider.getSystemJavaCompiler();
-        assertNotNull(compiler, "需要使用 JDK（而不是 JRE）运行该单测");
+        assertNotNull(compiler, "需要使用 JDK（而不是 JRE）執行該單測");
         Path sourceDir = Files.createDirectories(tempDir.resolve("src"));
         Path classesDir = Files.createDirectories(tempDir.resolve("classes"));
-        // 与项目根目录的 lombok.config 保持一致
+        // 與專案根目錄的 lombok.config 保持一致
         Files.writeString(sourceDir.resolve("lombok.config"), "config.stopBubbling = true\n"
                 + "lombok.tostring.callsuper=CALL\nlombok.equalsandhashcode.callsuper=CALL\nlombok.accessors.chain=true\n",
                 StandardCharsets.UTF_8);
@@ -693,7 +693,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                     "-d", classesDir.toString());
             Boolean success = compiler.getTask(null, fileManager, diagnostics, options, null,
                     fileManager.getJavaFileObjectsFromFiles(files)).call();
-            assertTrue(Boolean.TRUE.equals(success), () -> "生成代码编译失败：\n" + diagnostics.getDiagnostics().stream()
+            assertTrue(Boolean.TRUE.equals(success), () -> "生成程式碼編譯失敗：\n" + diagnostics.getDiagnostics().stream()
                     .filter(diagnostic -> diagnostic.getKind() == Diagnostic.Kind.ERROR)
                     .map(Object::toString).collect(Collectors.joining("\n")));
         }
@@ -701,9 +701,9 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 解析单测的 classpath
+     * 解析單測的 classpath
      *
-     * Maven Surefire 可能使用 manifest-only jar 启动，所以需要展开 jar 中 Manifest 的 Class-Path
+     * Maven Surefire 可能使用 manifest-only jar 啟動，所以需要展開 jar 中 Manifest 的 Class-Path
      */
     private static String resolveClasspath() {
         String classpath = System.getProperty("surefire.test.class.path");
@@ -718,9 +718,9 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 把 classpath 项加入 entries，已加入的跳过
+     * 把 classpath 項加入 entries，已加入的跳過
      *
-     * 是 jar 时递归展开 Manifest 里的本地 Class-Path，兼容 Surefire 的 manifest-only jar 启动方式。
+     * 是 jar 時遞迴展開 Manifest 裡的本地 Class-Path，相容 Surefire 的 manifest-only jar 啟動方式。
      */
     private static void addClasspathEntry(Set<String> entries, String entry) {
         if (StrUtil.isBlank(entry) || !entries.add(entry)) {
@@ -743,13 +743,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
                 }
             }
         } catch (IOException | IllegalArgumentException ignored) {
-            // 忽略无法解析的 classpath 项
+            // 忽略無法解析的 classpath 項
         }
     }
 
     /**
-     * 使用编译后的类执行回调：模拟 YudaoJacksonAutoConfiguration + YudaoMybatisAutoConfiguration，
-     * Long 超过安全范围时序列化为字符串；执行结束后，还原 JsonUtils、Jackson3TypeHandler 的 ObjectMapper
+     * 使用編譯後的類執行回撥：模擬 YudaoJacksonAutoConfiguration + YudaoMybatisAutoConfiguration，
+     * Long 超過安全範圍時序列化為字串；執行結束後，還原 JsonUtils、Jackson3TypeHandler 的 ObjectMapper
      */
     private static void runWithClassLoader(Path classesDir, RuntimeCallback callback) throws Exception {
         ObjectMapper oldJsonUtilsMapper = JsonUtils.getObjectMapper();
@@ -772,7 +772,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 使用测试字典数据执行回调；执行结束后，还原 DictFrameworkUtils 的字典 API，并清空缓存
+     * 使用測試字典資料執行回撥；執行結束後，還原 DictFrameworkUtils 的字典 API，並清空快取
      */
     private static void runWithDictData(ThrowingRunnable runnable) throws Exception {
         Field field = DictFrameworkUtils.class.getDeclaredField("dictDataApi");
@@ -781,7 +781,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         List<DictDataRespDTO> dictDatas = List.of(
                 new DictDataRespDTO().setDictType("system_user_sex").setValue("1").setLabel("男").setStatus(0),
                 new DictDataRespDTO().setDictType("system_user_sex").setValue("2").setLabel("女").setStatus(0),
-                new DictDataRespDTO().setDictType("system_user_sex").setValue(String.valueOf(BIG_LONG)).setLabel("大号").setStatus(0));
+                new DictDataRespDTO().setDictType("system_user_sex").setValue(String.valueOf(BIG_LONG)).setLabel("大號").setStatus(0));
         DictFrameworkUtils.init(dictType -> dictDatas);
         DictFrameworkUtils.clearCache();
         try {
@@ -793,17 +793,17 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 按照项目的导出方式（{@link ExcelUtils#write}），生成真实的 Excel 文件
+     * 按照專案的匯出方式（{@link ExcelUtils#write}），生成真實的 Excel 檔案
      */
     @SuppressWarnings("unchecked")
     private static byte[] writeExcel(Class<?> head, List<?> data) throws IOException {
         MockHttpServletResponse response = new MockHttpServletResponse();
-        ExcelUtils.write(response, "codegen.xls", "数据", (Class<Object>) head, (List<Object>) data);
+        ExcelUtils.write(response, "codegen.xls", "資料", (Class<Object>) head, (List<Object>) data);
         return response.getContentAsByteArray();
     }
 
     /**
-     * 读取 Excel 文件的单元格原文，按照表头转换为 Map
+     * 讀取 Excel 檔案的單元格原文，按照表頭轉換為 Map
      */
     private static List<Map<String, String>> readExcelRows(byte[] excel) {
         List<Map<Integer, String>> rows = FesodSheet.read(new ByteArrayInputStream(excel)).sheet()
@@ -819,15 +819,15 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 创建 MySQL 模式的 H2 内存库，并执行生成的建表语句
+     * 建立 MySQL 模式的 H2 記憶體庫，並執行生成的建表語句
      *
-     * name 区分库名，避免不同用例共用一个库。
+     * name 區分庫名，避免不同用例共用一個庫。
      */
     private static DataSource createDataSource(String name, String sql) throws Exception {
         String url = "jdbc:h2:mem:codegen_collection_" + name
                 + ";MODE=MYSQL;DATABASE_TO_UPPER=false;NON_KEYWORDS=value;DB_CLOSE_DELAY=-1";
         UnpooledDataSource dataSource = new UnpooledDataSource("org.h2.Driver", url, "sa", "");
-        // 执行建表语句（去除注释行）
+        // 執行建表語句（去除註解行）
         String statements = Arrays.stream(sql.split("\n")).filter(line -> !line.trim().startsWith("--"))
                 .collect(Collectors.joining("\n"));
         try (Connection connection = dataSource.getConnection(); Statement statement = connection.createStatement()) {
@@ -841,13 +841,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 只注册生成的 Mapper，按项目配置组装 MyBatis Plus，包括主键策略、BaseDO 字段填充和 H2 分页
+     * 只註冊生成的 Mapper，按專案配置組裝 MyBatis Plus，包括主鍵策略、BaseDO 欄位填充和 H2 分頁
      */
     private static SqlSessionFactory createSqlSessionFactory(DataSource dataSource, Class<?> mapperClass) {
         MybatisConfiguration configuration = new MybatisConfiguration();
         configuration.setMapUnderscoreToCamelCase(true);
         configuration.setEnvironment(new Environment("codegen-collection-test", new JdbcTransactionFactory(), dataSource));
-        // 与项目一致：MySQL 等数据库使用 AUTO 自增主键；BaseDO 字段自动填充
+        // 與專案一致：MySQL 等資料庫使用 AUTO 自增主鍵；BaseDO 欄位自動填充
         GlobalConfig globalConfig = GlobalConfigUtils.defaults().setBanner(false)
                 .setDbConfig(new GlobalConfig.DbConfig().setIdType(IdType.AUTO))
                 .setMetaObjectHandler(new DefaultDBFieldHandler());
@@ -860,7 +860,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 用 JDBC 读取某行某列的原始字符串，绕过 TypeHandler，用于断言集合字段在库里的 JSON 存储格式
+     * 用 JDBC 讀取某行某列的原始字串，繞過 TypeHandler，用於斷言集合欄位在庫裡的 JSON 儲存格式
      */
     private static String selectRaw(DataSource dataSource, Long id, String column) throws Exception {
         try (Connection connection = dataSource.getConnection();
@@ -888,11 +888,11 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     }
 
-    // ==================== 运行时：反射工具 ====================
+    // ==================== 執行時：反射工具 ====================
 
     private static String findClassName(Map<String, String> sources, String suffix) {
         String path = sources.keySet().stream().filter(key -> key.endsWith(suffix)).findFirst()
-                .orElseThrow(() -> new AssertionError("缺少生成文件：" + suffix));
+                .orElseThrow(() -> new AssertionError("缺少生成檔案：" + suffix));
         return StrUtil.removeSuffix(StrUtil.subAfter(path, JAVA_SOURCE_ROOT, false), ".java").replace('/', '.');
     }
 
@@ -915,13 +915,13 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         return object.getClass().getMethod("get" + StrUtil.upperFirst(field)).invoke(object);
     }
 
-    // ==================== 辅助方法 ====================
+    // ==================== 輔助方法 ====================
 
     /**
-     * 生成主子表：主表（学生）无集合字段；子表（联系人，一对多）、子表（班主任，一对一）有集合字段
+     * 生成主子表：主表（學生）無集合欄位；子表（聯絡人，一對多）、子表（班主任，一對一）有集合欄位
      *
-     * 1. 联系人 tags：String + 字典，必填，“!=” 查询
-     * 2. 联系人 refIds：Long + 字典，非必填，“=” 查询
+     * 1. 聯絡人 tags：String + 字典，必填，“!=” 查詢
+     * 2. 聯絡人 refIds：Long + 字典，非必填，“=” 查詢
      * 3. 班主任 levels：Integer + 字典，必填
      */
     private Map<String, String> generateSubTable(CodegenFrontTypeEnum frontType, CodegenTemplateTypeEnum templateType) {
@@ -932,12 +932,12 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
         CodegenTableDO teacher = getTable("teacher").setFrontType(frontType.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(200L).setSubJoinMany(false);
         List<CodegenColumnDO> contactColumns = getColumnList("contact");
-        contactColumns.add(buildColumn("tags", "tags", "String", "system_user_sex", "标签", false)
+        contactColumns.add(buildColumn("tags", "tags", "String", "system_user_sex", "標籤", false)
                 .setListOperation(true).setListOperationCondition("!="));
-        contactColumns.add(buildColumn("ref_ids", "refIds", "Long", "system_user_sex", "关联编号", true)
+        contactColumns.add(buildColumn("ref_ids", "refIds", "Long", "system_user_sex", "關聯編號", true)
                 .setListOperation(true).setListOperationCondition("="));
         List<CodegenColumnDO> teacherColumns = getColumnList("teacher");
-        teacherColumns.add(buildColumn("levels", "levels", "Integer", "system_user_sex", "等级", false));
+        teacherColumns.add(buildColumn("levels", "levels", "Integer", "system_user_sex", "等級", false));
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, getColumnList("student"),
                 List.of(contact, teacher), List.of(contactColumns, teacherColumns));
         assertNoUnresolvedReference(result);
@@ -945,22 +945,22 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 构建包含集合字段的字段列表：
+     * 構建包含集合欄位的欄位列表：
      *
-     * 1. tags：String + 字典，必填，“=” 查询
-     * 2. levels：Integer + 字典，非必填，“=” 查询
-     * 3. refIds：Long + 字典，非必填，“!=” 查询
-     * 4. scores：Long，未设置字典，仅列表展示（以及 Excel 导出）
+     * 1. tags：String + 字典，必填，“=” 查詢
+     * 2. levels：Integer + 字典，非必填，“=” 查詢
+     * 3. refIds：Long + 字典，非必填，“!=” 查詢
+     * 4. scores：Long，未設定字典，僅列表展示（以及 Excel 匯出）
      */
     private static List<CodegenColumnDO> buildCollectionColumns(List<CodegenColumnDO> columns) {
         List<CodegenColumnDO> result = new ArrayList<>(columns);
-        result.add(buildColumn("tags", "tags", "String", "system_user_sex", "标签", false)
+        result.add(buildColumn("tags", "tags", "String", "system_user_sex", "標籤", false)
                 .setListOperation(true).setListOperationCondition("="));
-        result.add(buildColumn("levels", "levels", "Integer", "system_user_sex", "等级", true)
+        result.add(buildColumn("levels", "levels", "Integer", "system_user_sex", "等級", true)
                 .setListOperation(true).setListOperationCondition("="));
-        result.add(buildColumn("ref_ids", "refIds", "Long", "system_user_sex", "关联编号", true)
+        result.add(buildColumn("ref_ids", "refIds", "Long", "system_user_sex", "關聯編號", true)
                 .setListOperation(true).setListOperationCondition("!="));
-        result.add(buildColumn("scores", "scores", "Long", "", "分数", true)
+        result.add(buildColumn("scores", "scores", "Long", "", "分數", true)
                 .setCreateOperation(false).setUpdateOperation(false));
         return result;
     }
@@ -975,12 +975,12 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 【调试 / 验收使用】导出真实生成结果
+     * 【除錯 / 驗收使用】匯出真實生成結果
      *
-     * 命令行加 {@code -Dcodegen.collectionOutput=/path/to/dir} 启用，供前端项目的类型检查等真实验证使用
+     * 命令列加 {@code -Dcodegen.collectionOutput=/path/to/dir} 啟用，供前端專案的型別檢查等真實驗證使用
      *
-     * @param result 生成结果
-     * @param name   导出目录名
+     * @param result 生成結果
+     * @param name   匯出目錄名
      */
     private void exportResult(Map<String, String> result, String name) {
         String outputPath = System.getProperty("codegen.collectionOutput");
@@ -990,7 +990,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
     }
 
     /**
-     * 断言生成结果中，没有未解析的 Velocity 变量（例如说模板中拼写错误的 $codegenHelper）
+     * 斷言生成結果中，沒有未解析的 Velocity 變數（例如說範本中拼寫錯誤的 $codegenHelper）
      */
     private static void assertNoUnresolvedReference(Map<String, String> result) {
         result.forEach((path, content) -> {
@@ -998,14 +998,14 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
             assertFalse(content.contains("$dictMethod") || content.contains("$collectionDictMethod"),
                     path + "：存在未解析的字典方法");
             assertFalse(content.contains("$dictType") || content.contains("DICT_TYPE.null"),
-                    path + "：存在未解析的字典类型");
+                    path + "：存在未解析的字典型別");
         });
     }
 
     /**
-     * 断言 DO 的 Lombok 注解：保留 @Data 和 BaseDO 继承，不显式声明 callSuper
+     * 斷言 DO 的 Lombok 註解：保留 @Data 和 BaseDO 繼承，不顯式宣告 callSuper
      *
-     * 根目录 lombok.config 已配置 callsuper=CALL，模板不再生成只声明 callSuper = true 的两个注解。
+     * 根目錄 lombok.config 已配置 callsuper=CALL，範本不再生成只宣告 callSuper = true 的兩個註解。
      */
     private static void assertDOLombokAnnotations(String doContent, String className) {
         assertTrue(doContent.contains("@Data\n@Builder\n@NoArgsConstructor\n@AllArgsConstructor\n"), doContent);
@@ -1016,7 +1016,7 @@ public class CodegenEngineCollectionTest extends CodegenEngineAbstractTest {
 
     private static String findFile(Map<String, String> result, String suffix) {
         return result.entrySet().stream().filter(entry -> entry.getKey().endsWith(suffix))
-                .findFirst().orElseThrow(() -> new AssertionError("缺少生成文件：" + suffix)).getValue();
+                .findFirst().orElseThrow(() -> new AssertionError("缺少生成檔案：" + suffix)).getValue();
     }
 
 }

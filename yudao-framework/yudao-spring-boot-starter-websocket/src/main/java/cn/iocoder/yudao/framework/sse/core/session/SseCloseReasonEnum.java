@@ -4,21 +4,21 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * SSE 服务端主动断开连接的原因枚举，通过 close 事件下发 {@link #name()}
+ * SSE 服務端主動斷開連線的原因列舉，透過 close 事件下發 {@link #name()}
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public enum SseCloseReasonEnum {
 
-    REPLACED(false, "同一客户端重新连接，旧连接被替换"),
-    CLIENT_CLOSE(false, "客户端主动关闭"),
-    SHUTDOWN(true, "服务端停机，请重连其它节点"),
-    TOKEN_INVALID(false, "访问令牌已失效，请重新登录");
+    REPLACED(false, "同一客戶端重新連線，舊連線被替換"),
+    CLIENT_CLOSE(false, "客戶端主動關閉"),
+    SHUTDOWN(true, "服務端停機，請重連其它節點"),
+    TOKEN_INVALID(false, "訪問權杖已失效，請重新登入");
 
     /**
-     * 客户端是否应该自动重连
+     * 客戶端是否應該自動重連
      */
     private final boolean reconnect;
     /**

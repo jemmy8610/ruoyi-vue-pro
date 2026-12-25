@@ -10,12 +10,12 @@ import com.baomidou.mybatisplus.annotation.Version;
 import lombok.*;
 
 /**
- * AJ 数据源 DO
+ * AJ 資料來源 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("report_aj_data_source")
-@KeySequence("report_aj_data_source_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("report_aj_data_source_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -23,120 +23,120 @@ import lombok.*;
 public class AjDataSourceDO extends BaseDO {
 
     /**
-     * {@link #config} 的最大长度，与表字段长度一致
+     * {@link #config} 的最大長度，與表欄位長度一致
      */
     public static final int CONFIG_MAX_LENGTH = 2048;
 
     /**
-     * {@link #config} 的键：驱动类名，关系型数据源使用
+     * {@link #config} 的鍵：驅動類名，關係型資料來源使用
      */
     public static final String CONFIG_KEY_DRIVER_NAME = "driverName";
     /**
-     * {@link #config} 的键：JDBC 地址，关系型数据源使用
+     * {@link #config} 的鍵：JDBC 地址，關係型資料來源使用
      */
     public static final String CONFIG_KEY_JDBC_URL = "jdbcUrl";
     /**
-     * {@link #config} 的键：用户名，关系型数据源使用
+     * {@link #config} 的鍵：使用者名稱，關係型資料來源使用
      */
     public static final String CONFIG_KEY_USERNAME = "username";
     /**
-     * {@link #config} 的键：口令；详情接口一律置空
+     * {@link #config} 的鍵：口令；詳情介面一律置空
      */
     public static final String CONFIG_KEY_PASSWORD = "password";
     /**
-     * {@link #config} 的键：请求地址，HTTP 类数据源使用
+     * {@link #config} 的鍵：請求地址，HTTP 類資料來源使用
      */
     public static final String CONFIG_KEY_API_URL = "apiUrl";
     /**
-     * {@link #config} 的键：请求方式，HTTP 类数据源使用
+     * {@link #config} 的鍵：請求方式，HTTP 類資料來源使用
      */
     public static final String CONFIG_KEY_METHOD = "method";
     /**
-     * {@link #config} 的键：请求头 JSON，HTTP 类数据源使用
+     * {@link #config} 的鍵：請求頭 JSON，HTTP 類資料來源使用
      */
     public static final String CONFIG_KEY_HEADER = "header";
     /**
-     * {@link #config} 的键：请求体，HTTP 类数据源使用
+     * {@link #config} 的鍵：請求體，HTTP 類資料來源使用
      */
     public static final String CONFIG_KEY_BODY = "body";
     /**
-     * {@link #config} 的键：第三方鉴权，HTTP 数据源可选，没有时同源直接发请求。
+     * {@link #config} 的鍵：第三方權限驗證，HTTP 資料來源可選，沒有時同源直接發請求。
      *
-     * JSON 对象：请求地址、请求方式、请求头、请求体同上面的 apiUrl、method、header、body，另有 AUTH_KEY_ 开头的键；
-     * 取数、测试连接时先发鉴权请求，从 JSON 响应中取出令牌，写入业务请求的请求头。详情接口不返回其中的 header、body
+     * JSON 物件：請求地址、請求方式、請求頭、請求體同上面的 apiUrl、method、header、body，另有 AUTH_KEY_ 開頭的鍵；
+     * 取數、測試連線時先發權限驗證請求，從 JSON 響應中取出權杖，寫入業務請求的請求頭。詳情介面不返回其中的 header、body
      */
     public static final String CONFIG_KEY_AUTH = "auth";
     /**
-     * {@link #CONFIG_KEY_AUTH} 的键：令牌在鉴权响应中的路径，例如说 data.token、data.list[0].token
+     * {@link #CONFIG_KEY_AUTH} 的鍵：權杖在權限驗證響應中的路徑，例如說 data.token、data.list[0].token
      */
     public static final String AUTH_KEY_TOKEN_PATH = "tokenPath";
     /**
-     * {@link #CONFIG_KEY_AUTH} 的键：写入令牌的请求头名称，例如说 Authorization
+     * {@link #CONFIG_KEY_AUTH} 的鍵：寫入權杖的請求頭名稱，例如說 Authorization
      */
     public static final String AUTH_KEY_TOKEN_HEADER = "tokenHeader";
     /**
-     * {@link #CONFIG_KEY_AUTH} 的键：令牌前缀，可空，例如说「Bearer 」
+     * {@link #CONFIG_KEY_AUTH} 的鍵：權杖字首，可空，例如說「Bearer 」
      */
     public static final String AUTH_KEY_TOKEN_PREFIX = "tokenPrefix";
     /**
-     * {@link #config} 的键：连接地址，MongoDB 使用；不能带用户名、口令
+     * {@link #config} 的鍵：連線地址，MongoDB 使用；不能帶使用者名稱、口令
      */
     public static final String CONFIG_KEY_CONNECT_URL = "connectUrl";
     /**
-     * {@link #config} 的键：数据库，MongoDB 为库名，Redis 为库编号
+     * {@link #config} 的鍵：資料庫，MongoDB 為庫名，Redis 為庫編號
      */
     public static final String CONFIG_KEY_DATABASE = "database";
     /**
-     * {@link #config} 的键：主机，Redis 使用
+     * {@link #config} 的鍵：主機，Redis 使用
      */
     public static final String CONFIG_KEY_HOST = "host";
     /**
-     * {@link #config} 的键：端口，Redis 使用
+     * {@link #config} 的鍵：埠，Redis 使用
      */
     public static final String CONFIG_KEY_PORT = "port";
     /**
-     * {@link #config} 的键：是否 SSL（true、false），Redis 使用
+     * {@link #config} 的鍵：是否 SSL（true、false），Redis 使用
      */
     public static final String CONFIG_KEY_SSL = "ssl";
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 数据源编码，唯一，创建后不可修改
+     * 資料來源編碼，唯一，建立後不可修改
      */
     private String code;
     /**
-     * 数据源名称
+     * 資料來源名稱
      */
     private String name;
     /**
-     * 数据源描述
+     * 資料來源描述
      */
     private String description;
     /**
-     * 数据源类型
+     * 資料來源型別
      *
-     * 枚举 {@link AjDataSourceTypeEnum}
+     * 列舉 {@link AjDataSourceTypeEnum}
      */
     private String type;
     /**
-     * 连接配置 JSON
+     * 連線配置 JSON
      *
-     * 结构随 {@link #type} 变化，键见 CONFIG_KEY_ 开头的常量；直接以 JSON 原文存储（不加密），详情接口不返回 password；
-     * 长度不超过 {@link #CONFIG_MAX_LENGTH}，由请求 VO 校验
+     * 結構隨 {@link #type} 變化，鍵見 CONFIG_KEY_ 開頭的常量；直接以 JSON 原文儲存（不加密），詳情介面不返回 password；
+     * 長度不超過 {@link #CONFIG_MAX_LENGTH}，由請求 VO 驗證
      */
     private String config;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}；关闭的数据源不出现在精简列表里
+     * 列舉 {@link CommonStatusEnum}；關閉的資料來源不出現在精簡列表裡
      */
     private Integer status;
     /**
-     * 版本号，乐观锁
+     * 版本號，樂觀鎖
      */
     @Version
     private Integer version;

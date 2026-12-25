@@ -5,91 +5,91 @@ import cn.iocoder.yudao.module.member.controller.app.auth.vo.*;
 import jakarta.validation.Valid;
 
 /**
- * 会员的认证 Service 接口
+ * 會員的認證 Service 介面
  *
- * 提供用户的账号密码登录、token 的校验等认证相关的功能
+ * 提供使用者的帳號密碼登入、token 的驗證等認證相關的功能
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface MemberAuthService {
 
     /**
-     * 手机验证码注册
+     * 手機驗證碼註冊
      *
-     * @param reqVO 注册信息
-     * @return 登录结果
+     * @param reqVO 註冊資訊
+     * @return 登入結果
      */
     AppAuthLoginRespVO register(@Valid AppAuthRegisterReqVO reqVO);
 
     /**
-     * 手机 + 密码登录
+     * 手機 + 密碼登入
      *
-     * @param reqVO 登录信息
-     * @return 登录结果
+     * @param reqVO 登入資訊
+     * @return 登入結果
      */
     AppAuthLoginRespVO login(@Valid AppAuthLoginReqVO reqVO);
 
     /**
-     * 基于 token 退出登录
+     * 基於 token 退出登入
      *
      * @param token token
      */
     void logout(String token);
 
     /**
-     * 手机 + 验证码登陆
+     * 手機 + 驗證碼登陸
      *
-     * @param reqVO    登陆信息
-     * @return 登录结果
+     * @param reqVO    登陸資訊
+     * @return 登入結果
      */
     AppAuthLoginRespVO smsLogin(@Valid AppAuthSmsLoginReqVO reqVO);
 
     /**
-     * 社交登录，使用 code 授权码
+     * 社交登入，使用 code 授權碼
      *
-     * @param reqVO 登录信息
-     * @return 登录结果
+     * @param reqVO 登入資訊
+     * @return 登入結果
      */
     AppAuthLoginRespVO socialLogin(@Valid AppAuthSocialLoginReqVO reqVO);
 
     /**
-     * 微信小程序的一键登录
+     * 微信小程式的一鍵登入
      *
-     * @param reqVO 登录信息
-     * @return 登录结果
+     * @param reqVO 登入資訊
+     * @return 登入結果
      */
     AppAuthLoginRespVO weixinMiniAppLogin(AppAuthWeixinMiniAppLoginReqVO reqVO);
 
     /**
-     * 获得社交认证 URL
+     * 獲得社交認證 URL
      *
-     * @param type 社交平台类型
-     * @param redirectUri 跳转地址
-     * @return 认证 URL
+     * @param type 社交平台型別
+     * @param redirectUri 跳轉地址
+     * @return 認證 URL
      */
     String getSocialAuthorizeUrl(Integer type, String redirectUri);
 
     /**
-     * 给用户发送短信验证码
+     * 給使用者傳送簡訊驗證碼
      *
-     * @param userId 用户编号
-     * @param reqVO 发送信息
+     * @param userId 使用者編號
+     * @param reqVO 傳送資訊
      */
     void sendSmsCode(Long userId, AppAuthSmsSendReqVO reqVO);
 
     /**
-     * 校验短信验证码是否正确
+     * 驗證簡訊驗證碼是否正確
      *
-     * @param userId 用户编号
-     * @param reqVO 校验信息
+     * @param userId 使用者編號
+     * @param reqVO 驗證資訊
      */
     void validateSmsCode(Long userId, AppAuthSmsValidateReqVO reqVO);
 
     /**
-     * 刷新访问令牌
+     * 重新整理訪問權杖
      *
-     * @param refreshToken 刷新令牌
-     * @return 登录结果
+     * @param refreshToken 重新整理權杖
+     * @return 登入結果
      */
     AppAuthLoginRespVO refreshToken(String refreshToken);
 

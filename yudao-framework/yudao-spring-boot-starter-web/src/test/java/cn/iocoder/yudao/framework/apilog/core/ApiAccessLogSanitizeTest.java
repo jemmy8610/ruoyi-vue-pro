@@ -34,9 +34,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 
 /**
- * API 访问日志脱敏测试：访问日志入库、非 prod 控制台打印、异常日志入库三个出口使用相同规则
+ * API 存取日誌脫敏測試：存取日誌入庫、非 prod 控制台列印、異常日誌入庫三個出口使用相同規則
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 class ApiAccessLogSanitizeTest {
 
@@ -52,12 +52,12 @@ class ApiAccessLogSanitizeTest {
     @BeforeEach
     void setUp() {
         new WebFrameworkUtils(new WebProperties());
-        // 非 prod 环境，拦截器才会打印请求参数
+        // 非 prod 環境，攔截器才會列印請求引數
         context = new GenericApplicationContext();
         context.getEnvironment().setActiveProfiles("dev");
         context.refresh();
         new SpringUtil().setApplicationContext(context);
-        // 收集拦截器打印的日志
+        // 收集攔截器列印的日誌
         interceptorLogger = (Logger) LoggerFactory.getLogger(ApiAccessLogInterceptor.class);
         appender = new ListAppender<>();
         appender.start();
@@ -74,14 +74,14 @@ class ApiAccessLogSanitizeTest {
     void testSanitizeJson_defaultAndAnnotationKeys() {
         String result = ApiAccessLogFilter.sanitizeJson(BODY, new String[]{"customKey"});
 
-        // 默认敏感字段和注解声明字段在嵌套对象、数组中都被移除
+        // 預設敏感欄位和註解宣告欄位在巢狀物件、陣列中都被移除
         assertNotNull(result);
         assertFalse(result.contains("FAKE_PASSWORD"));
         assertFalse(result.contains("FAKE_TOKEN"));
         assertFalse(result.contains("FAKE_ACCESS_KEY"));
         assertFalse(result.contains("FAKE_ACCESS_SECRET"));
         assertFalse(result.contains("FAKE_CUSTOM_KEY"));
-        // 普通字段保留
+        // 普通欄位保留
         assertTrue(result.contains("fake-user"));
         assertTrue(result.contains("https://s3.example.com"));
         assertTrue(result.contains("keep"));
@@ -91,7 +91,7 @@ class ApiAccessLogSanitizeTest {
     void testSanitizeJson_withoutAnnotationKeys() {
         String result = ApiAccessLogFilter.sanitizeJson(BODY, null);
 
-        // 未注解时只移除默认敏感字段
+        // 未註解時只移除預設敏感欄位
         assertFalse(result.contains("FAKE_PASSWORD"));
         assertFalse(result.contains("FAKE_TOKEN"));
         assertFalse(result.contains("FAKE_ACCESS_KEY"));
@@ -100,7 +100,7 @@ class ApiAccessLogSanitizeTest {
 
     @Test
     void testSanitizeJson_realCredentialFields() {
-        // 修改密码、短信渠道、OAuth2 客户端、社交客户端、文件存储的真实字段，未注解也需要移除
+        // 修改密碼、簡訊渠道、OAuth2 客戶端、社交客戶端、檔案儲存的真實欄位，未註解也需要移除
         String body = "{\"oldPassword\":\"FAKE_OLD_PASSWORD\",\"newPassword\":\"FAKE_NEW_PASSWORD\","
                 + "\"apiKey\":\"FAKE_API_KEY\",\"apiSecret\":\"FAKE_API_SECRET\",\"secret\":\"FAKE_SECRET\","
                 + "\"clientSecret\":\"FAKE_CLIENT_SECRET\",\"config\":{\"accessKey\":\"FAKE_ACCESS_KEY\","
@@ -125,10 +125,10 @@ class ApiAccessLogSanitizeTest {
         filterAppender.start();
         filterLogger.addAppender(filterAppender);
         try {
-            // 格式错误的请求体不回退原文
+            // 格式錯誤的請求體不回退原文
             assertNull(ApiAccessLogFilter.sanitizeJson("{\"password\":\"FAKE_PASSWORD\",", null));
             assertNull(ApiAccessLogFilter.sanitizeJson("password=FAKE_PASSWORD", null));
-            // 也不打印原文
+            // 也不列印原文
             assertFalse(joinMessages(filterAppender).contains("FAKE_PASSWORD"));
         } finally {
             filterLogger.detachAppender(filterAppender);
@@ -158,7 +158,7 @@ class ApiAccessLogSanitizeTest {
 
         new ApiAccessLogInterceptor().preHandle(request, new MockHttpServletResponse(), sanitizedHandler());
 
-        // 控制台打印与访问日志入库使用相同的脱敏规则
+        // 控制台列印與存取日誌入庫使用相同的脫敏規則
         String messages = joinMessages(appender);
         assertTrue(messages.contains("fake-user"));
         assertFalse(messages.contains("FAKE_PASSWORD"));
@@ -173,7 +173,7 @@ class ApiAccessLogSanitizeTest {
 
         new ApiAccessLogInterceptor().preHandle(request, new MockHttpServletResponse(), null);
 
-        // 没有处理方法时，仍移除默认敏感字段
+        // 沒有處理方法時，仍移除預設敏感欄位
         String messages = joinMessages(appender);
         assertTrue(messages.contains("fake-user"));
         assertFalse(messages.contains("FAKE_PASSWORD"));
@@ -196,7 +196,7 @@ class ApiAccessLogSanitizeTest {
 
     @Test
     void testInterceptor_oauth2ClientSecretParam() {
-        // OAuth2 开放接口通过 client_secret、refresh_token 表单参数传递客户端密钥、刷新令牌
+        // OAuth2 開放介面透過 client_secret、refresh_token 表單引數傳遞客戶端金鑰、重新整理權杖
         MockHttpServletRequest request = new MockHttpServletRequest("POST", "/admin-api/system/oauth2/token");
         request.addParameter("client_id", "fake-client");
         request.addParameter("client_secret", "FAKE_CLIENT_SECRET");
@@ -233,7 +233,7 @@ class ApiAccessLogSanitizeTest {
 
         handler.defaultExceptionHandler(request, new RuntimeException("fake failure"));
 
-        // 异常日志的请求参数被脱敏，异常堆栈保留
+        // 異常日誌的請求引數被脫敏，異常堆疊保留
         ArgumentCaptor<ApiErrorLogCreateReqDTO> captor = ArgumentCaptor.forClass(ApiErrorLogCreateReqDTO.class);
         verify(apiErrorLogApi).createApiErrorLogAsync(captor.capture());
         ApiErrorLogCreateReqDTO errorLog = captor.getValue();
@@ -247,7 +247,7 @@ class ApiAccessLogSanitizeTest {
         assertFalse(errorLog.getRequestParams().contains("FAKE_CLIENT_SECRET"));
         assertFalse(errorLog.getRequestParams().contains("FAKE_CUSTOM_KEY"));
         assertTrue(errorLog.getExceptionStackTrace().contains("fake failure"));
-        // query 保持 JSON 对象形状，不是被二次序列化的字符串
+        // query 保持 JSON 物件形狀，不是被二次序列化的字串
         JsonNode requestParams = JsonUtils.parseTree(errorLog.getRequestParams());
         assertTrue(requestParams.get("query").isObject());
         assertEquals("1", requestParams.get("query").get("page").asText());

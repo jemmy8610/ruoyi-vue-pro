@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// MES SN 码 VO
+// MES SN 碼 VO
 export interface WmSnVO {
   id: number
   snCode: string
@@ -13,7 +13,7 @@ export interface WmSnVO {
   createTime: string
 }
 
-// MES SN 码生成 VO
+// MES SN 碼生成 VO
 export interface WmSnGenerateVO {
   itemId: number
   batchCode?: string
@@ -21,24 +21,24 @@ export interface WmSnGenerateVO {
   snNum: number
 }
 
-// MES SN 码 API
+// MES SN 碼 API
 export const WmSnApi = {
-  // 生成 SN 码
+  // 生成 SN 碼
   generateSnCodes: async (data: WmSnGenerateVO) => {
     return await request.post({ url: '/mes/wm/sn/generate', data })
   },
 
-  // 查询 SN 码分页
+  // 查詢 SN 碼分頁
   getSnPage: async (params: any) => {
     return await request.get({ url: '/mes/wm/sn/page', params })
   },
 
-  // 批量删除 SN 码
+  // 批次刪除 SN 碼
   deleteSnBatch: async (ids: string) => {
     return await request.delete({ url: '/mes/wm/sn/delete-batch', params: { ids } })
   },
 
-  // 导出 SN 码 Excel
+  // 匯出 SN 碼 Excel
   exportSnExcel: async (params: any) => {
     return await request.download({ url: '/mes/wm/sn/export-excel', params })
   }

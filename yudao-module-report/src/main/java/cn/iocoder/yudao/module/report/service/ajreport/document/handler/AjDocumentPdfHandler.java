@@ -46,29 +46,29 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.*;
 
 /**
- * AJ PDF 报表（套打）的处理类：只做 PDF 格式自己的内容校验、取数填数、导入导出。
- * 报表的加载、类型与访问权限校验、保存时的编号与版本号核对在 AjDocumentService，对外的入口也只有它
+ * AJ PDF 報表（套打）的處理類：只做 PDF 格式自己的內容驗證、取數填數、匯入匯出。
+ * 報表的載入、型別與訪問許可權驗證、儲存時的編號與版本號核對在 AjDocumentService，對外的入口也只有它
  *
- * 芋道新增（AJ-Report 没有 PDF 报表），保存、预览取数同 {@link AjDocumentWordHandler}，差异：
- * 1. content 是 yudao-univer 的 PDF 快照（IPdfUnitData），保存时只按严格 JSON 校验是一个对象，原样存取；底图（sourceDocumentRef.dataUri）随快照保存
- * 2. 预览、导出（含匿名分享）先只保留实际输出的页面、元素，再取数、填数，见 {@link AjPdfSnapshotFiller}：
- *    预览只返回填好数据的快照，由浏览器生成 PDF；匿名分享返回按渲染白名单组装的公开快照，见 {@link AjPdfPublicSnapshot}；
- *    导出用 PDFBox 在底图上叠加业务元素生成 PDF，见 {@link AjPdfWriter}，没有 Word 的打印接口。不支持的元素、写法导出时报错，不悄悄不画
- * 3. 导入 PDF 用 PDFBox 转成快照，原 PDF 去掉活动内容后作为底图，另返回去掉、改动的内容，见 {@link AjPdfImporter}；只做转换，不保存
- * 4. 中文字体同 Excel、Word 导出 PDF（yudao.report.ajreport.excel.pdf-font-path，没有时探测系统字体）；没有文字时不加载字体
+ * 芋道新增（AJ-Report 沒有 PDF 報表），儲存、預覽取數同 {@link AjDocumentWordHandler}，差異：
+ * 1. content 是 yudao-univer 的 PDF 快照（IPdfUnitData），儲存時只按嚴格 JSON 驗證是一個物件，原樣存取；底圖（sourceDocumentRef.dataUri）隨快照儲存
+ * 2. 預覽、匯出（含匿名分享）先只保留實際輸出的頁面、元素，再取數、填數，見 {@link AjPdfSnapshotFiller}：
+ *    預覽只返回填好資料的快照，由瀏覽器生成 PDF；匿名分享返回按渲染白名單組裝的公開快照，見 {@link AjPdfPublicSnapshot}；
+ *    匯出用 PDFBox 在底圖上疊加業務元素生成 PDF，見 {@link AjPdfWriter}，沒有 Word 的列印介面。不支援的元素、寫法匯出時報錯，不悄悄不畫
+ * 3. 匯入 PDF 用 PDFBox 轉成快照，原 PDF 去掉活動內容後作為底圖，另返回去掉、改動的內容，見 {@link AjPdfImporter}；只做轉換，不儲存
+ * 4. 中文字型同 Excel、Word 匯出 PDF（yudao.report.ajreport.excel.pdf-font-path，沒有時探測系統字型）；沒有文字時不載入字型
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @Component
 public class AjDocumentPdfHandler implements AjDocumentHandler {
 
     /**
-     * PDF 快照的上限：16777215 字节；这是本类报表自己的上限，与 content 列的容量无关
+     * PDF 快照的上限：16777215 位元組；這是本類報表自己的上限，與 content 列的容量無關
      */
     static final int CONTENT_MAX_BYTES = 16_777_215;
     /**
-     * 严格 JSON 的解析器工厂：Jackson 默认不接受单引号、不带引号的键、注释、尾逗号、NaN 等非标准写法
+     * 嚴格 JSON 的解析器工廠：Jackson 預設不接受單引號、不帶引號的鍵、註解、尾逗號、NaN 等非標準寫法
      */
     private static final JsonFactory STRICT_JSON_FACTORY = new JsonFactory();
 
@@ -79,9 +79,9 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
     private AjReportProperties properties;
 
     /**
-     * 系统中文字体探测，可替换（测试用）
+     * 系統中文字型探測，可替換（測試用）
      */
-    // TODO DONE @AI：使用 Lombok 生成 setter，供单测替换字体探测
+    // TODO DONE @AI：使用 Lombok 生成 setter，供單測替換字型探測
     @Setter
     private AjPdfSystemFontFinder fontFinder = AjPdfSystemFontFinder.defaultFinder();
 
@@ -92,32 +92,32 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
 
     @Override
     public void validateDesign(AjDocumentDesignReqVO reqVO) {
-        // 1. 校验保存的内容非空，且 UTF-8 字节数不超过上限
+        // 1. 驗證儲存的內容非空，且 UTF-8 位元組數不超過上限
         validateSaveLength(reqVO);
 
-        // 2. 校验内容是合法的 PDF 套打快照
+        // 2. 驗證內容是合法的 PDF 套打快照
         validateContent(reqVO.getContent());
 
-        // 3. 校验非空的查询参数是 JSON 对象
+        // 3. 驗證非空的查詢引數是 JSON 物件
         parseSetParam(reqVO.getSetParam());
     }
 
     @Override
     public AjDocumentDesignRespVO preview(AjReportDO report, String setParam, boolean restricted, boolean share) {
-        // 预览：取数、填数一次，只返回填好数据的快照，由浏览器生成 PDF（表格超出元素高度时由浏览器分页），服务端不生成 PDF
-        // report：报表，含内容；调用方已校验存在、类型、访问权限
-        // restricted：取数是否只接受数据集声明的参数：没有设计权限的登录用户为是；匿名分享另按匿名取数，见 expand
-        // share：是否匿名分享：是则按匿名取数
+        // 預覽：取數、填數一次，只返回填好資料的快照，由瀏覽器生成 PDF（表格超出元素高度時由瀏覽器分頁），服務端不生成 PDF
+        // report：報表，含內容；呼叫方已驗證存在、型別、訪問許可權
+        // restricted：取數是否只接受資料集宣告的引數：沒有設計許可權的登入使用者為是；匿名分享另按匿名取數，見 expand
+        // share：是否匿名分享：是則按匿名取數
         Expanded expanded = expand(report, setParam, restricted, share);
-        // 1. 登录预览：填好数据的快照与本次实际使用的查询参数
+        // 1. 登入預覽：填好資料的快照與本次實際使用的查詢引數
         if (!share) {
             return buildPreviewRespVO(expanded);
         }
-        // 2. 匿名分享：只返回报表名称、类型和按渲染白名单组装的公开快照（底图页为图片），见 AjPdfPublicSnapshot；
-        //    快照、查询参数、绑定字段、底图原文件不给匿名访问。公开快照表达不了的写法报错，不改为返回原快照
+        // 2. 匿名分享：只返回報表名稱、型別和按渲染白名單組裝的公開快照（底圖頁為圖片），見 AjPdfPublicSnapshot；
+        //    快照、查詢引數、繫結欄位、底圖原檔案不給匿名訪問。公開快照表達不了的寫法報錯，不改為返回原快照
         JSONObject snapshot = expanded.getSnapshot();
         if (!AjPdfPublicSnapshot.isSupported(snapshot)) {
-            throw exception(AJ_PDF_TEMPLATE_UNSUPPORTED, "匿名预览不支持水印、书签、起始页码、底图原生文字编辑等写法");
+            throw exception(AJ_PDF_TEMPLATE_UNSUPPORTED, "匿名預覽不支援水印、書籤、起始頁碼、底圖原生文字編輯等寫法");
         }
         JSONObject baseOnly = AjPdfPublicSnapshot.baseOnly(snapshot);
         byte[] basePdf = baseOnly != null ? writePdf(report, baseOnly, true) : null;
@@ -127,7 +127,7 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
 
     @Override
     public AjDocumentExportBO export(AjReportDO report, String setParam, String exportType, boolean restricted, boolean share) {
-        // 导出 PDF：在底图上叠加业务元素；匿名分享为公开输出。PDF 报表只导出 PDF，导出类型不传或传 pdf
+        // 匯出 PDF：在底圖上疊加業務元素；匿名分享為公開輸出。PDF 報表只匯出 PDF，匯出型別不傳或傳 pdf
         if (exportType != null && ObjUtil.notEqual(exportType, AjExcelExportTypeEnum.PDF.getType())) {
             throw exception(AJ_DOCUMENT_EXPORT_TYPE_UNSUPPORTED, exportType);
         }
@@ -136,12 +136,12 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
 
     @Override
     public AjDocumentImportRespVO importFile(byte[] content, String fileName) {
-        // 导入 PDF：转成快照返回；只做转换，不写库
-        // 1. 校验文件非空；文件大小由宿主的上传配置限制
+        // 匯入 PDF：轉成快照返回；只做轉換，不寫庫
+        // 1. 驗證檔案非空；檔案大小由宿主的上傳配置限制
         if (content == null || content.length == 0) {
-            throw exception(AJ_PARAM_REQUIRED, "PDF 文件");
+            throw exception(AJ_PARAM_REQUIRED, "PDF 檔案");
         }
-        // 2. 用 PDFBox 把 PDF 转成快照；格式不对时提示原因，结构损坏时统一提示，原因只记日志
+        // 2. 用 PDFBox 把 PDF 轉成快照；格式不對時提示原因，結構損壞時統一提示，原因只記日誌
         String name = StrUtil.isBlank(fileName) ? null : fileName.trim();
         AjPdfImporter.Result result;
         try {
@@ -149,10 +149,10 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
         } catch (ServiceException ex) {
             throw ex;
         } catch (IOException | RuntimeException ex) {
-            log.warn("[importFile][PDF 解析失败]", ex);
-            throw exception(AJ_PDF_IMPORT_FAILED, "不是有效的 PDF 文件，或内容无法解析");
+            log.warn("[importFile][PDF 解析失敗]", ex);
+            throw exception(AJ_PDF_IMPORT_FAILED, "不是有效的 PDF 檔案，或內容無法解析");
         }
-        // 3. 转出的快照超过内容列的容量时保存不了（底图按 base64 存，比文件大约三分之一）：导入时就提示
+        // 3. 轉出的快照超過內容列的容量時儲存不了（底圖按 base64 存，比檔案大約三分之一）：匯入時就提示
         String snapshot = result.getSnapshot().toJSONString();
         int bytes = snapshot.getBytes(StandardCharsets.UTF_8).length;
         if (bytes > CONTENT_MAX_BYTES) {
@@ -164,52 +164,52 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
     }
 
     /**
-     * 填好数据的报表
+     * 填好資料的報表
      */
     @Getter
     @AllArgsConstructor
     private static final class Expanded {
 
         /**
-         * 报表目录
+         * 報表目錄
          */
         private final AjReportDO report;
         /**
-         * 填好数据的 PDF 快照
+         * 填好資料的 PDF 快照
          */
         private final JSONObject snapshot;
         /**
-         * 本次实际使用的查询参数 JSON
+         * 本次實際使用的查詢引數 JSON
          */
         private final String setParam;
 
     }
 
     /**
-     * 读取库里保存的快照，把数据集数据填进去，见类注释的差异 2
+     * 讀取庫裡儲存的快照，把資料集資料填進去，見類註解的差異 2
      *
-     * @param reportCode      报表编码；匿名分享取自分享记录
-     * @param requestSetParam 请求的查询参数，可为空
+     * @param reportCode      報表編碼；匿名分享取自分享記錄
+     * @param requestSetParam 請求的查詢引數，可為空
      */
     private Expanded expand(AjReportDO report, String requestSetParam, boolean declaredParamsOnly, boolean share) {
-        if (share) { // 按匿名分享取数：不采用调用方线程里的后台登录身份，见 AjShareSecurityUtils#executeAsShare
+        if (share) { // 按匿名分享取數：不採用呼叫方執行緒裡的後台登入身份，見 AjShareSecurityUtils#executeAsShare
             return AjShareSecurityUtils.executeAsShare(() -> expand(report, requestSetParam, false, false));
         }
-        // 1. 校验内容存在；报表的存在、类型、访问权限已由 AjDocumentService 校验
+        // 1. 驗證內容存在；報表的存在、型別、訪問許可權已由 AjDocumentService 驗證
         if (StrUtil.isBlank(report.getContent())) {
             throw exception(AJ_PDF_CONTENT_NOT_EXISTS);
         }
-        // 2. 查询参数：库里保存的，请求带了的按数据集、参数覆盖（同 Word）
+        // 2. 查詢引數：庫裡儲存的，請求帶了的按資料集、引數覆蓋（同 Word）
         JSONObject setParam = AjDocumentSetParamUtils.mergeSetParam(parseSetParam(report.getSetParam()),
                 parseSetParam(requestSetParam));
         JSONObject snapshot = parseSnapshot(report.getContent());
-        // 3. 取数：只看实际输出的页面、元素（隐藏、不在绘制顺序里的不取数、不返回）；快照引用、且 set_codes 登记过的数据集，
-        //   每个只取一次；没登记的占位符保持原样
+        // 3. 取數：只看實際輸出的頁面、元素（隱藏、不在繪製順序裡的不取數、不返回）；快照引用、且 set_codes 登記過的資料集，
+        //   每個只取一次；沒登記的佔位符保持原樣
         try {
             AjPdfSnapshotFiller.project(snapshot);
         } catch (RuntimeException ex) {
-            log.warn("[expand][报表({}) 快照结构无法识别]", report.getCode(), ex);
-            throw exception(AJ_PDF_TEMPLATE_UNSUPPORTED, "快照结构无法识别");
+            log.warn("[expand][報表({}) 快照結構無法識別]", report.getCode(), ex);
+            throw exception(AJ_PDF_TEMPLATE_UNSUPPORTED, "快照結構無法識別");
         }
         Set<String> allowSetCodes = new HashSet<>(CollUtil.emptyIfNull(report.getSetCodes()));
         Map<String, List<JSONObject>> data = new HashMap<>();
@@ -226,20 +226,20 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
                     : dataSetService.getDataSetDataPage(setCode, contextData);
             data.put(setCode, page == null || page.getList() == null ? Collections.emptyList() : page.getList());
         }
-        // 4. 填数：文本、列表、表格、图片等元素的绑定与占位符
+        // 4. 填數：文字、列表、表格、圖片等元素的繫結與佔位符
         try {
             AjPdfSnapshotFiller.fill(snapshot, data);
         } catch (ServiceException ex) {
             throw ex;
         } catch (RuntimeException ex) {
-            log.warn("[expand][报表({}) 填数失败]", report.getCode(), ex);
-            throw exception(AJ_PDF_TEMPLATE_UNSUPPORTED, "快照结构无法识别");
+            log.warn("[expand][報表({}) 填數失敗]", report.getCode(), ex);
+            throw exception(AJ_PDF_TEMPLATE_UNSUPPORTED, "快照結構無法識別");
         }
         return new Expanded(report, snapshot, setParam == null ? "{}" : setParam.toJSONString());
     }
 
     /**
-     * 组装预览结果：content 为填好数据的快照，setParam 为本次实际使用的查询参数
+     * 組裝預覽結果：content 為填好資料的快照，setParam 為本次實際使用的查詢引數
      */
     private static AjDocumentDesignRespVO buildPreviewRespVO(Expanded expanded) {
         AjReportDO report = expanded.getReport();
@@ -251,9 +251,9 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
     }
 
     /**
-     * 把填好数据的快照生成 PDF，文件名为报表编码；图片除内嵌的外，只读宿主文件服务登记过的文件（同 Word、Excel 导出）
+     * 把填好資料的快照生成 PDF，檔名為報表編碼；圖片除內嵌的外，只讀宿主檔案服務登記過的檔案（同 Word、Excel 匯出）
      *
-     * @param publicOutput 是否公开输出（匿名分享）：底图页渲染成图片，不带底图的原始对象，见 AjPdfWriter
+     * @param publicOutput 是否公開輸出（匿名分享）：底圖頁渲染成圖片，不帶底圖的原始物件，見 AjPdfWriter
      */
     private AjDocumentExportBO export(Expanded expanded, boolean publicOutput) {
         byte[] pdf = writePdf(expanded.getReport(), expanded.getSnapshot(), publicOutput);
@@ -261,7 +261,7 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
     }
 
     /**
-     * 把快照生成 PDF，规则见 {@link #export(Expanded, boolean)}
+     * 把快照生成 PDF，規則見 {@link #export(Expanded, boolean)}
      */
     private byte[] writePdf(AjReportDO report, JSONObject snapshot, boolean publicOutput) {
         try {
@@ -271,13 +271,13 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
         } catch (ServiceException ex) {
             throw ex;
         } catch (IOException | RuntimeException ex) {
-            log.warn("[export][报表({}) 生成 PDF 失败]", report.getCode(), ex);
+            log.warn("[export][報表({}) 生成 PDF 失敗]", report.getCode(), ex);
             throw exception(AJ_PDF_EXPORT_FAILED, ex.getMessage());
         }
     }
 
     /**
-     * 库里保存的 PDF 快照
+     * 庫裡儲存的 PDF 快照
      */
     private static JSONObject parseSnapshot(String content) {
         try {
@@ -292,11 +292,11 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
     }
 
     /**
-     * 校验保存的内容非空、不超过内容上限；查询参数的长度由 AjDocumentDesignReqVO 校验
+     * 驗證儲存的內容非空、不超過內容上限；查詢引數的長度由 AjDocumentDesignReqVO 驗證
      */
     private static void validateSaveLength(AjDocumentDesignReqVO reqVO) {
         if (StrUtil.isBlank(reqVO.getContent())) {
-            throw exception(AJ_PARAM_REQUIRED, "报表内容");
+            throw exception(AJ_PARAM_REQUIRED, "報表內容");
         }
         int bytes = reqVO.getContent().getBytes(StandardCharsets.UTF_8).length;
         if (bytes > CONTENT_MAX_BYTES) {
@@ -305,16 +305,16 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
     }
 
     /**
-     * 内容必须是严格 JSON 的一个对象，其后只能有空白，同 AjDocumentWordHandler
+     * 內容必須是嚴格 JSON 的一個物件，其後只能有空白，同 AjDocumentWordHandler
      */
     private static void validateContent(String content) {
         try (JsonParser parser = STRICT_JSON_FACTORY.createParser(content)) {
-            // 1. 顶层必须是对象，逐个读完其中的值（不建对象树）；未闭合时 Jackson 报错
+            // 1. 頂層必須是物件，逐個讀完其中的值（不建物件樹）；未閉合時 Jackson 報錯
             if (parser.nextToken() != JsonToken.START_OBJECT) {
                 throw exception(AJ_PDF_JSON_INVALID);
             }
             parser.skipChildren();
-            // 2. 对象之后不能再有内容
+            // 2. 物件之後不能再有內容
             if (parser.nextToken() != null) {
                 throw exception(AJ_PDF_JSON_INVALID);
             }
@@ -324,9 +324,9 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
     }
 
     /**
-     * 解析查询参数：形如 {数据集编码: {参数名: 值}} 的 JSON 对象
+     * 解析查詢引數：形如 {資料集編碼: {引數名: 值}} 的 JSON 物件
      *
-     * @return 为空、JSON 的 null 时返回 null
+     * @return 為空、JSON 的 null 時返回 null
      */
     @SuppressWarnings("unchecked")
     private static JSONObject parseSetParam(String setParam) {
@@ -334,18 +334,18 @@ public class AjDocumentPdfHandler implements AjDocumentHandler {
             return null;
         }
         try {
-            // 1. 顶层必须是对象，JSON 的 null 按没有参数处理。查询参数允许无引号的键和单引号
+            // 1. 頂層必須是物件，JSON 的 null 按沒有引數處理。查詢引數允許無引號的鍵和單引號
             Object parsed = JSON.parse(setParam, JSONReader.Feature.AllowUnQuotedFieldNames);
             if (parsed == null) {
                 return null;
             }
             if (!(parsed instanceof Map)) {
-                throw exception(AJ_PDF_SET_PARAM_INVALID, "不是 JSON 对象");
+                throw exception(AJ_PDF_SET_PARAM_INVALID, "不是 JSON 物件");
             }
-            // 2. 每个数据集的参数也必须是对象
+            // 2. 每個資料集的引數也必須是物件
             for (Map.Entry<?, ?> entry : ((Map<?, ?>) parsed).entrySet()) {
                 if (entry.getValue() != null && !(entry.getValue() instanceof Map)) {
-                    throw exception(AJ_PDF_SET_PARAM_INVALID, "数据集 " + entry.getKey() + " 的参数不是 JSON 对象");
+                    throw exception(AJ_PDF_SET_PARAM_INVALID, "資料集 " + entry.getKey() + " 的引數不是 JSON 物件");
                 }
             }
             return parsed instanceof JSONObject ? (JSONObject) parsed : new JSONObject((Map<String, Object>) parsed);

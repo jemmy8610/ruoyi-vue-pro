@@ -14,7 +14,7 @@ public interface SmsSendApi {
     /**
      * 傳送單條簡訊給 Admin 使用者
      *
-     * 在 mobile 為空時，使用 userId 載入對應 Admin 的手機號
+     * 在 mobile 為空時，使用 userId 載入對應 Admin 的手機號碼
      *
      * @param reqDTO 傳送請求
      * @return 傳送日誌編號
@@ -24,7 +24,7 @@ public interface SmsSendApi {
     /**
      * 傳送單條簡訊給 Member 使用者
      *
-     * 在 mobile 為空時，使用 userId 載入對應 Member 的手機號
+     * 在 mobile 為空時，使用 userId 載入對應 Member 的手機號碼
      *
      * @param reqDTO 傳送請求
      * @return 傳送日誌編號

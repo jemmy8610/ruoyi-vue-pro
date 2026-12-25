@@ -14,33 +14,33 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 已嵌入 PDF 文档的中文字体（子集嵌入），连同需要保持打开直到文档保存的字体资源
+ * 已嵌入 PDF 文件的中文字型（子集嵌入），連同需要保持開啟直到文件儲存的字型資源
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
 public final class AjPdfFont implements Closeable {
 
     /**
-     * 已嵌入文档的字体，绘制文本时使用
+     * 已嵌入文件的字型，繪製文字時使用
      */
     @Getter
     private final PDType0Font font;
     /**
-     * Unicode 到字形的映射，判断字体里有没有某个字符
+     * Unicode 到字形的對映，判斷字型裡有沒有某個字元
      */
     private final CmapLookup cmap;
     /**
-     * 字体文件等资源，文档保存后才能关闭
+     * 字型檔案等資源，文件儲存後才能關閉
      */
     private final List<Closeable> resources;
     /**
-     * 字体来源描述：文件路径与字体名
+     * 字型來源描述：檔案路徑與字型名
      */
     @Getter
     private final String description;
     /**
-     * 字符宽度缓存：码点 -> 字号为 1 时的宽度
+     * 字元寬度快取：碼點 -> 字號為 1 時的寬度
      */
     private final Map<Integer, Float> widthCache = new HashMap<>();
 
@@ -49,7 +49,7 @@ public final class AjPdfFont implements Closeable {
     }
 
     /**
-     * @return 字号为 1 时某个字符的宽度
+     * @return 字號為 1 時某個字元的寬度
      */
     public float width(int codePoint) {
         return widthCache.computeIfAbsent(codePoint, cp -> {

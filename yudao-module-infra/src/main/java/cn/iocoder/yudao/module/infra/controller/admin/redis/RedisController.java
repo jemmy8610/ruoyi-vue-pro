@@ -19,7 +19,7 @@ import java.util.Properties;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - Redis 监控")
+@Tag(name = "管理後台 - Redis 監控")
 @RestController
 @RequestMapping("/infra/redis")
 public class RedisController {
@@ -28,16 +28,16 @@ public class RedisController {
     private StringRedisTemplate stringRedisTemplate;
 
     @GetMapping("/get-monitor-info")
-    @Operation(summary = "获得 Redis 监控信息")
+    @Operation(summary = "獲得 Redis 監控資訊")
     @PreAuthorize("@ss.hasPermission('infra:redis:get-monitor-info')")
     public CommonResult<RedisMonitorRespVO> getRedisMonitorInfo() {
-        // 获得 Redis 统计信息
+        // 獲得 Redis 統計資訊
         Properties info = stringRedisTemplate.execute((RedisCallback<Properties>) RedisServerCommands::info);
         Long dbSize = stringRedisTemplate.execute(RedisServerCommands::dbSize);
         Properties commandStats = stringRedisTemplate.execute((
                 RedisCallback<Properties>) connection -> connection.serverCommands().info("commandstats"));
-        assert commandStats != null; // 断言，避免警告
-        // 拼接结果返回：commandstats 的 key 形如 cmdstat_get，value 形如 calls=1,usec=2,usec_per_call=2.00
+        assert commandStats != null; // 斷言，避免警告
+        // 拼接結果返回：commandstats 的 key 形如 cmdstat_get，value 形如 calls=1,usec=2,usec_per_call=2.00
         RedisMonitorRespVO respVO = RedisMonitorRespVO.builder().info(info).dbSize(dbSize)
                 .commandStats(new ArrayList<>(commandStats.size())).build();
         commandStats.forEach((key, value) -> {

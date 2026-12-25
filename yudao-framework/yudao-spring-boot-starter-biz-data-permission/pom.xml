@@ -12,7 +12,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>数据权限</description>
+    <description>資料許可權</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
@@ -21,20 +21,20 @@
             <artifactId>yudao-common</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- Web 相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-security</artifactId>
-            <optional>true</optional> <!-- 可选，如果使用 DeptDataPermissionRule 必须提供 -->
+            <optional>true</optional> <!-- 可選，如果使用 DeptDataPermissionRule 必須提供 -->
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- DB 相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-mybatis</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- Test 測試相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-test</artifactId>

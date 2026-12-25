@@ -28,9 +28,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 定时任务 Service 实现类
+ * 排程任務 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -47,11 +47,11 @@ public class JobServiceImpl implements JobService {
     @Transactional(rollbackFor = Exception.class)
     public Long createJob(JobSaveReqVO createReqVO) throws SchedulerException {
         validateCronExpression(createReqVO.getCronExpression());
-        // 1.1 校验唯一性
+        // 1.1 驗證唯一性
         if (jobMapper.selectByHandlerName(createReqVO.getHandlerName()) != null) {
             throw exception(JOB_HANDLER_EXISTS);
         }
-        // 1.2 校验 JobHandler 是否存在
+        // 1.2 驗證 JobHandler 是否存在
         validateJobHandlerExists(createReqVO.getHandlerName());
 
         // 2. 插入 JobDO
@@ -60,7 +60,7 @@ public class JobServiceImpl implements JobService {
         fillJobMonitorTimeoutEmpty(job);
         jobMapper.insert(job);
 
-        // 3.1 添加 Job 到 Quartz 中
+        // 3.1 新增 Job 到 Quartz 中
         schedulerManager.addJob(job.getId(), job.getHandlerName(), job.getHandlerParam(), job.getCronExpression(),
                 createReqVO.getRetryCount(), createReqVO.getRetryInterval());
         // 3.2 更新 JobDO
@@ -73,16 +73,16 @@ public class JobServiceImpl implements JobService {
     @Transactional(rollbackFor = Exception.class)
     public void updateJob(JobSaveReqVO updateReqVO) throws SchedulerException {
         validateCronExpression(updateReqVO.getCronExpression());
-        // 1.1 校验存在
+        // 1.1 驗證存在
         JobDO job = validateJobExists(updateReqVO.getId());
-        // 1.2 只有开启状态，才可以修改.原因是，如果出暂停状态，修改 Quartz Job 时，会导致任务又开始执行
+        // 1.2 只有開啟狀態，才可以修改.原因是，如果出暫停狀態，修改 Quartz Job 時，會導致任務又開始執行
         if (!job.getStatus().equals(JobStatusEnum.NORMAL.getStatus())) {
             throw exception(JOB_UPDATE_ONLY_NORMAL_STATUS);
         }
-        // 1.3 校验 JobHandler 是否存在
+        // 1.3 驗證 JobHandler 是否存在
         validateJobHandlerExists(job.getHandlerName());
 
-        // 2. 更新 JobDO：处理器名字是 Quartz Job 的 key，不允许修改，沿用原值
+        // 2. 更新 JobDO：處理器名字是 Quartz Job 的 key，不允許修改，沿用原值
         JobDO updateObj = BeanUtils.toBean(updateReqVO, JobDO.class).setHandlerName(job.getHandlerName());
         fillJobMonitorTimeoutEmpty(updateObj);
         jobMapper.updateById(updateObj);
@@ -93,12 +93,12 @@ public class JobServiceImpl implements JobService {
     }
 
     /**
-     * 校验处理器存在
+     * 驗證處理器存在
      *
-     * 处理器名字是 Spring Bean 的名字，Bean 必须实现 JobHandler 接口。
-     * Bean 不存在时抛出 JOB_HANDLER_BEAN_NOT_EXISTS，类型不对时抛出 JOB_HANDLER_BEAN_TYPE_ERROR。
+     * 處理器名字是 Spring Bean 的名字，Bean 必須實現 JobHandler 介面。
+     * Bean 不存在時丟擲 JOB_HANDLER_BEAN_NOT_EXISTS，型別不對時丟擲 JOB_HANDLER_BEAN_TYPE_ERROR。
      *
-     * @param handlerName 处理器名字
+     * @param handlerName 處理器名字
      */
     private void validateJobHandlerExists(String handlerName) {
         try {
@@ -115,50 +115,50 @@ public class JobServiceImpl implements JobService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateJobStatus(Long id, Integer status) throws SchedulerException {
-        // 校验 status
+        // 驗證 status
         if (ObjectUtils.notEqualsAny(status, JobStatusEnum.NORMAL.getStatus(), JobStatusEnum.STOP.getStatus())) {
             throw exception(JOB_CHANGE_STATUS_INVALID);
         }
-        // 校验存在
+        // 驗證存在
         JobDO job = validateJobExists(id);
-        // 校验是否已经为当前状态
+        // 驗證是否已經為目前狀態
         if (job.getStatus().equals(status)) {
             throw exception(JOB_CHANGE_STATUS_EQUALS);
         }
-        // 更新 Job 状态
+        // 更新 Job 狀態
         JobDO updateObj = JobDO.builder().id(id).status(status).build();
         jobMapper.updateById(updateObj);
 
-        // 更新状态 Job 到 Quartz 中
-        if (JobStatusEnum.NORMAL.getStatus().equals(status)) { // 开启
+        // 更新狀態 Job 到 Quartz 中
+        if (JobStatusEnum.NORMAL.getStatus().equals(status)) { // 開啟
             schedulerManager.resumeJob(job.getHandlerName());
-        } else { // 暂停
+        } else { // 暫停
             schedulerManager.pauseJob(job.getHandlerName());
         }
     }
 
     @Override
     public void triggerJob(Long id) throws SchedulerException {
-        // 校验存在
+        // 驗證存在
         JobDO job = validateJobExists(id);
 
-        // 触发 Quartz 中的 Job
+        // 觸發 Quartz 中的 Job
         schedulerManager.triggerJob(job.getId(), job.getHandlerName(), job.getHandlerParam());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void syncJob() throws SchedulerException {
-        // 1. 查询 Job 配置
+        // 1. 查詢 Job 配置
         List<JobDO> jobList = jobMapper.selectList();
 
-        // 2. 遍历处理
+        // 2. 遍歷處理
         for (JobDO job : jobList) {
-            // 2.1 先删除，再创建
+            // 2.1 先刪除，再建立
             schedulerManager.deleteJob(job.getHandlerName());
             schedulerManager.addJob(job.getId(), job.getHandlerName(), job.getHandlerParam(), job.getCronExpression(),
                     job.getRetryCount(), job.getRetryInterval());
-            // 2.2 如果 status 为暂停，则需要暂停
+            // 2.2 如果 status 為暫停，則需要暫停
             if (ObjUtil.equals(job.getStatus(), JobStatusEnum.STOP.getStatus())) {
                 schedulerManager.pauseJob(job.getHandlerName());
             }
@@ -169,12 +169,12 @@ public class JobServiceImpl implements JobService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteJob(Long id) throws SchedulerException {
-        // 校验存在
+        // 驗證存在
         JobDO job = validateJobExists(id);
         // 更新
         jobMapper.deleteById(id);
 
-        // 删除 Job 到 Quartz 中
+        // 刪除 Job 到 Quartz 中
         schedulerManager.deleteJob(job.getHandlerName());
     }
 
@@ -184,11 +184,11 @@ public class JobServiceImpl implements JobService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 批量删除
+        // 批次刪除
         List<JobDO> jobs = jobMapper.selectByIds(ids);
         jobMapper.deleteByIds(ids);
 
-        // 删除 Job 到 Quartz 中
+        // 刪除 Job 到 Quartz 中
         for (JobDO job : jobs) {
             schedulerManager.deleteJob(job.getHandlerName());
         }
@@ -219,9 +219,9 @@ public class JobServiceImpl implements JobService {
     }
 
     /**
-     * 监控超时时间为空时，填充为 0
+     * 監控超時時間為空時，填充為 0
      *
-     * 数据库字段非空，默认值为 0。updateById 会跳过 null 字段，填充后前端清空的值也能写入。
+     * 資料庫欄位非空，預設值為 0。updateById 會跳過 null 欄位，填充後前端清空的值也能寫入。
      */
     private static void fillJobMonitorTimeoutEmpty(JobDO job) {
         if (job.getMonitorTimeout() == null) {

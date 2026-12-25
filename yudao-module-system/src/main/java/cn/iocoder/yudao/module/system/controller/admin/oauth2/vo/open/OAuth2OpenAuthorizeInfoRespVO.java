@@ -8,7 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Schema(description = "管理後臺 - 授權頁的資訊 Response VO")
+@Schema(description = "管理後台 - 授權頁的資訊 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

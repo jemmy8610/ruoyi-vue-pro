@@ -14,7 +14,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.regex.Pattern;
 
 /**
- * LocalDateTime 反序列化器，支持毫秒时间戳、常见日期时间字符串和 ISO-8601 日期。
+ * LocalDateTime 反序列化器，支援毫秒時間戳、常見日期時間字串和 ISO-8601 日期。
  *
  * @author 老五
  */
@@ -31,16 +31,16 @@ public class TimestampLocalDateTimeDeserializer extends ValueDeserializer<LocalD
             return null;
         }
         text = text.trim();
-        // 情况一：毫秒时间戳
+        // 情況一：毫秒時間戳
         if (TIMESTAMP_PATTERN.matcher(text).matches()) {
             return LocalDateTimeUtil.of(Long.parseLong(text));
         }
-        // 情况二：ISO-8601 日期；标准解析保留时区偏移与纳秒精度
+        // 情況二：ISO-8601 日期；標準解析保留時區偏移與納秒精度
         if (text.contains("T")) {
             return LocalDateTimeUtil.of(DateTimeFormatter.ISO_DATE_TIME.parseBest(
                     text, Instant::from, LocalDateTime::from));
         }
-        // 情况三：常见日期时间字符串
+        // 情況三：常見日期時間字串
         return LocalDateTimeUtil.of(DateUtil.parse(text).toInstant());
     }
 

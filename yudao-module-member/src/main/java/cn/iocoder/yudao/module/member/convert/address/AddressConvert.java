@@ -15,9 +15,9 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 
 /**
- * 用户收件地址 Convert
+ * 使用者收件地址 Convert
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface AddressConvert {

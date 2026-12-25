@@ -30,7 +30,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static java.util.Collections.singleton;
 
-@Tag(name = "管理後臺 - 角色")
+@Tag(name = "管理後台 - 角色")
 @RestController
 @RequestMapping("/system/role")
 @Validated
@@ -89,7 +89,7 @@ public class RoleController {
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
-    @Operation(summary = "獲取角色精簡資訊列表", description = "只包含被開啟的角色，主要用於前端的下拉選項")
+    @Operation(summary = "取得角色精簡資訊列表", description = "只包含被開啟的角色，主要用於前端的下拉選項")
     public CommonResult<List<RoleRespVO>> getSimpleRoleList() {
         List<RoleDO> list = roleService.getRoleListByStatus(singleton(CommonStatusEnum.ENABLE.getStatus()));
         list.sort(Comparator.comparing(RoleDO::getSort));

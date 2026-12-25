@@ -8,12 +8,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 用户分组 DO
+ * 使用者分組 DO
  *
  * @author owen
  */
 @TableName("member_group")
-@KeySequence("member_group_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("member_group_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,22 +21,22 @@ import lombok.*;
 public class MemberGroupDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 名称
+     * 名稱
      */
     private String name;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
     /**
-     * 状态
+     * 狀態
      * <p>
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 

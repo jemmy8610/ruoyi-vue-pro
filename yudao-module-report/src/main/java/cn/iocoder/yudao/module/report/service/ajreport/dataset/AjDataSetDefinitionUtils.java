@@ -18,18 +18,18 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * AJ 数据集定义文件的工具类：大屏导入的 dataset.json 与数据集导入文件共用同一个严格读取器
+ * AJ 資料集定義檔案的工具類：大屏匯入的 dataset.json 與資料集匯入檔案共用同一個嚴格讀取器
  *
- * 只负责解析，格式错误抛出 {@link IOException}，由调用方映射成各自的错误码
+ * 只負責解析，格式錯誤丟擲 {@link IOException}，由呼叫方對映成各自的錯誤碼
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @UtilityClass
 public class AjDataSetDefinitionUtils {
 
     /**
-     * 数据集定义的读取器：独立于宿主 Web 的 ObjectMapper，不做 XSS 等请求字符串清理，SQL、脚本等文本逐字保留；
-     * 类型严格：不做字符串与数字、布尔之间的转换，小数不截断成整数，末尾不能有多余内容
+     * 資料集定義的讀取器：獨立於宿主 Web 的 ObjectMapper，不做 XSS 等請求字串清理，SQL、指令碼等文字逐字保留；
+     * 型別嚴格：不做字串與數字、布林之間的轉換，小數不截斷成整數，末尾不能有多餘內容
      */
     private static final ObjectReader DATA_SET_JSON_READER = JsonMapper.builder()
             .disable(MapperFeature.ALLOW_COERCION_OF_SCALARS)
@@ -42,11 +42,11 @@ public class AjDataSetDefinitionUtils {
             .build().readerFor(new TypeReference<List<AjDataSetDefinitionBO>>() {});
 
     /**
-     * 解析数据集定义：顶层必须是数组，元素是对象，多余的字段忽略
+     * 解析資料集定義：頂層必須是陣列，元素是物件，多餘的欄位忽略
      *
-     * @param content 文件内容
-     * @return 数据集定义列表；内容为空或只有空白时返回空列表，内容为 JSON 的 null 时返回 null
-     * @throws IOException 不是数组、元素不是对象、字段类型不对、末尾有多余内容等格式错误
+     * @param content 檔案內容
+     * @return 資料集定義列表；內容為空或只有空白時返回空列表，內容為 JSON 的 null 時返回 null
+     * @throws IOException 不是陣列、元素不是物件、欄位型別不對、末尾有多餘內容等格式錯誤
      */
     public static List<AjDataSetDefinitionBO> parseDataSetDefinitions(byte[] content) throws IOException {
         if (content == null || StrUtil.isBlank(new String(content, StandardCharsets.UTF_8))) {

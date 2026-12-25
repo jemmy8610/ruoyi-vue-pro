@@ -10,18 +10,18 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 分库分表示例订单 Mapper
+ * 分庫分表示例訂單 Mapper
  *
- * 在 Mapper 上添加 @DS 注解，保证逻辑表 demo_sharding_order 的 SQL 都使用 sharding 数据源
+ * 在 Mapper 上新增 @DS 註解，保證邏輯表 demo_sharding_order 的 SQL 都使用 sharding 資料來源
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 @DS(DemoShardingOrderMapper.DATA_SOURCE)
 public interface DemoShardingOrderMapper extends BaseMapperX<DemoShardingOrderDO> {
 
     /**
-     * 分库分表的数据源名，对应 spring.datasource.dynamic.datasource.sharding 配置项
+     * 分庫分表的資料來源名，對應 spring.datasource.dynamic.datasource.sharding 設定項
      */
     String DATA_SOURCE = "sharding";
 
@@ -33,7 +33,7 @@ public interface DemoShardingOrderMapper extends BaseMapperX<DemoShardingOrderDO
 
     default PageResult<DemoShardingOrderDO> selectPage(PageParam pageParam, Long userId) {
         return selectPage(pageParam, new LambdaQueryWrapperX<DemoShardingOrderDO>()
-                .eqIfPresent(DemoShardingOrderDO::getUserId, userId) // 有 userId 时只查询一个分片，否则查询全部分片后归并
+                .eqIfPresent(DemoShardingOrderDO::getUserId, userId) // 有 userId 時只查詢一個分片，否則查詢全部分片後歸併
                 .orderByDesc(DemoShardingOrderDO::getId));
     }
 

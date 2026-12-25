@@ -23,9 +23,9 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 /**
- * 会员个人简介的单元测试类：{@link MemberUserServiceImpl} 的更新、请求 VO 的长度校验、各出口的转换
+ * 會員個人簡介的單元測試類：{@link MemberUserServiceImpl} 的更新、請求 VO 的長度驗證、各出口的轉換
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 class MemberUserIntroductionTest extends BaseMockitoUnitTest {
 
@@ -36,16 +36,16 @@ class MemberUserIntroductionTest extends BaseMockitoUnitTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {"热爱阅读\n分享技术"})
+    @ValueSource(strings = {"熱愛閱讀\n分享技術"})
     void shouldUpdateIntroductionWithoutChangingOtherFields(String introduction) {
-        // 准备参数
+        // 準備引數
         AppMemberUserUpdateReqVO request = new AppMemberUserUpdateReqVO().setIntroduction(introduction);
-        // mock 方法（用户存在）
-        when(memberUserMapper.selectById(1L)).thenReturn(MemberUserDO.builder().id(1L).introduction("原简介").build());
+        // mock 方法（使用者存在）
+        when(memberUserMapper.selectById(1L)).thenReturn(MemberUserDO.builder().id(1L).introduction("原簡介").build());
 
-        // 调用
+        // 呼叫
         userService.updateUser(1L, request);
-        // 断言：只带个人简介，不带其它字段
+        // 斷言：只帶個人簡介，不帶其它欄位
         verify(memberUserMapper).updateById(argThat((MemberUserDO user) -> user.getId().equals(1L)
                 && Objects.equals(introduction, user.getIntroduction()) && user.getMobile() == null
                 && user.getNickname() == null && user.getAreaId() == null));
@@ -55,13 +55,13 @@ class MemberUserIntroductionTest extends BaseMockitoUnitTest {
     void shouldLimitIntroductionTo500Characters() {
         try (ValidatorFactory factory = Validation.buildDefaultValidatorFactory()) {
             Validator validator = factory.getValidator();
-            // 500 个字符：通过
-            AppMemberUserUpdateReqVO request = new AppMemberUserUpdateReqVO().setIntroduction(StrUtil.repeat("简", 500));
+            // 500 個字元：透過
+            AppMemberUserUpdateReqVO request = new AppMemberUserUpdateReqVO().setIntroduction(StrUtil.repeat("簡", 500));
             assertTrue(validator.validate(request).isEmpty());
-            // 501 个字符：不通过
-            request.setIntroduction(StrUtil.repeat("简", 501));
+            // 501 個字元：不透過
+            request.setIntroduction(StrUtil.repeat("簡", 501));
             assertTrue(validator.validate(request).stream().anyMatch(v -> v.getPropertyPath().toString().equals("introduction")));
-            // 空字符串：通过
+            // 空字串：透過
             request.setIntroduction("");
             assertTrue(validator.validate(request).isEmpty());
         }
@@ -69,8 +69,8 @@ class MemberUserIntroductionTest extends BaseMockitoUnitTest {
 
     @Test
     void shouldReturnIntroductionToAppAndCms() {
-        // 用户端的两个出口、模块 API、管理端，转换后都带个人简介
-        MemberUserDO user = MemberUserDO.builder().id(1L).introduction("热爱阅读").build();
+        // 使用者端的兩個出口、模組 API、管理端，轉換後都帶個人簡介
+        MemberUserDO user = MemberUserDO.builder().id(1L).introduction("熱愛閱讀").build();
         assertEquals(user.getIntroduction(), MemberUserConvert.INSTANCE.convert(user).getIntroduction());
         assertEquals(user.getIntroduction(), MemberUserConvert.INSTANCE.convert(user, null).getIntroduction());
         assertEquals(user.getIntroduction(), MemberUserConvert.INSTANCE.convert2(user).getIntroduction());

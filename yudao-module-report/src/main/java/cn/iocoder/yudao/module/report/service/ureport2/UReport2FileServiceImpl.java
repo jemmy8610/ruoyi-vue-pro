@@ -22,17 +22,17 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.UREPORT2_FILE_NOT_EXISTS;
 
 /**
- * UReport2 报表模板 Service 实现类
+ * UReport2 報表範本 Service 實現類
  *
- * 模板名称都先通过 {@link UReport2FileNameUtils#normalize(String)} 规范化，保证与数据库的比较规则一致
+ * 範本名稱都先透過 {@link UReport2FileNameUtils#normalize(String)} 規範化，保證與資料庫的比較規則一致
  *
- * 保存、删除时，先写入数据库（没有外层事务，自动提交），再通过 {@link UReport2FileVersionRedisDAO} 发布新的版本号，各实例的模板缓存据此失效。
- * 删除时，还会移除本实例的模板缓存：设计器、管理后台的删除，都经过 {@link #deleteFile(UReport2FileDO)}
- * 同名模板的并发保存、删除不做额外处理。
- * 注意：数据库与 Redis 不是同一个事务。如果数据库已提交、发布版本号失败（例如说 Redis 此时不可用），会抛出异常，
- * 各实例可能继续使用旧的模板缓存，直到该模板下一次保存、删除成功，或者重启实例
+ * 儲存、刪除時，先寫入資料庫（沒有外層事務，自動提交），再透過 {@link UReport2FileVersionRedisDAO} 釋出新的版本號，各例項的範本快取據此失效。
+ * 刪除時，還會移除本例項的範本快取：設計器、管理後台的刪除，都經過 {@link #deleteFile(UReport2FileDO)}
+ * 同名範本的併發儲存、刪除不做額外處理。
+ * 注意：資料庫與 Redis 不是同一個事務。如果資料庫已提交、釋出版本號失敗（例如說 Redis 此時不可用），會丟擲異常，
+ * 各例項可能繼續使用舊的範本快取，直到該範本下一次儲存、刪除成功，或者重啟例項
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -45,9 +45,9 @@ public class UReport2FileServiceImpl implements UReport2FileService {
     private UReport2FileVersionRedisDAO ureport2FileVersionRedisDAO;
 
     /**
-     * 模板缓存；关闭 UReport2 时为 null
+     * 範本快取；關閉 UReport2 時為 null
      */
-    @Autowired(required = false) // 由于 ureport.enabled 配置项，可以关闭 UReport2Configuration 的功能，所以这里只能不强制注入
+    @Autowired(required = false) // 由於 ureport.enabled 設定項，可以關閉 UReport2Configuration 的功能，所以這裡只能不強制注入
     private UReport2ReportDefinitionCache reportDefinitionCache;
 
     @Override
@@ -56,13 +56,13 @@ public class UReport2FileServiceImpl implements UReport2FileService {
         String name = UReport2FileNameUtils.normalize(saveReqVO.getName());
         UReport2FileDO file = ureport2FileMapper.selectByName(name);
         if (file == null) {
-            // 情况一：不存在，则创建
+            // 情況一：不存在，則建立
             ureport2FileMapper.insert(new UReport2FileDO().setName(name).setContent(saveReqVO.getContent()));
         } else {
-            // 情况二：已存在，则更新内容
+            // 情況二：已存在，則更新內容
             ureport2FileMapper.updateById(new UReport2FileDO().setId(file.getId()).setContent(saveReqVO.getContent()));
         }
-        // 数据库已提交，发布新的版本号
+        // 資料庫已提交，釋出新的版本號
         return publishVersion(tenantId, name);
     }
 
@@ -85,15 +85,15 @@ public class UReport2FileServiceImpl implements UReport2FileService {
     }
 
     private void deleteFile(UReport2FileDO file) {
-        // 逻辑删除，删除后可以重新创建同名模板
+        // 邏輯刪除，刪除後可以重新建立同名範本
         ureport2FileMapper.deleteById(file.getId());
-        // 旧数据的名称可能带有尾部空格，所以先规范化
+        // 舊資料的名稱可能帶有尾部空格，所以先規範化
         String name = UReport2FileNameUtils.normalize(file.getName());
         try {
-            // 数据库已提交，发布新的版本号，避免各实例继续预览已删除的模板
+            // 資料庫已提交，釋出新的版本號，避免各例項繼續預覽已刪除的範本
             publishVersion(getTenantId(), name);
         } finally {
-            // 移除本实例的模板缓存（没有过期时间），即使发布版本号失败，也不再保留已删除模板的缓存
+            // 移除本例項的範本快取（沒有過期時間），即使釋出版本號失敗，也不再保留已刪除範本的快取
             if (reportDefinitionCache != null) {
                 reportDefinitionCache.onFileDeleted(UReport2FileNameUtils.addPrefix(name));
             }
@@ -116,14 +116,14 @@ public class UReport2FileServiceImpl implements UReport2FileService {
     }
 
     /**
-     * 发布模板的新版本号
+     * 釋出範本的新版本號
      *
-     * @param tenantId 租户编号
-     * @param name 模板名称，不包含存储前缀
-     * @return 新的版本号
+     * @param tenantId 租戶編號
+     * @param name 範本名稱，不包含儲存字首
+     * @return 新的版本號
      */
     private String publishVersion(Long tenantId, String name) {
-        // 版本号与 UReport2 的模板缓存共用，按包含存储前缀的模板名称存储
+        // 版本號與 UReport2 的範本快取共用，按包含儲存字首的範本名稱儲存
         return ureport2FileVersionRedisDAO.refresh(tenantId, UReport2FileNameUtils.addPrefix(name));
     }
 

@@ -30,27 +30,27 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link AjHttpExecutor} 第三方鉴权的单元测试类
+ * {@link AjHttpExecutor} 第三方權限驗證的單元測試類
  *
- * 不访问外网：在本机回环的随机端口起一个临时 HttpServer，同时充当鉴权接口、业务接口
+ * 不訪問外網：在本機迴環的隨機埠起一個臨時 HttpServer，同時充當權限驗證介面、業務介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AjHttpExecutorAuthTest {
 
     /**
-     * 鉴权接口发放的令牌：测试用的固定文本
+     * 權限驗證介面發放的權杖：測試用的固定文字
      */
     private static final String FIXTURE_TOKEN = "fixture-token-1";
     /**
-     * 鉴权接口失败时的响应内容，不能出现在错误提示里
+     * 權限驗證介面失敗時的響應內容，不能出現在錯誤提示裡
      */
     private static final String FIXTURE_ERROR_BODY = "fixture-auth-error-detail";
 
     private HttpServer server;
     private String base;
     /**
-     * 其他地址（同一回环地址的另一端口，不同源）：重定向的目标，不能收到任何请求
+     * 其他地址（同一迴環地址的另一埠，不同源）：重定向的目標，不能收到任何請求
      */
     private HttpServer otherServer;
     private String otherBase;
@@ -92,42 +92,42 @@ public class AjHttpExecutorAuthTest {
                 tokenBody.set(body);
             }
             switch (path) {
-                case "/token": // 正常发放令牌
+                case "/token": // 正常發放權杖
                     respond(exchange, 200, "application/json", "{\"code\":0,\"data\":{\"token\":\"" + FIXTURE_TOKEN + "\"}}");
                     break;
-                case "/tokenList": // 令牌在嵌套数组里
+                case "/tokenList": // 權杖在巢狀陣列裡
                     respond(exchange, 200, "application/json",
                             "{\"data\":{\"list\":[{\"token\":\"other\"},{\"token\":\"fixture-token-2\"}]}}");
                     break;
-                case "/token401": // 鉴权失败
+                case "/token401": // 權限驗證失敗
                     respond(exchange, 401, "application/json", "{\"msg\":\"" + FIXTURE_ERROR_BODY + "\"}");
                     break;
-                case "/tokenMissing": // 成功响应，但没有令牌
+                case "/tokenMissing": // 成功響應，但沒有權杖
                     respond(exchange, 200, "application/json", "{\"code\":0,\"data\":{\"msg\":\"" + FIXTURE_ERROR_BODY + "\"}}");
                     break;
-                case "/tokenText": // 不是 JSON 响应
+                case "/tokenText": // 不是 JSON 響應
                     respond(exchange, 200, "text/html", "<html>" + FIXTURE_ERROR_BODY + "</html>");
                     break;
-                case "/tokenRedirect": // 鉴权接口重定向到其他地址：GET 的 302
+                case "/tokenRedirect": // 權限驗證介面重定向到其他地址：GET 的 302
                     redirect(exchange, 302, otherBase + "/token");
                     break;
-                case "/tokenSeeOther": // 鉴权接口重定向到其他地址：303，任何请求方式都会被跟随
+                case "/tokenSeeOther": // 權限驗證介面重定向到其他地址：303，任何請求方式都會被跟隨
                     redirect(exchange, 303, otherBase + "/token");
                     break;
-                case "/dataRedirect": // 业务接口重定向到其他地址
+                case "/dataRedirect": // 業務介面重定向到其他地址
                     redirect(exchange, 302, otherBase + "/data");
                     break;
-                case "/dataError": // 业务接口失败，响应体里有第三方的内容、回显的令牌
+                case "/dataError": // 業務介面失敗，響應體裡有第三方的內容、回顯的權杖
                     respond(exchange, 500, "application/json", "{\"msg\":\"" + FIXTURE_ERROR_BODY + "\",\"echo\":\""
                             + exchange.getRequestHeaders().getFirst("Authorization") + "\"}");
                     break;
-                case "/dataText": // 业务接口不是 JSON 响应
+                case "/dataText": // 業務介面不是 JSON 響應
                     respond(exchange, 200, "text/html", "<html>" + FIXTURE_ERROR_BODY + "</html>");
                     break;
-                case "/dataBadJson": // 业务接口按文本返回的 JSON 不完整
+                case "/dataBadJson": // 業務介面按文字返回的 JSON 不完整
                     respond(exchange, 200, "text/plain", "{\"msg\":\"" + FIXTURE_ERROR_BODY);
                     break;
-                case "/data": // 业务接口
+                case "/data": // 業務介面
                     dataHits.incrementAndGet();
                     dataHeaders.set(exchange.getRequestHeaders());
                     dataQuery.set(exchange.getRequestURI().getRawQuery());
@@ -166,7 +166,7 @@ public class AjHttpExecutorAuthTest {
     }
 
     /**
-     * HTTP 数据源的连接配置：业务接口 /data，鉴权接口按 tokenPath 指定
+     * HTTP 資料來源的連線配置：業務介面 /data，權限驗證介面按 tokenPath 指定
      */
     private JSONObject buildConfig(String dataUrl, String header, String tokenPath) {
         JSONObject config = new JSONObject();
@@ -192,22 +192,22 @@ public class AjHttpExecutorAuthTest {
         return new AjDataSourceQuery().setQuery("{}").setParams(params);
     }
 
-    // ========== 取数 ==========
+    // ========== 取數 ==========
 
     @Test
     public void testQuery_authInjectsToken() {
-        // 准备参数
+        // 準備引數
         JSONObject config = buildConfig(base + "/data", "{\"X-Biz\":\"1\"}", "/token");
 
-        // 调用
+        // 呼叫
         PageResult<JSONObject> result = executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>()));
 
-        // 断言：鉴权请求按配置发出
+        // 斷言：權限驗證請求按配置發出
         assertEquals(1, tokenHits.get());
         assertEquals("POST", tokenMethod.get());
         assertEquals("fixture-key", tokenHeaders.get().getFirst("X-App-Key"));
         assertEquals("{\"appSecret\":\"fixture-secret\"}", tokenBody.get());
-        // 断言：业务请求带上令牌，原有请求头保留
+        // 斷言：業務請求帶上權杖，原有請求頭保留
         assertEquals(1, dataHits.get());
         assertEquals("Bearer " + FIXTURE_TOKEN, dataHeaders.get().getFirst("Authorization"));
         assertEquals("1", dataHeaders.get().getFirst("X-Biz"));
@@ -216,20 +216,20 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_credentialBody_utf8() {
-        // 准备参数：鉴权请求体没有 Content-Type、有中文；业务请求 POST JSON、有中文
+        // 準備引數：權限驗證請求體沒有 Content-Type、有中文；業務請求 POST JSON、有中文
         JSONObject config = buildConfig(base + "/data", "{\"Content-Type\":\"application/json\"}", "/token");
         config.put("method", "POST");
         config.getJSONObject("auth").put("header", "{\"X-App-Key\":\"fixture-key\"}");
         config.getJSONObject("auth").put("body", "name=中文-fixture");
 
-        // 调用
+        // 呼叫
         executor.query(1L, AjDataSourceTypeEnum.HTTP, config,
                 new AjDataSourceQuery().setQuery("{\"q\":\"中文\"}").setParams(new HashMap<>()));
 
-        // 断言：鉴权请求同 StringHttpMessageConverter，默认 text/plain;charset=UTF-8
+        // 斷言：權限驗證請求同 StringHttpMessageConverter，預設 text/plain;charset=UTF-8
         assertEquals("name=中文-fixture", tokenBody.get());
         assertEquals("text/plain;charset=UTF-8", tokenHeaders.get().getFirst("Content-Type"));
-        // 断言：业务请求保留原 Content-Type，按 UTF-8 编码
+        // 斷言：業務請求保留原 Content-Type，按 UTF-8 編碼
         assertEquals("{\"q\":\"中文\"}", dataBody.get());
         assertEquals("application/json", dataHeaders.get().getFirst("Content-Type"));
         assertEquals("Bearer " + FIXTURE_TOKEN, dataHeaders.get().getFirst("Authorization"));
@@ -237,13 +237,13 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_noAuth_unchanged() {
-        // 准备参数：没有配置鉴权
+        // 準備引數：沒有配置權限驗證
         JSONObject config = buildConfig(base + "/data", "{\"X-Biz\":\"1\"}", null);
 
-        // 调用
+        // 呼叫
         PageResult<JSONObject> result = executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>()));
 
-        // 断言：不发鉴权请求，业务请求同原来
+        // 斷言：不發權限驗證請求，業務請求同原來
         assertEquals(0, tokenHits.get());
         assertEquals(1, dataHits.get());
         assertNull(dataHeaders.get().getFirst("Authorization"));
@@ -253,31 +253,31 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_authNull_unchanged() {
-        // 准备参数：鉴权为 null，同没有配置
+        // 準備引數：權限驗證為 null，同沒有配置
         JSONObject config = buildConfig(base + "/data", "", null);
         config.put("auth", null);
 
-        // 调用
+        // 呼叫
         executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>()));
 
-        // 断言
+        // 斷言
         assertEquals(0, tokenHits.get());
         assertEquals(1, dataHits.get());
     }
 
     @Test
     public void testQuery_tokenPathNestedIndex() {
-        // 准备参数：令牌路径带数组下标
+        // 準備引數：權杖路徑帶陣列下標
         JSONObject config = buildConfig(base + "/data", "", "/tokenList");
         config.getJSONObject("auth").put("tokenPath", "data.list[1].token");
 
-        // 调用
+        // 呼叫
         executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>()));
 
-        // 断言
+        // 斷言
         assertEquals("Bearer fixture-token-2", dataHeaders.get().getFirst("Authorization"));
 
-        // 调用，并断言：下标越界时按没有找到令牌，不发业务请求
+        // 呼叫，並斷言：下標越界時按沒有找到權杖，不發業務請求
         config.getJSONObject("auth").put("tokenPath", "data.list[5].token");
         assertServiceExceptionCode(() -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>())),
                 AJ_DATA_SOURCE_AUTH_FAILED);
@@ -286,25 +286,25 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_authFailed_noBusinessRequest() {
-        // 准备参数：鉴权接口返回 401
+        // 準備引數：權限驗證介面返回 401
         JSONObject config = buildConfig(base + "/data", "", "/token401");
 
-        // 调用，并断言：鉴权失败，提示不带鉴权响应的内容
+        // 呼叫，並斷言：權限驗證失敗，提示不帶權限驗證響應的內容
         ServiceException ex = assertServiceExceptionCode(
                 () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>())),
                 AJ_DATA_SOURCE_AUTH_FAILED);
         assertFalse(ex.getMessage().contains(FIXTURE_ERROR_BODY), ex.getMessage());
-        // 断言：不发业务请求
+        // 斷言：不發業務請求
         assertEquals(1, tokenHits.get());
         assertEquals(0, dataHits.get());
     }
 
     @Test
     public void testQuery_tokenMissing_noBusinessRequest() {
-        // 准备参数：鉴权响应里没有令牌
+        // 準備引數：權限驗證響應裡沒有權杖
         JSONObject config = buildConfig(base + "/data", "", "/tokenMissing");
 
-        // 调用，并断言
+        // 呼叫，並斷言
         ServiceException ex = assertServiceExceptionCode(
                 () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>())),
                 AJ_DATA_SOURCE_AUTH_FAILED);
@@ -314,10 +314,10 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_tokenNotJson_noBusinessRequest() {
-        // 准备参数：鉴权响应不是 JSON
+        // 準備引數：權限驗證響應不是 JSON
         JSONObject config = buildConfig(base + "/data", "", "/tokenText");
 
-        // 调用，并断言
+        // 呼叫，並斷言
         ServiceException ex = assertServiceExceptionCode(
                 () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>())),
                 AJ_DATA_SOURCE_AUTH_FAILED);
@@ -327,19 +327,19 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_paramsIsolated() {
-        // 准备参数：业务请求头、地址有参数；参数试图覆盖令牌请求头，并带上占位符文本
+        // 準備引數：業務請求頭、地址有引數；引數試圖覆蓋權杖請求頭，並帶上佔位符文字
         JSONObject config = buildConfig(base + "/data?q=${q}", "{\"authorization\":\"${t}\",\"X-Q\":\"${q}\"}", "/token");
         Map<String, Object> params = new HashMap<>();
         params.put("t", "visitor-token");
         params.put("q", "v1");
 
-        // 调用
+        // 呼叫
         executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(params));
 
-        // 断言：鉴权请求不替换参数，原样按配置发出
+        // 斷言：權限驗證請求不替換引數，原樣按配置發出
         assertEquals("{\"appSecret\":\"fixture-secret\"}", tokenBody.get());
         assertEquals("fixture-key", tokenHeaders.get().getFirst("X-App-Key"));
-        // 断言：参数照常替换业务请求，但不能覆盖令牌（同名请求头不区分大小写，只保留注入的令牌）
+        // 斷言：引數照常替換業務請求，但不能覆蓋權杖（同名請求頭不區分大小寫，只保留注入的權杖）
         assertEquals("q=v1", dataQuery.get());
         assertEquals("v1", dataHeaders.get().getFirst("X-Q"));
         assertEquals(1, dataHeaders.get().get("Authorization").size());
@@ -348,13 +348,13 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_httpDataSet_noAuth() {
-        // 准备参数：HTTP 数据集没有数据源，请求信息里即使有 auth 也不鉴权
+        // 準備引數：HTTP 資料集沒有資料來源，請求資訊裡即使有 auth 也不權限驗證
         JSONObject config = buildConfig(base + "/data", "", "/token");
 
-        // 调用
+        // 呼叫
         executor.query(null, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>()));
 
-        // 断言
+        // 斷言
         assertEquals(0, tokenHits.get());
         assertEquals(1, dataHits.get());
         assertNull(dataHeaders.get().getFirst("Authorization"));
@@ -362,12 +362,12 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_dynamicOrigin_rejectedBeforeRequest() {
-        // 准备参数：已保存的配置绕过了保存时的校验，业务地址的主机来自参数
+        // 準備引數：已儲存的配置繞過了儲存時的驗證，業務地址的主機來自引數
         JSONObject config = buildConfig("http://${host}/data", "", "/token");
         Map<String, Object> params = new HashMap<>();
         params.put("host", "127.0.0.1:" + server.getAddress().getPort());
 
-        // 调用，并断言：不发鉴权请求、业务请求
+        // 呼叫，並斷言：不發權限驗證請求、業務請求
         assertServiceExceptionCode(() -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(params)),
                 AJ_DATA_SOURCE_CONFIG_INVALID);
         assertEquals(0, tokenHits.get());
@@ -376,14 +376,14 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_authRedirect_notFollowed() {
-        // 鉴权接口重定向到其他地址：GET 的 302、POST 的 303（普通请求都会跟随）
+        // 權限驗證介面重定向到其他地址：GET 的 302、POST 的 303（普通請求都會跟隨）
         for (String[] item : new String[][]{{"GET", "/tokenRedirect"}, {"POST", "/tokenSeeOther"}}) {
-            // 准备参数
+            // 準備引數
             JSONObject config = buildConfig(base + "/data", "", "/token");
             config.getJSONObject("auth").put("method", item[0]);
             config.getJSONObject("auth").put("apiUrl", base + item[1]);
 
-            // 调用，并断言：鉴权失败，鉴权密钥不发往其他地址，不发业务请求
+            // 呼叫，並斷言：權限驗證失敗，權限驗證金鑰不發往其他地址，不發業務請求
             ServiceException ex = assertServiceExceptionCode(
                     () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>())),
                     AJ_DATA_SOURCE_AUTH_FAILED);
@@ -396,11 +396,11 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_businessRedirect_notFollowed() {
-        // 准备参数：令牌写入自定义请求头，业务接口重定向到其他地址
+        // 準備引數：權杖寫入自定義請求頭，業務介面重定向到其他地址
         JSONObject config = buildConfig(base + "/dataRedirect", "", "/token");
         config.getJSONObject("auth").put("tokenHeader", "X-Opaque-Token");
 
-        // 调用，并断言：3xx 按失败，提示不带令牌、跳转地址；令牌不发往其他地址
+        // 呼叫，並斷言：3xx 按失敗，提示不帶權杖、跳轉地址；權杖不發往其他地址
         ServiceException ex = assertServiceExceptionCode(
                 () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>())),
                 AJ_DATA_SOURCE_CONNECTION_FAILED);
@@ -413,29 +413,29 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_noAuth_redirectStillFollowed() {
-        // 准备参数：没有配置鉴权，业务接口重定向
+        // 準備引數：沒有配置權限驗證，業務介面重定向
         JSONObject config = buildConfig(base + "/dataRedirect", "", null);
 
-        // 调用
+        // 呼叫
         PageResult<JSONObject> result = executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>()));
 
-        // 断言：同原来，GET 的 302 跟随
+        // 斷言：同原來，GET 的 302 跟隨
         assertEquals(1, otherHits.get());
         assertEquals(1, result.getList().size());
     }
 
     @Test
     public void testQuery_hostHeaderIgnored() {
-        // 准备参数：参数试图通过请求头 Host 改变业务请求的目的地
+        // 準備引數：引數試圖透過請求頭 Host 改變業務請求的目的地
         JSONObject config = buildConfig(base + "/data", "{\"X-Biz\":\"${v}\",\"host\":\"${h}\"}", "/token");
         Map<String, Object> params = new HashMap<>();
         params.put("v", "1");
         params.put("h", "other.example");
 
-        // 调用
+        // 呼叫
         executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(params));
 
-        // 断言：Host 由配置的地址生成，参数不能改变
+        // 斷言：Host 由配置的地址生成，引數不能改變
         assertEquals(1, dataHits.get());
         assertEquals("1", dataHeaders.get().getFirst("X-Biz"));
         assertEquals(base.substring("http://".length()), dataHeaders.get().getFirst("Host"));
@@ -443,10 +443,10 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_businessError_desensitized() {
-        // 准备参数：业务接口 500，响应体里有第三方的内容、回显的令牌
+        // 準備引數：業務介面 500，響應體裡有第三方的內容、回顯的權杖
         JSONObject config = buildConfig(base + "/dataError", "", "/token");
 
-        // 调用，并断言：开启鉴权时只有状态码
+        // 呼叫，並斷言：開啟權限驗證時只有狀態碼
         ServiceException ex = assertServiceExceptionCode(
                 () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>())),
                 AJ_DATA_SOURCE_CONNECTION_FAILED);
@@ -454,7 +454,7 @@ public class AjHttpExecutorAuthTest {
         assertFalse(ex.getMessage().contains(FIXTURE_ERROR_BODY), ex.getMessage());
         assertFalse(ex.getMessage().contains(FIXTURE_TOKEN), ex.getMessage());
 
-        // 调用，并断言：没有开启鉴权时同原来，带响应体
+        // 呼叫，並斷言：沒有開啟權限驗證時同原來，帶響應體
         JSONObject noAuth = buildConfig(base + "/dataError", "", null);
         ServiceException noAuthEx = assertServiceExceptionCode(
                 () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, noAuth, buildQuery(new HashMap<>())),
@@ -464,14 +464,14 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_businessNotJson_desensitized() {
-        // 业务接口不是 JSON 响应：按 Object 转换失败
+        // 業務介面不是 JSON 響應：按 Object 轉換失敗
         JSONObject config = buildConfig(base + "/dataText", "", "/token");
         ServiceException ex = assertServiceExceptionCode(
                 () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(new HashMap<>())),
                 AJ_DATA_SOURCE_CONNECTION_FAILED);
         assertFalse(ex.getMessage().contains(FIXTURE_ERROR_BODY), ex.getMessage());
 
-        // 按文本接收，JSON 不完整：解析失败
+        // 按文字接收，JSON 不完整：解析失敗
         JSONObject textConfig = buildConfig(base + "/dataBadJson", "{\"Accept\":\"text/plain\"}", "/token");
         ServiceException textEx = assertServiceExceptionCode(
                 () -> executor.query(1L, AjDataSourceTypeEnum.HTTP, textConfig, buildQuery(new HashMap<>())),
@@ -481,16 +481,16 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_trimmedHeaderNames() {
-        // 准备参数：参数替换后的请求头名称带首尾空白，试图绕过令牌请求头、Host 的覆盖
+        // 準備引數：引數替換後的請求頭名稱帶首尾空白，試圖繞過權杖請求頭、Host 的覆蓋
         JSONObject config = buildConfig(base + "/data", "{\" Authorization \":\"${t}\",\" Host \":\"${h}\"}", "/token");
         Map<String, Object> params = new HashMap<>();
         params.put("t", "visitor-token");
         params.put("h", "other.example");
 
-        // 调用
+        // 呼叫
         executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(params));
 
-        // 断言：都被去掉，只有注入的令牌；Host 由配置的地址生成
+        // 斷言：都被去掉，只有注入的權杖；Host 由配置的地址生成
         assertEquals(1, dataHits.get());
         assertEquals(1, dataHeaders.get().get("Authorization").size());
         assertEquals("Bearer " + FIXTURE_TOKEN, dataHeaders.get().getFirst("Authorization"));
@@ -499,7 +499,7 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testQuery_noFixedHost_rejectedBeforeRequest() {
-        // 已保存的配置绕过了保存时的校验：没有固定主机、只有原始 authority（解析不出主机）
+        // 已儲存的配置繞過了儲存時的驗證：沒有固定主機、只有原始 authority（解析不出主機）
         String[][] cases = {{"http:///${p}", "127.0.0.1:" + server.getAddress().getPort() + "/data"},
                 {"http://under_score.example/data", ""}};
         for (String[] item : cases) {
@@ -509,33 +509,33 @@ public class AjHttpExecutorAuthTest {
             assertServiceExceptionCode(() -> executor.query(1L, AjDataSourceTypeEnum.HTTP, config, buildQuery(params)),
                     AJ_DATA_SOURCE_CONFIG_INVALID);
         }
-        // 断言：不发鉴权请求、业务请求
+        // 斷言：不發權限驗證請求、業務請求
         assertEquals(0, tokenHits.get());
         assertEquals(0, dataHits.get());
     }
 
-    // ========== 测试连接 ==========
+    // ========== 測試連線 ==========
 
     @Test
     public void testTestConnection_withAuth() {
-        // 准备参数
+        // 準備引數
         JSONObject config = buildConfig(base + "/data", "", "/token");
 
-        // 调用
+        // 呼叫
         executor.testConnection(AjDataSourceTypeEnum.HTTP, config);
 
-        // 断言
+        // 斷言
         assertEquals(1, tokenHits.get());
         assertEquals("Bearer " + FIXTURE_TOKEN, dataHeaders.get().getFirst("Authorization"));
     }
 
     @Test
     public void testTestConnection_businessRedirect_notFollowed() {
-        // 准备参数
+        // 準備引數
         JSONObject config = buildConfig(base + "/dataRedirect", "", "/token");
         config.getJSONObject("auth").put("tokenHeader", "X-Opaque-Token");
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertServiceExceptionCode(() -> executor.testConnection(AjDataSourceTypeEnum.HTTP, config),
                 AJ_DATA_SOURCE_CONNECTION_FAILED);
         assertEquals(0, otherHits.get());
@@ -543,23 +543,23 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testTestConnection_authFailed_noBusinessRequest() {
-        // 准备参数
+        // 準備引數
         JSONObject config = buildConfig(base + "/data", "", "/token401");
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertServiceExceptionCode(() -> executor.testConnection(AjDataSourceTypeEnum.HTTP, config),
                 AJ_DATA_SOURCE_AUTH_FAILED);
         assertEquals(0, dataHits.get());
     }
 
-    // ========== 校验配置 ==========
+    // ========== 驗證配置 ==========
 
     @Test
     public void testValidateConfig_success() {
-        // 准备参数：保存后再解析，同 AjDataSourceServiceImpl
+        // 準備引數：儲存後再解析，同 AjDataSourceServiceImpl
         JSONObject config = JSON.parseObject(buildConfig(base + "/data?q=${q}", "{\"X-Q\":\"${q}\"}", "/token").toJSONString());
 
-        // 调用，不抛出异常
+        // 呼叫，不丟擲異常
         executor.validateConfig(AjDataSourceTypeEnum.HTTP, config);
     }
 
@@ -574,20 +574,20 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testValidateConfig_invalid() {
-        // 鉴权请求有 ${参数}
+        // 權限驗證請求有 ${引數}
         String[][] placeholders = {{"apiUrl", base + "/token?x=${p}"}, {"header", "{\"a\":\"${p}\"}"}, {"body", "${p}"}};
         for (String[] placeholder : placeholders) {
             JSONObject config = buildConfig(base + "/data", "", "/token");
             config.getJSONObject("auth").put(placeholder[0], placeholder[1]);
             assertServiceExceptionCode(() -> executor.validateConfig(AjDataSourceTypeEnum.HTTP, config), AJ_DATA_SOURCE_CONFIG_INVALID);
         }
-        // 业务地址的主机、协议有 ${参数}
+        // 業務地址的主機、協議有 ${引數}
         for (String url : new String[]{"http://${host}/data", "${base}/data", "http://127.0.0.1:${port}/data",
                 "http://${user}@127.0.0.1/data"}) {
             JSONObject config = buildConfig(url, "", "/token");
             assertServiceExceptionCode(() -> executor.validateConfig(AjDataSourceTypeEnum.HTTP, config), AJ_DATA_SOURCE_CONFIG_INVALID);
         }
-        // 鉴权方式、令牌请求头名称不合法，auth 不是对象
+        // 權限驗證方式、權杖請求頭名稱不合法，auth 不是物件
         JSONObject badMethod = buildConfig(base + "/data", "", "/token");
         badMethod.getJSONObject("auth").put("method", "CONNECT");
         assertServiceExceptionCode(() -> executor.validateConfig(AjDataSourceTypeEnum.HTTP, badMethod), AJ_DATA_SOURCE_CONFIG_INVALID);
@@ -597,14 +597,14 @@ public class AjHttpExecutorAuthTest {
         JSONObject notObject = buildConfig(base + "/data", "", null);
         notObject.put("auth", "on");
         assertServiceExceptionCode(() -> executor.validateConfig(AjDataSourceTypeEnum.HTTP, notObject), AJ_DATA_SOURCE_CONFIG_INVALID);
-        // 只有 HTTP 数据源支持
+        // 只有 HTTP 資料來源支援
         JSONObject elastic = buildConfig(base + "/data", "", "/token");
         assertServiceExceptionCode(() -> executor.validateConfig(AjDataSourceTypeEnum.ELASTIC_SEARCH_SQL, elastic), AJ_DATA_SOURCE_CONFIG_INVALID);
     }
 
     @Test
     public void testValidateConfig_authHeaderInvalid_noLeak() {
-        // 鉴权请求头不是 JSON 对象：提示不带内容
+        // 權限驗證請求頭不是 JSON 物件：提示不帶內容
         String[] headers = {"{\"X-App-Key\":\"fixture-secret\"", "[\"fixture-secret\"]",
                 "{\"X-App-Key\":{\"k\":\"fixture-secret\"}}", "fixture-secret"};
         for (String header : headers) {
@@ -614,12 +614,12 @@ public class AjHttpExecutorAuthTest {
                     AJ_DATA_SOURCE_CONFIG_INVALID);
             assertFalse(ex.getMessage().contains("fixture-secret"), ex.getMessage());
         }
-        // 有 ${参数} 时先于解析检查：不合法的 JSON 也提示不支持参数
+        // 有 ${引數} 時先於解析檢查：不合法的 JSON 也提示不支援引數
         JSONObject config = buildConfig(base + "/data", "", "/token");
         config.getJSONObject("auth").put("header", "{\"X-App-Key\":\"${p}\"");
         ServiceException ex = assertServiceExceptionCode(() -> executor.validateConfig(AjDataSourceTypeEnum.HTTP, config),
                 AJ_DATA_SOURCE_CONFIG_INVALID);
-        assertTrue(ex.getMessage().contains("${参数}"), ex.getMessage());
+        assertTrue(ex.getMessage().contains("${引數}"), ex.getMessage());
     }
 
     @Test
@@ -633,13 +633,13 @@ public class AjHttpExecutorAuthTest {
 
     @Test
     public void testValidateConfig_originBoundary() {
-        // 业务地址：只有原始 authority（解析不出主机）、没有固定主机、没有协议、不是 http(s)、端口不合法
+        // 業務地址：只有原始 authority（解析不出主機）、沒有固定主機、沒有協議、不是 http(s)、埠不合法
         for (String url : new String[]{"http://under_score.example/data", "http:///${p}", "http:///data",
                 "127.0.0.1/data", "ftp://127.0.0.1/data", "http://127.0.0.1:abc/data"}) {
             JSONObject config = buildConfig(url, "", "/token");
             assertServiceExceptionCode(() -> executor.validateConfig(AjDataSourceTypeEnum.HTTP, config), AJ_DATA_SOURCE_CONFIG_INVALID);
         }
-        // 鉴权地址：同样须是带主机的 http、https 地址
+        // 權限驗證地址：同樣須是帶主機的 http、https 地址
         for (String authUrl : new String[]{"http://under_score.example/token", "ftp://127.0.0.1/token", "/token"}) {
             JSONObject config = buildConfig(base + "/data", "", "/token");
             config.getJSONObject("auth").put("apiUrl", authUrl);

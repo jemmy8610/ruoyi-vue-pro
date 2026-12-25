@@ -16,11 +16,11 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Excel 自适应列宽处理器
+ * Excel 自適應列寬處理器
  *
- * 相比 {@link LongestMatchColumnWidthStyleStrategy} 来说，额外处理了 DATE 类型！
+ * 相比 {@link LongestMatchColumnWidthStyleStrategy} 來說，額外處理了 DATE 型別！
  *
- * @see <a href="https://github.com/YunaiV/yudao-cloud/pull/196/">添加自适应列宽处理器，并替换默认列宽策略</a>
+ * @see <a href="https://github.com/YunaiV/yudao-cloud/pull/196/">新增自適應列寬處理器，並替換預設列寬策略</a>
  * @author hmb
  */
 public class ColumnWidthMatchStyleStrategy extends AbstractColumnWidthStyleStrategy {
@@ -42,7 +42,7 @@ public class ColumnWidthMatchStyleStrategy extends AbstractColumnWidthStyleStrat
         if (columnWidth < 0) {
             return;
         }
-        columnWidth += 2; // 留出单元格边距，避免短表头换行
+        columnWidth += 2; // 留出單元格邊距，避免短表頭換行
         if (columnWidth > MAX_COLUMN_WIDTH) {
             columnWidth = MAX_COLUMN_WIDTH;
         }
@@ -54,9 +54,9 @@ public class ColumnWidthMatchStyleStrategy extends AbstractColumnWidthStyleStrat
     }
 
     /**
-     * 估算单元格内容宽度：表头取表头文本，数据取第一个单元格数据，按 UTF-8 字节数计，中文会比英文更宽
+     * 估算單元格內容寬度：表頭取表頭文字，資料取第一個單元格資料，按 UTF-8 位元組數計，中文會比英文更寬
      *
-     * @return 内容宽度；数据类型为空或不支持时返回 -1，表示不调整列宽
+     * @return 內容寬度；資料型別為空或不支援時返回 -1，表示不調整列寬
      */
     @SuppressWarnings("EnhancedSwitchMigration")
     private Integer dataLength(List<WriteCellData<?>> cellDataList, Cell cell, Boolean isHead) {

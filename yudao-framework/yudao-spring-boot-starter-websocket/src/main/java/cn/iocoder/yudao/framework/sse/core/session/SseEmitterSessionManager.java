@@ -16,40 +16,40 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArraySet;
 
 /**
- * SSE 连接管理器
+ * SSE 連線管理器
  *
- * 1. 双索引：connectionId → 连接；tenantId:userType:userId → connectionId 集合；变更在同一把锁内完成，查询无锁
- * 2. 同一用户、同一 clientId 重新连接时，替换旧连接
- * 3. 清理：{@link #remove(String)} 幂等，SseEmitter 回调、发送异常、心跳兜底扫描、停机统一调用
+ * 1. 雙索引：connectionId → 連線；tenantId:userType:userId → connectionId 集合；變更在同一把鎖內完成，查詢無鎖
+ * 2. 同一使用者、同一 clientId 重新連線時，替換舊連線
+ * 3. 清理：{@link #remove(String)} 冪等，SseEmitter 回撥、傳送異常、心跳兜底掃描、停機統一呼叫
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class SseEmitterSessionManager {
 
     /**
-     * 等待发送锁的超时时间，单位：毫秒
+     * 等待傳送鎖的超時時間，單位：毫秒
      */
     private final long sendTimeoutMillis;
 
     /**
-     * connectionId 与连接的映射
+     * connectionId 與連線的對映
      */
     private final ConcurrentMap<String, SseConnection> connections = new ConcurrentHashMap<>();
     /**
-     * 用户与 connectionId 的映射
+     * 使用者與 connectionId 的對映
      *
      * key：tenantId:userType:userId
-     * value：connectionId 集合；单用户连接数很少，使用 CopyOnWriteArraySet 支持无锁查询
+     * value：connectionId 集合；單使用者連線數很少，使用 CopyOnWriteArraySet 支援無鎖查詢
      */
     private final ConcurrentMap<String, Set<String>> userConnectionIds = new ConcurrentHashMap<>();
     /**
-     * 索引锁：保证 {@link #connections}、{@link #userConnectionIds} 两个索引的变更原子一致；查询不加锁
+     * 索引鎖：保證 {@link #connections}、{@link #userConnectionIds} 兩個索引的變更原子一致；查詢不加鎖
      */
     private final Object indexLock = new Object();
 
     /**
-     * 是否已停机，停机后拒绝新连接
+     * 是否已停機，停機後拒絕新連線
      */
     private volatile boolean shutdown;
 
@@ -58,23 +58,23 @@ public class SseEmitterSessionManager {
     }
 
     /**
-     * 注册连接
+     * 註冊連線
      *
-     * @param connection 连接
-     * @return 是否注册成功；已停机时返回 false
+     * @param connection 連線
+     * @return 是否註冊成功；已停機時返回 false
      */
     public boolean register(SseConnection connection) {
         if (shutdown) {
             return false;
         }
         connection.setCloseHandler(reason -> close(connection, reason));
-        // 1. 加入索引。在锁内检查是否已关闭：关闭回调总是先 markClosed 再 remove，所以不会残留
+        // 1. 加入索引。在鎖內檢查是否已關閉：關閉回撥總是先 markClosed 再 remove，所以不會殘留
         SseConnection replaced;
         synchronized (indexLock) {
             if (connection.isClosed()) {
                 return false;
             }
-            // 1.1 同一 clientId 的旧连接，会被替换
+            // 1.1 同一 clientId 的舊連線，會被替換
             replaced = findByClientId(getUserConnections(connection.getUserKey()), connection.getClientId());
             if (replaced != null) {
                 removeIndex(replaced);
@@ -84,11 +84,11 @@ public class SseEmitterSessionManager {
             userConnectionIds.computeIfAbsent(connection.getUserKey(), key -> new CopyOnWriteArraySet<>())
                     .add(connection.getConnectionId());
         }
-        // 2. 在锁外关闭旧连接：会发送 close 事件，涉及网络 IO
+        // 2. 在鎖外關閉舊連線：會傳送 close 事件，涉及網路 IO
         if (replaced != null) {
             close(replaced, SseCloseReasonEnum.REPLACED);
         }
-        // 3. 注册期间已停机，回滚注册，避免残留
+        // 3. 註冊期間已停機，回滾註冊，避免殘留
         if (shutdown) {
             remove(connection);
             return false;
@@ -97,7 +97,7 @@ public class SseEmitterSessionManager {
     }
 
     /**
-     * 获得指定用户的连接列表，调用方需持有 {@link #indexLock}
+     * 獲得指定使用者的連線列表，呼叫方需持有 {@link #indexLock}
      */
     private List<SseConnection> getUserConnections(String userKey) {
         Set<String> ids = userConnectionIds.get(userKey);
@@ -122,9 +122,9 @@ public class SseEmitterSessionManager {
     }
 
     /**
-     * 移除连接，幂等，重复调用安全
+     * 移除連線，冪等，重複呼叫安全
      *
-     * @param connectionId 连接编号
+     * @param connectionId 連線編號
      */
     public void remove(String connectionId) {
         if (connectionId == null) {
@@ -139,9 +139,9 @@ public class SseEmitterSessionManager {
     }
 
     /**
-     * 移除连接，幂等，重复调用安全
+     * 移除連線，冪等，重複呼叫安全
      *
-     * @param connection 连接
+     * @param connection 連線
      */
     public void remove(SseConnection connection) {
         synchronized (indexLock) {
@@ -150,9 +150,9 @@ public class SseEmitterSessionManager {
     }
 
     /**
-     * 移除索引，调用方需持有 {@link #indexLock}
+     * 移除索引，呼叫方需持有 {@link #indexLock}
      *
-     * @param connection 连接
+     * @param connection 連線
      */
     private void removeIndex(SseConnection connection) {
         connections.remove(connection.getConnectionId(), connection);
@@ -167,10 +167,10 @@ public class SseEmitterSessionManager {
     }
 
     /**
-     * 服务端主动关闭连接：先发送 close 事件，再 complete，最后移除
+     * 服務端主動關閉連線：先傳送 close 事件，再 complete，最後移除
      *
-     * @param connection 连接
-     * @param reason 关闭原因
+     * @param connection 連線
+     * @param reason 關閉原因
      */
     public void close(SseConnection connection, SseCloseReasonEnum reason) {
         if (!connection.markClosed()) {
@@ -178,21 +178,21 @@ public class SseEmitterSessionManager {
             return;
         }
         try {
-            // 尽量发送 close 事件，失败不影响后续清理；close 事件与 complete 在发送锁内完成，之后不会再发送其他事件
+            // 儘量傳送 close 事件，失敗不影響後續清理；close 事件與 complete 在傳送鎖內完成，之後不會再傳送其他事件
             connection.closeWithLastEvent(SseEventEncoder.encodeClose(reason), sendTimeoutMillis);
         } catch (Exception ex) {
-            log.debug("[close][连接({}) 关闭异常，原因({})]", connection.getConnectionId(), reason, ex);
+            log.debug("[close][連線({}) 關閉異常，原因({})]", connection.getConnectionId(), reason, ex);
         } finally {
             remove(connection);
         }
-        log.info("[close][连接({}) 用户({}) 已关闭，原因({})]", connection.getConnectionId(), connection.getUserKey(), reason);
+        log.info("[close][連線({}) 使用者({}) 已關閉，原因({})]", connection.getConnectionId(), connection.getUserKey(), reason);
     }
 
     /**
-     * 连接已不可用（发送失败、慢客户端），直接以异常结束并移除，不再发送 close 事件
+     * 連線已不可用（傳送失敗、慢客戶端），直接以異常結束並移除，不再傳送 close 事件
      *
-     * @param connection 连接
-     * @param ex 异常，可为空
+     * @param connection 連線
+     * @param ex 異常，可為空
      */
     public void abort(SseConnection connection, Throwable ex) {
         if (connection.markClosed()) {
@@ -203,21 +203,21 @@ public class SseEmitterSessionManager {
                     connection.getEmitter().complete();
                 }
             } catch (Exception closeEx) {
-                log.debug("[abort][连接({}) 结束异常]", connection.getConnectionId(), closeEx);
+                log.debug("[abort][連線({}) 結束異常]", connection.getConnectionId(), closeEx);
             }
         }
         remove(connection);
     }
 
     /**
-     * 停机：拒绝新连接，向全部连接发送 close: SHUTDOWN 后 complete
+     * 停機：拒絕新連線，向全部連線傳送 close: SHUTDOWN 後 complete
      */
     public void shutdown() {
         shutdown = true;
         List<SseConnection> list = new ArrayList<>(connections.values());
         list.forEach(connection -> close(connection, SseCloseReasonEnum.SHUTDOWN));
         if (CollUtil.isNotEmpty(list)) {
-            log.info("[shutdown][已关闭 {} 个 SSE 连接]", list.size());
+            log.info("[shutdown][已關閉 {} 個 SSE 連線]", list.size());
         }
     }
 
@@ -225,19 +225,19 @@ public class SseEmitterSessionManager {
         return shutdown;
     }
 
-    // ========== 查询 ==========
+    // ========== 查詢 ==========
 
     public SseConnection getConnection(String connectionId) {
         return connectionId != null ? connections.get(connectionId) : null;
     }
 
     /**
-     * 获得指定用户的连接列表
+     * 獲得指定使用者的連線列表
      *
-     * @param tenantId 租户编号；为空时，匹配所有租户
-     * @param userType 用户类型
-     * @param userId 用户编号
-     * @return 连接列表
+     * @param tenantId 租戶編號；為空時，匹配所有租戶
+     * @param userType 使用者型別
+     * @param userId 使用者編號
+     * @return 連線列表
      */
     public List<SseConnection> getConnectionList(Long tenantId, Integer userType, Long userId) {
         if (tenantId != null) {
@@ -258,11 +258,11 @@ public class SseEmitterSessionManager {
     }
 
     /**
-     * 获得指定用户类型的连接列表
+     * 獲得指定使用者型別的連線列表
      *
-     * @param tenantId 租户编号；为空时，匹配所有租户（系统级广播）
-     * @param userType 用户类型
-     * @return 连接列表
+     * @param tenantId 租戶編號；為空時，匹配所有租戶（系統級廣播）
+     * @param userType 使用者型別
+     * @return 連線列表
      */
     public List<SseConnection> getConnectionList(Long tenantId, Integer userType) {
         return filter(tenantId, userType, null);
@@ -277,12 +277,12 @@ public class SseEmitterSessionManager {
     }
 
     /**
-     * 按租户、用户类型、用户编号过滤连接
+     * 按租戶、使用者型別、使用者編號過濾連線
      *
-     * @param tenantId 租户编号；为空时，不过滤租户
-     * @param userType 用户类型
-     * @param userId 用户编号；为空时，不过滤用户
-     * @return 连接列表
+     * @param tenantId 租戶編號；為空時，不過濾租戶
+     * @param userType 使用者型別
+     * @param userId 使用者編號；為空時，不過濾使用者
+     * @return 連線列表
      */
     private List<SseConnection> filter(Long tenantId, Integer userType, Long userId) {
         List<SseConnection> result = new ArrayList<>();

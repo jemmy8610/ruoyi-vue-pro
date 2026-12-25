@@ -27,10 +27,10 @@ async function onCellClick({ row }: { row: StudentApi.Student }) {
   selectStudent.value = row
 }
 
-const loading = ref(true) // 列表的加载中
-const list = ref<StudentApi.Student[]>([]) // 列表的数据
+const loading = ref(true) // 列表的載入中
+const list = ref<StudentApi.Student[]>([]) // 列表的資料
 
-const total = ref(0) // 列表的总页数
+const total = ref(0) // 列表的總頁數
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
@@ -40,10 +40,10 @@ const queryParams = reactive({
         enabled: undefined,
         createTime: undefined,
 })
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
+const queryFormRef = ref() // 搜尋的表單
+const exportLoading = ref(false) // 匯出的載入中
 
-/** 查询列表 */
+/** 查詢列表 */
 const getList = async () => {
   loading.value = true
   try {
@@ -62,13 +62,13 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜尋按鈕操作 */
 function handleQuery() {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 重置按钮操作 */
+/** 重設按鈕操作 */
 function resetQuery() {
   queryFormRef.value.resetFields()
   handleQuery()
@@ -79,18 +79,18 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 创建学生 */
+/** 建立學生 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 编辑学生 */
+/** 編輯學生 */
 function handleEdit(row: StudentApi.Student) {
   formModalApi.setData(row).open();
 }
 
 
-/** 删除学生 */
+/** 刪除學生 */
 async function handleDelete(row: StudentApi.Student) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
@@ -104,7 +104,7 @@ async function handleDelete(row: StudentApi.Student) {
   }
 }
 
-/** 批量删除学生 */
+/** 批次刪除學生 */
 async function handleDeleteBatch() {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting'),
@@ -128,7 +128,7 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 导出表格 */
+/** 匯出表格 */
 async function handleExport() {
 try {
   exportLoading.value = true;
@@ -140,7 +140,7 @@ try {
                   params.createTime = (params.createTime as string[]).join(',');
                 }
   const data = await exportStudent(params);
-  downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
+  downloadFileFromBlobPart({ fileName: '學生.xls', source: data });
 }finally {
   exportLoading.value = false;
 }
@@ -166,7 +166,7 @@ onMounted(() => {
     <FormModal @success="getList" />
 
     <ContentWrap v-if="!hiddenSearchBar">
-      <!-- 搜索工作栏 -->
+      <!-- 搜尋工作列 -->
       <ElForm
           :model="queryParams"
           ref="queryFormRef"
@@ -175,7 +175,7 @@ onMounted(() => {
                     <ElFormItem label="名字">
                       <ElInput
                           v-model="queryParams.name"
-                          placeholder="请输入名字"
+                          placeholder="請輸入名字"
                           clearable
                           @keyup.enter="handleQuery"
                            class="!w-[240px]"
@@ -185,15 +185,15 @@ onMounted(() => {
                           <ElDatePicker
                               v-model="queryParams.birthday"
                               value-format="YYYY-MM-DD"
-                              placeholder="选择出生日期"
+                              placeholder="選擇出生日期"
                               clearable
                                class="!w-[240px]"
                           />
                         </ElFormItem>
-                    <ElFormItem label="性别">
+                    <ElFormItem label="性別">
                       <ElSelect
                           v-model="queryParams.sex"
-                          placeholder="请选择性别"
+                          placeholder="請選擇性別"
                           clearable
                            class="!w-[240px]"
                       >
@@ -208,7 +208,7 @@ onMounted(() => {
                     <ElFormItem label="是否有效">
                       <ElSelect
                           v-model="queryParams.enabled"
-                          placeholder="请选择是否有效"
+                          placeholder="請選擇是否有效"
                           clearable
                            class="!w-[240px]"
                       >
@@ -220,28 +220,28 @@ onMounted(() => {
                             />
                       </ElSelect>
                     </ElFormItem>
-                        <ElFormItem label="创建时间">
+                        <ElFormItem label="建立時間">
                           <ElDatePicker
                               v-model="queryParams.createTime"
                               type="daterange"
                               value-format="YYYY-MM-DD"
                               range-separator="至"
-                              start-placeholder="开始日期"
-                              end-placeholder="结束日期"
+                              start-placeholder="開始日期"
+                              end-placeholder="結束日期"
                               class="!w-[240px]"
                           />
                         </ElFormItem>
         <ElFormItem>
-          <ElButton class="ml-2" @click="resetQuery"> 重置 </ElButton>
+          <ElButton class="ml-2" @click="resetQuery"> 重設 </ElButton>
           <ElButton class="ml-2" @click="handleQuery" type="primary">
-            搜索
+            搜尋
           </ElButton>
         </ElFormItem>
       </ElForm>
     </ContentWrap>
 
     <!-- 列表 -->
-    <ContentWrap title="学生">
+    <ContentWrap title="學生">
       <template #extra>
         <VbenVxeTableToolbar
             :ref="setTableToolbarRef"
@@ -254,7 +254,7 @@ onMounted(() => {
               @click="handleCreate"
               v-access:code="['infra:student:create']"
           >
-            {{ $t('ui.actionTitle.create', ['学生']) }}
+            {{ $t('ui.actionTitle.create', ['學生']) }}
           </ElButton>
           <ElButton
               :icon="h(Download)"
@@ -274,7 +274,7 @@ onMounted(() => {
               @click="handleDeleteBatch"
               v-access:code="['infra:student:delete']"
           >
-            批量删除
+            批次刪除
           </ElButton>
         </VbenVxeTableToolbar>
       </template>
@@ -293,15 +293,15 @@ onMounted(() => {
           @checkboxChange="handleRowCheckboxChange"
       >
         <VxeColumn type="checkbox" width="40"></VxeColumn>
-                              <VxeColumn field="id" title="编号" align="center" />
+                              <VxeColumn field="id" title="編號" align="center" />
                     <VxeColumn field="name" title="名字" align="center" />
-                    <VxeColumn field="description" title="简介" align="center" />
+                    <VxeColumn field="description" title="簡介" align="center" />
                     <VxeColumn field="birthday" title="出生日期" align="center">
                       <template #default="{row}">
                         {{formatDateTime(row.birthday)}}
                       </template>
                     </VxeColumn>
-                    <VxeColumn field="sex" title="性别" align="center">
+                    <VxeColumn field="sex" title="性別" align="center">
                       <template #default="{row}">
                         <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="row.sex" />
                       </template>
@@ -311,10 +311,10 @@ onMounted(() => {
                         <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="row.enabled" />
                       </template>
                     </VxeColumn>
-                    <VxeColumn field="avatar" title="头像" align="center" />
+                    <VxeColumn field="avatar" title="頭像" align="center" />
                     <VxeColumn field="video" title="附件" align="center" />
-                    <VxeColumn field="memo" title="备注" align="center" />
-                    <VxeColumn field="createTime" title="创建时间" align="center">
+                    <VxeColumn field="memo" title="備註" align="center" />
+                    <VxeColumn field="createTime" title="建立時間" align="center">
                       <template #default="{row}">
                         {{formatDateTime(row.createTime)}}
                       </template>
@@ -343,7 +343,7 @@ onMounted(() => {
           </template>
         </VxeColumn>
       </VxeTable>
-      <!-- 分页 -->
+      <!-- 分頁 -->
       <div class="mt-2 flex justify-end">
         <ElPagination
             :total="total"
@@ -357,12 +357,12 @@ onMounted(() => {
       </div>
     </ContentWrap>
    <ContentWrap>
-    <!-- 子表的表单 -->
+    <!-- 子表的表單 -->
     <ElTabs v-model="subTabsName">
-          <ElTabPane name="studentContact" label="学生联系人">
+          <ElTabPane name="studentContact" label="學生聯絡人">
             <StudentContactList :student-id="selectStudent?.id" />
           </ElTabPane>
-          <ElTabPane name="studentTeacher" label="学生班主任">
+          <ElTabPane name="studentTeacher" label="學生班主任">
             <StudentTeacherList :student-id="selectStudent?.id" />
           </ElTabPane>
     </ElTabs>

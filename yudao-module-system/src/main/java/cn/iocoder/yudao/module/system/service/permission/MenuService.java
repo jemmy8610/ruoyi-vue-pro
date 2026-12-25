@@ -52,7 +52,7 @@ public interface MenuService {
 
     /**
      * 基於租戶，篩選選單列表
-     * 超級管理員或當前租戶為系統租戶時，不按租戶套餐過濾
+     * 超級管理員或目前租戶為系統租戶時，不按租戶套餐過濾
      *
      * @param reqVO 篩選條件請求 VO
      * @return 選單列表

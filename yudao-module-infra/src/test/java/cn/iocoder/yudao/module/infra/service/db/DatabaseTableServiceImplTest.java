@@ -31,7 +31,7 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetTableList() {
-        // 准备参数
+        // 準備引數
         Long dataSourceConfigId = randomLongId();
         // mock 方法
         DataSourceConfigDO dataSourceConfig = new DataSourceConfigDO().setUsername("sa").setPassword("")
@@ -39,17 +39,17 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
         when(dataSourceConfigService.getDataSourceConfig(eq(dataSourceConfigId)))
                 .thenReturn(dataSourceConfig);
 
-        // 调用
+        // 呼叫
         List<TableInfo> tables = databaseTableService.getTableList(dataSourceConfigId,
-                "config", "参数");
-        // 断言
+                "config", "引數");
+        // 斷言
         assertEquals(1, tables.size());
         assertTableInfo(tables.get(0));
     }
 
     @Test
     public void testGetTable() {
-        // 准备参数
+        // 準備引數
         Long dataSourceConfigId = randomLongId();
         // mock 方法
         DataSourceConfigDO dataSourceConfig = new DataSourceConfigDO().setUsername("sa").setPassword("")
@@ -57,19 +57,19 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
         when(dataSourceConfigService.getDataSourceConfig(eq(dataSourceConfigId)))
                 .thenReturn(dataSourceConfig);
 
-        // 调用
+        // 呼叫
         TableInfo tableInfo = databaseTableService.getTable(dataSourceConfigId, "infra_config");
-        // 断言
+        // 斷言
         assertTableInfo(tableInfo);
     }
 
     @Test
     public void testOscarTypeConvertHandler() {
         TypeRegistry typeRegistry = new TypeRegistry(new GlobalConfig.Builder().build());
-        // 神通的 TEXT 类型，JDBC 类型为 OTHER，按 String 处理
+        // 神通的 TEXT 型別，JDBC 型別為 OTHER，按 String 處理
         assertEquals(DbColumnType.STRING, DatabaseTableServiceImpl.OSCAR_TYPE_CONVERT_HANDLER
                 .convert(null, typeRegistry, buildMetaInfo(JdbcType.OTHER, "TEXT")));
-        // 其它 OTHER 类型，保持 MyBatis Plus Generator 默认的转换
+        // 其它 OTHER 型別，保持 MyBatis Plus Generator 預設的轉換
         assertEquals(DbColumnType.OBJECT, DatabaseTableServiceImpl.OSCAR_TYPE_CONVERT_HANDLER
                 .convert(null, typeRegistry, buildMetaInfo(JdbcType.OTHER, "JSON")));
         assertEquals(DbColumnType.LONG, DatabaseTableServiceImpl.OSCAR_TYPE_CONVERT_HANDLER
@@ -85,19 +85,19 @@ public class DatabaseTableServiceImplTest extends BaseDbUnitTest {
 
     private void assertTableInfo(TableInfo tableInfo) {
         assertEquals("infra_config", tableInfo.getName());
-        assertEquals("参数配置表", tableInfo.getComment());
+        assertEquals("參數設定表", tableInfo.getComment());
         assertEquals(13, tableInfo.getFields().size());
-        // id 字段
+        // id 欄位
         TableField idField = tableInfo.getFields().get(0);
         assertEquals("id", idField.getName());
         assertEquals(JdbcType.BIGINT, idField.getMetaInfo().getJdbcType());
-        assertEquals("编号", idField.getComment());
+        assertEquals("編號", idField.getComment());
         assertFalse(idField.getMetaInfo().isNullable());
         assertTrue(idField.isKeyFlag());
         assertTrue(idField.isKeyIdentityFlag());
         assertEquals(DbColumnType.LONG, idField.getColumnType());
         assertEquals("id", idField.getPropertyName());
-        // name 字段
+        // name 欄位
         TableField nameField = tableInfo.getFields().get(3);
         assertEquals("name", nameField.getName());
         assertEquals(JdbcType.VARCHAR, nameField.getMetaInfo().getJdbcType());

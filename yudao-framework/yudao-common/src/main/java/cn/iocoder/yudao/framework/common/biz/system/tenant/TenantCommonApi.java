@@ -3,23 +3,23 @@ package cn.iocoder.yudao.framework.common.biz.system.tenant;
 import java.util.List;
 
 /**
- * 多租户的 API 接口
+ * 多租戶的 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface TenantCommonApi {
 
     /**
-     * 获得所有租户
+     * 獲得所有租戶
      *
-     * @return 租户编号数组
+     * @return 租戶編號陣列
      */
     List<Long> getTenantIdList();
 
     /**
-     * 校验租户是否合法
+     * 驗證租戶是否合法
      *
-     * @param id 租户编号
+     * @param id 租戶編號
      */
     void validateTenant(Long id);
 

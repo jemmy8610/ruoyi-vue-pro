@@ -14,15 +14,15 @@ import java.util.Enumeration;
 import java.util.Map;
 
 /**
- * 记录 UReport2 异常日志用的 {@link HttpServletRequest} 包装类
+ * 記錄 UReport2 異常日誌用的 {@link HttpServletRequest} 包裝類
  *
- * GlobalExceptionHandler 记录异常日志时，会读取全部请求参数、JSON 请求体。而 UReport2 的请求参数包含 token（刷新令牌）、
- * tenantId、_u，保存模板时还包含模板内容（可能有数据源的账号密码），都不能写入日志。
+ * GlobalExceptionHandler 記錄異常日誌時，會讀取全部請求引數、JSON 請求體。而 UReport2 的請求引數包含 token（重新整理權杖）、
+ * tenantId、_u，儲存範本時還包含範本內容（可能有資料來源的帳號密碼），都不能寫入日誌。
  *
- * 因此，本包装类不对外提供请求参数、query string、请求体、上传文件；URI、请求方法、请求头、请求属性（登录用户等）仍委托给原请求，用于定位问题。
- * 本包装类不会读取原请求的参数和请求体，异常处理后，原请求仍可正常读取
+ * 因此，本包裝類不對外提供請求引數、query string、請求體、上傳檔案；URI、請求方法、請求頭、請求屬性（登入使用者等）仍委託給原請求，用於定位問題。
+ * 本包裝類不會讀取原請求的引數和請求體，異常處理後，原請求仍可正常讀取
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class UReport2ErrorLogRequestWrapper extends HttpServletRequestWrapper {
 

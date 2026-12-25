@@ -3,7 +3,7 @@ package cn.iocoder.yudao.framework.desensitize.core.slider.handler;
 import cn.iocoder.yudao.framework.desensitize.core.slider.annotation.FixedPhoneDesensitize;
 
 /**
- * {@link FixedPhoneDesensitize} 的脱敏处理器
+ * {@link FixedPhoneDesensitize} 的脫敏處理器
  *
  * @author gaibu
  */

@@ -11,13 +11,13 @@ import { downloadFileFromBlobPart#if ($table.templateType != 2 && $deleteBatchEn
 import { message#if ($table.templateType == 11 || $table.templateType == 12), Tabs#end } from 'ant-design-vue';
 
 import { ACTION_ICON, TableAction, useVbenVxeGrid } from '#/adapter/vxe-table';
-#if (${table.templateType} == 2)## 树表接口
+#if (${table.templateType} == 2)## 樹表介面
 import {
   delete${simpleClassName},
   export${simpleClassName},
   get${simpleClassName}List,
 } from '#/api/${table.moduleName}/${table.businessName}';
-#else## 标准表接口
+#else## 標準表介面
 import {
   delete${simpleClassName},#if ($deleteBatchEnable)
 
@@ -33,7 +33,7 @@ import { $t } from '#/locales';
 
 import { useGridColumns, useGridFormSchema } from './data';
 import Form from './modules/form.vue';
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 11 || $table.templateType == 12 )
     #foreach ($subSimpleClassName in $subSimpleClassNames)
     #set ($index = $foreach.count - 1)
@@ -42,7 +42,7 @@ import ${subSimpleClassName}List from './modules/${subSimpleClassName_strikeCase
     #end
 #end
 
-#if ($table.templateType == 12 || $table.templateType == 11) ## 内嵌和erp情况
+#if ($table.templateType == 12 || $table.templateType == 11) ## 內嵌和erp情況
 /** 子表的列表 */
 const subTabsName = ref('$subClassNameVars.get(0)')
 #if ($table.templateType == 11)
@@ -59,14 +59,14 @@ const [ImportFormModal, importFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 导入${table.classComment} */
+/** 匯入${table.classComment} */
 function handleImport() {
   importFormModalApi.open();
 }
 #end
-#if (${table.templateType} == 2)## 树表特有：控制表格展开收缩
+#if (${table.templateType} == 2)## 樹表特有：控制表格展開收縮
 
-/** 切换树形展开/收缩状态 */
+/** 切換樹形展開/收縮狀態 */
 const isExpanded = ref(true);
 function handleExpand() {
   isExpanded.value = !isExpanded.value;
@@ -74,33 +74,33 @@ function handleExpand() {
 }
 #end
 
-/** 刷新表格 */
+/** 重新整理表格 */
 function handleRefresh() {
-#if ($table.templateType == 12) ## 内嵌情况
+#if ($table.templateType == 12) ## 內嵌情況
   gridApi.reload();
 #else
   gridApi.query();
 #end
 }
 
-/** 创建${table.classComment} */
+/** 建立${table.classComment} */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
-#if (${table.templateType} == 2)## 树表特有：新增下级
+#if (${table.templateType} == 2)## 樹表特有：新增下級
 
-/** 添加下级${table.classComment} */
+/** 新增下級${table.classComment} */
 function handleAppend(row: ${apiName}.${simpleClassName}) {
   formModalApi.setData({ ${treeParentColumn.javaField}: row.id }).open();
 }
 #end
 
-/** 编辑${table.classComment} */
+/** 編輯${table.classComment} */
 function handleEdit(row: ${apiName}.${simpleClassName}) {
   formModalApi.setData(row).open();
 }
 
-/** 删除${table.classComment} */
+/** 刪除${table.classComment} */
 async function handleDelete(row: ${apiName}.${simpleClassName}) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
@@ -116,7 +116,7 @@ async function handleDelete(row: ${apiName}.${simpleClassName}) {
 }
 
 #if ($table.templateType != 2 && $deleteBatchEnable)
-/** 批量删除${table.classComment} */
+/** 批次刪除${table.classComment} */
 async function handleDeleteBatch() {
   await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const hideLoading = message.loading({
@@ -143,7 +143,7 @@ function handleRowCheckboxChange({
 }
 #end
 
-/** 导出表格 */
+/** 匯出表格 */
 async function handleExport() {
   const data = await export${simpleClassName}(await gridApi.formApi.getValues());
   downloadFileFromBlobPart({ fileName: '${table.classComment}.xls', source: data });
@@ -161,20 +161,20 @@ const [Grid, gridApi] = useVbenVxeGrid({
 #else
     height: 'auto',
 #end
-#if (${table.templateType} == 2)## 树表设置
+#if (${table.templateType} == 2)## 樹表設定
     pagerConfig: {
       enabled: false,
     },
-#else## 标准表设置
+#else## 標準表設定
     keepSource: true,
 #end
     proxyConfig: {
       ajax: {
-#if (${table.templateType} == 2)## 树表数据加载
+#if (${table.templateType} == 2)## 樹表資料載入
         query: async (_, formValues) => {
           return await get${simpleClassName}List(formValues);
         },
-#else## 标准表数据加载
+#else## 標準表資料載入
         query: async ({ page }, formValues) => {
           return await get${simpleClassName}Page({
             pageNo: page.currentPage,
@@ -196,7 +196,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
       refresh: true,
       search: true,
     },
-#if (${table.templateType} == 2)## 树表设置
+#if (${table.templateType} == 2)## 樹表設定
     treeConfig: {
       parentField: '${treeParentColumn.javaField}',
       rowField: 'id',
@@ -228,13 +228,13 @@ const [Grid, gridApi] = useVbenVxeGrid({
 #if ($importEnable)
     <ImportFormModal @success="handleRefresh" />
 #end
-#if ($table.templateType == 11) ## erp情况
+#if ($table.templateType == 11) ## erp情況
   <div>
 #end
     <Grid table-title="${table.classComment}列表">
-        #if ($table.templateType == 12) ## 内嵌情况
+        #if ($table.templateType == 12) ## 內嵌情況
           <template #expand_content="{ row }">
-            <!-- 子表的表单 -->
+            <!-- 子表的表單 -->
             <Tabs v-model:active-key="subTabsName" class="mx-8">
                 #foreach ($subTable in $subTables)
                     #set ($index = $foreach.count - 1)
@@ -258,16 +258,16 @@ const [Grid, gridApi] = useVbenVxeGrid({
               auth: ['${table.moduleName}:${simpleClassName_strikeCase}:create'],
               onClick: handleCreate,
             },
-            #if (${table.templateType} == 2)## 树表特有：展开/收缩按钮
+            #if (${table.templateType} == 2)## 樹表特有：展開/收縮按鈕
             {
-              label: isExpanded ? '收缩' : '展开',
+              label: isExpanded ? '收縮' : '展開',
               type: 'primary',
               onClick: handleExpand,
             },
             #end
 #if ($importEnable)
             {
-              label: '导入',
+              label: '匯入',
               type: 'primary',
               auth: ['${table.moduleName}:${simpleClassName_strikeCase}:import'],
               onClick: handleImport,
@@ -297,9 +297,9 @@ const [Grid, gridApi] = useVbenVxeGrid({
       <template #actions="{ row }">
         <TableAction
           :actions="[
-            #if (${table.templateType} == 2)## 树表特有：新增下级
+            #if (${table.templateType} == 2)## 樹表特有：新增下級
             {
-              label: '新增下级',
+              label: '新增下級',
               type: 'link',
               icon: ACTION_ICON.ADD,
               auth: ['${table.moduleName}:${simpleClassName_strikeCase}:create'],
@@ -328,8 +328,8 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
-#if ($table.templateType == 11) ## erp情况
-    <!-- 子表的表单 -->
+#if ($table.templateType == 11) ## erp情況
+    <!-- 子表的表單 -->
     <Tabs v-model:active-key="subTabsName" class="mt-2">
         #foreach ($subTable in $subTables)
             #set ($index = $foreach.count - 1)

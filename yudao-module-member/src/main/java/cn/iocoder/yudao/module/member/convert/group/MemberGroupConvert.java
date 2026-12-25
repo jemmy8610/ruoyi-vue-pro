@@ -12,7 +12,7 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 
 /**
- * 用户分组 Convert
+ * 使用者分組 Convert
  *
  * @author owen
  */

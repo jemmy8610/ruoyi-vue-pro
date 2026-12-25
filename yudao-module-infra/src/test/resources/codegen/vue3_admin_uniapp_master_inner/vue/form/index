@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 頂部導航欄 -->
     <wd-navbar
       :title="getTitle"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表單區域 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -15,14 +15,14 @@
             <wd-input
               v-model="formData.name"
               clearable
-              placeholder="请输入名字"
+              placeholder="請輸入名字"
             />
           </wd-form-item>
-          <wd-form-item title="简介" title-width="180rpx" prop="description">
+          <wd-form-item title="簡介" title-width="180rpx" prop="description">
             <wd-textarea
               v-model="formData.description"
               clearable
-              placeholder="请输入简介"
+              placeholder="請輸入簡介"
               :maxlength="200"
               show-word-limit
             />
@@ -33,7 +33,7 @@
             prop="birthday"
             is-link
             :value="formData.birthday ? formatDateTime(formData.birthday) : ''"
-            placeholder="请选择出生日期"
+            placeholder="請選擇出生日期"
             @click="birthdayVisible = true"
           />
           <wd-datetime-picker
@@ -44,11 +44,11 @@
           />
           <yd-form-picker
             v-model="formData.sex"
-            label="性别"
+            label="性別"
             label-width="180rpx"
             prop="sex"
             :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
-            placeholder="请选择性别"
+            placeholder="請選擇性別"
           />
           <wd-form-item title="是否有效" title-width="180rpx" prop="enabled" center>
             <wd-radio-group v-model="formData.enabled" type="button">
@@ -61,17 +61,17 @@
               </wd-radio>
             </wd-radio-group>
           </wd-form-item>
-          <wd-form-item title="头像" title-width="180rpx" prop="avatar">
+          <wd-form-item title="頭像" title-width="180rpx" prop="avatar">
             <yd-upload-img v-model="formData.avatar" directory="infra/demo" />
           </wd-form-item>
           <wd-form-item title="附件" title-width="180rpx" prop="video">
             <yd-upload-file v-model="formData.video" :limit="1" directory="infra/demo" />
           </wd-form-item>
-          <wd-form-item title="备注" title-width="180rpx" prop="memo">
+          <wd-form-item title="備註" title-width="180rpx" prop="memo">
             <wd-textarea
               v-model="formData.memo"
               clearable
-              placeholder="请输入备注"
+              placeholder="請輸入備註"
               :maxlength="2000"
               show-word-limit
             />
@@ -79,16 +79,16 @@
         </wd-cell-group>
       </wd-form>
 
-      <!-- 子表：学生联系人 -->
+      <!-- 子表：學生聯絡人 -->
       <view class="mt-20rpx flex items-center justify-between px-24rpx py-16rpx">
-        <text class="text-28rpx text-[#333] font-semibold">学生联系人</text>
+        <text class="text-28rpx text-[#333] font-semibold">學生聯絡人</text>
         <wd-button size="small" type="primary" variant="plain" @click="addStudentContact">
-          添加
+          新增
         </wd-button>
       </view>
       <view class="px-24rpx">
         <view v-if="!studentContacts.length" class="rounded-12rpx bg-white py-40rpx text-center text-26rpx text-[#999]">
-          暂无学生联系人
+          暫無學生聯絡人
         </view>
         <view
           v-for="(item, index) in studentContacts"
@@ -97,17 +97,17 @@
         >
           <view class="mb-16rpx flex justify-end">
             <wd-button size="small" type="danger" variant="plain" @click="removeStudentContact(index)">
-              删除
+              刪除
             </wd-button>
           </view>
           <wd-form-item title="名字" title-width="180rpx">
-            <wd-input v-model="item.name" clearable placeholder="请输入名字" />
+            <wd-input v-model="item.name" clearable placeholder="請輸入名字" />
           </wd-form-item>
-          <wd-form-item title="简介" title-width="180rpx">
+          <wd-form-item title="簡介" title-width="180rpx">
             <wd-textarea
               v-model="item.description"
               clearable
-              placeholder="请输入简介"
+              placeholder="請輸入簡介"
               :maxlength="200"
             />
           </wd-form-item>
@@ -116,7 +116,7 @@
             title-width="180rpx"
             is-link
             :value="item.birthday ? formatDateTime(item.birthday) : ''"
-            placeholder="请选择出生日期"
+            placeholder="請選擇出生日期"
             @click="subDateVisible[`studentContacts.${index}.birthday`] = true"
           />
           <wd-datetime-picker
@@ -127,10 +127,10 @@
           />
           <yd-form-picker
             v-model="item.sex"
-            label="性别"
+            label="性別"
             label-width="180rpx"
             :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
-            placeholder="请选择性别"
+            placeholder="請選擇性別"
           />
           <wd-form-item title="是否有效" title-width="180rpx" center>
             <wd-radio-group v-model="item.enabled" type="button">
@@ -143,26 +143,26 @@
               </wd-radio>
             </wd-radio-group>
           </wd-form-item>
-          <wd-form-item title="头像" title-width="180rpx">
+          <wd-form-item title="頭像" title-width="180rpx">
             <yd-upload-img v-model="item.avatar" directory="infra/demo" />
           </wd-form-item>
           <wd-form-item title="附件" title-width="180rpx">
             <yd-upload-file v-model="item.video" :limit="1" directory="infra/demo" />
           </wd-form-item>
-          <wd-form-item title="备注" title-width="180rpx">
+          <wd-form-item title="備註" title-width="180rpx">
             <wd-textarea
               v-model="item.memo"
               clearable
-              placeholder="请输入备注"
+              placeholder="請輸入備註"
               :maxlength="2000"
             />
           </wd-form-item>
         </view>
       </view>
 
-      <!-- 子表：学生班主任 -->
+      <!-- 子表：學生班主任 -->
       <view class="mt-20rpx flex items-center justify-between px-24rpx py-16rpx">
-        <text class="text-28rpx text-[#333] font-semibold">学生班主任</text>
+        <text class="text-28rpx text-[#333] font-semibold">學生班主任</text>
         <wd-button
           v-if="!studentTeacher"
           size="small"
@@ -170,22 +170,22 @@
           variant="plain"
           @click="addStudentTeacher()"
         >
-          添加
+          新增
         </wd-button>
       </view>
       <view class="px-24rpx">
         <view v-if="!studentTeacher" class="rounded-12rpx bg-white py-40rpx text-center text-26rpx text-[#999]">
-          暂无学生班主任
+          暫無學生班主任
         </view>
         <view v-else class="rounded-12rpx bg-white p-24rpx shadow-sm">
           <wd-form-item title="名字" title-width="180rpx">
-            <wd-input v-model="studentTeacher.name" clearable placeholder="请输入名字" />
+            <wd-input v-model="studentTeacher.name" clearable placeholder="請輸入名字" />
           </wd-form-item>
-          <wd-form-item title="简介" title-width="180rpx">
+          <wd-form-item title="簡介" title-width="180rpx">
             <wd-textarea
               v-model="studentTeacher.description"
               clearable
-              placeholder="请输入简介"
+              placeholder="請輸入簡介"
               :maxlength="200"
             />
           </wd-form-item>
@@ -194,7 +194,7 @@
             title-width="180rpx"
             is-link
             :value="studentTeacher.birthday ? formatDateTime(studentTeacher.birthday) : ''"
-            placeholder="请选择出生日期"
+            placeholder="請選擇出生日期"
             @click="subDateVisible['studentTeacher.birthday'] = true"
           />
           <wd-datetime-picker
@@ -205,10 +205,10 @@
           />
           <yd-form-picker
             v-model="studentTeacher.sex"
-            label="性别"
+            label="性別"
             label-width="180rpx"
             :dict-type="DICT_TYPE.SYSTEM_USER_SEX"
-            placeholder="请选择性别"
+            placeholder="請選擇性別"
           />
           <wd-form-item title="是否有效" title-width="180rpx" center>
             <wd-radio-group v-model="studentTeacher.enabled" type="button">
@@ -221,17 +221,17 @@
               </wd-radio>
             </wd-radio-group>
           </wd-form-item>
-          <wd-form-item title="头像" title-width="180rpx">
+          <wd-form-item title="頭像" title-width="180rpx">
             <yd-upload-img v-model="studentTeacher.avatar" directory="infra/demo" />
           </wd-form-item>
           <wd-form-item title="附件" title-width="180rpx">
             <yd-upload-file v-model="studentTeacher.video" :limit="1" directory="infra/demo" />
           </wd-form-item>
-          <wd-form-item title="备注" title-width="180rpx">
+          <wd-form-item title="備註" title-width="180rpx">
             <wd-textarea
               v-model="studentTeacher.memo"
               clearable
-              placeholder="请输入备注"
+              placeholder="請輸入備註"
               :maxlength="2000"
             />
           </wd-form-item>
@@ -239,7 +239,7 @@
       </view>
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部儲存按鈕 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -247,7 +247,7 @@
         :loading="formLoading"
         @click="handleSubmit"
       >
-        保存
+        儲存
       </wd-button>
     </view>
   </view>
@@ -287,8 +287,8 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑学生' : '新增学生')
-const formLoading = ref(false) // 表单提交状态
+const getTitle = computed(() => props.id ? '編輯學生' : '新增學生')
+const formLoading = ref(false) // 表單提交狀態
 const formData = ref<Partial<Student>>({
   id: undefined,
   name: '',
@@ -299,24 +299,24 @@ const formData = ref<Partial<Student>>({
   avatar: '',
   video: '',
   memo: '',
-}) // 表单数据
-const studentContacts = ref<Partial<StudentContact>[]>([]) // 学生联系人数据
-const studentTeacher = ref<Partial<StudentTeacher> | null>(null) // 学生班主任数据
-const birthdayVisible = ref(false) // 出生日期选择器状态
-const subDateVisible = ref<Record<string, boolean>>({}) // 子表日期选择器状态
+}) // 表單資料
+const studentContacts = ref<Partial<StudentContact>[]>([]) // 學生聯絡人資料
+const studentTeacher = ref<Partial<StudentTeacher> | null>(null) // 學生班主任資料
+const birthdayVisible = ref(false) // 出生日期選擇器狀態
+const subDateVisible = ref<Record<string, boolean>>({}) // 子表日期選擇器狀態
 const formSchema = createFormSchema({
-  name: [{ required: true, message: '名字不能为空' }],
-  description: [{ required: true, message: '简介不能为空' }],
-  birthday: [{ required: true, message: '出生日期不能为空' }],
-  sex: [{ required: true, message: '性别不能为空' }],
-  enabled: [{ required: true, message: '是否有效不能为空' }],
-  avatar: [{ required: true, message: '头像不能为空' }],
-  video: [{ required: true, message: '附件不能为空' }],
-  memo: [{ required: true, message: '备注不能为空' }],
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+  name: [{ required: true, message: '名字不能為空' }],
+  description: [{ required: true, message: '簡介不能為空' }],
+  birthday: [{ required: true, message: '出生日期不能為空' }],
+  sex: [{ required: true, message: '性別不能為空' }],
+  enabled: [{ required: true, message: '是否有效不能為空' }],
+  avatar: [{ required: true, message: '頭像不能為空' }],
+  video: [{ required: true, message: '附件不能為空' }],
+  memo: [{ required: true, message: '備註不能為空' }],
+}) // 表單驗證規則
+const formRef = ref<FormInstance>() // 表單元件引用
 
-/** 添加学生联系人 */
+/** 新增學生聯絡人 */
 function addStudentContact() {
   studentContacts.value.push({
     name: '',
@@ -330,12 +330,12 @@ function addStudentContact() {
   })
 }
 
-/** 删除学生联系人 */
+/** 刪除學生聯絡人 */
 function removeStudentContact(index: number) {
   studentContacts.value.splice(index, 1)
 }
 
-/** 添加学生班主任 */
+/** 新增學生班主任 */
 function addStudentTeacher() {
   studentTeacher.value = {
     name: '',
@@ -349,7 +349,7 @@ function addStudentTeacher() {
   }
 }
 
-/** 校验主子表数据 */
+/** 驗證主子表資料 */
 function isEmptySubValue(value: unknown) {
   return value === undefined || value === null || value === ''
 }
@@ -358,73 +358,73 @@ function validateSubTables() {
   for (let index = 0; index < studentContacts.value.length; index++) {
     const item = studentContacts.value[index]!
     if (isEmptySubValue(item.name)) {
-      toast.warning(`学生联系人第${index + 1}项的名字不能为空`)
+      toast.warning(`學生聯絡人第${index + 1}項的名字不能為空`)
       return false
     }
     if (isEmptySubValue(item.description)) {
-      toast.warning(`学生联系人第${index + 1}项的简介不能为空`)
+      toast.warning(`學生聯絡人第${index + 1}項的簡介不能為空`)
       return false
     }
     if (isEmptySubValue(item.birthday)) {
-      toast.warning(`学生联系人第${index + 1}项的出生日期不能为空`)
+      toast.warning(`學生聯絡人第${index + 1}項的出生日期不能為空`)
       return false
     }
     if (isEmptySubValue(item.sex)) {
-      toast.warning(`学生联系人第${index + 1}项的性别不能为空`)
+      toast.warning(`學生聯絡人第${index + 1}項的性別不能為空`)
       return false
     }
     if (isEmptySubValue(item.enabled)) {
-      toast.warning(`学生联系人第${index + 1}项的是否有效不能为空`)
+      toast.warning(`學生聯絡人第${index + 1}項的是否有效不能為空`)
       return false
     }
     if (isEmptySubValue(item.avatar)) {
-      toast.warning(`学生联系人第${index + 1}项的头像不能为空`)
+      toast.warning(`學生聯絡人第${index + 1}項的頭像不能為空`)
       return false
     }
     if (isEmptySubValue(item.memo)) {
-      toast.warning(`学生联系人第${index + 1}项的备注不能为空`)
+      toast.warning(`學生聯絡人第${index + 1}項的備註不能為空`)
       return false
     }
   }
   if (studentTeacher.value) {
     if (isEmptySubValue(studentTeacher.value.name)) {
-      toast.warning('学生班主任的名字不能为空')
+      toast.warning('學生班主任的名字不能為空')
       return false
     }
     if (isEmptySubValue(studentTeacher.value.description)) {
-      toast.warning('学生班主任的简介不能为空')
+      toast.warning('學生班主任的簡介不能為空')
       return false
     }
     if (isEmptySubValue(studentTeacher.value.birthday)) {
-      toast.warning('学生班主任的出生日期不能为空')
+      toast.warning('學生班主任的出生日期不能為空')
       return false
     }
     if (isEmptySubValue(studentTeacher.value.sex)) {
-      toast.warning('学生班主任的性别不能为空')
+      toast.warning('學生班主任的性別不能為空')
       return false
     }
     if (isEmptySubValue(studentTeacher.value.enabled)) {
-      toast.warning('学生班主任的是否有效不能为空')
+      toast.warning('學生班主任的是否有效不能為空')
       return false
     }
     if (isEmptySubValue(studentTeacher.value.avatar)) {
-      toast.warning('学生班主任的头像不能为空')
+      toast.warning('學生班主任的頭像不能為空')
       return false
     }
     if (isEmptySubValue(studentTeacher.value.memo)) {
-      toast.warning('学生班主任的备注不能为空')
+      toast.warning('學生班主任的備註不能為空')
       return false
     }
   }
   return true
 }
 
-/** 返回上一页 */
+/** 返回上一頁 */
 function handleBack() {
   navigateBackPlus('/pages-infra/demo/index')
 }
 
-/** 加载学生详情 */
+/** 載入學生詳情 */
 async function getDetail() {
   if (!props.id) {
     return
@@ -439,7 +439,7 @@ async function getDetail() {
   studentTeacher.value = studentTeacherData || null
 }
 
-/** 提交表单 */
+/** 提交表單 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
   if (!valid) {

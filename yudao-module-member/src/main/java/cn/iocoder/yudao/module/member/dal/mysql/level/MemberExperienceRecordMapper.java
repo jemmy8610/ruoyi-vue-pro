@@ -10,7 +10,7 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 会员经验记录 Mapper
+ * 會員經驗記錄 Mapper
  *
  * @author owen
  */

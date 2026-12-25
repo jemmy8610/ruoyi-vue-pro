@@ -1,6 +1,6 @@
 {
   "id": "word-sales-fixture",
-  "title": "销售报告",
+  "title": "銷售報告",
   "tableSource": {
     "tbl_sales": {
       "tableId": "tbl_sales",
@@ -637,7 +637,7 @@
     }
   },
   "body": {
-    "dataStream": "销售报告 #{summary.year}\r负责人：${summary.owner}，地区：#{summary.region}\r销售总额：【请输入销售总额】 元\r\u001a\u001b\u001c序号\r\n\u001d\u001c姓名\r\n\u001d\u001c金额\r\n\u001d\u000e\u001b\u001c#{sales._index}\r\n\u001d\u001c#{sales.name}\r\n\u001d\u001c#{sales.amount}\r\n\u001d\u000e\u001b\u001c合计\r\n\u001d\u001c\r\n\u001d\u001c#{summary.total}\r\n\u001d\u000e\u000f未登记的数据集保持原样：#{other.name}\r\n",
+    "dataStream": "銷售報告 #{summary.year}\r負責人：${summary.owner}，地區：#{summary.region}\r銷售總額：【請輸入銷售總額】 元\r\u001a\u001b\u001c序號\r\n\u001d\u001c姓名\r\n\u001d\u001c金額\r\n\u001d\u000e\u001b\u001c#{sales._index}\r\n\u001d\u001c#{sales.name}\r\n\u001d\u001c#{sales.amount}\r\n\u001d\u000e\u001b\u001c合計\r\n\u001d\u001c\r\n\u001d\u001c#{summary.total}\r\n\u001d\u000e\u000f未登記的資料集保持原樣：#{other.name}\r\n",
     "paragraphs": [
       {
         "startIndex": 20,
@@ -812,11 +812,11 @@
           "kind": "text",
           "yudaoKind": "text",
           "placement": "inline",
-          "alias": "销售总额",
+          "alias": "銷售總額",
           "tag": "total",
           "lock": "sdtLocked",
           "showingPlaceholder": true,
-          "placeholder": "【请输入销售总额】",
+          "placeholder": "【請輸入銷售總額】",
           "required": false,
           "bindingPath": "summary.total",
           "sdtValue": "",
@@ -850,14 +850,14 @@
     {
       "id": "YUDAO_DOCS_TEMPLATE_RESOURCE",
       "name": "YUDAO_DOCS_TEMPLATE_RESOURCE",
-      "data": "{\"tableRowLoops\":{\"tbl_sales:1\":{\"tableId\":\"tbl_sales\",\"rowIndex\":1,\"listKey\":\"sales\",\"repeatHeaderRow\":true,\"emptyStrategy\":\"placeholder\",\"emptyPlaceholderText\":\"暂无明细数据\"}}}"
+      "data": "{\"tableRowLoops\":{\"tbl_sales:1\":{\"tableId\":\"tbl_sales\",\"rowIndex\":1,\"listKey\":\"sales\",\"repeatHeaderRow\":true,\"emptyStrategy\":\"placeholder\",\"emptyPlaceholderText\":\"暫無明細資料\"}}}"
     }
   ],
   "headers": {
     "header_1": {
       "headerId": "header_1",
       "body": {
-        "dataStream": "页眉 #{summary.region} 销售报告\r\n",
+        "dataStream": "頁首 #{summary.region} 銷售報告\r\n",
         "paragraphs": [
           {
             "startIndex": 25,

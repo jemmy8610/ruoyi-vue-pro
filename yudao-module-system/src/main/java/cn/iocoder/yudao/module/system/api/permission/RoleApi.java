@@ -15,7 +15,7 @@ import java.util.Map;
 public interface RoleApi {
 
     /**
-     * 校驗角色們是否有效。如下情況，視為無效：
+     * 驗證角色們是否有效。如下情況，視為無效：
      * 1. 角色編號不存在
      * 2. 角色被禁用
      *

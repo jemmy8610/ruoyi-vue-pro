@@ -9,20 +9,20 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.ToString;
 
-@Schema(description = "管理后台 - AJ 数据源测试连接 Request VO")
+@Schema(description = "管理後台 - AJ 資料來源測試連線 Request VO")
 @Data
 public class AjDataSourceTestReqVO {
 
-    @Schema(description = "数据源类型，参见 AjDataSourceTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "mysql")
-    @NotBlank(message = "数据源类型不能为空")
-    @Size(max = 50, message = "数据源类型长度不能超过 50")
-    @InEnum(value = AjDataSourceTypeEnum.class, message = "数据源类型必须是 {value}")
+    @Schema(description = "資料來源型別，參見 AjDataSourceTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "mysql")
+    @NotBlank(message = "資料來源型別不能為空")
+    @Size(max = 50, message = "資料來源型別長度不能超過 50")
+    @InEnum(value = AjDataSourceTypeEnum.class, message = "資料來源型別必須是 {value}")
     private String type;
 
-    @Schema(description = "连接配置 JSON；password 按提交的值测试，不沿用已保存的口令", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "连接配置不能为空")
-    @Size(max = AjDataSourceDO.CONFIG_MAX_LENGTH, message = "连接配置长度不能超过 {max}")
-    @ToString.Exclude // 含口令，不进日志
+    @Schema(description = "連線配置 JSON；password 按提交的值測試，不沿用已儲存的口令", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "連線配置不能為空")
+    @Size(max = AjDataSourceDO.CONFIG_MAX_LENGTH, message = "連線配置長度不能超過 {max}")
+    @ToString.Exclude // 含口令，不進日誌
     private String config;
 
 }

@@ -12,7 +12,7 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 import java.time.LocalDateTime;
 import java.util.Set;
 
-@Schema(description = "管理後臺 - 角色資訊 Response VO")
+@Schema(description = "管理後台 - 角色資訊 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class RoleRespVO {

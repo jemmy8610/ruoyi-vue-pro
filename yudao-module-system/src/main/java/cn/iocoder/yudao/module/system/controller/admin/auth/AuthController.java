@@ -50,7 +50,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 import static cn.iocoder.yudao.module.system.dal.dataobject.permission.MenuDO.ID_ROOT;
 
-@Tag(name = "管理後臺 - 認證")
+@Tag(name = "管理後台 - 認證")
 @RestController
 @RequestMapping("/system/auth")
 @Validated
@@ -96,14 +96,14 @@ public class AuthController {
 
     @PostMapping("/refresh-token")
     @PermitAll
-    @Operation(summary = "重新整理令牌")
-    @Parameter(name = "refreshToken", description = "重新整理令牌", required = true)
+    @Operation(summary = "重新整理權杖")
+    @Parameter(name = "refreshToken", description = "重新整理權杖", required = true)
     public CommonResult<AuthLoginRespVO> refreshToken(@RequestParam("refreshToken") String refreshToken) {
         return success(authService.refreshToken(refreshToken));
     }
 
     @GetMapping("/get-permission-info")
-    @Operation(summary = "獲取登入使用者的許可權資訊")
+    @Operation(summary = "取得登入使用者的許可權資訊")
     @DataPermission(enable = false) // 忽略資料許可權，避免因為過濾，導致無法查詢使用者。類似：https://t.zsxq.com/LHnrp
     public CommonResult<AuthPermissionInfoRespVO> getPermissionInfo() {
         // 1.1 獲得使用者資訊
@@ -157,7 +157,7 @@ public class AuthController {
 
     @PostMapping("/reset-password")
     @PermitAll
-    @Operation(summary = "重置密碼")
+    @Operation(summary = "重設密碼")
     public CommonResult<Boolean> resetPassword(@RequestBody @Valid AuthResetPasswordReqVO reqVO) {
         authService.resetPassword(reqVO);
         return success(true);
@@ -190,7 +190,7 @@ public class AuthController {
     @PostMapping("/create-qrcode")
     @PermitAll
     @ApiAccessLog(requestEnable = false, responseEnable = false)
-    @Operation(summary = "生成掃碼登入二維碼")
+    @Operation(summary = "生成掃碼登入QR Code")
     public CommonResult<AuthQrcodeCreateRespVO> createAuthQrcode() {
         return success(authQrcodeService.createAuthQrcode());
     }

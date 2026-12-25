@@ -8,9 +8,9 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.demo.demo01.Demo01ContactDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 示例联系人 Mapper
+ * 示例聯絡人 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface Demo01ContactMapper extends BaseMapperX<Demo01ContactDO> {

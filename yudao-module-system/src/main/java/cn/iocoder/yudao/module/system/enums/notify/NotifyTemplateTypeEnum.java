@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 通知模板型別列舉
+ * 通知範本型別列舉
  *
  * @author HUIHUI
  */

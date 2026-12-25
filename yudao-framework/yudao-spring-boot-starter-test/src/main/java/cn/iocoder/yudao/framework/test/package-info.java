@@ -1,4 +1,4 @@
 /**
- * 测试组件，用于单元测试、集成测试等等
+ * 測試元件，用於單元測試、整合測試等等
  */
 package cn.iocoder.yudao.framework.test;

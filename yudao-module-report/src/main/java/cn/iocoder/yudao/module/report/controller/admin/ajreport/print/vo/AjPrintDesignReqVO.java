@@ -6,24 +6,24 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "管理后台 - AJ 打印模板保存设计 Request VO")
+@Schema(description = "管理後台 - AJ 列印範本儲存設計 Request VO")
 @Data
 public class AjPrintDesignReqVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "编号不能为空")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotNull(message = "編號不能為空")
     private Long id;
 
-    @Schema(description = "模板内容 JSON（paper 纸张、template 为 HiPrint 模板），保存时按最低安全规则校验",
+    @Schema(description = "範本內容 JSON（paper 紙張、template 為 HiPrint 範本），儲存時按最低安全規則驗證",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "模板内容不能为空")
+    @NotBlank(message = "範本內容不能為空")
     private String content;
 
-    @Schema(description = "关联的数据集编码：为空（null）沿用原关联，空串解除关联", example = "order_list")
-    @Size(max = 50, message = "数据集编码长度不能超过 50")
+    @Schema(description = "關聯的資料集編碼：為空（null）沿用原關聯，空串解除關聯", example = "order_list")
+    @Size(max = 50, message = "資料集編碼長度不能超過 50")
     private String setCode;
 
-    @Schema(description = "版本号，必填：取自详情或上次保存设计返回的版本号", example = "0")
+    @Schema(description = "版本號，必填：取自詳情或上次儲存設計返回的版本號", example = "0")
     private Integer version;
 
 }

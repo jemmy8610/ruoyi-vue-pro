@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 後臺使用者 Service 介面
+ * 後台使用者 Service 介面
  *
  * @author 芋道原始碼
  */
@@ -112,9 +112,9 @@ public interface AdminUserService {
     AdminUserDO getUserByUsername(String username);
 
     /**
-     * 透過手機號獲取使用者
+     * 透過手機號碼取得使用者
      *
-     * @param mobile 手機號
+     * @param mobile 手機號碼
      * @return 使用者物件資訊
      */
     AdminUserDO getUserByMobile(String mobile);
@@ -168,7 +168,7 @@ public interface AdminUserService {
     List<AdminUserDO> getUserList();
 
     /**
-     * 校驗使用者們是否有效。如下情況，視為無效：
+     * 驗證使用者們是否有效。如下情況，視為無效：
      * 1. 使用者編號不存在
      * 2. 使用者被禁用
      *
@@ -177,7 +177,7 @@ public interface AdminUserService {
     void validateUserList(Collection<Long> ids);
 
     /**
-     * 校驗使用者存在且未被禁用
+     * 驗證使用者存在且未被禁用
      *
      * @param id 使用者編號
      * @return 有效的使用者

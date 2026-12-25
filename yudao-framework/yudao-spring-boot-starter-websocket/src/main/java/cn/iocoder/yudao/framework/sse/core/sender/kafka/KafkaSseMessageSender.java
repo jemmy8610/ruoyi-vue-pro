@@ -9,9 +9,9 @@ import org.springframework.kafka.core.KafkaTemplate;
 import java.util.concurrent.ExecutionException;
 
 /**
- * 基于 Kafka 的 {@link SseMessageSender} 实现类
+ * 基於 Kafka 的 {@link SseMessageSender} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class KafkaSseMessageSender extends SseMessageSender {
@@ -33,9 +33,9 @@ public class KafkaSseMessageSender extends SseMessageSender {
             kafkaTemplate.send(topic, message).get();
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            log.warn("[doPublish][等待 Kafka 发送结果时被中断]", e);
+            log.warn("[doPublish][等待 Kafka 傳送結果時被中斷]", e);
         } catch (ExecutionException e) {
-            log.error("[doPublish][发送消息({}) 到 Kafka 失败]", message, e);
+            log.error("[doPublish][傳送訊息({}) 到 Kafka 失敗]", message, e);
         }
     }
 

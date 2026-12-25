@@ -18,7 +18,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 会员等级")
+@Tag(name = "管理後台 - 會員等級")
 @RestController
 @RequestMapping("/member/level")
 @Validated
@@ -28,14 +28,14 @@ public class MemberLevelController {
     private MemberLevelService levelService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建会员等级")
+    @Operation(summary = "建立會員等級")
     @PreAuthorize("@ss.hasPermission('member:level:create')")
     public CommonResult<Long> createLevel(@Valid @RequestBody MemberLevelCreateReqVO createReqVO) {
         return success(levelService.createLevel(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新会员等级")
+    @Operation(summary = "更新會員等級")
     @PreAuthorize("@ss.hasPermission('member:level:update')")
     public CommonResult<Boolean> updateLevel(@Valid @RequestBody MemberLevelUpdateReqVO updateReqVO) {
         levelService.updateLevel(updateReqVO);
@@ -43,8 +43,8 @@ public class MemberLevelController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除会员等级")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "刪除會員等級")
+    @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('member:level:delete')")
     public CommonResult<Boolean> deleteLevel(@RequestParam("id") Long id) {
         levelService.deleteLevel(id);
@@ -52,8 +52,8 @@ public class MemberLevelController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得会员等级")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得會員等級")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('member:level:query')")
     public CommonResult<MemberLevelRespVO> getLevel(@RequestParam("id") Long id) {
         MemberLevelDO level = levelService.getLevel(id);
@@ -61,16 +61,16 @@ public class MemberLevelController {
     }
 
     @GetMapping("/list-all-simple")
-    @Operation(summary = "获取会员等级精简信息列表", description = "只包含被开启的会员等级，主要用于前端的下拉选项")
+    @Operation(summary = "取得會員等級精簡資訊列表", description = "只包含被開啟的會員等級，主要用於前端的下拉選項")
     public CommonResult<List<MemberLevelSimpleRespVO>> getSimpleLevelList() {
-        // 获得会员等级列表，只要开启状态的
+        // 獲得會員等級列表，只要開啟狀態的
         List<MemberLevelDO> list = levelService.getEnableLevelList();
-        // 排序后，返回给前端
+        // 排序後，返回給前端
         return success(MemberLevelConvert.INSTANCE.convertSimpleList(list));
     }
 
     @GetMapping("/list")
-    @Operation(summary = "获得会员等级列表")
+    @Operation(summary = "獲得會員等級列表")
     @PreAuthorize("@ss.hasPermission('member:level:query')")
     public CommonResult<List<MemberLevelRespVO>> getLevelList(@Valid MemberLevelListReqVO listReqVO) {
         List<MemberLevelDO> result = levelService.getLevelList(listReqVO);

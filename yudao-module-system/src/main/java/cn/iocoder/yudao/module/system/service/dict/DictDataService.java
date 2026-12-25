@@ -79,7 +79,7 @@ public interface DictDataService {
     long getDictDataCountByDictType(String dictType);
 
     /**
-     * 校驗字典資料們是否有效。如下情況，視為無效：
+     * 驗證字典資料們是否有效。如下情況，視為無效：
      * 1. 字典資料不存在
      * 2. 字典資料被禁用
      *

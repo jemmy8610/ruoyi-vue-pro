@@ -8,9 +8,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 用户收件地址 Mapper
+ * 使用者收件地址 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface MemberAddressMapper extends BaseMapperX<MemberAddressDO> {

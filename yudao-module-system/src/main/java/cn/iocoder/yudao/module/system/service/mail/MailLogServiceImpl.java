@@ -54,7 +54,7 @@ public class MailLogServiceImpl implements MailLogService {
                 .userId(userId).userType(userType)
                 .toMails(ListUtil.toList(toMails)).ccMails(ListUtil.toList(ccMails)).bccMails(ListUtil.toList(bccMails))
                 .accountId(account.getId()).fromMail(account.getMail())
-                // 模板相關欄位
+                // 範本相關欄位
                 .templateId(template.getId()).templateCode(template.getCode()).templateNickname(template.getNickname())
                 .templateTitle(template.getTitle()).templateContent(templateContent).templateParams(templateParams);
 

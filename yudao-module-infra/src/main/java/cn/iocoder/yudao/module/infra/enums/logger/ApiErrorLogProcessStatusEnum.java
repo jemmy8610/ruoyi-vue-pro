@@ -4,24 +4,24 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * API 异常数据的处理状态
+ * API 異常資料的處理狀態
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 @Getter
 public enum ApiErrorLogProcessStatusEnum {
 
-    INIT(0, "未处理"),
-    DONE(1, "已处理"),
+    INIT(0, "未處理"),
+    DONE(1, "已處理"),
     IGNORE(2, "已忽略");
 
     /**
-     * 状态
+     * 狀態
      */
     private final Integer status;
     /**
-     * 资源类型名
+     * 資源型別名
      */
     private final String name;
 

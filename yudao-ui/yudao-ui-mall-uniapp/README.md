@@ -1,8 +1,8 @@
-仓库地址：
+倉庫地址：
 
 * Gitee：<https://gitee.com/yudaocode/yudao-mall-uniapp>
 * GitHub：<https://github.com/yudaocode/yudao-mall-uniapp>
 
 功能列表：
-* 基于 uniapp 开发，支持微信小程序、微信公众号、H5 移动端，未来会支持支付宝小程序、抖音小程序等
-* 支持 SaaS 多租户，可满足商品、订单、支付、会员、优惠券、秒杀、拼团、砍价、分销、积分等多种经营需求
+* 基於 uniapp 開發，支援微信小程式、微信公眾號、H5 移動端，未來會支援支付寶小程式、抖音小程式等
+* 支援 SaaS 多租戶，可滿足商品、訂單、支付、會員、優惠券、秒殺、拼團、砍價、分銷、積分等多種經營需求

@@ -5,23 +5,23 @@ import jakarta.validation.Valid;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * 操作日志 API 接口
+ * 操作日誌 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface OperateLogCommonApi {
 
     /**
-     * 创建操作日志
+     * 建立操作日誌
      *
-     * @param createReqDTO 请求
+     * @param createReqDTO 請求
      */
     void createOperateLog(@Valid OperateLogCreateReqDTO createReqDTO);
 
     /**
-     * 【异步】创建操作日志
+     * 【非同步】建立操作日誌
      *
-     * @param createReqDTO 请求
+     * @param createReqDTO 請求
      */
     @Async
     default void createOperateLogAsync(OperateLogCreateReqDTO createReqDTO) {

@@ -16,36 +16,36 @@ import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 支持多实例、按租户隔离的 {@link ReportDefinitionCache} 实现类
+ * 支援多例項、按租戶隔離的 {@link ReportDefinitionCache} 實現類
  *
- * 1. 本地缓存解析后的模板定义，key 为「租户编号 + 模板名称」，避免不同租户的同名模板互相覆盖；
- *    模板名称先通过 {@link UReport2FileNameUtils#normalize(String)} 规范化，保证同一条数据库记录的不同写法，共用同一份缓存、版本号
- * 2. Redis 只保存每个模板的版本号，由 {@link UReport2FileVersionRedisDAO} 维护。
- *    模板保存、删除时，由 UReport2FileService 先写入数据库、再发布新的版本号；
- *    各实例读取时比对版本号，不一致则返回 null，由 UReport2 重新从数据库加载、解析
+ * 1. 本地快取解析後的範本定義，key 為「租戶編號 + 範本名稱」，避免不同租戶的同名範本互相覆蓋；
+ *    範本名稱先透過 {@link UReport2FileNameUtils#normalize(String)} 規範化，保證同一條資料庫記錄的不同寫法，共用同一份快取、版本號
+ * 2. Redis 只儲存每個範本的版本號，由 {@link UReport2FileVersionRedisDAO} 維護。
+ *    範本儲存、刪除時，由 UReport2FileService 先寫入資料庫、再發布新的版本號；
+ *    各例項讀取時比對版本號，不一致則返回 null，由 UReport2 重新從資料庫載入、解析
  *
- * 版本号的一致性：缓存中的每份模板定义，都至少与它记录的版本号一样新
- * 1. 读取：UReport2 的 ReportRender 在同一线程内，依次调用 {@link #getReportDefinition(String)}（未命中）、加载并解析模板、
- *    {@link #cacheReportDefinition(String, ReportDefinition)}。所以在未命中时，记录「加载数据库之前」读取到的版本号，写入缓存时使用它
- * 2. 保存：UReport2 设计器保存后，会缓存本次解析的模板定义，所以使用本次保存发布的版本号，见 {@link #onFileSaved(String, String)}
- * 同名模板的并发保存、删除不做额外处理。
+ * 版本號的一致性：快取中的每份範本定義，都至少與它記錄的版本號一樣新
+ * 1. 讀取：UReport2 的 ReportRender 在同一執行緒內，依次呼叫 {@link #getReportDefinition(String)}（未命中）、載入並解析範本、
+ *    {@link #cacheReportDefinition(String, ReportDefinition)}。所以在未命中時，記錄「載入資料庫之前」讀取到的版本號，寫入快取時使用它
+ * 2. 儲存：UReport2 設計器儲存後，會快取本次解析的範本定義，所以使用本次儲存釋出的版本號，見 {@link #onFileSaved(String, String)}
+ * 同名範本的併發儲存、刪除不做額外處理。
  *
- * 待写入缓存的版本号记录在当前线程，由 UReport2SecurityFilter 在请求结束时调用 {@link #clearPendingVersions()} 清理
+ * 待寫入快取的版本號記錄在目前執行緒，由 UReport2SecurityFilter 在請求結束時呼叫 {@link #clearPendingVersions()} 清理
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @RequiredArgsConstructor
 public class UReport2ReportDefinitionCache implements ReportDefinitionCache {
 
     /**
-     * 当前线程待写入缓存的版本号，key 为 {@link #buildKey(Long, String)}，value 允许为 null（模板从未保存、删除过）
+     * 目前執行緒待寫入快取的版本號，key 為 {@link #buildKey(Long, String)}，value 允許為 null（範本從未儲存、刪除過）
      *
-     * 写入缓存时移除；如果模板不存在、解析失败，未被移除的记录在请求结束时，通过 {@link #clearPendingVersions()} 清理
+     * 寫入快取時移除；如果範本不存在、解析失敗，未被移除的記錄在請求結束時，透過 {@link #clearPendingVersions()} 清理
      */
     private static final ThreadLocal<Map<String, String>> PENDING_VERSIONS = new ThreadLocal<>();
 
     /**
-     * 本地缓存，key 为 {@link #buildKey(Long, String)}
+     * 本地快取，key 為 {@link #buildKey(Long, String)}
      */
     private final Map<String, CachedReportDefinition> reportDefinitions = new ConcurrentHashMap<>();
 
@@ -56,13 +56,13 @@ public class UReport2ReportDefinitionCache implements ReportDefinitionCache {
         file = UReport2FileNameUtils.normalize(file);
         Long tenantId = getTenantId();
         String key = buildKey(tenantId, file);
-        // 先读取版本号，再读取本地缓存：版本号一致，说明本地缓存是最新的
+        // 先讀取版本號，再讀取本地快取：版本號一致，說明本地快取是最新的
         String version = fileVersionRedisDAO.get(tenantId, file);
         CachedReportDefinition cached = reportDefinitions.get(key);
         if (cached != null && Objects.equals(cached.version, version)) {
             return cached.reportDefinition;
         }
-        // 未命中：记录本次读取到的版本号，UReport2 加载、解析模板后，写入缓存时使用
+        // 未命中：記錄本次讀取到的版本號，UReport2 載入、解析範本後，寫入快取時使用
         setPendingVersion(key, version);
         return null;
     }
@@ -71,7 +71,7 @@ public class UReport2ReportDefinitionCache implements ReportDefinitionCache {
     public void cacheReportDefinition(String file, ReportDefinition reportDefinition) {
         String key = buildKey(getTenantId(), UReport2FileNameUtils.normalize(file));
         Map<String, String> pendingVersions = PENDING_VERSIONS.get();
-        // 没有记录版本号，无法判断模板定义是否最新，所以不缓存，下次读取时重新解析
+        // 沒有記錄版本號，無法判斷範本定義是否最新，所以不快取，下次讀取時重新解析
         if (pendingVersions == null || !pendingVersions.containsKey(key)) {
             return;
         }
@@ -83,12 +83,12 @@ public class UReport2ReportDefinitionCache implements ReportDefinitionCache {
     }
 
     /**
-     * 模板保存、并发布版本号后调用：移除本实例的缓存
+     * 範本儲存、併發布版本號後呼叫：移除本例項的快取
      *
-     * UReport2 设计器保存模板后，会把本次解析的模板定义写入缓存，所以记录本次保存发布的版本号，供写入缓存时使用
+     * UReport2 設計器儲存範本後，會把本次解析的範本定義寫入快取，所以記錄本次儲存釋出的版本號，供寫入快取時使用
      *
-     * @param file 模板名称，包含存储前缀
-     * @param version 本次保存发布的版本号
+     * @param file 範本名稱，包含儲存字首
+     * @param version 本次儲存釋出的版本號
      */
     public void onFileSaved(String file, String version) {
         String key = buildKey(getTenantId(), UReport2FileNameUtils.normalize(file));
@@ -97,18 +97,18 @@ public class UReport2ReportDefinitionCache implements ReportDefinitionCache {
     }
 
     /**
-     * 模板删除后，由 UReport2FileServiceImpl 调用：移除本实例的缓存
+     * 範本刪除後，由 UReport2FileServiceImpl 呼叫：移除本例項的快取
      *
-     * UReport2 删除模板时不会清理模板缓存，并且本地缓存没有过期时间，所以需要主动移除
+     * UReport2 刪除範本時不會清理範本快取，並且本地快取沒有過期時間，所以需要主動移除
      *
-     * @param file 模板名称，包含存储前缀
+     * @param file 範本名稱，包含儲存字首
      */
     public void onFileDeleted(String file) {
         reportDefinitions.remove(buildKey(getTenantId(), UReport2FileNameUtils.normalize(file)));
     }
 
     /**
-     * 清理当前线程待写入缓存的版本号，在 UReport2 请求结束时调用
+     * 清理目前執行緒待寫入快取的版本號，在 UReport2 請求結束時呼叫
      */
     public static void clearPendingVersions() {
         PENDING_VERSIONS.remove();
@@ -132,9 +132,9 @@ public class UReport2ReportDefinitionCache implements ReportDefinitionCache {
     }
 
     /**
-     * 本地缓存的模板定义，以及它对应的版本号
+     * 本地快取的範本定義，以及它對應的版本號
      *
-     * @author 芋道源码
+     * @author 芋道原始碼
      */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static class CachedReportDefinition {

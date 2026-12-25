@@ -6,18 +6,18 @@ import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 分布式事务示例账户 Mapper
+ * 分散式事務示例帳戶 Mapper
  *
- * 在 Mapper 上添加 @DS 注解，保证 demo_seata_account 表的 SQL 都使用 seata_account 数据源
+ * 在 Mapper 上新增 @DS 註解，保證 demo_seata_account 表的 SQL 都使用 seata_account 資料來源
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 @DS(DemoSeataAccountMapper.DATA_SOURCE)
 public interface DemoSeataAccountMapper extends BaseMapperX<DemoSeataAccountDO> {
 
     /**
-     * 账户库的数据源名，对应 spring.datasource.dynamic.datasource.seata_account 配置项
+     * 帳戶庫的資料來源名，對應 spring.datasource.dynamic.datasource.seata_account 設定項
      */
     String DATA_SOURCE = "seata_account";
 
@@ -26,17 +26,17 @@ public interface DemoSeataAccountMapper extends BaseMapperX<DemoSeataAccountDO> 
     }
 
     /**
-     * 扣减余额
+     * 扣減餘額
      *
-     * @param userId 用户编号
-     * @param amount 扣减金额，必须大于 0
-     * @return 更新条数；余额不足或账户不存在时为 0
+     * @param userId 使用者編號
+     * @param amount 扣減金額，必須大於 0
+     * @return 更新條數；餘額不足或帳戶不存在時為 0
      */
     default int updateBalanceDecr(Long userId, Integer amount) {
         LambdaUpdateWrapper<DemoSeataAccountDO> updateWrapper = new LambdaUpdateWrapper<DemoSeataAccountDO>()
                 .setDecrBy(DemoSeataAccountDO::getBalance, amount)
                 .eq(DemoSeataAccountDO::getUserId, userId)
-                .ge(DemoSeataAccountDO::getBalance, amount); // 条件扣减：余额足够才更新，避免扣成负数
+                .ge(DemoSeataAccountDO::getBalance, amount); // 條件扣減：餘額足夠才更新，避免扣成負數
         return update(null, updateWrapper);
     }
 

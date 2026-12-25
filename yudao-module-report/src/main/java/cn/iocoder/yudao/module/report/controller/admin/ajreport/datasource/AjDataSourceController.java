@@ -44,7 +44,7 @@ import static cn.iocoder.yudao.module.report.dal.dataobject.ajreport.datasource.
 import static cn.iocoder.yudao.module.report.dal.dataobject.ajreport.datasource.AjDataSourceDO.CONFIG_KEY_PORT;
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_DATA_SOURCE_CONFIG_INVALID;
 
-@Tag(name = "管理后台 - AJ 数据源")
+@Tag(name = "管理後台 - AJ 資料來源")
 @RestController
 @RequestMapping("/report/aj/data-source")
 @Validated
@@ -54,7 +54,7 @@ public class AjDataSourceController {
     private AjDataSourceService dataSourceService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建 AJ 数据源")
+    @Operation(summary = "建立 AJ 資料來源")
     @PreAuthorize("@ss.hasPermission('report:aj:data-source:create')")
     @ApiAccessLog(sanitizeKeys = "config")
     public CommonResult<Long> createDataSource(@Valid @RequestBody AjDataSourceSaveReqVO createReqVO) {
@@ -62,7 +62,7 @@ public class AjDataSourceController {
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改 AJ 数据源")
+    @Operation(summary = "修改 AJ 資料來源")
     @PreAuthorize("@ss.hasPermission('report:aj:data-source:update')")
     @ApiAccessLog(sanitizeKeys = "config")
     public CommonResult<Boolean> updateDataSource(@Valid @RequestBody AjDataSourceSaveReqVO updateReqVO) {
@@ -71,8 +71,8 @@ public class AjDataSourceController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 AJ 数据源")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "刪除 AJ 資料來源")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:aj:data-source:delete')")
     public CommonResult<Boolean> deleteDataSource(@RequestParam("id") Long id) {
         dataSourceService.deleteDataSource(id);
@@ -80,8 +80,8 @@ public class AjDataSourceController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除 AJ 数据源")
-    @Parameter(name = "ids", description = "编号数组", required = true)
+    @Operation(summary = "批次刪除 AJ 資料來源")
+    @Parameter(name = "ids", description = "編號陣列", required = true)
     @PreAuthorize("@ss.hasPermission('report:aj:data-source:delete')")
     public CommonResult<Boolean> deleteDataSourceList(@RequestParam("ids") List<Long> ids) {
         dataSourceService.deleteDataSourceList(ids);
@@ -89,21 +89,21 @@ public class AjDataSourceController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 AJ 数据源")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得 AJ 資料來源")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:aj:data-source:query')")
     public CommonResult<AjDataSourceRespVO> getDataSource(@RequestParam("id") Long id) {
         AjDataSourceDO dataSource = dataSourceService.getDataSource(id);
         if (dataSource == null) {
             return success(null);
         }
-        // 解析库里的连接配置原文：保持键的顺序；为空时按空对象处理
+        // 解析庫裡的連線配置原文：保持鍵的順序；為空時按空物件處理
         Map<String, Object> config = StrUtil.isBlank(dataSource.getConfig()) ? new LinkedHashMap<>()
                 : JsonUtils.parseObjectQuietly(dataSource.getConfig(), new TypeReference<LinkedHashMap<String, Object>>() {});
         if (config == null) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "已保存的连接配置无法解析");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "已儲存的連線配置無法解析");
         }
-        // 口令一律置空（修改时重新输入）；HTTP 类的请求头、请求体原样返回（编辑需要），没有时返回空串
+        // 口令一律置空（修改時重新輸入）；HTTP 類的請求頭、請求體原樣返回（編輯需要），沒有時返回空串
         if (config.containsKey(CONFIG_KEY_PASSWORD)) {
             config.put(CONFIG_KEY_PASSWORD, "");
         }
@@ -111,7 +111,7 @@ public class AjDataSourceController {
         if (type != null && type.isHttp()) {
             config.put(CONFIG_KEY_HEADER, StrUtil.nullToEmpty(MapUtil.getStr(config, CONFIG_KEY_HEADER)));
             config.put(CONFIG_KEY_BODY, StrUtil.nullToEmpty(MapUtil.getStr(config, CONFIG_KEY_BODY)));
-            // 第三方鉴权的请求头、请求体放账号、密钥，同口令一律置空（修改时重新输入）
+            // 第三方權限驗證的請求頭、請求體放帳號、金鑰，同口令一律置空（修改時重新輸入）
             Object auth = config.get(CONFIG_KEY_AUTH);
             if (auth instanceof Map) {
                 @SuppressWarnings("unchecked")
@@ -126,27 +126,27 @@ public class AjDataSourceController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 AJ 数据源分页")
+    @Operation(summary = "獲得 AJ 資料來源分頁")
     @PreAuthorize("@ss.hasPermission('report:aj:data-source:query')")
     public CommonResult<PageResult<AjDataSourceRespVO>> getDataSourcePage(@Valid AjDataSourcePageReqVO pageReqVO) {
         PageResult<AjDataSourceDO> pageResult = dataSourceService.getDataSourcePage(pageReqVO);
         PageResult<AjDataSourceRespVO> result = BeanUtils.toBean(pageResult, AjDataSourceRespVO.class);
-        result.getList().forEach(item -> item.setConfig(null)); // 分页不返回连接配置
+        result.getList().forEach(item -> item.setConfig(null)); // 分頁不返回連線配置
         return success(result);
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得 AJ 数据源精简列表", description = "只包含开启、且类型可用的数据源，主要用于数据集的下拉选项")
+    @Operation(summary = "獲得 AJ 資料來源精簡列表", description = "只包含開啟、且型別可用的資料來源，主要用於資料集的下拉選項")
     public CommonResult<List<AjDataSourceRespVO>> getSimpleDataSourceList() {
         List<String> types = convertList(dataSourceService.getDataSourceTypeList(), item -> item.getKey().getType());
         List<AjDataSourceDO> list = dataSourceService.getDataSourceList(CommonStatusEnum.ENABLE.getStatus(), types);
-        // 只返回编码、名称、类型：登录即可访问，不能带出连接配置等字段
+        // 只返回編碼、名稱、型別：登入即可存取，不能帶出連線配置等欄位
         return success(convertList(list, dataSource -> new AjDataSourceRespVO()
                 .setCode(dataSource.getCode()).setName(dataSource.getName()).setType(dataSource.getType())));
     }
 
     @PostMapping("/test-connection")
-    @Operation(summary = "测试 AJ 数据源连接")
+    @Operation(summary = "測試 AJ 資料來源連線")
     @PreAuthorize("@ss.hasPermission('report:aj:data-source:query')")
     @ApiAccessLog(sanitizeKeys = "config")
     public CommonResult<Boolean> testConnection(@Valid @RequestBody AjDataSourceTestReqVO reqVO) {
@@ -155,11 +155,11 @@ public class AjDataSourceController {
     }
 
     @GetMapping("/type-list")
-    @Operation(summary = "获得 AJ 数据源类型的连接表单字段", description = "主要用于数据源的新增、修改表单；类型名称、排序、启用取宿主字典")
+    @Operation(summary = "獲得 AJ 資料來源型別的連線表單欄位", description = "主要用於資料來源的新增、修改表單；型別名稱、排序、啟用取宿主字典")
     public CommonResult<List<AjDataSourceTypeRespVO>> getDataSourceTypeList() {
         return success(convertList(Arrays.asList(AjDataSourceTypeEnum.values()), type -> new AjDataSourceTypeRespVO(type.getType(),
                 convertList(type.getFormItems(), item -> {
-                    // 表单控件：口令用密码框，地址、请求头、请求体用多行文本
+                    // 表單控制元件：口令用密碼框，地址、請求頭、請求體用多行文字
                     String name = item.getLabel();
                     boolean password = CONFIG_KEY_PASSWORD.equals(name);
                     boolean textarea = CONFIG_KEY_HEADER.equals(name) || CONFIG_KEY_BODY.equals(name)
@@ -168,8 +168,8 @@ public class AjDataSourceController {
                     boolean required = CONFIG_KEY_DRIVER_NAME.equals(name) || CONFIG_KEY_JDBC_URL.equals(name)
                             || CONFIG_KEY_API_URL.equals(name) || CONFIG_KEY_METHOD.equals(name)
                             || CONFIG_KEY_CONNECT_URL.equals(name) || CONFIG_KEY_HOST.equals(name) || CONFIG_KEY_PORT.equals(name)
-                            || (CONFIG_KEY_DATABASE.equals(name) && type.isMongodb()); // Redis 的库编号可空，按 0
-                    // 口令不给默认值：源字典里的默认口令只作示例，不预填
+                            || (CONFIG_KEY_DATABASE.equals(name) && type.isMongodb()); // Redis 的庫編號可空，按 0
+                    // 口令不給預設值：源字典裡的預設口令只作示例，不預填
                     String defaultValue = password ? "" : item.getValue();
                     String inputType = password ? "password" : (textarea ? "textarea" : "text");
                     return new AjDataSourceTypeRespVO.Field(name, item.getLabelValue(), required, defaultValue, inputType, defaultValue);

@@ -1,9 +1,9 @@
-#set ($subTable = $subTables.get($subIndex))##当前表
-#set ($subColumns = $subColumnsList.get($subIndex))##当前字段数组
-#set ($subJoinColumn = $subJoinColumns.get($subIndex))##当前 join 字段
+#set ($subTable = $subTables.get($subIndex))##目前表
+#set ($subColumns = $subColumnsList.get($subIndex))##目前欄位陣列
+#set ($subJoinColumn = $subJoinColumns.get($subIndex))##目前 join 欄位
 #set ($subSimpleClassName = $subSimpleClassNames.get($subIndex))
-#set ($subJoinColumn = $subJoinColumns.get($subIndex))##当前 join 字段
-#set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大写
+#set ($subJoinColumn = $subJoinColumns.get($subIndex))##目前 join 欄位
+#set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大寫
 <template>
   <!-- 列表 -->
   <ContentWrap>
@@ -24,7 +24,7 @@
           @click="handleDeleteBatch"
           v-hasPermi="['${permissionPrefix}:delete']"
       >
-        <Icon icon="ep:delete" class="mr-5px" /> 批量删除
+        <Icon icon="ep:delete" class="mr-5px" /> 批次刪除
       </el-button>
     #end
 #end
@@ -47,8 +47,8 @@
         #set ($javaField = $column.javaField)
         #set ($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
         #set ($comment=$column.columnComment)
-        #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写
-        #elseif ($column.javaType == "LocalDateTime")## 时间类型
+        #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 欄位，不用填寫
+        #elseif ($column.javaType == "LocalDateTime")## 時間型別
       <el-table-column
         label="${comment}"
         align="center"
@@ -56,7 +56,7 @@
         :formatter="dateFormatter"
         width="180px"
       />
-        #elseif($column.dictType && "" != $column.dictType)## 数据字典
+        #elseif($column.dictType && "" != $column.dictType)## 資料字典
       <el-table-column label="${comment}" align="center" prop="${javaField}">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.$dictType.toUpperCase()" :value="scope.row.${column.javaField}" />
@@ -76,7 +76,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['${permissionPrefix}:update']"
           >
-            编辑
+            編輯
           </el-button>
           <el-button
             link
@@ -84,14 +84,14 @@
             @click="handleDelete(scope.row.id)"
             v-hasPermi="['${permissionPrefix}:delete']"
           >
-            删除
+            刪除
           </el-button>
         </template>
       </el-table-column>
     #end
     </el-table>
     #if ($table.templateType == 11)
-    <!-- 分页 -->
+    <!-- 分頁 -->
     <Pagination
       :total="total"
       v-model:page="queryParams.pageNo"
@@ -101,7 +101,7 @@
     #end
   </ContentWrap>
 #if ($table.templateType == 11)
-    <!-- 表单弹窗：添加/修改 -->
+    <!-- 表單彈窗：新增/修改 -->
     <${subSimpleClassName}Form ref="formRef" @success="getList" />
 #end
 </template>
@@ -117,23 +117,23 @@ import ${subSimpleClassName}Form from './${subSimpleClassName}Form.vue'
 #end
 
 #if ($table.templateType == 11)
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 國際化
+const message = useMessage() // 訊息彈窗
 #end
 const props = defineProps<{
-  ${subJoinColumn.javaField}?: number // ${subJoinColumn.columnComment}（主表的关联字段）
+  ${subJoinColumn.javaField}?: number // ${subJoinColumn.columnComment}（主表的關聯欄位）
 }>()
-const loading = ref(false) // 列表的加载中
-const list = ref<${subSimpleClassName}[]>([]) // 列表的数据
+const loading = ref(false) // 列表的載入中
+const list = ref<${subSimpleClassName}[]>([]) // 列表的資料
 #if ($table.templateType == 11)
-const total = ref(0) // 列表的总页数
+const total = ref(0) // 列表的總頁數
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   ${subJoinColumn.javaField}: undefined as unknown
 })
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
+/** 監聽主表的關聯欄位的變化，載入對應的子表資料 */
 watch(
   () => props.${subJoinColumn.javaField},
   (val: number) => {
@@ -148,7 +148,7 @@ watch(
 )
 #end
 
-/** 查询列表 */
+/** 查詢列表 */
 const getList = async () => {
   loading.value = true
   try {
@@ -173,40 +173,40 @@ const getList = async () => {
 }
 
 #if ($table.templateType == 11)
-/** 搜索按钮操作 */
+/** 搜尋按鈕操作 */
 const handleQuery = () => {
   queryParams.pageNo = 1
   getList()
 }
 
-/** 添加/修改操作 */
+/** 新增/修改操作 */
 const formRef = ref()
 const openForm = (type: string, id?: number) => {
   if (!props.${subJoinColumn.javaField}) {
-    message.error('请选择一个${table.classComment}')
+    message.error('請選擇一個${table.classComment}')
     return
   }
   formRef.value.open(type, id, props.${subJoinColumn.javaField})
 }
 
-/** 删除按钮操作 */
+/** 刪除按鈕操作 */
 const handleDelete = async (id: number) => {
   try {
-    // 删除的二次确认
+    // 刪除的二次確認
     await message.delConfirm()
-    // 发起删除
+    // 發起刪除
     await ${simpleClassName}Api.delete${subSimpleClassName}(id)
     message.success(t('common.delSuccess'))
-    // 刷新列表
+    // 重新整理列表
     await getList()
   } catch {}
 }
 
 #if ($table.templateType == 11 && $deleteBatchEnable)
-/** 批量删除${subTable.classComment} */
+/** 批次刪除${subTable.classComment} */
 const handleDeleteBatch = async () => {
   try {
-    // 删除的二次确认
+    // 刪除的二次確認
     await message.delConfirm()
     await ${simpleClassName}Api.delete${subSimpleClassName}List(checkedIds.value);
     checkedIds.value = [];

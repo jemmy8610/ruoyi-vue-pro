@@ -3,20 +3,20 @@ package cn.iocoder.yudao.module.report.controller.admin.ajreport.share.vo.access
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "匿名访问 - AJ 打印模板 Response VO：只读预览用，不含数据集编码、编号、版本号、审计字段")
+@Schema(description = "匿名訪問 - AJ 列印範本 Response VO：只讀預覽用，不含資料集編碼、編號、版本號、審計欄位")
 @Data
 public class AjSharePrintRespVO {
 
-    @Schema(description = "模板名称", example = "条码标签")
+    @Schema(description = "範本名稱", example = "條碼標籤")
     private String reportName;
 
-    @Schema(description = "报表类型，固定为 print", example = "print")
+    @Schema(description = "報表型別，固定為 print", example = "print")
     private String reportType;
 
-    @Schema(description = "模板内容 JSON：paper 纸张、template HiPrint 模板")
+    @Schema(description = "範本內容 JSON：paper 紙張、template HiPrint 範本")
     private String content;
 
-    @Schema(description = "模板是否关联了数据集：关联了才需要再取数", example = "true")
+    @Schema(description = "範本是否關聯了資料集：關聯了才需要再取數", example = "true")
     private boolean dataSetBound;
 
 }

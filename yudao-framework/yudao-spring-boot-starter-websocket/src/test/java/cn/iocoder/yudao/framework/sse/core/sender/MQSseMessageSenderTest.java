@@ -35,9 +35,9 @@ import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**
- * Redis、RocketMQ、Kafka、RabbitMQ 的 {@link SseMessageSender} 单元测试
+ * Redis、RocketMQ、Kafka、RabbitMQ 的 {@link SseMessageSender} 單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @SuppressWarnings("unchecked")
 public class MQSseMessageSenderTest {
@@ -60,14 +60,14 @@ public class MQSseMessageSenderTest {
 
     @Test
     public void testSendAndConsume_redis() {
-        // 准备参数
+        // 準備引數
         RedisMQTemplate template = mock(RedisMQTemplate.class);
         RedisSseMessageSender sender = new RedisSseMessageSender(sessionManager, 50L, 2, template);
         RedisSseMessageConsumer consumer = new RedisSseMessageConsumer(sender);
 
-        // 调用：发送只广播，不直接投递
+        // 呼叫：傳送只廣播，不直接投遞
         String eventId = sender.send(null, 2, 100L, "t", "c");
-        // 断言
+        // 斷言
         ArgumentCaptor<RedisSseMessage> captor = ArgumentCaptor.forClass(RedisSseMessage.class);
         verify(template).send(captor.capture());
         SseMessage message = captor.getValue().getMessage();
@@ -78,93 +78,93 @@ public class MQSseMessageSenderTest {
         assertNotNull(message.getTimestamp());
         assertEquals(0, frameCount());
 
-        // 调用：消费后投递到本节点
+        // 呼叫：消費後投遞到本節點
         consumer.onMessage(captor.getValue());
-        // 断言
+        // 斷言
         assertEquals(1, frameCount());
     }
 
     @Test
     public void testGetChannel_redis() {
-        // 调用，并断言：SSE 与 WebSocket 使用不同的 Redis Channel
+        // 呼叫，並斷言：SSE 與 WebSocket 使用不同的 Redis Channel
         assertNotEquals(new RedisWebSocketMessage().getChannel(), new RedisSseMessage().getChannel());
     }
 
     @Test
     public void testSendAndConsume_rocketMQ() {
-        // 准备参数
+        // 準備引數
         RocketMQTemplate template = mock(RocketMQTemplate.class);
         RocketMQSseMessageSender sender = new RocketMQSseMessageSender(sessionManager, 50L, 2, template, "topic");
         RocketMQSseMessageConsumer consumer = new RocketMQSseMessageConsumer(sender);
 
-        // 调用
+        // 呼叫
         String eventId = sender.send(null, 2, 100L, "t", "c");
-        // 断言
+        // 斷言
         ArgumentCaptor<SseMessage> captor = ArgumentCaptor.forClass(SseMessage.class);
         verify(template).syncSend(eq("topic"), captor.capture());
         assertEquals(eventId, captor.getValue().getEventId());
         assertEquals(1L, captor.getValue().getTenantId());
         assertEquals(0, frameCount());
 
-        // 调用
+        // 呼叫
         consumer.onMessage(captor.getValue());
-        // 断言
+        // 斷言
         assertEquals(1, frameCount());
     }
 
     @Test
     public void testSendAndConsume_kafka() {
-        // 准备参数
+        // 準備引數
         KafkaTemplate<Object, Object> template = mock(KafkaTemplate.class);
         when(template.send(eq("topic"), any())).thenReturn(CompletableFuture.completedFuture(null));
         KafkaSseMessageSender sender = new KafkaSseMessageSender(sessionManager, 50L, 2, template, "topic");
         KafkaSseMessageConsumer consumer = new KafkaSseMessageConsumer(sender);
 
-        // 调用
+        // 呼叫
         String eventId = sender.send(null, 2, 100L, "t", "c");
-        // 断言
+        // 斷言
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
         verify(template).send(eq("topic"), captor.capture());
         SseMessage message = (SseMessage) captor.getValue();
         assertEquals(eventId, message.getEventId());
         assertEquals(1L, message.getTenantId());
 
-        // 调用
+        // 呼叫
         consumer.onMessage(message);
-        // 断言
+        // 斷言
         assertEquals(1, frameCount());
     }
 
     @Test
     public void testSend_kafkaFailed() {
-        // 准备参数
+        // 準備引數
         KafkaTemplate<Object, Object> template = mock(KafkaTemplate.class);
         when(template.send(eq("topic"), any())).thenReturn(CompletableFuture.failedFuture(new IllegalStateException("down")));
         KafkaSseMessageSender sender = new KafkaSseMessageSender(sessionManager, 50L, 2, template, "topic");
 
-        // 调用，并断言：与 WebSocket 一致，只记录日志
+        // 呼叫，並斷言：與 WebSocket 一致，只記錄日誌
         assertDoesNotThrow(() -> sender.send(2, 100L, "t", "c"));
     }
 
     @Test
     public void testSendAndConsume_rabbitMQ() {
-        // 准备参数
+        // 準備引數
         RabbitTemplate template = mock(RabbitTemplate.class);
         RabbitMQSseMessageSender sender = new RabbitMQSseMessageSender(sessionManager, 50L, 2, template,
                 new TopicExchange("exchange"));
         RabbitMQSseMessageConsumer consumer = new RabbitMQSseMessageConsumer(sender);
 
-        // 调用
+        // 呼叫
         sender.send(connection.getConnectionId(), "t", "c");
-        // 断言
+        // 斷言
         ArgumentCaptor<Object> captor = ArgumentCaptor.forClass(Object.class);
         verify(template).convertAndSend(eq("exchange"), (String) isNull(), captor.capture());
         SseMessage message = (SseMessage) captor.getValue();
         assertEquals(connection.getConnectionId(), message.getConnectionId());
 
-        // 调用
+        // 呼叫
         consumer.onMessage(message);
-        // 断言
+        // 斷言
         assertEquals(1, frameCount());
     }
 

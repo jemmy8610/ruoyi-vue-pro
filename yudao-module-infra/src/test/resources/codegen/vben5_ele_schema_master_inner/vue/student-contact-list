@@ -9,7 +9,7 @@ import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { useStudentContactGridColumns } from '../data';
 
 const props = defineProps<{
-  studentId?: number // 学生编号（主表的关联字段）
+  studentId?: number // 學生編號（主表的關聯欄位）
 }>()
 
 const [Grid, gridApi] = useVbenVxeGrid({
@@ -29,12 +29,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
   } as VxeTableGridOptions<InfraStudentApi.StudentContact>,
 });
 
-/** 刷新表格 */
+/** 重新整理表格 */
 async function handleRefresh() {
    await gridApi.grid.loadData(await getStudentContactListByStudentId(props.studentId!));
 }
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
+/** 監聽主表的關聯欄位的變化，載入對應的子表資料 */
 watch(
   () => props.studentId,
   async (val) => {
@@ -49,5 +49,5 @@ watch(
 </script>
 
 <template>
-      <Grid table-title="学生联系人列表" />
+      <Grid table-title="學生聯絡人列表" />
 </template>

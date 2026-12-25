@@ -10,27 +10,27 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
 
 /**
- * 数据库配置类
+ * 資料庫配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AutoConfiguration
-@EnableTransactionManagement(proxyTargetClass = true) // 启动事务管理
+@EnableTransactionManagement(proxyTargetClass = true) // 啟動事務管理
 @EnableConfigurationProperties(DruidStatProperties.class)
 public class YudaoDataSourceAutoConfiguration {
 
     /**
-     * 创建 DruidAdRemoveFilter 过滤器，过滤 common.js 的广告
+     * 建立 DruidAdRemoveFilter 過濾器，過濾 common.js 的廣告
      */
     @Bean
     @ConditionalOnProperty(name = "spring.datasource.druid.stat-view-servlet.enabled", havingValue = "true")
     public FilterRegistrationBean<DruidAdRemoveFilter> druidAdRemoveFilterFilter(DruidStatProperties properties) {
-        // 获取 druid web 监控页面的参数
+        // 取得 druid web 監控頁面的引數
         DruidStatProperties.StatViewServlet config = properties.getStatViewServlet();
-        // 提取 common.js 的配置路径
+        // 提取 common.js 的配置路徑
         String pattern = config.getUrlPattern() != null ? config.getUrlPattern() : "/druid/*";
         String commonJsPattern = pattern.replaceAll("\\*", "js/common.js");
-        // 创建 DruidAdRemoveFilter Bean
+        // 建立 DruidAdRemoveFilter Bean
         FilterRegistrationBean<DruidAdRemoveFilter> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new DruidAdRemoveFilter());
         registrationBean.addUrlPatterns(commonJsPattern);

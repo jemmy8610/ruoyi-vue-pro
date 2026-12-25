@@ -11,7 +11,7 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 import java.time.LocalDateTime;
 import java.util.Set;
 
-@Schema(description = "管理後臺 - 使用者資訊 Response VO")
+@Schema(description = "管理後台 - 使用者資訊 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class UserRespVO{
@@ -40,8 +40,8 @@ public class UserRespVO{
     @Schema(description = "崗位編號陣列", example = "1")
     private Set<Long> postIds;
 
-    @Schema(description = "使用者郵箱", example = "yudao@iocoder.cn")
-    @ExcelProperty("使用者郵箱")
+    @Schema(description = "使用者信箱", example = "yudao@iocoder.cn")
+    @ExcelProperty("使用者信箱")
     private String email;
 
     @Schema(description = "手機號碼", example = "15601691300")

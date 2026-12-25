@@ -59,9 +59,9 @@ public class SocialWxaOrderUploadShippingInfoReqDTO {
     @NotEmpty(message = "商品資訊不能為空")
     private String itemDesc;
     /**
-     * 收件人手機號
+     * 收件人手機號碼
      */
-    @NotEmpty(message = "收件人手機號")
+    @NotEmpty(message = "收件人手機號碼")
     private String receiverContact;
 
 }

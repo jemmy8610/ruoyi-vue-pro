@@ -25,29 +25,29 @@ import java.math.BigDecimal;
 import java.util.Collection;
 
 /**
- * 原生 POI 的 Excel 工具类
+ * 原生 POI 的 Excel 工具類
  *
- * 全局 {@link ExcelUtils}（Fesod）无法表达单元格锁定、公式、动态列等复杂模板时，各模块基于本类实现自定义 Excel 读写
+ * 全域性 {@link ExcelUtils}（Fesod）無法表達單元格鎖定、公式、動態列等複雜範本時，各模組基於本類實現自定義 Excel 讀寫
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @UtilityClass
 public class PoiExcelUtils {
 
     /**
-     * 读取公式计算值必须 DataFormatter + FormulaEvaluator，hutool 没有更简的等价写法
+     * 讀取公式計算值必須 DataFormatter + FormulaEvaluator，hutool 沒有更簡的等價寫法
      */
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
 
-    // ==================== 读取 ====================
+    // ==================== 讀取 ====================
 
     /**
-     * 读取单元格文本，公式单元格取公式计算值
+     * 讀取單元格文字，公式單元格取公式計算值
      *
      * @param row 行
      * @param column 列
-     * @param evaluator 公式计算器，不需要求值时传 null
-     * @return 文本，空单元格返回空字符串
+     * @param evaluator 公式計算器，不需要求值時傳 null
+     * @return 文字，空單元格返回空字串
      */
     public static String getCellText(Row row, Integer column, FormulaEvaluator evaluator) {
         if (row == null || column == null || row.getCell(column) == null) {
@@ -59,12 +59,12 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 读取单元格数字，兼容千分位文本
+     * 讀取單元格數字，相容千分位文字
      *
      * @param row 行
      * @param column 列
-     * @param evaluator 公式计算器，不需要求值时传 null
-     * @return 数字，空单元格返回 null；格式不正确时抛出 {@link NumberFormatException}
+     * @param evaluator 公式計算器，不需要求值時傳 null
+     * @return 數字，空單元格返回 null；格式不正確時丟擲 {@link NumberFormatException}
      */
     public static BigDecimal getDecimal(Row row, Integer column, FormulaEvaluator evaluator) {
         String value = getCellText(row, column, evaluator).replace(",", "");
@@ -72,12 +72,12 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 判断指定列是否全部为空
+     * 判斷指定列是否全部為空
      *
      * @param row 行
-     * @param evaluator 公式计算器，不需要求值时传 null
-     * @param columns 列数组
-     * @return 是否全部为空
+     * @param evaluator 公式計算器，不需要求值時傳 null
+     * @param columns 列陣列
+     * @return 是否全部為空
      */
     public static boolean isEmptyRow(Row row, FormulaEvaluator evaluator, Collection<Integer> columns) {
         if (row == null) {
@@ -91,10 +91,10 @@ public class PoiExcelUtils {
         return true;
     }
 
-    // ==================== 写入 ====================
+    // ==================== 寫入 ====================
 
     /**
-     * 写入文本单元格，null 按空字符串处理
+     * 寫入文字單元格，null 按空字串處理
      */
     public static void writeText(Row row, int column, String value, CellStyle style) {
         Cell cell = row.createCell(column);
@@ -103,7 +103,7 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 写入数字单元格，null 时留空
+     * 寫入數字單元格，null 時留空
      */
     public static void writeNumber(Row row, int column, BigDecimal value, CellStyle style) {
         Cell cell = row.createCell(column);
@@ -114,7 +114,7 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 写入公式单元格
+     * 寫入公式單元格
      */
     public static void writeFormula(Row row, int column, String formula, CellStyle style) {
         Cell cell = row.createCell(column);
@@ -123,7 +123,7 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 写入跨两行的合并表头
+     * 寫入跨兩行的合併表頭
      */
     public static void mergeHeader(Sheet sheet, Row firstRow, Row secondRow,
                                    int beginColumn, int endColumn, String title, CellStyle style) {
@@ -136,10 +136,10 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 添加单元格批注
+     * 新增單元格批註
      *
-     * @param cell 单元格
-     * @param text 批注内容
+     * @param cell 單元格
+     * @param text 批註內容
      */
     public static void addComment(Cell cell, String text) {
         CreationHelper helper = cell.getSheet().getWorkbook().getCreationHelper();
@@ -153,10 +153,10 @@ public class PoiExcelUtils {
         cell.setCellComment(comment);
     }
 
-    // ==================== 样式 ====================
+    // ==================== 樣式 ====================
 
     /**
-     * 创建细边框样式
+     * 建立細邊框樣式
      */
     public static CellStyle createBorderStyle(Workbook workbook) {
         CellStyle style = workbook.createCellStyle();
@@ -168,11 +168,11 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 创建数据单元格样式：细边框、垂直居中，可指定锁定和填充色
+     * 建立資料單元格樣式：細邊框、垂直居中，可指定鎖定和填充色
      *
      * @param workbook 工作簿
-     * @param locked 是否锁定，配合 protectSheet 使用
-     * @param fillColor 填充色，传 null 时不填充
+     * @param locked 是否鎖定，配合 protectSheet 使用
+     * @param fillColor 填充色，傳 null 時不填充
      */
     public static CellStyle createDataStyle(Workbook workbook, boolean locked, IndexedColors fillColor) {
         CellStyle style = createBorderStyle(workbook);
@@ -186,7 +186,7 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 基于已有样式创建数字格式样式
+     * 基於已有樣式建立數字格式樣式
      */
     public static CellStyle createNumberStyle(Workbook workbook, CellStyle base, String format) {
         CellStyle style = workbook.createCellStyle();
@@ -196,7 +196,7 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 创建表头样式：细边框、指定填充色、加粗居中
+     * 建立表頭樣式：細邊框、指定填充色、加粗居中
      */
     public static CellStyle createHeaderStyle(Workbook workbook, IndexedColors fillColor) {
         CellStyle style = createBorderStyle(workbook);
@@ -211,7 +211,7 @@ public class PoiExcelUtils {
     }
 
     /**
-     * 创建标题样式：大号加粗居中
+     * 建立標題樣式：大號加粗居中
      */
     public static CellStyle createTitleStyle(Workbook workbook) {
         CellStyle style = workbook.createCellStyle();

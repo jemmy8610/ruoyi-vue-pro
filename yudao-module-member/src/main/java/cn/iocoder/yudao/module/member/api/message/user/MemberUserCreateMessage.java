@@ -5,7 +5,7 @@ import lombok.Data;
 import jakarta.validation.constraints.NotNull;
 
 /**
- * 会员用户创建消息
+ * 會員使用者建立訊息
  *
  * @author owen
  */
@@ -13,9 +13,9 @@ import jakarta.validation.constraints.NotNull;
 public class MemberUserCreateMessage {
 
     /**
-     * 用户编号
+     * 使用者編號
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "使用者編號不能為空")
     private Long userId;
 
 }

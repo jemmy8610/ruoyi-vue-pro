@@ -8,31 +8,31 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "用户 APP - 登录 Response VO")
+@Schema(description = "使用者 APP - 登入 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class AppAuthLoginRespVO {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @Schema(description = "使用者編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long userId;
 
-    @Schema(description = "访问令牌", requiredMode = Schema.RequiredMode.REQUIRED, example = "happy")
+    @Schema(description = "訪問權杖", requiredMode = Schema.RequiredMode.REQUIRED, example = "happy")
     private String accessToken;
 
-    @Schema(description = "刷新令牌", requiredMode = Schema.RequiredMode.REQUIRED, example = "nice")
+    @Schema(description = "重新整理權杖", requiredMode = Schema.RequiredMode.REQUIRED, example = "nice")
     private String refreshToken;
 
-    @Schema(description = "过期时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "過期時間", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime expiresTime;
 
     /**
-     * 仅社交登录、社交绑定时会返回
+     * 僅社交登入、社交繫結時會返回
      *
-     * 为什么需要返回？微信公众号、微信小程序支付需要传递 openid 给支付接口
+     * 為什麼需要返回？微信公眾號、微信小程式支付需要傳遞 openid 給支付介面
      */
-    @Schema(description = "社交用户 openid", example = "qq768")
+    @Schema(description = "社交使用者 openid", example = "qq768")
     private String openid;
 
 }

@@ -42,9 +42,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link FileConfigServiceImpl} 的单元测试类
+ * {@link FileConfigServiceImpl} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import(FileConfigServiceImpl.class)
 public class FileConfigServiceImplTest extends BaseDbUnitTest {
@@ -62,68 +62,68 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateFileConfig_success() {
-        // 准备参数
+        // 準備引數
         Map<String, Object> config = MapUtil.<String, Object>builder().put("basePath", "/yunai")
                 .put("domain", "https://www.iocoder.cn").build();
         FileConfigSaveReqVO reqVO = randomPojo(FileConfigSaveReqVO.class,
                 o -> o.setStorage(FileStorageEnum.LOCAL.getStorage()).setConfig(config))
-                .setId(null); // 避免 id 被赋值
+                .setId(null); // 避免 id 被賦值
 
-        // 调用
+        // 呼叫
         Long fileConfigId = fileConfigService.createFileConfig(reqVO);
-        // 断言
+        // 斷言
         assertNotNull(fileConfigId);
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         FileConfigDO fileConfig = fileConfigMapper.selectById(fileConfigId);
         assertPojoEquals(reqVO, fileConfig, "id", "config");
         assertFalse(fileConfig.getMaster());
         assertEquals("/yunai", ((LocalFileClientConfig) fileConfig.getConfig()).getBasePath());
         assertEquals("https://www.iocoder.cn", ((LocalFileClientConfig) fileConfig.getConfig()).getDomain());
-        // 验证 cache
+        // 驗證 cache
         assertNull(fileConfigService.getClientCache().getIfPresent(fileConfigId));
     }
 
     @Test
     public void testUpdateFileConfig_success() {
-        // mock 数据
+        // mock 資料
         FileConfigDO dbFileConfig = randomPojo(FileConfigDO.class, o -> o.setStorage(FileStorageEnum.LOCAL.getStorage())
                 .setConfig(new LocalFileClientConfig().setBasePath("/yunai").setDomain("https://www.iocoder.cn")));
-        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         FileConfigSaveReqVO reqVO = randomPojo(FileConfigSaveReqVO.class, o -> {
-            o.setId(dbFileConfig.getId()); // 设置更新的 ID
+            o.setId(dbFileConfig.getId()); // 設定更新的 ID
             o.setStorage(FileStorageEnum.LOCAL.getStorage());
             Map<String, Object> config = MapUtil.<String, Object>builder().put("basePath", "/yunai2")
                     .put("domain", "https://doc.iocoder.cn").build();
             o.setConfig(config);
         });
 
-        // 调用
+        // 呼叫
         fileConfigService.updateFileConfig(reqVO);
-        // 校验是否更新正确
-        FileConfigDO fileConfig = fileConfigMapper.selectById(reqVO.getId()); // 获取最新的
+        // 驗證是否更新正確
+        FileConfigDO fileConfig = fileConfigMapper.selectById(reqVO.getId()); // 取得最新的
         assertPojoEquals(reqVO, fileConfig, "config");
         assertEquals("/yunai2", ((LocalFileClientConfig) fileConfig.getConfig()).getBasePath());
         assertEquals("https://doc.iocoder.cn", ((LocalFileClientConfig) fileConfig.getConfig()).getDomain());
-        // 验证 cache
+        // 驗證 cache
         assertNull(fileConfigService.getClientCache().getIfPresent(fileConfig.getId()));
     }
 
     @Test
     public void testUpdateFileConfig_storageNotChanged() {
-        // mock 数据
+        // mock 資料
         FileConfigDO dbFileConfig = randomPojo(FileConfigDO.class, o -> o.setStorage(FileStorageEnum.LOCAL.getStorage())
                 .setConfig(new LocalFileClientConfig().setBasePath("/yunai").setDomain("https://www.iocoder.cn")));
         fileConfigMapper.insert(dbFileConfig);
-        // 准备参数（请求里的存储器与原配置不同）
+        // 準備引數（請求裡的儲存器與原配置不同）
         FileConfigSaveReqVO reqVO = randomPojo(FileConfigSaveReqVO.class, o -> o.setId(dbFileConfig.getId())
                 .setStorage(FileStorageEnum.DB.getStorage())
                 .setConfig(MapUtil.<String, Object>builder().put("basePath", "/yunai2")
                         .put("domain", "https://doc.iocoder.cn").build()));
 
-        // 调用
+        // 呼叫
         fileConfigService.updateFileConfig(reqVO);
-        // 断言：存储器沿用原值，配置按原存储器解析
+        // 斷言：儲存器沿用原值，配置按原儲存器解析
         FileConfigDO fileConfig = fileConfigMapper.selectById(reqVO.getId());
         assertEquals(FileStorageEnum.LOCAL.getStorage(), fileConfig.getStorage());
         assertEquals("/yunai2", ((LocalFileClientConfig) fileConfig.getConfig()).getBasePath());
@@ -132,19 +132,19 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateFileConfig_storageInvalid() {
-        // mock 数据（历史数据：残留不合法的存储器）
+        // mock 資料（歷史資料：殘留不合法的儲存器）
         FileConfigDO dbFileConfig = randomPojo(FileConfigDO.class, o -> o.setStorage(99)
                 .setConfig(new LocalFileClientConfig().setBasePath("/yunai").setDomain("https://www.iocoder.cn")));
         fileConfigMapper.insert(dbFileConfig);
-        // 准备参数
+        // 準備引數
         FileConfigSaveReqVO reqVO = randomPojo(FileConfigSaveReqVO.class, o -> o.setId(dbFileConfig.getId())
                 .setStorage(FileStorageEnum.LOCAL.getStorage())
                 .setConfig(MapUtil.<String, Object>builder().put("basePath", "/yunai2")
                         .put("domain", "https://doc.iocoder.cn").build()));
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> fileConfigService.updateFileConfig(reqVO), FILE_CONFIG_STORAGE_INVALID, 99);
-        // 断言：数据未被修改
+        // 斷言：資料未被修改
         FileConfigDO fileConfig = fileConfigMapper.selectById(dbFileConfig.getId());
         assertEquals(99, fileConfig.getStorage());
         assertEquals(dbFileConfig.getName(), fileConfig.getName());
@@ -153,97 +153,97 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateFileConfig_notExists() {
-        // 准备参数
+        // 準備引數
         FileConfigSaveReqVO reqVO = randomPojo(FileConfigSaveReqVO.class);
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> fileConfigService.updateFileConfig(reqVO), FILE_CONFIG_NOT_EXISTS);
     }
 
     @Test
     public void testUpdateFileConfigMaster_success() {
-        // mock 数据
+        // mock 資料
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(false);
-        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
+        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一條存在的資料
         FileConfigDO masterFileConfig = randomFileConfigDO().setMaster(true);
-        fileConfigMapper.insert(masterFileConfig);// @Sql: 先插入出一条存在的数据
+        fileConfigMapper.insert(masterFileConfig);// @Sql: 先插入出一條存在的資料
 
-        // 调用
+        // 呼叫
         fileConfigService.updateFileConfigMaster(dbFileConfig.getId());
-        // 断言数据
+        // 斷言資料
         assertTrue(fileConfigMapper.selectById(dbFileConfig.getId()).getMaster());
         assertFalse(fileConfigMapper.selectById(masterFileConfig.getId()).getMaster());
-        // 验证 cache
+        // 驗證 cache
         assertNull(fileConfigService.getClientCache().getIfPresent(0L));
     }
 
     @Test
     public void testUpdateFileConfigMaster_notExists() {
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> fileConfigService.updateFileConfigMaster(randomLongId()), FILE_CONFIG_NOT_EXISTS);
     }
 
     @Test
     public void testDeleteFileConfig_success() {
-        // mock 数据
+        // mock 資料
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(false);
-        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbFileConfig.getId();
 
-        // 调用
+        // 呼叫
         fileConfigService.deleteFileConfig(id);
-        // 校验数据不存在了
+        // 驗證資料不存在了
         assertNull(fileConfigMapper.selectById(id));
-        // 验证 cache
+        // 驗證 cache
         assertNull(fileConfigService.getClientCache().getIfPresent(id));
     }
 
     @Test
     public void testDeleteFileConfig_notExists() {
-        // 准备参数
+        // 準備引數
         Long id = randomLongId();
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> fileConfigService.deleteFileConfig(id), FILE_CONFIG_NOT_EXISTS);
     }
 
     @Test
     public void testDeleteFileConfig_master() {
-        // mock 数据
+        // mock 資料
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(true);
-        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbFileConfig.getId();
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> fileConfigService.deleteFileConfig(id), FILE_CONFIG_DELETE_FAIL_MASTER);
     }
 
     @Test
     public void testGetFileConfigPage() {
-        // mock 数据
-        FileConfigDO dbFileConfig = randomFileConfigDO().setName("芋道源码")
+        // mock 資料
+        FileConfigDO dbFileConfig = randomFileConfigDO().setName("芋道原始碼")
                 .setStorage(FileStorageEnum.LOCAL.getStorage());
-        dbFileConfig.setCreateTime(LocalDateTimeUtil.parse("2020-01-23", DatePattern.NORM_DATE_PATTERN));// 等会查询到
+        dbFileConfig.setCreateTime(LocalDateTimeUtil.parse("2020-01-23", DatePattern.NORM_DATE_PATTERN));// 等會查詢到
         fileConfigMapper.insert(dbFileConfig);
-        // 测试 name 不匹配
-        fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setId(null).setName("源码")));
-        // 测试 storage 不匹配
+        // 測試 name 不匹配
+        fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setId(null).setName("原始碼")));
+        // 測試 storage 不匹配
         fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setId(null).setStorage(FileStorageEnum.DB.getStorage())));
-        // 测试 createTime 不匹配
+        // 測試 createTime 不匹配
         fileConfigMapper.insert(BeanUtils.toBean(dbFileConfig, FileConfigDO.class, copy -> copy.setId(null)
                 .setCreateTime(LocalDateTimeUtil.parse("2020-11-23", DatePattern.NORM_DATE_PATTERN))));
-        // 准备参数
+        // 準備引數
         FileConfigPageReqVO reqVO = new FileConfigPageReqVO();
         reqVO.setName("芋道");
         reqVO.setStorage(FileStorageEnum.LOCAL.getStorage());
         reqVO.setCreateTime((new LocalDateTime[]{buildTime(2020, 1, 1),
                 buildTime(2020, 1, 24)}));
 
-        // 调用
+        // 呼叫
         PageResult<FileConfigDO> pageResult = fileConfigService.getFileConfigPage(reqVO);
-        // 断言
+        // 斷言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbFileConfig, pageResult.getList().get(0));
@@ -251,81 +251,81 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testFileConfig() throws Exception {
-        // mock 数据
+        // mock 資料
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(false);
-        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbFileConfig.getId();
-        // mock 获得 Client
+        // mock 獲得 Client
         FileClient fileClient = mock(FileClient.class);
         when(fileClientFactory.getFileClient(eq(id))).thenReturn(fileClient);
         when(fileClient.upload(any(), any(), any())).thenReturn("https://www.iocoder.cn");
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertEquals("https://www.iocoder.cn", fileConfigService.testFileConfig(id));
     }
 
     @Test
     public void testGetFileConfig() {
-        // mock 数据
+        // mock 資料
         FileConfigDO dbFileConfig = randomFileConfigDO().setMaster(false);
-        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        fileConfigMapper.insert(dbFileConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbFileConfig.getId();
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertPojoEquals(dbFileConfig, fileConfigService.getFileConfig(id));
     }
 
     @Test
     public void testGetFileClient() {
-        // mock 数据
+        // mock 資料
         FileConfigDO fileConfig = randomFileConfigDO().setMaster(false);
         fileConfigMapper.insert(fileConfig);
-        // 准备参数
+        // 準備引數
         Long id = fileConfig.getId();
-        // mock 获得 Client
+        // mock 獲得 Client
         FileClient fileClient = new LocalFileClient(id, new LocalFileClientConfig());
         when(fileClientFactory.getFileClient(eq(id))).thenReturn(fileClient);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertSame(fileClient, fileConfigService.getFileClient(id));
-        // 断言缓存
+        // 斷言快取
         verify(fileClientFactory).createOrUpdateFileClient(eq(id), eq(fileConfig.getStorage()),
                 eq(fileConfig.getConfig()));
     }
 
     @Test
     public void testGetMasterFileClient() {
-        // mock 数据
+        // mock 資料
         FileConfigDO fileConfig = randomFileConfigDO().setMaster(true);
         fileConfigMapper.insert(fileConfig);
-        // 准备参数
+        // 準備引數
         Long id = fileConfig.getId();
-        // mock 获得 Client
+        // mock 獲得 Client
         FileClient fileClient = new LocalFileClient(id, new LocalFileClientConfig());
         when(fileClientFactory.getFileClient(eq(fileConfig.getId()))).thenReturn(fileClient);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertSame(fileClient, fileConfigService.getMasterFileClient());
-        // 断言缓存
+        // 斷言快取
         verify(fileClientFactory).createOrUpdateFileClient(eq(fileConfig.getId()), eq(fileConfig.getStorage()),
                 eq(fileConfig.getConfig()));
     }
 
     @Test
     public void testFileConfigTypeHandler_currentAndLegacyTypes() throws Exception {
-        // 准备参数
+        // 準備引數
         FileConfigDO.FileClientConfigTypeHandler handler = new FileConfigDO.FileClientConfigTypeHandler(FileClientConfig.class);
         for (FileStorageEnum storage : FileStorageEnum.values()) {
             FileClientConfig config = storage.getConfigClass().getDeclaredConstructor().newInstance();
-            // 调用
+            // 呼叫
             String json = handler.toJson(config);
             Object parsedConfig = handler.parse(json);
             String legacyJson = json.replace(config.getClass().getName(), "legacy.package." + config.getClass().getSimpleName());
             Object legacyConfig = handler.parse(legacyJson);
 
-            // 断言
+            // 斷言
             assertEquals(config.getClass().getName(), JsonUtils.parseObject(json, "@class", String.class));
             assertEquals(config.getClass(), parsedConfig.getClass());
             assertEquals(config, parsedConfig);
@@ -335,25 +335,25 @@ public class FileConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testFileConfigTypeHandler_rejectsUnregisteredTypeWithoutConstruction() {
-        // 准备参数
+        // 準備引數
         FileConfigDO.FileClientConfigTypeHandler handler = new FileConfigDO.FileClientConfigTypeHandler(FileClientConfig.class);
         EmptyFileClientConfig.constructed = 0;
         String json = "{\"@class\":\"" + EmptyFileClientConfig.class.getName() + "\",\"secret\":\"synthetic-secret\"}";
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         IllegalArgumentException error = assertThrows(IllegalArgumentException.class, () -> handler.parse(json));
 
-        // 断言
+        // 斷言
         assertEquals(0, EmptyFileClientConfig.constructed);
         assertFalse(error.getMessage().contains("synthetic-secret"));
     }
 
     @Test
     public void testFileConfigTypeHandler_rejectsMissingUnknownAndNonConfigType() {
-        // 准备参数
+        // 準備引數
         FileConfigDO.FileClientConfigTypeHandler handler = new FileConfigDO.FileClientConfigTypeHandler(FileClientConfig.class);
         for (String json : new String[]{"{}", "{\"@class\":42}", "not-json", "{\"@class\":\"unknown.MissingConfig\"}", "{\"@class\":\"java.lang.String\"}"}) {
-            // 调用，并断言异常
+            // 呼叫，並斷言異常
             assertThrows(IllegalArgumentException.class, () -> handler.parse(json));
         }
     }

@@ -14,33 +14,33 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 /**
- * AJ 数据集结果缓存（AF.07）：按数据集的 cacheTime（秒）缓存取数结果，默认 0 不缓存；
- * 对应 AJ-Report Pro 的 report_data_set.cache_time（Pro 只有字段和「缓存时长，默认两分钟」的注释，公开取数链没有使用）
+ * AJ 資料集結果快取（AF.07）：按資料集的 cacheTime（秒）快取取數結果，預設 0 不快取；
+ * 對應 AJ-Report Pro 的 report_data_set.cache_time（Pro 只有欄位和「快取時長，預設兩分鐘」的註解，公開取數鏈沒有使用）
  *
- * 存储：当前节点内存，复用宿主 yudao-common 的 Guava Cache（同 CacheUtils），按总行数限容、最久未用淘汰。
- * 为什么不放 Redis？结果行里是 JDBC 返回的 Timestamp、BigDecimal、byte[] 等对象，经 JSON 序列化后类型会变（如时间变成数字），
- * 之后的大屏时间轴、Excel 单元格格式按类型处理，结果会和不走缓存时不同；
- * 多节点各自缓存时，键里带数据集、数据源的版本号和定义摘要（每次取数都从库里读），任一节点改动后其它节点同样取不到旧结果，
- * 不需要跨节点通知；本节点的 {@link #invalidateDataSet}、{@link #invalidateDataSource} 只是提前释放内存
+ * 儲存：目前節點記憶體，複用宿主 yudao-common 的 Guava Cache（同 CacheUtils），按總行數限容、最久未用淘汰。
+ * 為什麼不放 Redis？結果行裡是 JDBC 返回的 Timestamp、BigDecimal、byte[] 等物件，經 JSON 序列化後型別會變（如時間變成數字），
+ * 之後的大屏時間軸、Excel 單元格格式按型別處理，結果會和不走快取時不同；
+ * 多節點各自快取時，鍵裡帶資料集、資料來源的版本號和定義摘要（每次取數都從庫裡讀），任一節點改動後其它節點同樣取不到舊結果，
+ * 不需要跨節點通知；本節點的 {@link #invalidateDataSet}、{@link #invalidateDataSource} 只是提前釋放記憶體
  *
- * 键由调用方（AjDataSetServiceImpl）按租户、数据集版本与定义、数据源版本与配置、登录身份与登录用户变量、请求参数（含分页）、
- * 是否要求总数计算摘要，这里只按键存取；生效范围（哪些取数会走缓存）见 AjDataSetServiceImpl#buildResultCacheKey
+ * 鍵由呼叫方（AjDataSetServiceImpl）按租戶、資料集版本與定義、資料來源版本與配置、登入身份與登入使用者變數、請求引數（含分頁）、
+ * 是否要求總數計算摘要，這裡只按鍵存取；生效範圍（哪些取數會走快取）見 AjDataSetServiceImpl#buildResultCacheKey
  *
- * 存取都复制：调用方之后改动返回的行（如大屏按时间轴补点、Excel 展开）不会影响缓存里的结果，缓存的结果也不会被后来的取数改动
+ * 存取都複製：呼叫方之後改動返回的行（如大屏按時間軸補點、Excel 展開）不會影響快取裡的結果，快取的結果也不會被後來的取數改動
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Component
 @Slf4j
 public class AjDataSetResultCache {
 
     /**
-     * 缓存配置：单条行数上限、总行数上限、时长上限，见 yudao.report.ajreport.cache
+     * 快取配置：單條行數上限、總行數上限、時長上限，見 yudao.report.ajreport.cache
      */
     private final AjReportProperties.Cache properties;
 
     /**
-     * 缓存：键 → 结果；按总行数（每条行数 + 1）限容，最久未用淘汰
+     * 快取：鍵 → 結果；按總行數（每條行數 + 1）限容，最久未用淘汰
      */
     private final Cache<String, Entry> cache;
 
@@ -49,16 +49,16 @@ public class AjDataSetResultCache {
         this.cache = CacheBuilder.newBuilder()
                 .maximumWeight(this.properties.getMaxTotalRows())
                 .weigher((String key, Entry entry) -> entry.rows.size() + 1)
-                // 各条按自己的时长过期（见 get），这里按上限兜底清理
+                // 各條按自己的時長過期（見 get），這裡按上限兜底清理
                 .expireAfterWrite(Math.max(this.properties.getMaxTtlSeconds(), 1), TimeUnit.SECONDS)
                 .build();
     }
 
     /**
-     * 实际生效的缓存时长：数据集配置的 cacheTime 与全局上限取小；任一为 0（或数据集为空）时不缓存
+     * 實際生效的快取時長：資料集配置的 cacheTime 與全域性上限取小；任一為 0（或資料集為空）時不快取
      *
-     * @param cacheTime 数据集配置的缓存时长，单位：秒
-     * @return 缓存时长，单位：秒；0 表示不缓存
+     * @param cacheTime 資料集配置的快取時長，單位：秒
+     * @return 快取時長，單位：秒；0 表示不快取
      */
     public int getTtlSeconds(Integer cacheTime) {
         if (cacheTime == null || cacheTime <= 0 || properties.getMaxTtlSeconds() <= 0) {
@@ -68,75 +68,75 @@ public class AjDataSetResultCache {
     }
 
     /**
-     * 取缓存的结果
+     * 取快取的結果
      *
-     * @param key 键
-     * @return 结果的副本；没有或已过期时为 null
+     * @param key 鍵
+     * @return 結果的副本；沒有或已過期時為 null
      */
     public PageResult<JSONObject> get(String key) {
-        // 1. 查找：没有缓存时返回 null
+        // 1. 查詢：沒有快取時返回 null
         Entry entry = cache.getIfPresent(key);
         if (entry == null) {
             return null;
         }
-        // 2. 已过各条自己的时长（Guava 只按上限统一过期）时移除，按没有缓存处理
+        // 2. 已過各條自己的時長（Guava 只按上限統一過期）時移除，按沒有快取處理
         if (System.nanoTime() - entry.expireAt >= 0) {
             cache.invalidate(key);
             return null;
         }
-        // 3. 返回副本：调用方改动返回的行不影响缓存
+        // 3. 返回副本：呼叫方改動返回的行不影響快取
         return new PageResult<>(copyRows(entry.rows), entry.total);
     }
 
     /**
-     * 缓存结果：行数超过 max-entry-rows 时不缓存
+     * 快取結果：行數超過 max-entry-rows 時不快取
      *
-     * @param key          键
-     * @param dataSetId    数据集编号，用于数据集改动时释放
-     * @param dataSourceId 数据源编号，用于数据源改动时释放
-     * @param ttlSeconds   缓存时长，见 {@link #getTtlSeconds(Integer)}
-     * @param result       结果，存入副本
+     * @param key          鍵
+     * @param dataSetId    資料集編號，用於資料集改動時釋放
+     * @param dataSourceId 資料來源編號，用於資料來源改動時釋放
+     * @param ttlSeconds   快取時長，見 {@link #getTtlSeconds(Integer)}
+     * @param result       結果，存入副本
      */
     public void put(String key, Long dataSetId, Long dataSourceId, int ttlSeconds, PageResult<JSONObject> result) {
-        // 1. 不缓存：时长为 0，或没有结果
+        // 1. 不快取：時長為 0，或沒有結果
         if (ttlSeconds <= 0 || result == null) {
             return;
         }
-        // 2. 行数超过单条上限时不缓存，避免一条大结果挤掉其它缓存
+        // 2. 行數超過單條上限時不快取，避免一條大結果擠掉其它快取
         List<JSONObject> rows = result.getList() == null ? Collections.emptyList() : result.getList();
         if (rows.size() > properties.getMaxEntryRows()) {
-            log.debug("[put][数据集({}) 结果 {} 行，超过 max-entry-rows，不缓存]", dataSetId, rows.size());
+            log.debug("[put][資料集({}) 結果 {} 行，超過 max-entry-rows，不快取]", dataSetId, rows.size());
             return;
         }
-        // 3. 存入副本：过期时刻按本条的时长计算；调用方之后改动结果不影响缓存
+        // 3. 存入副本：過期時刻按本條的時長計算；呼叫方之後改動結果不影響快取
         long expireAt = System.nanoTime() + TimeUnit.SECONDS.toNanos(ttlSeconds);
         Entry entry = new Entry(dataSetId, dataSourceId, expireAt, copyRows(rows), result.getTotal());
         cache.put(key, entry);
     }
 
     /**
-     * 数据集修改、删除后释放它的缓存
+     * 資料集修改、刪除後釋放它的快取
      */
     public void invalidateDataSet(Long dataSetId) {
         cache.asMap().values().removeIf(entry -> Objects.equals(entry.dataSetId, dataSetId));
     }
 
     /**
-     * 数据源修改、删除后释放引用它的数据集的缓存
+     * 資料來源修改、刪除後釋放引用它的資料集的快取
      */
     public void invalidateDataSource(Long dataSourceId) {
         cache.asMap().values().removeIf(entry -> Objects.equals(entry.dataSourceId, dataSourceId));
     }
 
     /**
-     * 释放全部缓存，用于测试、运维
+     * 釋放全部快取，用於測試、運維
      */
     public void invalidateAll() {
         cache.invalidateAll();
     }
 
     /**
-     * 当前缓存的条数，用于测试
+     * 目前快取的條數，用於測試
      */
     public long size() {
         cache.cleanUp();
@@ -152,7 +152,7 @@ public class AjDataSetResultCache {
     }
 
     /**
-     * 复制一个值：对象、数组逐层复制，Date（含 Timestamp）、byte[] 复制，其余（字符串、数字等不可变值）原样
+     * 複製一個值：物件、陣列逐層複製，Date（含 Timestamp）、byte[] 複製，其餘（字串、數字等不可變值）原樣
      */
     @SuppressWarnings("unchecked")
     private static Object copyValue(Object value) {
@@ -176,29 +176,29 @@ public class AjDataSetResultCache {
     }
 
     /**
-     * 缓存的一条结果
+     * 快取的一條結果
      */
     @AllArgsConstructor
     private static final class Entry {
 
         /**
-         * 数据集编号，数据集改动时按它释放
+         * 資料集編號，資料集改動時按它釋放
          */
         private final Long dataSetId;
         /**
-         * 数据源编号，数据源改动时按它释放
+         * 資料來源編號，資料來源改動時按它釋放
          */
         private final Long dataSourceId;
         /**
-         * 过期时刻，System.nanoTime()
+         * 過期時刻，System.nanoTime()
          */
         private final long expireAt;
         /**
-         * 结果行的副本
+         * 結果行的副本
          */
         private final List<JSONObject> rows;
         /**
-         * 总数
+         * 總數
          */
         private final Long total;
 

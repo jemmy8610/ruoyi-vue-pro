@@ -9,9 +9,9 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 /**
- * API 访问日志的 API 接口
+ * API 存取日誌的 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated

@@ -28,9 +28,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link MemberAuthServiceImpl} 登录时校验会员状态的单元测试类：社交登录、小程序一键登录遇到被禁用的会员
+ * {@link MemberAuthServiceImpl} 登入時驗證會員狀態的單元測試類：社交登入、小程式一鍵登入遇到被禁用的會員
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 class MemberAuthServiceImplStatusTest extends BaseMockitoUnitTest {
 
@@ -50,10 +50,10 @@ class MemberAuthServiceImplStatusTest extends BaseMockitoUnitTest {
 
     @Test
     void testSocialLogin_userDisabled() {
-        // 准备参数
+        // 準備引數
         AppAuthSocialLoginReqVO reqVO = AppAuthSocialLoginReqVO.builder()
                 .type(SocialTypeEnum.GITEE.getType()).code("code").state("state").build();
-        // mock 方法（社交账号绑定的会员已被禁用）
+        // mock 方法（社交帳號繫結的會員已被禁用）
         MemberUserDO user = MemberUserDO.builder().id(1L).mobile("15601691300")
                 .status(CommonStatusEnum.DISABLE.getStatus()).build();
         when(socialUserApi.getSocialUserByCode(UserTypeEnum.MEMBER.getValue(), reqVO.getType(),
@@ -61,9 +61,9 @@ class MemberAuthServiceImplStatusTest extends BaseMockitoUnitTest {
                 .thenReturn(new SocialUserRespDTO("openid", "nickname", "avatar", user.getId()));
         when(userService.getUser(user.getId())).thenReturn(user);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> authService.socialLogin(reqVO), AUTH_LOGIN_USER_DISABLED);
-        // 断言：记录登录失败日志，不签发令牌
+        // 斷言：記錄登入失敗日誌，不簽發權杖
         verify(loginLogApi).createLoginLog(argThat(o ->
                 o.getLogType().equals(LoginLogTypeEnum.LOGIN_SOCIAL.getType())
                         && o.getResult().equals(LoginResultEnum.USER_DISABLED.getResult())
@@ -73,10 +73,10 @@ class MemberAuthServiceImplStatusTest extends BaseMockitoUnitTest {
 
     @Test
     void testWeixinMiniAppLogin_userDisabled() {
-        // 准备参数
+        // 準備引數
         AppAuthWeixinMiniAppLoginReqVO reqVO = AppAuthWeixinMiniAppLoginReqVO.builder()
                 .phoneCode("phone-code").loginCode("login-code").state("state").build();
-        // mock 方法（微信返回的手机号对应的会员已被禁用）
+        // mock 方法（微信返回的手機號碼對應的會員已被禁用）
         SocialWxPhoneNumberInfoRespDTO phoneNumberInfo = new SocialWxPhoneNumberInfoRespDTO();
         phoneNumberInfo.setPurePhoneNumber("15601691300");
         when(socialClientApi.getWxMaPhoneNumberInfo(UserTypeEnum.MEMBER.getValue(), reqVO.getPhoneCode()))
@@ -86,9 +86,9 @@ class MemberAuthServiceImplStatusTest extends BaseMockitoUnitTest {
         when(userService.createUserIfAbsent(eq(phoneNumberInfo.getPurePhoneNumber()), isNull(), anyInt()))
                 .thenReturn(user);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> authService.weixinMiniAppLogin(reqVO), AUTH_LOGIN_USER_DISABLED);
-        // 断言：记录登录失败日志，不绑定社交账号，不签发令牌
+        // 斷言：記錄登入失敗日誌，不繫結社交帳號，不簽發權杖
         verify(loginLogApi).createLoginLog(argThat(o ->
                 o.getLogType().equals(LoginLogTypeEnum.LOGIN_SOCIAL.getType())
                         && o.getResult().equals(LoginResultEnum.USER_DISABLED.getResult())

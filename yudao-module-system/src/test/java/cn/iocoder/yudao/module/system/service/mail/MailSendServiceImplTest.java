@@ -66,7 +66,7 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSendSingleMail_success() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         String templateCode = RandomUtils.randomString();
         Map<String, Object> templateParams = MapUtil.<String, Object>builder().put("code", "1234")
@@ -81,8 +81,8 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
         // mock MailTemplateService 的方法
         MailTemplateDO template = randomPojo(MailTemplateDO.class, o -> {
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
-            o.setTitle("{op} 验证码");
-            o.setContent("验证码为{code}, 操作为{op}");
+            o.setTitle("{op} 驗證碼");
+            o.setContent("驗證碼為{code}, 操作為{op}");
             o.setParams(Lists.newArrayList("code", "op"));
         });
         when(mailTemplateService.getMailTemplateByCodeFromCache(eq(templateCode))).thenReturn(template);
@@ -100,25 +100,25 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
                 argThat(bccMailSet -> bccMailSet.contains("bcc@test.com")),
                 eq(account), eq(template), eq(content), eq(templateParams), eq(true))).thenReturn(mailLogId);
 
-        // 调用
+        // 呼叫
         Long resultMailLogId = mailSendService.sendSingleMail(toMails, ccMails, bccMails, userId,
                 UserTypeEnum.ADMIN.getValue(), templateCode, templateParams, (File[]) null);
-        // 断言
+        // 斷言
         assertEquals(mailLogId, resultMailLogId);
-        // 断言调用
+        // 斷言呼叫
         verify(mailProducer).sendMailSendMessage(eq(mailLogId),
                 argThat(toMailSet -> toMailSet.contains(user.getEmail()) && toMailSet.contains("admin@test.com")),
                 argThat(ccMailSet -> ccMailSet.contains("cc@test.com")),
                 argThat(bccMailSet -> bccMailSet.contains("bcc@test.com")),
-                eq(account.getId()), eq(template.getNickname()), eq("login 验证码"), eq(content), isNull());
+                eq(account.getId()), eq(template.getNickname()), eq("login 驗證碼"), eq(content), isNull());
     }
 
     /**
-     * 发送成功，当邮件模板开启时
+     * 傳送成功，當郵件範本開啟時
      */
     @Test
     public void testSendSingleMail_successWhenMailTemplateEnable() {
-        // 准备参数
+        // 準備引數
         String mail = randomEmail();
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
@@ -129,8 +129,8 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
         // mock MailTemplateService 的方法
         MailTemplateDO template = randomPojo(MailTemplateDO.class, o -> {
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
-            o.setTitle("验证码通知");
-            o.setContent("验证码为{code}, 操作为{op}");
+            o.setTitle("驗證碼通知");
+            o.setContent("驗證碼為{code}, 操作為{op}");
             o.setParams(Lists.newArrayList("code", "op"));
         });
         when(mailTemplateService.getMailTemplateByCodeFromCache(eq(templateCode))).thenReturn(template);
@@ -148,31 +148,31 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
                 argThat(Collection::isEmpty),
                 eq(account), eq(template), eq(content), eq(templateParams), eq(true))).thenReturn(mailLogId);
 
-        // 调用
+        // 呼叫
         Long resultMailLogId = mailSendService.sendSingleMail(toMails, null, null, userId, userType, templateCode, templateParams, (java.io.File[]) null);
-        // 断言
+        // 斷言
         assertEquals(mailLogId, resultMailLogId);
-        // 断言调用
+        // 斷言呼叫
         verify(mailProducer).sendMailSendMessage(eq(mailLogId),
                 argThat(toMailSet -> toMailSet.contains(mail)),
                 argThat(Collection::isEmpty),
                 argThat(Collection::isEmpty),
-                eq(account.getId()), eq(template.getNickname()), eq("验证码通知"), eq(content), isNull());
+                eq(account.getId()), eq(template.getNickname()), eq("驗證碼通知"), eq(content), isNull());
     }
 
     /**
-     * 发送成功，标题按纯文本处理：替换参数、按原有替换链反转义 HTML 实体，不按 HTML 正文解析
+     * 傳送成功，標題按純文字處理：替換引數、按原有替換鏈反轉義 HTML 實體，不按 HTML 正文解析
      */
     @Test
     public void testSendSingleMail_plainTextTitle() {
-        // 准备参数
+        // 準備引數
         String templateCode = RandomUtils.randomString();
         Map<String, Object> templateParams = MapUtil.<String, Object>builder().put("shop", "芋道 <商城>").build();
         Collection<String> toMails = Lists.newArrayList("admin@test.com");
         // mock MailTemplateService 的方法
         MailTemplateDO template = randomPojo(MailTemplateDO.class, o -> {
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
-            o.setTitle("【{shop}】研发 & 运维 &amp; 测试 <待发货>&nbsp;&amp;lt;急&amp;gt; &amp;amp;");
+            o.setTitle("【{shop}】研發 & 運維 &amp; 測試 <待發貨>&nbsp;&amp;lt;急&amp;gt; &amp;amp;");
             o.setContent("<p>{shop}</p>");
             o.setParams(Lists.newArrayList("shop"));
         });
@@ -188,19 +188,19 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
         when(mailLogService.createMailLog(isNull(), isNull(), any(), any(), any(),
                 eq(account), eq(template), eq(content), eq(templateParams), eq(true))).thenReturn(mailLogId);
 
-        // 调用
+        // 呼叫
         mailSendService.sendSingleMail(toMails, null, null, null, null, templateCode, templateParams, (File[]) null);
-        // 断言：MQ 消息中的标题完整保留 &、尖括号，参数被替换；
-        // 实体按原有替换链反转义：&amp;lt; 还原为 <，&nbsp; 为 ASCII 空格，&amp;amp; 只还原一次为 &amp;
-        String expectedTitle = "【芋道 <商城>】研发 & 运维 & 测试 <待发货> <急> &amp;";
+        // 斷言：MQ 訊息中的標題完整保留 &、尖括號，引數被替換；
+        // 實體按原有替換鏈反轉義：&amp;lt; 還原為 <，&nbsp; 為 ASCII 空格，&amp;amp; 只還原一次為 &amp;
+        String expectedTitle = "【芋道 <商城>】研發 & 運維 & 測試 <待發貨> <急> &amp;";
         ArgumentCaptor<String> titleCaptor = ArgumentCaptor.forClass(String.class);
         verify(mailProducer).sendMailSendMessage(eq(mailLogId), any(), any(), any(),
                 eq(account.getId()), eq(template.getNickname()), titleCaptor.capture(), eq(content), isNull());
         assertEquals(expectedTitle, titleCaptor.getValue());
-        // 断言：标题没有走 HTML 正文格式化
+        // 斷言：標題沒有走 HTML 正文格式化
         verify(mailTemplateService, never()).formatMailTemplateContent(eq(template.getTitle()), any());
 
-        // 继续执行 MQ 消费，断言最终传给 MailUtil.send 的标题一致
+        // 繼續執行 MQ 消費，斷言最終傳給 MailUtil.send 的標題一致
         try (MockedStatic<MailUtil> mailUtilMock = mockStatic(MailUtil.class)) {
             MailSendMessage message = randomPojo(MailSendMessage.class, o -> o.setLogId(mailLogId)
                     .setAccountId(template.getAccountId()).setNickname(template.getNickname())
@@ -210,19 +210,19 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
                     eq(message.getCcMails()), eq(message.getBccMails()), eq(expectedTitle), eq(content),
                     eq(true), eq(message.getAttachments()))).thenReturn(messageId);
 
-            // 调用
+            // 呼叫
             mailSendService.doSendMail(message);
-            // 断言
+            // 斷言
             verify(mailLogService).updateMailSendResult(eq(mailLogId), eq(messageId), isNull());
         }
     }
 
     /**
-     * 发送成功，当邮件模板关闭时
+     * 傳送成功，當郵件範本關閉時
      */
     @Test
     public void testSendSingleMail_successWhenMailTemplateDisable() {
-        // 准备参数
+        // 準備引數
         String mail = randomEmail();
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
@@ -233,7 +233,7 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
         // mock MailTemplateService 的方法
         MailTemplateDO template = randomPojo(MailTemplateDO.class, o -> {
             o.setStatus(CommonStatusEnum.DISABLE.getStatus());
-            o.setContent("验证码为{code}, 操作为{op}");
+            o.setContent("驗證碼為{code}, 操作為{op}");
             o.setParams(Lists.newArrayList("code", "op"));
         });
         when(mailTemplateService.getMailTemplateByCodeFromCache(eq(templateCode))).thenReturn(template);
@@ -251,51 +251,51 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
                 argThat(Collection::isEmpty),
                 eq(account), eq(template), eq(content), eq(templateParams), eq(false))).thenReturn(mailLogId);
 
-        // 调用
+        // 呼叫
         Long resultMailLogId = mailSendService.sendSingleMail(toMails, null, null, userId, userType, templateCode, templateParams, (java.io.File[]) null);
-        // 断言
+        // 斷言
         assertEquals(mailLogId, resultMailLogId);
-        // 断言调用
+        // 斷言呼叫
         verify(mailProducer, times(0)).sendMailSendMessage(anyLong(), any(), any(), any(),
                 anyLong(), anyString(), anyString(), anyString(), any());
     }
 
     @Test
     public void testValidateMailTemplateValid_notExists() {
-        // 准备参数
+        // 準備引數
         String templateCode = RandomUtils.randomString();
         // mock 方法
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> mailSendService.validateMailTemplate(templateCode),
                 MAIL_TEMPLATE_NOT_EXISTS);
     }
 
     @Test
     public void testValidateTemplateParams_paramMiss() {
-        // 准备参数
+        // 準備引數
         MailTemplateDO template = randomPojo(MailTemplateDO.class,
                 o -> o.setParams(Lists.newArrayList("code")));
         Map<String, Object> templateParams = new HashMap<>();
         // mock 方法
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> mailSendService.validateTemplateParams(template, templateParams),
                 MAIL_SEND_TEMPLATE_PARAM_MISS, "code");
     }
 
     @Test
     public void testSendSingleMail_noValidEmail() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         String templateCode = RandomUtils.randomString();
         Map<String, Object> templateParams = MapUtil.<String, Object>builder().put("code", "1234")
                 .put("op", "login").build();
-        Collection<String> toMails = Lists.newArrayList("invalid-email"); // 非法邮箱
+        Collection<String> toMails = Lists.newArrayList("invalid-email"); // 非法信箱
         // mock MailTemplateService 的方法
         MailTemplateDO template = randomPojo(MailTemplateDO.class, o -> {
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
-            o.setContent("验证码为{code}, 操作为{op}");
+            o.setContent("驗證碼為{code}, 操作為{op}");
             o.setParams(Lists.newArrayList("code", "op"));
         });
         when(mailTemplateService.getMailTemplateByCodeFromCache(eq(templateCode))).thenReturn(template);
@@ -304,7 +304,7 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
         MailAccountDO account = randomPojo(MailAccountDO.class);
         when(mailAccountService.getMailAccountFromCache(eq(template.getAccountId()))).thenReturn(account);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> mailSendService.sendSingleMail(toMails, null, null, userId,
                 UserTypeEnum.ADMIN.getValue(), templateCode, templateParams, (java.io.File[]) null),
                 MAIL_SEND_MAIL_NOT_EXISTS);
@@ -313,14 +313,14 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
     @Test
     public void testDoSendMail_success() {
         try (final MockedStatic<MailUtil> mailUtilMock = mockStatic(MailUtil.class)) {
-            // 准备参数
+            // 準備引數
             MailSendMessage message = randomPojo(MailSendMessage.class, o -> o.setNickname("芋艿"));
-            // mock 方法（获得邮箱账号）
+            // mock 方法（獲得信箱帳號）
             MailAccountDO account = randomPojo(MailAccountDO.class, o -> o.setMail("7685@qq.com").setTimeout(0));
             when(mailAccountService.getMailAccountFromCache(eq(message.getAccountId())))
                     .thenReturn(account);
 
-            // mock 方法（发送邮件）
+            // mock 方法（傳送郵件）
             String messageId = randomString();
             mailUtilMock.when(() -> MailUtil.send(
                     argThat(mailAccount -> {
@@ -337,9 +337,9 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
                     eq(message.getTitle()), eq(message.getContent()), eq(true), eq(message.getAttachments())))
                     .thenReturn(messageId);
 
-            // 调用
+            // 呼叫
             mailSendService.doSendMail(message);
-            // 断言
+            // 斷言
             verify(mailLogService).updateMailSendResult(eq(message.getLogId()), eq(messageId), isNull());
         }
     }
@@ -347,14 +347,14 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
     @Test
     public void testDoSendMail_exception() {
         try (MockedStatic<MailUtil> mailUtilMock = mockStatic(MailUtil.class)) {
-            // 准备参数
+            // 準備引數
             MailSendMessage message = randomPojo(MailSendMessage.class, o -> o.setNickname("芋艿"));
-            // mock 方法（获得邮箱账号）
+            // mock 方法（獲得信箱帳號）
             MailAccountDO account = randomPojo(MailAccountDO.class, o -> o.setMail("7685@qq.com").setTimeout(10000));
             when(mailAccountService.getMailAccountFromCache(eq(message.getAccountId())))
                     .thenReturn(account);
 
-            // mock 方法（发送邮件）
+            // mock 方法（傳送郵件）
             Exception e = new NullPointerException("啦啦啦");
             mailUtilMock.when(() -> MailUtil.send(argThat(mailAccount -> {
                         assertEquals("芋艿 <7685@qq.com>", mailAccount.getFrom());
@@ -364,37 +364,37 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
                         assertEquals(account.getHost(), mailAccount.getHost());
                         assertEquals(account.getPort(), mailAccount.getPort());
                         assertEquals(account.getSslEnable(), mailAccount.isSslEnable());
-                        // 读取超时为 0 时不限制，不写入 SMTP 属性
+                        // 讀取超時為 0 時不限制，不寫入 SMTP 屬性
                         assertEquals("10000", mailAccount.getSmtpProps().getProperty("mail.smtp.timeout"));
                         return true;
                     }), eq(message.getToMails()), eq(message.getCcMails()), eq(message.getBccMails()),
                     eq(message.getTitle()), eq(message.getContent()), eq(true), same(message.getAttachments()))).thenThrow(e);
 
-            // 调用
+            // 呼叫
             mailSendService.doSendMail(message);
-            // 断言
+            // 斷言
             verify(mailLogService).updateMailSendResult(eq(message.getLogId()), isNull(), same(e));
         }
     }
 
     @Test
     public void testDoSendMail_readTimeout() throws Exception {
-        // 准备参数：本地 SMTP 服务端只接受连接、不发送问候语，读取超时 500 毫秒
+        // 準備引數：本地 SMTP 服務端只接受連線、不傳送問候語，讀取超時 500 毫秒
         ExecutorService executor = Executors.newFixedThreadPool(2, DAEMON_THREAD_FACTORY);
         ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
         Future<Socket> accepted = executor.submit(server::accept);
         try {
             MailSendMessage message = mockLocalMailAccount(server.getLocalPort(), 500);
 
-            // 调用：经真实 MailUtil 连接本地服务端
+            // 呼叫：經真實 MailUtil 連線本地服務端
             long start = System.nanoTime();
             executor.submit(() -> mailSendService.doSendMail(message)).get(5, TimeUnit.SECONDS);
             long elapsedMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
-            // 断言：等待问候语读取超时，失败结果写入发送日志
+            // 斷言：等待問候語讀取超時，失敗結果寫入傳送日誌
             ArgumentCaptor<Exception> exceptionCaptor = ArgumentCaptor.forClass(Exception.class);
             verify(mailLogService).updateMailSendResult(eq(message.getLogId()), isNull(), exceptionCaptor.capture());
             assertTrue(ExceptionUtil.isCausedBy(exceptionCaptor.getValue(), SocketTimeoutException.class));
-            assertTrue(elapsedMillis >= 400 && elapsedMillis < 5000, "实际耗时：" + elapsedMillis + " 毫秒");
+            assertTrue(elapsedMillis >= 400 && elapsedMillis < 5000, "實際耗時：" + elapsedMillis + " 毫秒");
         } finally {
             closeLocalSmtpServer(server, accepted);
             executor.shutdownNow();
@@ -403,24 +403,24 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testDoSendMail_noReadTimeout() throws Exception {
-        // 准备参数：本地 SMTP 服务端只接受连接、不发送问候语，读取超时 0 表示不限制
+        // 準備引數：本地 SMTP 服務端只接受連線、不傳送問候語，讀取超時 0 表示不限制
         ExecutorService executor = Executors.newFixedThreadPool(2, DAEMON_THREAD_FACTORY);
         ServerSocket server = new ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"));
         Future<Socket> accepted = executor.submit(server::accept);
         try {
             MailSendMessage message = mockLocalMailAccount(server.getLocalPort(), 0);
 
-            // 调用：经真实 MailUtil 连接本地服务端
+            // 呼叫：經真實 MailUtil 連線本地服務端
             Future<?> sending = executor.submit(() -> mailSendService.doSendMail(message));
-            // 断言：超过正值用例的读取超时后，仍在等待问候语
+            // 斷言：超過正值用例的讀取超時後，仍在等待問候語
             Thread.sleep(1500);
             assertFalse(sending.isDone());
             verifyNoInteractions(mailLogService);
 
-            // 调用：服务端主动断开连接，结束等待
+            // 呼叫：服務端主動斷開連線，結束等待
             accepted.get(1, TimeUnit.SECONDS).close();
             sending.get(5, TimeUnit.SECONDS);
-            // 断言：因连接断开而失败，不是读取超时
+            // 斷言：因連線斷開而失敗，不是讀取超時
             ArgumentCaptor<Exception> exceptionCaptor = ArgumentCaptor.forClass(Exception.class);
             verify(mailLogService).updateMailSendResult(eq(message.getLogId()), isNull(), exceptionCaptor.capture());
             assertFalse(ExceptionUtil.isCausedBy(exceptionCaptor.getValue(), SocketTimeoutException.class));
@@ -431,7 +431,7 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 守护线程工厂，避免发送线程意外阻塞时拖住测试进程退出
+     * 守護執行緒工廠，避免傳送執行緒意外阻塞時拖住測試程序退出
      */
     private static final ThreadFactory DAEMON_THREAD_FACTORY = runnable -> {
         Thread thread = new Thread(runnable);
@@ -440,11 +440,11 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
     };
 
     /**
-     * mock 指向本机端口的邮箱账号：不启用 SSL/STARTTLS，使用指定的超时时间，用于连接测试内启动的本地 SMTP 监听
+     * mock 指向本機埠的信箱帳號：不啟用 SSL/STARTTLS，使用指定的超時時間，用於連線測試內啟動的本地 SMTP 監聽
      *
-     * @param port 本地监听端口
-     * @param timeout 邮件发送超时时间（毫秒），0 表示不设置超时
-     * @return 关联该账号的邮件发送消息
+     * @param port 本地監聽埠
+     * @param timeout 郵件傳送超時時間（毫秒），0 表示不設定超時
+     * @return 關聯該帳號的郵件傳送訊息
      */
     private MailSendMessage mockLocalMailAccount(int port, int timeout) {
         MailSendMessage message = randomPojo(MailSendMessage.class, o -> o.setNickname("芋艿")
@@ -458,12 +458,12 @@ public class MailSendServiceImplTest extends BaseMockitoUnitTest {
     }
 
     private static void closeLocalSmtpServer(ServerSocket server, Future<Socket> accepted) throws Exception {
-        // 先关闭已接受的连接，解除仍在等待的发送线程，再关闭监听端口
+        // 先關閉已接受的連線，解除仍在等待的傳送執行緒，再關閉監聽埠
         if (accepted.isDone() && !accepted.isCancelled()) {
             try {
                 accepted.get().close();
             } catch (ExecutionException ignored) {
-                // 监听端口已关闭，没有接受到连接
+                // 監聽埠已關閉，沒有接受到連線
             }
         }
         server.close();

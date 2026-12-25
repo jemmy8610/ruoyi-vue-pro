@@ -30,22 +30,22 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 重新整理表格 */
 function handleRefresh() {
    gridApi.reload();
 }
 
-/** 创建学生 */
+/** 建立學生 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 编辑学生 */
+/** 編輯學生 */
 function handleEdit(row: InfraStudentApi.Student) {
   formModalApi.setData(row).open();
 }
 
-/** 删除学生 */
+/** 刪除學生 */
 async function handleDelete(row: InfraStudentApi.Student) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
@@ -59,7 +59,7 @@ async function handleDelete(row: InfraStudentApi.Student) {
   }
 }
 
-/** 批量删除学生 */
+/** 批次刪除學生 */
 async function handleDeleteBatch() {
   await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
@@ -84,10 +84,10 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 导出表格 */
+/** 匯出表格 */
 async function handleExport() {
   const data = await exportStudent(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
+  downloadFileFromBlobPart({ fileName: '學生.xls', source: data });
 }
 
 
@@ -129,14 +129,14 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <FormModal @success="handleRefresh" />
-    <Grid table-title="学生列表">
+    <Grid table-title="學生列表">
            <template #expand_content="{ row }">
-            <!-- 子表的表单 -->
+            <!-- 子表的表單 -->
             <ElTabs v-model="subTabsName" class="mx-8">
-                  <ElTabPane name="studentContact" label="学生联系人">
+                  <ElTabPane name="studentContact" label="學生聯絡人">
                     <StudentContactList :student-id="row?.id" />
                   </ElTabPane>
-                  <ElTabPane name="studentTeacher" label="学生班主任">
+                  <ElTabPane name="studentTeacher" label="學生班主任">
                     <StudentTeacherList :student-id="row?.id" />
                   </ElTabPane>
             </ElTabs>
@@ -145,7 +145,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <TableAction
           :actions="[
             {
-              label: $t('ui.actionTitle.create', ['学生']),
+              label: $t('ui.actionTitle.create', ['學生']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:student:create'],

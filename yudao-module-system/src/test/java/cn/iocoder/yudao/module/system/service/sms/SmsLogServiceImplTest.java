@@ -41,7 +41,7 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetSmsLogPage() {
-        // 准备参数
+        // 準備引數
         SmsLogPageReqVO reqVO = new SmsLogPageReqVO();
         reqVO.setChannelId(1L);
         reqVO.setTemplateId(10L);
@@ -50,8 +50,8 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         reqVO.setSendTime(buildBetweenTime(2020, 11, 1, 2020, 11, 30));
         reqVO.setReceiveStatus(SmsReceiveStatusEnum.INIT.getStatus());
         reqVO.setReceiveTime(buildBetweenTime(2021, 11, 1, 2021, 11, 30));
-        // mock 数据
-        SmsLogDO dbSmsLog = randomSmsLogDO(o -> { // 等会查询到
+        // mock 資料
+        SmsLogDO dbSmsLog = randomSmsLogDO(o -> { // 等會查詢到
             o.setChannelId(1L);
             o.setTemplateId(10L);
             o.setMobile("15601691300");
@@ -61,24 +61,24 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
             o.setReceiveTime(buildTime(2021, 11, 11));
         });
         smsLogMapper.insert(dbSmsLog);
-        // 测试 channelId 不匹配
+        // 測試 channelId 不匹配
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setChannelId(2L)));
-        // 测试 templateId 不匹配
+        // 測試 templateId 不匹配
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setTemplateId(20L)));
-        // 测试 mobile 不匹配
+        // 測試 mobile 不匹配
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setMobile("18818260999")));
-        // 测试 sendStatus 不匹配
+        // 測試 sendStatus 不匹配
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setSendStatus(SmsSendStatusEnum.IGNORE.getStatus())));
-        // 测试 sendTime 不匹配
+        // 測試 sendTime 不匹配
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setSendTime(buildTime(2020, 12, 12))));
-        // 测试 receiveStatus 不匹配
+        // 測試 receiveStatus 不匹配
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setReceiveStatus(SmsReceiveStatusEnum.SUCCESS.getStatus())));
-        // 测试 receiveTime 不匹配
+        // 測試 receiveTime 不匹配
         smsLogMapper.insert(cloneIgnoreId(dbSmsLog, o -> o.setReceiveTime(buildTime(2021, 12, 12))));
 
-        // 调用
+        // 呼叫
         PageResult<SmsLogDO> pageResult = smsLogService.getSmsLogPage(reqVO);
-        // 断言
+        // 斷言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbSmsLog, pageResult.getList().get(0));
@@ -86,7 +86,7 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateSmsLog() {
-        // 准备参数
+        // 準備引數
         String mobile = randomString();
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
@@ -97,10 +97,10 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         Map<String, Object> templateParams = randomTemplateParams();
         // mock 方法
 
-        // 调用
+        // 呼叫
         Long logId = smsLogService.createSmsLog(mobile, userId, userType, isSend,
                 templateDO, templateContent, templateParams);
-        // 断言
+        // 斷言
         SmsLogDO logDO = smsLogMapper.selectById(logId);
         assertEquals(isSend ? SmsSendStatusEnum.INIT.getStatus() : SmsSendStatusEnum.IGNORE.getStatus(),
                 logDO.getSendStatus());
@@ -119,11 +119,11 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateSmsSendResult() {
-        // mock 数据
+        // mock 資料
         SmsLogDO dbSmsLog = randomSmsLogDO(
                 o -> o.setSendStatus(SmsSendStatusEnum.IGNORE.getStatus()));
         smsLogMapper.insert(dbSmsLog);
-        // 准备参数
+        // 準備引數
         Long id = dbSmsLog.getId();
         Boolean success = randomBoolean();
         String apiSendCode = randomString();
@@ -131,10 +131,10 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         String apiRequestId = randomString();
         String apiSerialNo = randomString();
 
-        // 调用
+        // 呼叫
         smsLogService.updateSmsSendResult(id, success,
                 apiSendCode, apiSendMsg, apiRequestId, apiSerialNo);
-        // 断言
+        // 斷言
         dbSmsLog = smsLogMapper.selectById(id);
         assertEquals(success ? SmsSendStatusEnum.SUCCESS.getStatus() : SmsSendStatusEnum.FAILURE.getStatus(),
                 dbSmsLog.getSendStatus());
@@ -147,11 +147,11 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateSmsReceiveResult() {
-        // mock 数据
+        // mock 資料
         SmsLogDO dbSmsLog = randomSmsLogDO(
                 o -> o.setReceiveStatus(SmsReceiveStatusEnum.INIT.getStatus()));
         smsLogMapper.insert(dbSmsLog);
-        // 准备参数
+        // 準備引數
         Long id = dbSmsLog.getId();
         String apiSerialNo = dbSmsLog.getApiSerialNo();
         Boolean success = randomBoolean();
@@ -159,9 +159,9 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         String apiReceiveCode = randomString();
         String apiReceiveMsg = randomString();
 
-        // 调用
+        // 呼叫
         smsLogService.updateSmsReceiveResult(id, apiSerialNo, success, receiveTime, apiReceiveCode, apiReceiveMsg);
-        // 断言
+        // 斷言
         dbSmsLog = smsLogMapper.selectById(id);
         assertEquals(success ? SmsReceiveStatusEnum.SUCCESS.getStatus()
                 : SmsReceiveStatusEnum.FAILURE.getStatus(), dbSmsLog.getReceiveStatus());
@@ -170,16 +170,16 @@ public class SmsLogServiceImplTest extends BaseDbUnitTest {
         assertEquals(apiReceiveMsg, dbSmsLog.getApiReceiveMsg());
     }
 
-    // ========== 随机对象 ==========
+    // ========== 隨機物件 ==========
 
     @SafeVarargs
     private static SmsLogDO randomSmsLogDO(Consumer<SmsLogDO>... consumers) {
         Consumer<SmsLogDO> consumer = (o) -> {
             o.setTemplateParams(randomTemplateParams());
-            o.setTemplateType(randomEle(SmsTemplateTypeEnum.values()).getType()); // 保证 templateType 的范围
-            o.setUserType(randomEle(UserTypeEnum.values()).getValue()); // 保证 userType 的范围
-            o.setSendStatus(randomEle(SmsSendStatusEnum.values()).getStatus()); // 保证 sendStatus 的范围
-            o.setReceiveStatus(randomEle(SmsReceiveStatusEnum.values()).getStatus()); // 保证 receiveStatus 的范围
+            o.setTemplateType(randomEle(SmsTemplateTypeEnum.values()).getType()); // 保證 templateType 的範圍
+            o.setUserType(randomEle(UserTypeEnum.values()).getValue()); // 保證 userType 的範圍
+            o.setSendStatus(randomEle(SmsSendStatusEnum.values()).getStatus()); // 保證 sendStatus 的範圍
+            o.setReceiveStatus(randomEle(SmsReceiveStatusEnum.values()).getStatus()); // 保證 receiveStatus 的範圍
         };
         return randomPojo(SmsLogDO.class, ArrayUtils.append(consumer, consumers));
     }

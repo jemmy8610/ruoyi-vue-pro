@@ -8,25 +8,25 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 通用状态枚举
+ * 通用狀態列舉
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public enum CommonStatusEnum implements ArrayValuable<Integer> {
 
-    ENABLE(0, "开启"),
-    DISABLE(1, "关闭");
+    ENABLE(0, "開啟"),
+    DISABLE(1, "關閉");
 
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(CommonStatusEnum::getStatus).toArray(Integer[]::new);
 
     /**
-     * 状态值
+     * 狀態值
      */
     private final Integer status;
     /**
-     * 状态名
+     * 狀態名
      */
     private final String name;
 

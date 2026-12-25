@@ -6,7 +6,7 @@ import cn.iocoder.yudao.module.system.dal.dataobject.user.AdminUserDO;
 import jakarta.validation.Valid;
 
 /**
- * 管理後臺的認證 Service 介面
+ * 管理後台的認證 Service 介面
  *
  * 提供使用者的登入、登出的能力
  *
@@ -32,10 +32,10 @@ public interface AdminAuthService {
     AuthLoginRespVO login(@Valid AuthLoginReqVO reqVO);
 
     /**
-     * 輪詢二維碼，確認後登入並簽發電腦端令牌
+     * 輪詢QR Code，確認後登入並簽發電腦端權杖
      *
-     * @param reqVO 二維碼編號及領取憑證
-     * @return 二維碼狀態及登入結果
+     * @param reqVO QR Code編號及領取憑證
+     * @return QR Code狀態及登入結果
      */
     AuthQrcodePollRespVO qrcodeLogin(@Valid AuthQrcodePollReqVO reqVO);
 
@@ -71,9 +71,9 @@ public interface AdminAuthService {
     AuthLoginRespVO socialLogin(@Valid AuthSocialLoginReqVO reqVO);
 
     /**
-     * 重新整理訪問令牌
+     * 重新整理訪問權杖
      *
-     * @param refreshToken 重新整理令牌
+     * @param refreshToken 重新整理權杖
      * @return 登入結果
      */
     AuthLoginRespVO refreshToken(String refreshToken);
@@ -87,7 +87,7 @@ public interface AdminAuthService {
     AuthLoginRespVO register(AuthRegisterReqVO createReqVO);
 
     /**
-     * 重置密碼
+     * 重設密碼
      *
      * @param reqVO 驗證碼資訊
      */

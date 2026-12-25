@@ -7,53 +7,53 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 数据源配置 Service 接口
+ * 資料來源設定 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface DataSourceConfigService {
 
     /**
-     * 创建数据源配置
+     * 建立資料來源設定
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createDataSourceConfig(@Valid DataSourceConfigSaveReqVO createReqVO);
 
     /**
-     * 更新数据源配置
+     * 更新資料來源設定
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateDataSourceConfig(@Valid DataSourceConfigSaveReqVO updateReqVO);
 
     /**
-     * 删除数据源配置
+     * 刪除資料來源設定
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteDataSourceConfig(Long id);
 
     /**
-     * 批量删除数据源配置
+     * 批次刪除資料來源設定
      *
-     * @param ids 编号列表
+     * @param ids 編號列表
      */
     void deleteDataSourceConfigList(List<Long> ids);
 
     /**
-     * 获得数据源配置
+     * 獲得資料來源設定
      *
-     * @param id 编号
-     * @return 数据源配置
+     * @param id 編號
+     * @return 資料來源設定
      */
     DataSourceConfigDO getDataSourceConfig(Long id);
 
     /**
-     * 获得数据源配置列表
+     * 獲得資料來源設定列表
      *
-     * @return 数据源配置列表
+     * @return 資料來源設定列表
      */
     List<DataSourceConfigDO> getDataSourceConfigList();
 

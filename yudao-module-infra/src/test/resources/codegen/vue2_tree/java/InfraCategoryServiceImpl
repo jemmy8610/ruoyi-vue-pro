@@ -21,9 +21,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 分类 Service 实现类
+ * 分類 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -34,9 +34,9 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
 
     @Override
     public Long createCategory(InfraCategorySaveReqVO createReqVO) {
-        // 校验父编号的有效性
+        // 驗證父編號的有效性
         validateParentCategory(null, createReqVO.getParentId());
-        // 校验名字的唯一性
+        // 驗證名字的唯一性
         validateCategoryNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
 
         // 插入
@@ -49,11 +49,11 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
 
     @Override
     public void updateCategory(InfraCategorySaveReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateCategoryExists(updateReqVO.getId());
-        // 校验父编号的有效性
+        // 驗證父編號的有效性
         validateParentCategory(updateReqVO.getId(), updateReqVO.getParentId());
-        // 校验名字的唯一性
+        // 驗證名字的唯一性
         validateCategoryNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
 
         // 更新
@@ -63,13 +63,13 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
 
     @Override
     public void deleteCategory(Long id) {
-        // 校验存在
+        // 驗證存在
         validateCategoryExists(id);
-        // 校验是否有子分类
+        // 驗證是否有子分類
         if (categoryMapper.selectCountByParentId(id) > 0) {
             throw exception(CATEGORY_EXITS_CHILDREN);
         }
-        // 删除
+        // 刪除
         categoryMapper.deleteById(id);
     }
 
@@ -84,26 +84,26 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
         if (parentId == null || InfraCategoryDO.PARENT_ID_ROOT.equals(parentId)) {
             return;
         }
-        // 1. 不能设置自己为父分类
+        // 1. 不能設定自己為父分類
         if (Objects.equals(id, parentId)) {
             throw exception(CATEGORY_PARENT_ERROR);
         }
-        // 2. 父分类不存在
+        // 2. 父分類不存在
         InfraCategoryDO parentCategory = categoryMapper.selectById(parentId);
         if (parentCategory == null) {
             throw exception(CATEGORY_PARENT_NOT_EXITS);
         }
-        // 3. 递归校验父分类，如果父分类是自己的子分类，则报错，避免形成环路
-        if (id == null) { // id 为空，说明新增，不需要考虑环路
+        // 3. 遞迴驗證父分類，如果父分類是自己的子分類，則報錯，避免形成環路
+        if (id == null) { // id 為空，說明新增，不需要考慮環路
             return;
         }
         for (int i = 0; i < Short.MAX_VALUE; i++) {
-            // 3.1 校验环路
+            // 3.1 驗證環路
             parentId = parentCategory.getParentId();
             if (Objects.equals(id, parentId)) {
                 throw exception(CATEGORY_PARENT_IS_CHILD);
             }
-            // 3.2 继续递归下一级父分类
+            // 3.2 繼續遞迴下一級父分類
             if (parentId == null || InfraCategoryDO.PARENT_ID_ROOT.equals(parentId)) {
                 break;
             }
@@ -119,7 +119,7 @@ public class InfraCategoryServiceImpl implements InfraCategoryService {
         if (category == null) {
             return;
         }
-        // 如果 id 为空，说明不用比较是否为相同 id 的分类
+        // 如果 id 為空，說明不用比較是否為相同 id 的分類
         if (id == null) {
             throw exception(CATEGORY_NAME_DUPLICATE);
         }

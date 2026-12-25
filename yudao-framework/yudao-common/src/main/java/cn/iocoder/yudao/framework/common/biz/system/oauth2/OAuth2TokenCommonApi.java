@@ -7,51 +7,51 @@ import cn.iocoder.yudao.framework.common.biz.system.oauth2.dto.OAuth2AccessToken
 import jakarta.validation.Valid;
 
 /**
- * OAuth2.0 Token API 接口
+ * OAuth2.0 Token API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface OAuth2TokenCommonApi {
 
     /**
-     * 创建访问令牌
+     * 建立訪問權杖
      *
-     * @param reqDTO 访问令牌的创建信息
-     * @return 访问令牌的信息
+     * @param reqDTO 訪問權杖的建立資訊
+     * @return 訪問權杖的資訊
      */
     OAuth2AccessTokenRespDTO createAccessToken(@Valid OAuth2AccessTokenCreateReqDTO reqDTO);
 
     /**
-     * 校验访问令牌
+     * 驗證訪問權杖
      *
-     * @param accessToken 访问令牌
-     * @return 访问令牌的信息
+     * @param accessToken 訪問權杖
+     * @return 訪問權杖的資訊
      */
     OAuth2AccessTokenCheckRespDTO checkAccessToken(String accessToken);
 
     /**
-     * 移除访问令牌
+     * 移除訪問權杖
      *
-     * @param accessToken 访问令牌
-     * @return 访问令牌的信息
+     * @param accessToken 訪問權杖
+     * @return 訪問權杖的資訊
      */
     OAuth2AccessTokenRespDTO removeAccessToken(String accessToken);
 
     /**
-     * 移除用户的所有访问令牌
-     * 注意：该流程中，会移除相关的刷新令牌
+     * 移除使用者的所有訪問權杖
+     * 注意：該流程中，會移除相關的重新整理權杖
      *
-     * @param userId 用户编号
-     * @param userType 用户类型
+     * @param userId 使用者編號
+     * @param userType 使用者型別
      */
     void removeAccessToken(Long userId, Integer userType);
 
     /**
-     * 刷新访问令牌
+     * 重新整理訪問權杖
      *
-     * @param refreshToken 刷新令牌
-     * @param clientId 客户端编号
-     * @return 访问令牌的信息
+     * @param refreshToken 重新整理權杖
+     * @param clientId 客戶端編號
+     * @return 訪問權杖的資訊
      */
     OAuth2AccessTokenRespDTO refreshAccessToken(String refreshToken, String clientId);
 

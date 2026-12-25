@@ -8,9 +8,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.lionsoul.ip2region.xdb.Searcher;
 
 /**
- * IP 工具类
+ * IP 工具類
  *
- * IP 数据源来自 ip2region.xdb 精简版，基于 <a href="https://gitee.com/zhijiantianya/ip2region"/> 项目
+ * IP 資料來源來自 ip2region.xdb 精簡版，基於 <a href="https://gitee.com/zhijiantianya/ip2region"/> 專案
  *
  * @author wanglhup
  */
@@ -19,7 +19,7 @@ import org.lionsoul.ip2region.xdb.Searcher;
 public class IPUtils {
 
     /**
-     * IP 查询器，启动加载到内存中
+     * IP 查詢器，啟動載入到記憶體中
      */
     private static Searcher SEARCHER;
 
@@ -35,17 +35,17 @@ public class IPUtils {
             long now = System.currentTimeMillis();
             byte[] bytes = ResourceUtil.readBytes("ip2region.xdb");
             SEARCHER = Searcher.newWithBuffer(bytes);
-            log.info("启动加载 IPUtils 成功，耗时 ({}) 毫秒", System.currentTimeMillis() - now);
+            log.info("啟動載入 IPUtils 成功，耗時 ({}) 毫秒", System.currentTimeMillis() - now);
         } catch (Exception e) {
-            throw new RuntimeException("IPUtils 初始化失败", e);
+            throw new RuntimeException("IPUtils 初始化失敗", e);
         }
     }
 
     /**
-     * 查询 IP 对应的地区编号
+     * 查詢 IP 對應的地區編號
      *
-     * @param ip IP 地址，格式为 127.0.0.1
-     * @return 地区id
+     * @param ip IP 地址，格式為 127.0.0.1
+     * @return 地區id
      */
     @SneakyThrows
     public static Integer getAreaId(String ip) {
@@ -53,10 +53,10 @@ public class IPUtils {
     }
 
     /**
-     * 查询 IP 对应的地区编号
+     * 查詢 IP 對應的地區編號
      *
-     * @param ip IP 地址的时间戳，格式参考{@link Searcher#checkIP(String)} 的返回
-     * @return 地区编号
+     * @param ip IP 地址的時間戳，格式參考{@link Searcher#checkIP(String)} 的返回
+     * @return 地區編號
      */
     @SneakyThrows
     public static Integer getAreaId(long ip) {
@@ -64,20 +64,20 @@ public class IPUtils {
     }
 
     /**
-     * 查询 IP 对应的地区
+     * 查詢 IP 對應的地區
      *
-     * @param ip IP 地址，格式为 127.0.0.1
-     * @return 地区
+     * @param ip IP 地址，格式為 127.0.0.1
+     * @return 地區
      */
     public static Area getArea(String ip) {
         return AreaUtils.getArea(getAreaId(ip));
     }
 
     /**
-     * 查询 IP 对应的地区
+     * 查詢 IP 對應的地區
      *
-     * @param ip IP 地址的时间戳，格式参考{@link Searcher#checkIP(String)} 的返回
-     * @return 地区
+     * @param ip IP 地址的時間戳，格式參考{@link Searcher#checkIP(String)} 的返回
+     * @return 地區
      */
     public static Area getArea(long ip) {
         return AreaUtils.getArea(getAreaId(ip));

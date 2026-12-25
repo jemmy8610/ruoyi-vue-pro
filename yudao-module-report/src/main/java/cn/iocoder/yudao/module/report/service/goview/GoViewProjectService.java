@@ -9,48 +9,48 @@ import cn.iocoder.yudao.module.report.dal.dataobject.goview.GoViewProjectDO;
 import jakarta.validation.Valid;
 
 /**
- * GoView 项目 Service 接口
+ * GoView 專案 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface GoViewProjectService {
 
     /**
-     * 创建项目
+     * 建立專案
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createProject(@Valid GoViewProjectCreateReqVO createReqVO);
 
     /**
-     * 更新项目
+     * 更新專案
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateProject(@Valid GoViewProjectUpdateReqVO updateReqVO);
 
     /**
-     * 删除项目
+     * 刪除專案
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteProject(Long id);
 
     /**
-     * 获得项目
+     * 獲得專案
      *
-     * @param id 编号
-     * @return 项目
+     * @param id 編號
+     * @return 專案
      */
     GoViewProjectDO getProject(Long id);
 
     /**
-     * 获得我的项目分页
+     * 獲得我的專案分頁
      *
-     * @param pageReqVO 分页查询
-     * @param userId 用户编号
-     * @return GoView 项目分页
+     * @param pageReqVO 分頁查詢
+     * @param userId 使用者編號
+     * @return GoView 專案分頁
      */
     PageResult<GoViewProjectDO> getMyProjectPage(PageParam pageReqVO, Long userId);
 

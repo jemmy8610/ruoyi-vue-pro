@@ -24,12 +24,12 @@ import java.io.IOException;
 import java.util.Set;
 
 /**
- * 多租户 Security Web 过滤器
- * 1. 如果是登陆的用户，校验是否有权限访问该租户，避免越权问题。
- * 2. 如果请求未带租户的编号，检查是否是忽略的 URL，否则也不允许访问。
- * 3. 校验租户是合法，例如说被禁用、到期
+ * 多租戶 Security Web 過濾器
+ * 1. 如果是登陸的使用者，驗證是否有許可權訪問該租戶，避免越權問題。
+ * 2. 如果請求未帶租戶的編號，檢查是否是忽略的 URL，否則也不允許訪問。
+ * 3. 驗證租戶是合法，例如說被禁用、到期
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class TenantSecurityWebFilter extends ApiRequestFilter {
@@ -37,9 +37,9 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
     private final TenantProperties tenantProperties;
 
     /**
-     * 允许忽略租户的 URL 列表
+     * 允許忽略租戶的 URL 列表
      *
-     * 目的：解决 <a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ICUQL9">修改配置会导致 @TenantIgnore Controller 接口过滤失效</>
+     * 目的：解決 <a href="https://gitee.com/zhijiantianya/yudao-cloud/issues/ICUQL9">修改配置會導致 @TenantIgnore Controller 介面過濾失效</>
      */
     private final Set<String> ignoreUrls;
 
@@ -65,34 +65,34 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         Long tenantId = TenantContextHolder.getTenantId();
-        // 1. 登陆的用户，校验是否有权限访问该租户，避免越权问题。
+        // 1. 登陸的使用者，驗證是否有許可權訪問該租戶，避免越權問題。
         LoginUser user = SecurityFrameworkUtils.getLoginUser();
         if (user != null) {
-            // 如果获取不到租户编号，则尝试使用登陆用户的租户编号
+            // 如果取得不到租戶編號，則嘗試使用登陸使用者的租戶編號
             if (tenantId == null) {
                 tenantId = user.getTenantId();
                 TenantContextHolder.setTenantId(tenantId);
-            // 如果传递了租户编号，则进行比对租户编号，避免越权问题
+            // 如果傳遞了租戶編號，則進行比對租戶編號，避免越權問題
             } else if (ObjUtil.notEqual(user.getTenantId(), TenantContextHolder.getTenantId())) {
-                log.error("[doFilterInternal][租户({}) User({}/{}) 越权访问租户({}) URL({}/{})]",
+                log.error("[doFilterInternal][租戶({}) User({}/{}) 越權訪問租戶({}) URL({}/{})]",
                         user.getTenantId(), user.getId(), user.getUserType(),
                         TenantContextHolder.getTenantId(), request.getRequestURI(), request.getMethod());
                 ServletUtils.writeJSON(response, CommonResult.error(GlobalErrorCodeConstants.FORBIDDEN.getCode(),
-                        "您无权访问该租户的数据"));
+                        "您無權存取該租戶的資料"));
                 return;
             }
         }
 
-        // 如果非允许忽略租户的 URL，则校验租户是否合法
+        // 如果非允許忽略租戶的 URL，則驗證租戶是否合法
         if (!isIgnoreUrl(request)) {
-            // 2. 如果请求未带租户的编号，不允许访问。
+            // 2. 如果請求未帶租戶的編號，不允許訪問。
             if (tenantId == null) {
-                log.error("[doFilterInternal][URL({}/{}) 未传递租户编号]", request.getRequestURI(), request.getMethod());
+                log.error("[doFilterInternal][URL({}/{}) 未傳遞租戶編號]", request.getRequestURI(), request.getMethod());
                 ServletUtils.writeJSON(response, CommonResult.error(GlobalErrorCodeConstants.BAD_REQUEST.getCode(),
-                        "请求的租户标识未传递，请进行排查"));
+                        "請求的租戶標識未傳遞，請進行排查"));
                 return;
             }
-            // 3. 校验租户是合法，例如说被禁用、到期
+            // 3. 驗證租戶是合法，例如說被禁用、到期
             try {
                 tenantFrameworkService.validTenant(tenantId);
             } catch (Throwable ex) {
@@ -100,30 +100,30 @@ public class TenantSecurityWebFilter extends ApiRequestFilter {
                 ServletUtils.writeJSON(response, result);
                 return;
             }
-        } else { // 如果是允许忽略租户的 URL，若未传递租户编号，则默认忽略租户编号，避免报错
+        } else { // 如果是允許忽略租戶的 URL，若未傳遞租戶編號，則預設忽略租戶編號，避免報錯
             if (tenantId == null) {
                 TenantContextHolder.setIgnore(true);
             }
         }
 
-        // 继续过滤
+        // 繼續過濾
         chain.doFilter(request, response);
     }
 
     /**
-     * 判断请求是否允许忽略租户
+     * 判斷請求是否允許忽略租戶
      *
-     * 去掉 context-path 后，先按完整路径快速匹配，再逐个按 Ant 路径匹配。
-     * 同时检查配置项 yudao.tenant.ignore-urls 和 @TenantIgnore 接口收集到的 URL。
+     * 去掉 context-path 後，先按完整路徑快速匹配，再逐個按 Ant 路徑匹配。
+     * 同時檢查設定項 yudao.tenant.ignore-urls 和 @TenantIgnore 介面收集到的 URL。
      */
     private boolean isIgnoreUrl(HttpServletRequest request) {
         String apiUri = request.getRequestURI().substring(request.getContextPath().length());
-        // 快速匹配，保证性能
+        // 快速匹配，保證效能
         if (CollUtil.contains(tenantProperties.getIgnoreUrls(), apiUri)
             || CollUtil.contains(ignoreUrls, apiUri)) {
             return true;
         }
-        // 逐个 Ant 路径匹配
+        // 逐個 Ant 路徑匹配
         for (String url : tenantProperties.getIgnoreUrls()) {
             if (pathMatcher.match(url, apiUri)) {
                 return true;

@@ -5,7 +5,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 部門資訊 Response VO")
+@Schema(description = "管理後台 - 部門資訊 Response VO")
 @Data
 public class DeptRespVO {
 
@@ -27,7 +27,7 @@ public class DeptRespVO {
     @Schema(description = "聯絡電話", example = "15601691000")
     private String phone;
 
-    @Schema(description = "郵箱", example = "yudao@iocoder.cn")
+    @Schema(description = "信箱", example = "yudao@iocoder.cn")
     private String email;
 
     @Schema(description = "狀態,見 CommonStatusEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")

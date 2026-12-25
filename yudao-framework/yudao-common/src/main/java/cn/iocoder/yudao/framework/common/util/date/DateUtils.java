@@ -7,19 +7,19 @@ import java.util.Calendar;
 import java.util.Date;
 
 /**
- * 时间工具类
+ * 時間工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class DateUtils {
 
     /**
-     * 时区 - 默认
+     * 時區 - 預設
      */
     public static final String TIME_ZONE_DEFAULT = "GMT+8";
 
     /**
-     * 秒转换成毫秒
+     * 秒轉換成毫秒
      */
     public static final long SECOND_MILLIS = 1000;
 
@@ -28,12 +28,12 @@ public class DateUtils {
     public static final String FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND = "yyyy-MM-dd HH:mm:ss";
 
     /**
-     * 整点格式：分钟固定输出 00，例如 2026-01-01 08:00
+     * 整點格式：分鐘固定輸出 00，例如 2026-01-01 08:00
      */
     public static final String FORMAT_YEAR_MONTH_DAY_HOUR = "yyyy-MM-dd HH:00";
 
     /**
-     * 将 LocalDateTime 转换成 Date
+     * 將 LocalDateTime 轉換成 Date
      *
      * @param date LocalDateTime
      * @return LocalDateTime
@@ -42,16 +42,16 @@ public class DateUtils {
         if (date == null) {
             return null;
         }
-        // 将此日期时间与时区相结合以创建 ZonedDateTime
+        // 將此日期時間與時區相結合以建立 ZonedDateTime
         ZonedDateTime zonedDateTime = date.atZone(ZoneId.systemDefault());
-        // 本地时间线 LocalDateTime 到即时时间线 Instant 时间戳
+        // 本地時間線 LocalDateTime 到即時時間線 Instant 時間戳
         Instant instant = zonedDateTime.toInstant();
-        // UTC时间(世界协调时间,UTC + 00:00)转北京(北京,UTC + 8:00)时间
+        // UTC時間(世界協調時間,UTC + 00:00)轉北京(北京,UTC + 8:00)時間
         return Date.from(instant);
     }
 
     /**
-     * 将 Date 转换成 LocalDateTime
+     * 將 Date 轉換成 LocalDateTime
      *
      * @param date Date
      * @return LocalDateTime
@@ -60,9 +60,9 @@ public class DateUtils {
         if (date == null) {
             return null;
         }
-        // 转为时间戳
+        // 轉為時間戳
         Instant instant = date.toInstant();
-        // UTC时间(世界协调时间,UTC + 00:00)转北京(北京,UTC + 8:00)时间
+        // UTC時間(世界協調時間,UTC + 00:00)轉北京(北京,UTC + 8:00)時間
         return LocalDateTime.ofInstant(instant, ZoneId.systemDefault());
     }
 
@@ -76,27 +76,27 @@ public class DateUtils {
     }
 
     /**
-     * 创建指定时间
+     * 建立指定時間
      *
      * @param year  年
      * @param month 月
      * @param day   日
-     * @return 指定时间
+     * @return 指定時間
      */
     public static Date buildTime(int year, int month, int day) {
         return buildTime(year, month, day, 0, 0, 0);
     }
 
     /**
-     * 创建指定时间
+     * 建立指定時間
      *
      * @param year   年
      * @param month  月
      * @param day    日
-     * @param hour   小时
-     * @param minute 分钟
+     * @param hour   小時
+     * @param minute 分鐘
      * @param second 秒
-     * @return 指定时间
+     * @return 指定時間
      */
     public static Date buildTime(int year, int month, int day,
                                  int hour, int minute, int second) {
@@ -107,7 +107,7 @@ public class DateUtils {
         calendar.set(Calendar.HOUR_OF_DAY, hour);
         calendar.set(Calendar.MINUTE, minute);
         calendar.set(Calendar.SECOND, second);
-        calendar.set(Calendar.MILLISECOND, 0); // 一般情况下，都是 0 毫秒
+        calendar.set(Calendar.MILLISECOND, 0); // 一般情況下，都是 0 毫秒
         return calendar.getTime();
     }
 

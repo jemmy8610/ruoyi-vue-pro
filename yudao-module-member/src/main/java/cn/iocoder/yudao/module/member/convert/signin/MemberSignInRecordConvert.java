@@ -20,9 +20,9 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
 /**
- * 签到记录 Convert
+ * 簽到記錄 Convert
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface MemberSignInRecordConvert {
@@ -45,23 +45,23 @@ public interface MemberSignInRecordConvert {
     AppMemberSignInRecordRespVO convert02(MemberSignInRecordDO bean);
 
     default MemberSignInRecordDO convert(Long userId, MemberSignInRecordDO lastRecord, List<MemberSignInConfigDO> configs) {
-        // 1. 计算是第几天签到
+        // 1. 計算是第幾天簽到
         configs.sort(Comparator.comparing(MemberSignInConfigDO::getDay));
-        MemberSignInConfigDO lastConfig = CollUtil.getLast(configs); // 最大签到天数配置
-        // 1.2. 计算今天是第几天签到 (只有连续签到才加否则重置为 1)
+        MemberSignInConfigDO lastConfig = CollUtil.getLast(configs); // 最大簽到天數配置
+        // 1.2. 計算今天是第幾天簽到 (只有連續簽到才加否則重設為 1)
         int day = 1;
         if (lastRecord != null && DateUtils.isYesterday(lastRecord.getCreateTime())) {
             day = lastRecord.getDay() + 1;
         }
-        // 1.3 判断是否超出了最大签到配置
+        // 1.3 判斷是否超出了最大簽到設定
         if (day > lastConfig.getDay()) {
-            day = 1; // 超过最大配置的天数，重置到第一天。(也就是说开启下一轮签到)
+            day = 1; // 超過最大配置的天數，重設到第一天。(也就是說開啟下一輪簽到)
         }
 
-        // 2.1 初始化签到信息
+        // 2.1 初始化簽到資訊
         MemberSignInRecordDO record = new MemberSignInRecordDO().setUserId(userId)
                 .setDay(day).setPoint(0).setExperience(0);
-        // 2.2 获取签到对应的积分
+        // 2.2 取得簽到對應的積分
         MemberSignInConfigDO config = CollUtil.findOne(configs, item -> ObjUtil.equal(item.getDay(), record.getDay()));
         if (config == null) {
             return record;

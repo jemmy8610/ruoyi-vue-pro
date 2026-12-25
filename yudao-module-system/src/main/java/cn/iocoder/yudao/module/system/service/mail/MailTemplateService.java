@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 郵件模版 Service 介面
+ * 郵件範本 Service 介面
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -18,7 +18,7 @@ import java.util.Map;
 public interface MailTemplateService {
 
     /**
-     * 郵件模版建立
+     * 郵件範本建立
      *
      * @param createReqVO 郵件資訊
      * @return 編號
@@ -26,76 +26,76 @@ public interface MailTemplateService {
     Long createMailTemplate(@Valid MailTemplateSaveReqVO createReqVO);
 
     /**
-     * 郵件模版修改
+     * 郵件範本修改
      *
      * @param updateReqVO 郵件資訊
      */
     void updateMailTemplate(@Valid MailTemplateSaveReqVO updateReqVO);
 
     /**
-     * 郵件模版刪除
+     * 郵件範本刪除
      *
      * @param id 編號
      */
     void deleteMailTemplate(Long id);
 
     /**
-     * 批次刪除郵件模版
+     * 批次刪除郵件範本
      *
      * @param ids 編號列表
      */
     void deleteMailTemplateList(List<Long> ids);
 
     /**
-     * 獲取郵件模版
+     * 取得郵件範本
      *
      * @param id 編號
-     * @return 郵件模版
+     * @return 郵件範本
      */
     MailTemplateDO getMailTemplate(Long id);
 
     /**
-     * 獲取郵件模版分頁
+     * 取得郵件範本分頁
      *
-     * @param pageReqVO 模版資訊
-     * @return 郵件模版分頁資訊
+     * @param pageReqVO 範本資訊
+     * @return 郵件範本分頁資訊
      */
     PageResult<MailTemplateDO> getMailTemplatePage(MailTemplatePageReqVO pageReqVO);
 
     /**
-     * 獲取郵件模板陣列
+     * 取得郵件範本陣列
      *
-     * @return 模版陣列
+     * @return 範本陣列
      */
     List<MailTemplateDO> getMailTemplateList();
 
     /**
-     * 獲取指定狀態的郵件模版陣列
+     * 取得指定狀態的郵件範本陣列
      *
      * @param status 狀態
-     * @return 郵件模版陣列
+     * @return 郵件範本陣列
      */
     List<MailTemplateDO> getMailTemplateListByStatus(Integer status);
 
     /**
-     * 從快取中獲取郵件模版
+     * 從快取中取得郵件範本
      *
-     * @param code 模板編碼
-     * @return 郵件模板
+     * @param code 範本編碼
+     * @return 郵件範本
      */
     MailTemplateDO getMailTemplateByCodeFromCache(String code);
 
     /**
-     * 郵件模版內容合成
+     * 郵件範本內容合成
      *
-     * @param content 郵件模版
+     * @param content 郵件範本
      * @param params 合成引數
      * @return 格式化後的內容
      */
     String formatMailTemplateContent(String content, Map<String, Object> params);
 
     /**
-     * 獲得指定郵件帳號下的郵件模板數量
+     * 獲得指定郵件帳號下的郵件範本數量
      *
      * @param accountId 帳號編號
      * @return 數量

@@ -12,12 +12,12 @@ class TenantUtilsTest {
 
     @Test
     void shouldReadTenantEnableOnlyOnce() {
-        // 准备多租户开关
+        // 準備多租戶開關
         try (MockedStatic<SpringUtil> springUtil = mockStatic(SpringUtil.class)) {
             springUtil.when(() -> SpringUtil.getProperty("yudao.tenant.enable", Boolean.class, true))
                     .thenReturn(true);
 
-            // 多次访问只读取一次配置
+            // 多次訪問只讀取一次配置
             assertTrue(TenantUtils.isTenantEnable());
             assertTrue(TenantUtils.isTenantEnable());
             springUtil.verify(() -> SpringUtil.getProperty("yudao.tenant.enable", Boolean.class, true), times(1));

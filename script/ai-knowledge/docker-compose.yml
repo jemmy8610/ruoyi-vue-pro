@@ -1,22 +1,22 @@
-# AI 知识库增强组件：Docling 独立解析服务 + Elasticsearch 全文检索
-# 用法、配置、验证见同目录 README.md；在本目录执行：docker compose up -d
+# AI 知識庫增強元件：Docling 獨立解析服務 + Elasticsearch 全文檢索
+# 用法、配置、驗證見同目錄 README.md；在本目錄執行：docker compose up -d
 
 name: yudao-ai-knowledge
 
 services:
   docling-serve:
-    # 官方 CPU 镜像；有 GPU 时换成 docling-serve-cu128 等镜像。版本固定后再升级，pdf-backend 名称随版本变化
+    # 官方 CPU 映象；有 GPU 時換成 docling-serve-cu128 等映象。版本固定後再升級，pdf-backend 名稱隨版本變化
     image: ghcr.io/docling-project/docling-serve:${DOCLING_SERVE_VERSION:-latest}
     restart: unless-stopped
     environment:
       TZ: Asia/Shanghai
-      # 与芋道 yudao.ai1.knowledge.docling.api-key 取同一个值（同一个 Secret 注入两边）；留空表示不鉴权
+      # 與芋道 yudao.ai1.knowledge.docling.api-key 取同一個值（同一個 Secret 注入兩邊）；留空表示不權限驗證
       DOCLING_SERVE_API_KEY: ${DOCLING_API_KEY:-}
-      # 单文档最长处理时间，应不小于芋道的任务总超时（默认 5 分钟）
+      # 單文件最長處理時間，應不小於芋道的任務總超時（預設 5 分鐘）
       DOCLING_SERVE_MAX_DOCUMENT_TIMEOUT: ${DOCLING_MAX_DOCUMENT_TIMEOUT:-600}
-      # 处理线程数；芋道 concurrency 不宜超过“副本数 × 每副本线程数”
+      # 處理執行緒數；芋道 concurrency 不宜超過“副本數 × 每副本執行緒數”
       DOCLING_SERVE_ENG_LOC_NUM_WORKERS: ${DOCLING_WORKERS:-3}
-    # 只绑定本机回环地址，供本机运行的 yudao-server 访问；不要直接暴露到公网
+    # 只繫結本機迴環地址，供本機執行的 yudao-server 訪問；不要直接暴露到公網
     ports:
       - "127.0.0.1:${DOCLING_PORT:-5001}:5001"
     healthcheck:
@@ -33,7 +33,7 @@ services:
       TZ: Asia/Shanghai
       discovery.type: single-node
       ES_JAVA_OPTS: -Xms512m -Xmx512m
-      # 体验环境关闭安全；生产请开启并在 yudao.ai1.knowledge.elasticsearch 配置 username / password
+      # 體驗環境關閉安全；生產請開啟並在 yudao.ai1.knowledge.elasticsearch 配置 username / password
       xpack.security.enabled: "false"
     volumes:
       - elasticsearch-data:/usr/share/elasticsearch/data

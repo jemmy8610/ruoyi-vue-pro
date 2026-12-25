@@ -4,7 +4,7 @@ import cn.iocoder.yudao.module.system.framework.sms.core.enums.SmsTemplateAuditS
 import lombok.Data;
 
 /**
- * 簡訊模板 Response DTO
+ * 簡訊範本 Response DTO
  *
  * @author 芋道原始碼
  */
@@ -12,7 +12,7 @@ import lombok.Data;
 public class SmsTemplateRespDTO {
 
     /**
-     * 模板編號
+     * 範本編號
      */
     private String id;
     /**

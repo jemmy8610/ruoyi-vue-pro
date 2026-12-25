@@ -1,26 +1,26 @@
-// 小程序网关会话：1 路 Ingress 接收小程序推流 + 每个远端参与者 1 路 Track Composite Egress 推到 SRS
+// 小程式閘道器會話：1 路 Ingress 接收小程式推流 + 每個遠端參與者 1 路 Track Composite Egress 推到 SRS
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { GATEWAY_SRS_APP_PATTERN } from './config.mjs'
 import { LiveKitApiError } from './livekit-api.mjs'
 
-const RESOURCE_PREFIX = 'yudao-mp-gw-' // 网关创建的 Ingress 名称前缀；单实例启动时据此回收残留
-const USER_IDENTITY_PATTERN = /^[1-9]\d{0,18}$/ // 业务参与者 identity：数字 userId
-const EXCLUDED_KINDS = new Set(['EGRESS', 'AGENT', 'SIP']) // 非业务参与者类型；其它小程序成员的 INGRESS 属于业务参与者
-const EGRESS_LIST_GRACE_MS = 10000 // 新建 Egress 在活跃列表中可见前的宽限期
-const SESSION_ID_PATTERN = /^[0-9a-f]{32}$/ // 会话编号格式
-const STREAM_PREFIX = 'yudaompgw_' // 网关推往 SRS 的流名前缀
-const STREAM_NAME_PATTERN = /^yudaompgw_[0-9a-f]{12}_[1-9]\d{0,18}_[0-9a-f]{16}$/ // 网关流名完整格式
-const RELEASE_CONCURRENCY = 4 // 定期重试时同时进行的释放尝试上限
-const SHUTDOWN_RELEASE_RETRY_MS = 500 // 退出时释放失败后的重试间隔；整体时长由入口的退出超时兜底
-const REDACTED_STREAM_PATTERN = /^\{yud\.\.\.[\w-]{3}\}$/ // LiveKit 脱敏后的网关流名：首 3 位 + ... + 末 3 位（末位来自推流密钥）
+const RESOURCE_PREFIX = 'yudao-mp-gw-' // 閘道器建立的 Ingress 名稱字首；單例項啟動時據此回收殘留
+const USER_IDENTITY_PATTERN = /^[1-9]\d{0,18}$/ // 業務參與者 identity：數字 userId
+const EXCLUDED_KINDS = new Set(['EGRESS', 'AGENT', 'SIP']) // 非業務參與者型別；其它小程式成員的 INGRESS 屬於業務參與者
+const EGRESS_LIST_GRACE_MS = 10000 // 新建 Egress 在活躍列表中可見前的寬限期
+const SESSION_ID_PATTERN = /^[0-9a-f]{32}$/ // 會話編號格式
+const STREAM_PREFIX = 'yudaompgw_' // 閘道器推往 SRS 的流名字首
+const STREAM_NAME_PATTERN = /^yudaompgw_[0-9a-f]{12}_[1-9]\d{0,18}_[0-9a-f]{16}$/ // 閘道器流名完整格式
+const RELEASE_CONCURRENCY = 4 // 定期重試時同時進行的釋放嘗試上限
+const SHUTDOWN_RELEASE_RETRY_MS = 500 // 退出時釋放失敗後的重試間隔；整體時長由入口的退出超時兜底
+const REDACTED_STREAM_PATTERN = /^\{yud\.\.\.[\w-]{3}\}$/ // LiveKit 脫敏後的閘道器流名：首 3 位 + ... + 末 3 位（末位來自推流金鑰）
 
-/** 网关业务错误；status 为返回给客户端的 HTTP 状态码 */
+/** 閘道器業務錯誤；status 為返回給客戶端的 HTTP 狀態碼 */
 export class GatewayError extends Error {
   /**
-   * @param {number} status HTTP 状态码
-   * @param {string} code 错误码
-   * @param {string} message 错误说明
+   * @param {number} status HTTP 狀態碼
+   * @param {string} code 錯誤碼
+   * @param {string} message 錯誤說明
    */
   constructor(status, code, message) {
     super(message)
@@ -30,7 +30,7 @@ export class GatewayError extends Error {
 }
 
 /**
- * 计算 SHA-256 摘要；会话凭证、推拉流密钥只保存摘要用于比对
+ * 計算 SHA-256 摘要；會話憑證、推拉流金鑰只儲存摘要用於比對
  *
  * @param {string} value 原文
  * @returns {Buffer} 摘要
@@ -40,9 +40,9 @@ function digest(value) {
 }
 
 /**
- * 常量时间比较凭证
+ * 常量時間比較憑證
  *
- * @param {unknown} value 待校验原文
+ * @param {unknown} value 待驗證原文
  * @param {Buffer} expectedDigest 期望摘要
  * @returns {boolean} 是否一致
  */
@@ -51,10 +51,10 @@ function matches(value, expectedDigest) {
 }
 
 /**
- * 是否为业务参与者：数字 userId、非 Egress 等内部参与者、未断开
+ * 是否為業務參與者：數字 userId、非 Egress 等內部參與者、未斷開
  *
- * @param {{ identity: string, kind: string, state: string }} participant 参与者
- * @returns {boolean} 是否业务参与者
+ * @param {{ identity: string, kind: string, state: string }} participant 參與者
+ * @returns {boolean} 是否業務參與者
  */
 function isBusinessParticipant(participant) {
   return USER_IDENTITY_PATTERN.test(participant.identity)
@@ -63,12 +63,12 @@ function isBusinessParticipant(participant) {
 }
 
 /**
- * 选择远端参与者要转出的媒体：视频屏幕共享优先、摄像头回退；音频取麦克风
+ * 選擇遠端參與者要轉出的媒體：影片螢幕共享優先、攝像頭回退；音訊取麥克風
  * <p>
- * 摄像头静音不更换 Egress，只回传 videoVisible，避免反复重建推流
+ * 攝像頭靜音不更換 Egress，只回傳 videoVisible，避免反覆重建推流
  *
- * @param {{ tracks: Array<{ sid: string, type: string, source: string, muted: boolean }> }} participant 参与者
- * @returns {{ audioSid?: string, videoSid?: string, videoSource?: string, videoVisible: boolean }} 媒体选择
+ * @param {{ tracks: Array<{ sid: string, type: string, source: string, muted: boolean }> }} participant 參與者
+ * @returns {{ audioSid?: string, videoSid?: string, videoSource?: string, videoVisible: boolean }} 媒體選擇
  */
 function pickMedia(participant) {
   const screenShare = participant.tracks.find(track => track.type === 'VIDEO' && track.source === 'SCREEN_SHARE' && !track.muted)
@@ -84,60 +84,60 @@ function pickMedia(participant) {
 }
 
 /**
- * 创建调用的结果是否未知：超时、网络错误、HTTP 5xx（含代理 502 / 504 与响应缺少资源编号）时，
- * 请求可能已被 LiveKit 受理、资源已建但编号丢失
+ * 建立呼叫的結果是否未知：超時、網路錯誤、HTTP 5xx（含代理 502 / 504 與響應缺少資源編號）時，
+ * 請求可能已被 LiveKit 受理、資源已建但編號丟失
  * <p>
- * 4xx 等明确拒绝的失败按未创建处理，沿用冷却重试
+ * 4xx 等明確拒絕的失敗按未建立處理，沿用冷卻重試
  *
- * @param {unknown} error 错误
- * @returns {boolean} 是否结果未知
+ * @param {unknown} error 錯誤
+ * @returns {boolean} 是否結果未知
  */
 function isAmbiguousCreateError(error) {
   return error instanceof LiveKitApiError && (error.status === 0 || error.status >= 500)
 }
 
 /**
- * 解析 SRS 回调中的查询参数
+ * 解析 SRS 回撥中的查詢引數
  *
  * @param {unknown} param 如 "?token=xxx"
- * @returns {URLSearchParams} 参数
+ * @returns {URLSearchParams} 引數
  */
 function parseHookParam(param) {
   return new URLSearchParams(typeof param === 'string' ? param.replace(/^\?/, '') : '')
 }
 
 /**
- * 创建会话管理器（单实例）
+ * 建立會話管理器（單例項）
  *
- * @param {Readonly<Record<string, any>>} config 网关配置
+ * @param {Readonly<Record<string, any>>} config 閘道器配置
  * @param {ReturnType<import('./livekit-api.mjs').createLiveKitApi>} liveKit LiveKit API
- * @param {{ info: Function, warn: Function }} logger 日志；只记录编号与房间，不记录凭证
- * @returns {Record<string, Function>} 会话管理方法
+ * @param {{ info: Function, warn: Function }} logger 日誌；只記錄編號與房間，不記錄憑證
+ * @returns {Record<string, Function>} 會話管理方法
  */
 export function createSessionManager(config, liveKit, logger) {
-  const sessions = new Map() // 会话编号 -> 会话
-  const sessionsByUser = new Map() // 房间 + identity -> 会话；同一用户同一房间只允许一份会话
-  const streams = new Map() // SRS 流名 -> { session, entry }；会话关闭或远端移除时立即删除，撤销推拉流授权
-  const pendingReleases = new Map() // 「类型:资源编号」-> 待确认释放的 Ingress / Egress；释放成功前持续占用配额并定期重试
-  const inflightCreates = new Set() // 进行中的 Ingress / Egress 创建；结果返回前占用配额，退出时等待其完成
-  const unknownCreates = new Set() // 结果未知的创建（超时 / 网络错误）；资源可能已在 LiveKit 侧存在，进程内永久占用配额与用户维度，只能重启后由启动回收清理
+  const sessions = new Map() // 會話編號 -> 會話
+  const sessionsByUser = new Map() // 房間 + identity -> 會話；同一使用者同一房間只允許一份會話
+  const streams = new Map() // SRS 流名 -> { session, entry }；會話關閉或遠端移除時立即刪除，撤銷推拉流授權
+  const pendingReleases = new Map() // 「型別:資源編號」-> 待確認釋放的 Ingress / Egress；釋放成功前持續佔用配額並定期重試
+  const inflightCreates = new Set() // 進行中的 Ingress / Egress 建立；結果返回前佔用配額，退出時等待其完成
+  const unknownCreates = new Set() // 結果未知的建立（超時 / 網路錯誤）；資源可能已在 LiveKit 側存在，程序內永久佔用配額與使用者維度，只能重啟後由啟動回收清理
   let shuttingDown = false // 是否正在退出
-  const reaper = setInterval(reapSessions, 1000) // 租约、Token 过期扫描与释放重试
+  const reaper = setInterval(reapSessions, 1000) // 租約、Token 過期掃描與釋放重試
 
   /**
-   * 会话的用户维度键
+   * 會話的使用者維度鍵
    *
-   * @param {{ room: string, identity: string }} value 会话或授权
-   * @returns {string} 键
+   * @param {{ room: string, identity: string }} value 會話或授權
+   * @returns {string} 鍵
    */
   function userKey(value) {
     return `${value.room}\n${value.identity}`
   }
 
   /**
-   * 当前占用的 Ingress 数：存活会话 + 待确认释放 + 归属已失效但仍在创建中 + 结果未知的 Ingress
+   * 目前佔用的 Ingress 數：存活會話 + 待確認釋放 + 歸屬已失效但仍在建立中 + 結果未知的 Ingress
    *
-   * @returns {number} 数量
+   * @returns {number} 數量
    */
   function countIngress() {
     let count = sessions.size
@@ -160,9 +160,9 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 当前占用的 Egress 路数：存活会话中的远端流（含启动中）+ 待确认释放 + 归属已失效但仍在创建中 + 结果未知的 Egress
+   * 目前佔用的 Egress 路數：存活會話中的遠端流（含啟動中）+ 待確認釋放 + 歸屬已失效但仍在建立中 + 結果未知的 Egress
    *
-   * @returns {number} 路数
+   * @returns {number} 路數
    */
   function countEgress() {
     let count = 0
@@ -188,10 +188,10 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 同一房间 + identity 是否仍有未释放的会话或推流资源（含释放中、创建中、结果未知）
+   * 同一房間 + identity 是否仍有未釋放的會話或推流資源（含釋放中、建立中、結果未知）
    *
-   * @param {string} key 用户维度键
-   * @returns {boolean} 是否占用
+   * @param {string} key 使用者維度鍵
+   * @returns {boolean} 是否佔用
    */
   function isUserBusy(key) {
     if (sessionsByUser.has(key)) {
@@ -216,10 +216,10 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 尝试释放一个待释放资源；同一资源同时只有一次尝试，成功后移出待释放列表，失败则等待下次重试
+   * 嘗試釋放一個待釋放資源；同一資源同時只有一次嘗試，成功後移出待釋放列表，失敗則等待下次重試
    *
-   * @param {{ kind: 'ingress' | 'egress', id: string, attempt?: Promise<boolean>, nextAt: number }} item 待释放资源
-   * @returns {Promise<boolean>} 是否已确认释放
+   * @param {{ kind: 'ingress' | 'egress', id: string, attempt?: Promise<boolean>, nextAt: number }} item 待釋放資源
+   * @returns {Promise<boolean>} 是否已確認釋放
    */
   function attemptRelease(item) {
     if (item.attempt) {
@@ -234,7 +234,7 @@ export function createSessionManager(config, liveKit, logger) {
         return true
       }, (error) => {
         item.nextAt = Date.now() + config.releaseRetryMs
-        logger.warn('资源释放失败，稍后重试', { kind: item.kind, id: item.id, error: error.message })
+        logger.warn('資源釋放失敗，稍後重試', { kind: item.kind, id: item.id, error: error.message })
         return false
       })
       .finally(() => {
@@ -247,10 +247,10 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 登记并立即释放资源；释放确认前资源保留在待释放列表中，继续占用配额
+   * 登記並立即釋放資源；釋放確認前資源保留在待釋放列表中，繼續佔用配額
    *
-   * @param {{ kind: 'ingress' | 'egress', id: string, ownerKey?: string }} resource 资源；Ingress 带用户维度键
-   * @returns {Promise<boolean>} 首次尝试是否已确认释放
+   * @param {{ kind: 'ingress' | 'egress', id: string, ownerKey?: string }} resource 資源；Ingress 帶使用者維度鍵
+   * @returns {Promise<boolean>} 首次嘗試是否已確認釋放
    */
   function releaseResource(resource) {
     const key = `${resource.kind}:${resource.id}`
@@ -263,13 +263,13 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 重试到期的待释放资源，同时进行的释放尝试不超过上限
+   * 重試到期的待釋放資源，同時進行的釋放嘗試不超過上限
    *
-   * @param {boolean} force 是否忽略重试间隔（退出时使用）
+   * @param {boolean} force 是否忽略重試間隔（退出時使用）
    */
   function retryReleases(force) {
     const now = Date.now()
-    let active = 0 // 本轮扫描时正在进行的释放尝试
+    let active = 0 // 本輪掃描時正在進行的釋放嘗試
     pendingReleases.forEach((item) => {
       if (item.attempt) {
         active++
@@ -284,12 +284,12 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 跟踪资源创建：结果返回时若归属已失效（会话关闭、远端已更换），在移出创建列表前转入待释放，配额不出现空档；
-   * 结果未知（超时 / 网络错误）时转入未知列表，继续占用配额与用户维度，不再盲目重建
+   * 跟蹤資源建立：結果返回時若歸屬已失效（會話關閉、遠端已更換），在移出建立列表前轉入待釋放，配額不出現空檔；
+   * 結果未知（超時 / 網路錯誤）時轉入未知列表，繼續佔用配額與使用者維度，不再盲目重建
    *
-   * @param {{ kind: 'ingress' | 'egress', ownerKey: string, isCurrent: () => boolean }} item 创建项
-   * @param {Promise<Record<string, any>>} promise LiveKit 创建调用
-   * @returns {Promise<Record<string, any>>} 创建结果
+   * @param {{ kind: 'ingress' | 'egress', ownerKey: string, isCurrent: () => boolean }} item 建立項
+   * @param {Promise<Record<string, any>>} promise LiveKit 建立呼叫
+   * @returns {Promise<Record<string, any>>} 建立結果
    */
   function trackCreate(item, promise) {
     inflightCreates.add(item)
@@ -303,7 +303,7 @@ export function createSessionManager(config, liveKit, logger) {
     }, (error) => {
       if (isAmbiguousCreateError(error)) {
         unknownCreates.add(item)
-        logger.warn('创建结果未知，保留占位直到网关重启后启动回收', { kind: item.kind, error: error.message })
+        logger.warn('建立結果未知，保留佔位直到閘道器重啟後啟動回收', { kind: item.kind, error: error.message })
       }
       inflightCreates.delete(item)
       throw error
@@ -313,51 +313,51 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 创建会话：同一房间 + identity 已有任何未释放的会话或推流资源时返回 409，不替换正在推流的会话
+   * 建立會話：同一房間 + identity 已有任何未釋放的會話或推流資源時返回 409，不替換正在推流的會話
    * <p>
-   * 替换已进房的 Ingress 会触发 participant_left，后端会据此结束私聊通话，因此由原会话 DELETE 或租约到期后才允许新建
+   * 替換已進房的 Ingress 會觸發 participant_left，後端會據此結束私聊通話，因此由原會話 DELETE 或租約到期後才允許新建
    *
-   * @param {{ room: string, identity: string, name: string, exp: number }} claims 房间 Token 授权
-   * @returns {Promise<{ session: Record<string, any>, sessionToken: string }>} 会话与会话凭证
+   * @param {{ room: string, identity: string, name: string, exp: number }} claims 房間 Token 授權
+   * @returns {Promise<{ session: Record<string, any>, sessionToken: string }>} 會話與會話憑證
    */
   async function createSession(claims) {
     if (shuttingDown) {
-      throw new GatewayError(503, 'shutting_down', '网关正在退出')
+      throw new GatewayError(503, 'shutting_down', '閘道器正在退出')
     }
     if (isUserBusy(userKey(claims))) {
-      throw new GatewayError(409, 'session_busy', '该用户在本房间已有小程序通话会话或资源未释放；请先结束已有会话，持续出现请联系管理员')
+      throw new GatewayError(409, 'session_busy', '該使用者在本房間已有小程式通話會話或資源未釋放；請先結束已有會話，持續出現請聯絡管理員')
     }
     if (countIngress() >= config.maxSessions) {
-      throw new GatewayError(429, 'session_limit', '小程序网关会话数已达上限')
+      throw new GatewayError(429, 'session_limit', '小程式閘道器會話數已達上限')
     }
     const now = Date.now()
     const sessionToken = randomBytes(32).toString('base64url')
     const session = {
-      id: randomBytes(16).toString('hex'), // 会话编号，同时作为资源名后缀
-      tokenDigest: digest(sessionToken), // 会话凭证摘要
-      room: claims.room, // 房间名，取自 Token
-      identity: claims.identity, // 用户 identity，取自 Token
+      id: randomBytes(16).toString('hex'), // 會話編號，同時作為資源名字尾
+      tokenDigest: digest(sessionToken), // 會話憑證摘要
+      room: claims.room, // 房間名，取自 Token
+      identity: claims.identity, // 使用者 identity，取自 Token
       status: 'starting', // starting / active / closed
-      closed: false, // 是否已关闭；异步步骤完成后据此清理迟到资源
-      closeReason: undefined, // 关闭原因
-      releaseTask: undefined, // 资源释放任务（首次尝试完成即结束，未确认的资源转入待释放重试）
-      ingressId: undefined, // 小程序推流 Ingress
-      pushUrl: undefined, // 小程序推流地址（含 stream key，仅返回给创建者）
-      publishing: false, // 小程序推流是否已作为参与者进房
-      everPublished: false, // 是否曾经进房；之后房间消失即视为通话结束
-      remotes: new Map(), // 远端 userId -> 远端流
-      waitingUserIds: [], // 已进房但尚无可转出轨道的远端
-      overflowUserIds: [], // 超出单会话路数上限的远端
-      capacityUserIds: [], // 因全局 Egress 上限暂未转出的远端
-      remoteErrors: new Map(), // 远端 userId -> 最近一次转出失败原因
-      unknownUserIds: new Set(), // Egress 创建结果未知的远端；本会话内不再为其重建，避免叠加未知资源
-      presentUserIds: new Set(), // 最近一次同步时仍在房间内的远端
-      retryAfter: new Map(), // 远端 userId -> 允许重试的时间
-      syncing: false, // 是否正在同步房间
-      syncError: undefined, // 最近一次同步失败原因
-      syncTimer: undefined, // 同步定时器
-      leaseExpiresAt: now + config.leaseTtlMs, // 租约到期时间
-      expiresAt: Math.min(claims.exp * 1000, now + config.maxSessionMs), // 会话最晚结束时间
+      closed: false, // 是否已關閉；非同步步驟完成後據此清理遲到資源
+      closeReason: undefined, // 關閉原因
+      releaseTask: undefined, // 資源釋放任務（首次嘗試完成即結束，未確認的資源轉入待釋放重試）
+      ingressId: undefined, // 小程式推流 Ingress
+      pushUrl: undefined, // 小程式推流地址（含 stream key，僅返回給建立者）
+      publishing: false, // 小程式推流是否已作為參與者進房
+      everPublished: false, // 是否曾經進房；之後房間消失即視為通話結束
+      remotes: new Map(), // 遠端 userId -> 遠端流
+      waitingUserIds: [], // 已進房但尚無可轉出軌道的遠端
+      overflowUserIds: [], // 超出單會話路數上限的遠端
+      capacityUserIds: [], // 因全域性 Egress 上限暫未轉出的遠端
+      remoteErrors: new Map(), // 遠端 userId -> 最近一次轉出失敗原因
+      unknownUserIds: new Set(), // Egress 建立結果未知的遠端；本會話內不再為其重建，避免疊加未知資源
+      presentUserIds: new Set(), // 最近一次同步時仍在房間內的遠端
+      retryAfter: new Map(), // 遠端 userId -> 允許重試的時間
+      syncing: false, // 是否正在同步房間
+      syncError: undefined, // 最近一次同步失敗原因
+      syncTimer: undefined, // 同步定時器
+      leaseExpiresAt: now + config.leaseTtlMs, // 租約到期時間
+      expiresAt: Math.min(claims.exp * 1000, now + config.maxSessionMs), // 會話最晚結束時間
     }
     sessions.set(session.id, session)
     sessionsByUser.set(userKey(session), session)
@@ -372,15 +372,15 @@ export function createSessionManager(config, liveKit, logger) {
         name: claims.name,
         resourceName: `${RESOURCE_PREFIX}${session.id}`,
       }))
-      if (session.closed) { // 创建期间会话已关闭：转入待释放（与 trackCreate 的登记幂等）
+      if (session.closed) { // 建立期間會話已關閉：轉入待釋放（與 trackCreate 的登記冪等）
         if (ingress.ingressId) {
           void releaseResource({ kind: 'ingress', id: ingress.ingressId, ownerKey: userKey(session) })
         }
-        throw new GatewayError(409, 'session_closed', '会话在创建过程中已关闭')
+        throw new GatewayError(409, 'session_closed', '會話在建立過程中已關閉')
       }
       session.ingressId = ingress.ingressId
       if (!ingress.ingressId || !ingress.url || !ingress.streamKey) {
-        throw new GatewayError(502, 'ingress_url_missing', 'LiveKit 未返回 RTMP 推流地址，请检查 ingress.rtmp_base_url')
+        throw new GatewayError(502, 'ingress_url_missing', 'LiveKit 未返回 RTMP 推流地址，請檢查 ingress.rtmp_base_url')
       }
       session.pushUrl = `${ingress.url}/${ingress.streamKey}`
       session.status = 'active'
@@ -389,23 +389,23 @@ export function createSessionManager(config, liveKit, logger) {
       if (error instanceof GatewayError) {
         throw error
       }
-      logger.warn('创建 Ingress 失败', { room: session.room, error: error.message })
-      throw new GatewayError(502, 'livekit_unavailable', '创建小程序推流失败')
+      logger.warn('建立 Ingress 失敗', { room: session.room, error: error.message })
+      throw new GatewayError(502, 'livekit_unavailable', '建立小程式推流失敗')
     }
     session.syncTimer = setInterval(() => void syncSession(session), config.syncIntervalMs)
     void syncSession(session)
-    logger.info('会话已创建', { session: session.id, room: session.room, userId: session.identity, ingressId: session.ingressId })
+    logger.info('會話已建立', { session: session.id, room: session.room, userId: session.identity, ingressId: session.ingressId })
     return { session, sessionToken }
   }
 
   /**
-   * 关闭会话：立即撤销推拉流授权与会话查询，释放 Ingress、Egress；重复调用返回同一个释放任务
+   * 關閉會話：立即撤銷推拉流授權與會話查詢，釋放 Ingress、Egress；重複呼叫返回同一個釋放任務
    * <p>
-   * 释放任务在首次尝试完成后结束；未确认释放的资源保留在待释放列表中重试，并继续占用配额与用户维度
+   * 釋放任務在首次嘗試完成後結束；未確認釋放的資源保留在待釋放列表中重試，並繼續佔用配額與使用者維度
    *
-   * @param {Record<string, any>} session 会话
-   * @param {string} reason 关闭原因
-   * @returns {Promise<void>} 释放任务
+   * @param {Record<string, any>} session 會話
+   * @param {string} reason 關閉原因
+   * @returns {Promise<void>} 釋放任務
    */
   function closeSession(session, reason) {
     if (session.releaseTask) {
@@ -431,16 +431,16 @@ export function createSessionManager(config, liveKit, logger) {
       resources.push({ kind: 'ingress', id: session.ingressId, ownerKey: userKey(session) })
     }
     session.releaseTask = Promise.all(resources.map(releaseResource)).then((results) => {
-      logger.info('会话已关闭', { session: session.id, room: session.room, reason, pendingRelease: results.filter(released => !released).length })
+      logger.info('會話已關閉', { session: session.id, room: session.room, reason, pendingRelease: results.filter(released => !released).length })
     })
     return session.releaseTask
   }
 
   /**
-   * 移除单路远端流：立即撤销授权并释放 Egress；启动中的 Egress 由 trackCreate 在返回后转入待释放
+   * 移除單路遠端流：立即撤銷授權並釋放 Egress；啟動中的 Egress 由 trackCreate 在返回後轉入待釋放
    *
-   * @param {Record<string, any>} session 会话
-   * @param {Record<string, any>} entry 远端流
+   * @param {Record<string, any>} session 會話
+   * @param {Record<string, any>} entry 遠端流
    */
   function removeRemoteStream(session, entry) {
     if (session.remotes.get(entry.userId) === entry) {
@@ -455,34 +455,34 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 为远端参与者启动 Egress；每次启动使用新的流名与推拉流密钥
+   * 為遠端參與者啟動 Egress；每次啟動使用新的流名與推拉流金鑰
    *
-   * @param {Record<string, any>} session 会话
-   * @param {string} userId 远端 userId
-   * @param {ReturnType<typeof pickMedia>} media 媒体选择
+   * @param {Record<string, any>} session 會話
+   * @param {string} userId 遠端 userId
+   * @param {ReturnType<typeof pickMedia>} media 媒體選擇
    * @returns {Promise<void>}
    */
   async function startRemoteStream(session, userId, media) {
     const publishSecret = randomBytes(24).toString('base64url')
     const playToken = randomBytes(24).toString('base64url')
     const entry = {
-      userId, // 远端 userId
-      audioSid: media.audioSid, // 转出的音频轨道
-      videoSid: media.videoSid, // 转出的视频轨道
-      videoSource: media.videoSource, // 视频来源（CAMERA / SCREEN_SHARE），仅用于日志排查
-      videoVisible: media.videoVisible, // 视频是否可见（摄像头静音时为 false）
+      userId, // 遠端 userId
+      audioSid: media.audioSid, // 轉出的音訊軌道
+      videoSid: media.videoSid, // 轉出的影片軌道
+      videoSource: media.videoSource, // 影片來源（CAMERA / SCREEN_SHARE），僅用於日誌排查
+      videoVisible: media.videoVisible, // 影片是否可見（攝像頭靜音時為 false）
       streamName: `${STREAM_PREFIX}${session.id.slice(0, 12)}_${userId}_${randomBytes(8).toString('hex')}`, // SRS 流名
-      publishDigest: digest(publishSecret), // Egress 推流密钥摘要
-      playToken, // 小程序拉流凭证明文，仅保存在内存中，用于在会话查询中重新下发 playUrl
-      playDigest: digest(playToken), // 拉流凭证摘要
-      egressId: undefined, // Egress 编号
+      publishDigest: digest(publishSecret), // Egress 推流金鑰摘要
+      playToken, // 小程式拉流憑證明文，僅儲存在記憶體中，用於在會話查詢中重新下發 playUrl
+      playDigest: digest(playToken), // 拉流憑證摘要
+      egressId: undefined, // Egress 編號
       publishing: false, // SRS 是否正在接收推流
-      everPublished: false, // SRS 是否收到过推流；启动超时只看该标记
-      startedAt: Date.now(), // 启动时间
+      everPublished: false, // SRS 是否收到過推流；啟動超時只看該標記
+      startedAt: Date.now(), // 啟動時間
     }
     session.remotes.set(userId, entry)
     streams.set(entry.streamName, { session, entry })
-    const createItem = { // Egress 创建项；结果未知时作为占位保留
+    const createItem = { // Egress 建立項；結果未知時作為佔位保留
       kind: 'egress',
       ownerKey: userKey(session),
       isCurrent: () => !session.closed && session.remotes.get(userId) === entry,
@@ -495,7 +495,7 @@ export function createSessionManager(config, liveKit, logger) {
         url: `${config.srsPublishBaseUrl}/${entry.streamName}?secret=${publishSecret}`,
         encoding: config.egressEncoding,
       }))
-      if (session.closed || session.remotes.get(userId) !== entry) { // 启动期间远端已更换：转入待释放（与 trackCreate 的登记幂等）
+      if (session.closed || session.remotes.get(userId) !== entry) { // 啟動期間遠端已更換：轉入待釋放（與 trackCreate 的登記冪等）
         if (egress.egressId) {
           void releaseResource({ kind: 'egress', id: egress.egressId })
         }
@@ -503,7 +503,7 @@ export function createSessionManager(config, liveKit, logger) {
       }
       entry.egressId = egress.egressId
       session.remoteErrors.delete(userId)
-      logger.info('远端转出已启动', { session: session.id, userId, egressId: egress.egressId, audio: !!media.audioSid, video: !!media.videoSid })
+      logger.info('遠端轉出已啟動', { session: session.id, userId, egressId: egress.egressId, audio: !!media.audioSid, video: !!media.videoSid })
     } catch (error) {
       if (unknownCreates.has(createItem)) {
         session.unknownUserIds.add(userId)
@@ -512,18 +512,18 @@ export function createSessionManager(config, liveKit, logger) {
         return
       }
       removeRemoteStream(session, entry)
-      if (!session.unknownUserIds.has(userId)) { // 结果未知的远端不再重试，状态由 unknownUserIds 返回 failed
+      if (!session.unknownUserIds.has(userId)) { // 結果未知的遠端不再重試，狀態由 unknownUserIds 返回 failed
         session.retryAfter.set(userId, Date.now() + config.egressRetryMs)
         session.remoteErrors.set(userId, 'egress_failed')
       }
-      logger.warn('远端转出启动失败', { session: session.id, userId, error: error.message })
+      logger.warn('遠端轉出啟動失敗', { session: session.id, userId, error: error.message })
     }
   }
 
   /**
-   * 按房间现状同步远端转出：新增、按媒体组合重建、回收已结束的 Egress
+   * 按房間現狀同步遠端轉出：新增、按媒體組合重建、回收已結束的 Egress
    *
-   * @param {Record<string, any>} session 会话
+   * @param {Record<string, any>} session 會話
    * @returns {Promise<void>}
    */
   async function syncSession(session) {
@@ -548,7 +548,7 @@ export function createSessionManager(config, liveKit, logger) {
         && participant.state !== 'DISCONNECTED'
         && participant.tracks.length > 0)
       session.everPublished = session.everPublished || session.publishing
-      const desired = new Map() // 远端 userId -> 媒体选择
+      const desired = new Map() // 遠端 userId -> 媒體選擇
       const waiting = []
       const overflow = []
       participants
@@ -573,13 +573,13 @@ export function createSessionManager(config, liveKit, logger) {
         }
       })
       const now = Date.now()
-      // Egress 已启动但始终没有推到 SRS（如编码管线一直拿不到可输出的媒体）：停止、冷却后重试，如实返回 failed
+      // Egress 已啟動但始終沒有推到 SRS（如編碼管線一直拿不到可輸出的媒體）：停止、冷卻後重試，如實返回 failed
       Array.from(session.remotes.values()).forEach((entry) => {
         if (entry.egressId && !entry.everPublished && now - entry.startedAt > config.egressPublishTimeoutMs) {
           removeRemoteStream(session, entry)
           session.retryAfter.set(entry.userId, now + config.egressRetryMs)
           session.remoteErrors.set(entry.userId, 'egress_no_media')
-          logger.warn('远端转出启动超时，未收到 SRS 推流', { session: session.id, userId: entry.userId, egressId: entry.egressId, videoSource: entry.videoSource || 'NONE', audio: !!entry.audioSid })
+          logger.warn('遠端轉出啟動超時，未收到 SRS 推流', { session: session.id, userId: entry.userId, egressId: entry.egressId, videoSource: entry.videoSource || 'NONE', audio: !!entry.audioSid })
         }
       })
       if (Array.from(session.remotes.values()).some(entry => entry.egressId && now - entry.startedAt > EGRESS_LIST_GRACE_MS)) {
@@ -622,13 +622,13 @@ export function createSessionManager(config, liveKit, logger) {
       session.syncError = undefined
     } catch (error) {
       session.syncError = 'livekit_unavailable'
-      logger.warn('同步房间失败', { session: session.id, room: session.room, error: error.message })
+      logger.warn('同步房間失敗', { session: session.id, room: session.room, error: error.message })
     } finally {
       session.syncing = false
     }
   }
 
-  /** 扫描租约与 Token 过期的会话，并重试到期的资源释放 */
+  /** 掃描租約與 Token 過期的會話，並重試到期的資源釋放 */
   function reapSessions() {
     retryReleases(false)
     const now = Date.now()
@@ -642,25 +642,25 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 按会话编号与会话凭证查找会话；任何不匹配都按不存在处理
+   * 按會話編號與會話憑證查詢會話；任何不匹配都按不存在處理
    *
-   * @param {string} sessionId 会话编号
-   * @param {string | undefined} sessionToken 会话凭证
-   * @returns {Record<string, any>} 会话
+   * @param {string} sessionId 會話編號
+   * @param {string | undefined} sessionToken 會話憑證
+   * @returns {Record<string, any>} 會話
    */
   function authorize(sessionId, sessionToken) {
     const session = SESSION_ID_PATTERN.test(sessionId) ? sessions.get(sessionId) : undefined
     if (!session || !matches(sessionToken, session.tokenDigest)) {
-      throw new GatewayError(404, 'session_not_found', '会话不存在或已结束')
+      throw new GatewayError(404, 'session_not_found', '會話不存在或已結束')
     }
     return session
   }
 
   /**
-   * 续租会话并返回小程序可见状态
+   * 續租會話並返回小程式可見狀態
    *
-   * @param {Record<string, any>} session 会话
-   * @returns {Record<string, any>} 会话状态
+   * @param {Record<string, any>} session 會話
+   * @returns {Record<string, any>} 會話狀態
    */
   function touch(session) {
     session.leaseExpiresAt = Date.now() + config.leaseTtlMs
@@ -668,12 +668,12 @@ export function createSessionManager(config, liveKit, logger) {
       userId: Number(entry.userId),
       state: entry.publishing ? 'ready' : 'starting',
       ready: entry.publishing,
-      playUrl: entry.publishing ? `${config.srsPlayBaseUrl}/${entry.streamName}?token=${entry.playToken}` : null, // SRS 收到推流后才下发，避免播放器提前拉空流
+      playUrl: entry.publishing ? `${config.srsPlayBaseUrl}/${entry.streamName}?token=${entry.playToken}` : null, // SRS 收到推流後才下發，避免播放器提前拉空流
       hasAudio: !!entry.audioSid,
       hasVideo: !!entry.videoSid,
       videoVisible: entry.videoVisible,
     }))
-    const listed = new Set(session.remotes.keys()) // 已输出的远端，避免同一远端重复出现
+    const listed = new Set(session.remotes.keys()) // 已輸出的遠端，避免同一遠端重複出現
     const appendState = (userIds, state) => userIds.forEach((userId) => {
       if (!listed.has(userId)) {
         listed.add(userId)
@@ -698,10 +698,10 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 查找 SRS 回调对应的远端流
+   * 查詢 SRS 回撥對應的遠端流
    *
-   * @param {Record<string, any>} hook SRS 回调体
-   * @returns {{ session: Record<string, any>, entry: Record<string, any> } | undefined} 远端流
+   * @param {Record<string, any>} hook SRS 回撥體
+   * @returns {{ session: Record<string, any>, entry: Record<string, any> } | undefined} 遠端流
    */
   function findStream(hook) {
     if (!hook || hook.app !== config.srsApp || typeof hook.stream !== 'string') {
@@ -715,10 +715,10 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * SRS on_publish：只允许网关启动的 Egress 携带对应密钥推流
+   * SRS on_publish：只允許閘道器啟動的 Egress 攜帶對應金鑰推流
    *
-   * @param {Record<string, any>} hook SRS 回调体
-   * @returns {boolean} 是否允许
+   * @param {Record<string, any>} hook SRS 回撥體
+   * @returns {boolean} 是否允許
    */
   function authorizePublish(hook) {
     const ref = findStream(hook)
@@ -731,9 +731,9 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * SRS on_unpublish：标记远端流未就绪
+   * SRS on_unpublish：標記遠端流未就緒
    *
-   * @param {Record<string, any>} hook SRS 回调体
+   * @param {Record<string, any>} hook SRS 回撥體
    */
   function handleUnpublish(hook) {
     const ref = findStream(hook)
@@ -743,10 +743,10 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * SRS on_play：只允许持有本会话拉流凭证的小程序播放对应远端流
+   * SRS on_play：只允許持有本會話拉流憑證的小程式播放對應遠端流
    *
-   * @param {Record<string, any>} hook SRS 回调体
-   * @returns {boolean} 是否允许
+   * @param {Record<string, any>} hook SRS 回撥體
+   * @returns {boolean} 是否允許
    */
   function authorizePlay(hook) {
     const ref = findStream(hook)
@@ -754,13 +754,13 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 判断 Egress 是否推往本网关的 SRS 流
+   * 判斷 Egress 是否推往本閘道器的 SRS 流
    * <p>
-   * LiveKit 会把 RTMP 地址最后一段脱敏为「{首 3 位...末 3 位}」，只有 scheme / host / port / app 可信；
-   * 因此归属以网关专用 app 为准：地址需为「SRS 推流根地址 / 单段流名」，且单段为完整网关流名或其脱敏形式
+   * LiveKit 會把 RTMP 地址最後一段脫敏為「{首 3 位...末 3 位}」，只有 scheme / host / port / app 可信；
+   * 因此歸屬以閘道器專用 app 為準：地址需為「SRS 推流根地址 / 單段流名」，且單段為完整閘道器流名或其脫敏形式
    *
    * @param {unknown} value EgressInfo 原始 JSON
-   * @returns {boolean} 是否本网关创建
+   * @returns {boolean} 是否本閘道器建立
    */
   function isGatewayEgress(value) {
     if (typeof value === 'string') {
@@ -778,7 +778,7 @@ export function createSessionManager(config, liveKit, logger) {
   }
 
   /**
-   * 单实例启动时回收上次异常退出残留的 Ingress / Egress；任一资源释放失败都抛出，由调用方重试
+   * 單例項啟動時回收上次異常退出殘留的 Ingress / Egress；任一資源釋放失敗都丟擲，由呼叫方重試
    *
    * @returns {Promise<void>}
    */
@@ -791,15 +791,15 @@ export function createSessionManager(config, liveKit, logger) {
     ])
     const failed = results.filter(result => result.status === 'rejected').length
     if (failed > 0) {
-      throw new Error(`残留资源回收失败 ${failed} 项`)
+      throw new Error(`殘留資源回收失敗 ${failed} 項`)
     }
-    logger.info('残留资源回收完成', { ingress: ingresses.length, egress: egresses.length })
+    logger.info('殘留資源回收完成', { ingress: ingresses.length, egress: egresses.length })
   }
 
   /**
-   * 退出：拒绝新会话，关闭全部会话，等待进行中的创建返回并确认全部资源释放
+   * 退出：拒絕新會話，關閉全部會話，等待進行中的建立返回並確認全部資源釋放
    * <p>
-   * 释放持续失败时不会返回，由入口的退出超时以非零状态结束；存在结果未知的创建时抛出错误，同样以非零状态退出，避免误报干净退出
+   * 釋放持續失敗時不會返回，由入口的退出超時以非零狀態結束；存在結果未知的建立時丟擲錯誤，同樣以非零狀態退出，避免誤報乾淨退出
    *
    * @returns {Promise<void>}
    */
@@ -819,7 +819,7 @@ export function createSessionManager(config, liveKit, logger) {
       }
     }
     if (unknownCreates.size > 0) {
-      throw new Error(`存在 ${unknownCreates.size} 个结果未知的 Ingress / Egress 创建，需重启网关由启动回收清理`)
+      throw new Error(`存在 ${unknownCreates.size} 個結果未知的 Ingress / Egress 建立，需重啟閘道器由啟動回收清理`)
     }
   }
 

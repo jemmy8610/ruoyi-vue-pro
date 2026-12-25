@@ -10,23 +10,23 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * Trace 过滤器，打印 traceId 到 header 中返回
+ * Trace 過濾器，列印 traceId 到 header 中返回
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class TraceFilter extends OncePerRequestFilter {
 
     /**
-     * Header 名 - 链路追踪编号
+     * Header 名 - 鏈路追蹤編號
      */
     private static final String HEADER_NAME_TRACE_ID = "trace-id";
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
-        // 设置响应 traceId
+        // 設定響應 traceId
         response.addHeader(HEADER_NAME_TRACE_ID, TracerUtils.getTraceId());
-        // 继续过滤
+        // 繼續過濾
         chain.doFilter(request, response);
     }
 

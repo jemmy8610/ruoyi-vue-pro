@@ -7,9 +7,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 学生课程 Mapper
+ * 學生課程 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface Demo03CourseInnerMapper extends BaseMapperX<Demo03CourseDO> {

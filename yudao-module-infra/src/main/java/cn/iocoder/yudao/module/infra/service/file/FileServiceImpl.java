@@ -41,30 +41,30 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 文件 Service 实现类
+ * 檔案 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class FileServiceImpl implements FileService {
 
     /**
-     * 允许上传的文件类型，可按业务需要调整
+     * 允許上傳的檔案型別，可按業務需要調整
      */
     private static final Set<String> ALLOWED_FILE_TYPES = Collections.unmodifiableSet(CollUtil.newHashSet(
-            // 图片
+            // 圖片
             "image/jpeg", "image/png", "image/gif", "image/webp", "image/bmp",
             "image/vnd.microsoft.icon", "image/tiff", "image/avif", "image/heic", "image/heif", "image/svg+xml",
-            // 文档
+            // 文件
             "application/pdf", "text/plain", "text/csv", "text/markdown", "text/html", "application/xhtml+xml",
             "application/xml", "application/json", "application/epub+zip", "message/rfc822", "application/vnd.ms-outlook",
             "application/msword", "application/vnd.ms-excel", "application/vnd.ms-powerpoint",
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
             "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-            // 压缩包
+            // 壓縮包
             "application/zip", "application/x-rar-compressed", "application/x-7z-compressed", "application/gzip",
-            // 音视频
+            // 音影片
             "audio/mpeg", "audio/vnd.wave", "audio/vorbis", "audio/ogg", "audio/opus", "audio/mp4", "audio/webm",
             "audio/x-aac", "audio/x-flac", "audio/amr", "audio/x-ms-wma",
             "video/mp4", "video/quicktime", "video/x-msvideo", "video/webm", "video/x-ms-wmv", "video/x-flv",
@@ -72,31 +72,31 @@ public class FileServiceImpl implements FileService {
     ));
 
     /**
-     * 允许上传的二进制文件后缀，例如说 IoT OTA 固件的 .bin
+     * 允許上傳的二進位制檔案字尾，例如說 IoT OTA 韌體的 .bin
      *
-     * 为什么不直接放行 application/octet-stream？它也是所有未知后缀、未知内容的识别结果，放行后等于不限制类型。
-     * 所以只放行这里的后缀，并且上传内容也必须识别为 application/octet-stream（不能是可执行文件、脚本、HTML 等）
+     * 為什麼不直接放行 application/octet-stream？它也是所有未知字尾、未知內容的識別結果，放行後等於不限制型別。
+     * 所以只放行這裡的字尾，並且上傳內容也必須識別為 application/octet-stream（不能是可執行檔案、指令碼、HTML 等）
      */
     private static final Set<String> ALLOWED_BINARY_EXTENSIONS = Collections.singleton("bin");
 
     /**
-     * 上传文件的前缀，是否包含日期（yyyyMMdd）
+     * 上傳檔案的字首，是否包含日期（yyyyMMdd）
      *
-     * 目的：按照日期，进行分目录
+     * 目的：按照日期，進行分目錄
      */
     static boolean PATH_PREFIX_DATE_ENABLE = true;
     /**
-     * 上传文件的后缀，是否启用
+     * 上傳檔案的字尾，是否啟用
      *
-     * 算法：当前时间戳（毫秒）+ 5 位随机数；目的是保证文件的唯一性，避免覆盖
-     * 定制：可按需调整成 UUID、或者其他方式
+     * 演算法：目前時間戳（毫秒）+ 5 位隨機數；目的是保證檔案的唯一性，避免覆蓋
+     * 定製：可按需調整成 UUID、或者其他方式
      */
     static boolean PATH_SUFFIX_TIMESTAMP_ENABLE = false;
     /**
-     * 后缀是否作为上级目录
+     * 字尾是否作為上級目錄
      *
-     * true：{@code yyyyMMdd/<后缀>/原文件名.ext}；保留原文件名
-     * false：{@code yyyyMMdd/原文件名_<后缀>.ext}；后缀拼到文件名
+     * true：{@code yyyyMMdd/<字尾>/原檔名.ext}；保留原檔名
+     * false：{@code yyyyMMdd/原檔名_<字尾>.ext}；字尾拼到檔名
      */
     static boolean PATH_SUFFIX_AS_DIRECTORY = true;
 
@@ -114,29 +114,29 @@ public class FileServiceImpl implements FileService {
     @Override
     @SneakyThrows
     public String createFile(byte[] content, String name, String directory, String type) {
-        // 1.1 处理 name 的合法性，禁止携带目录路径
+        // 1.1 處理 name 的合法性，禁止攜帶目錄路徑
         name = FilePathUtils.validateFileName(name);
 
-        // 1.2.1 校验文件内容和类型，不信任客户端传入的 type
+        // 1.2.1 驗證檔案內容和型別，不信任客戶端傳入的 type
         if (ArrayUtil.isEmpty(content)) {
             throw exception(FILE_IS_EMPTY);
         }
         type = FileTypeUtils.getMineType(content, name);
         validateContentType(type, name);
-        // 1.2.2 处理 name 为空的情况
+        // 1.2.2 處理 name 為空的情況
         if (StrUtil.isEmpty(name)) {
             name = DigestUtil.sha256Hex(content);
         }
         name = appendExtension(name, type);
 
-        // 2.1 生成上传的 path，需要保证唯一
+        // 2.1 生成上傳的 path，需要保證唯一
         String path = generateUploadPath(name, directory);
-        // 2.2 上传到文件存储器
+        // 2.2 上傳到檔案儲存器
         FileClient client = fileConfigService.getMasterFileClient();
-        Assert.notNull(client, "客户端(master) 不能为空");
+        Assert.notNull(client, "客戶端(master) 不能為空");
         String url = client.upload(content, path, type);
 
-        // 3. 保存到数据库
+        // 3. 儲存到資料庫
         fileMapper.insert(new FileDO().setConfigId(client.getId())
                 .setName(name).setPath(path).setUrl(url)
                 .setType(type).setSize((long) content.length));
@@ -146,14 +146,14 @@ public class FileServiceImpl implements FileService {
     @Override
     @SneakyThrows
     public String createFile(InputStream content, long size, String name, String directory, String type) {
-        // 1.1 处理 name 的合法性，禁止携带目录路径
+        // 1.1 處理 name 的合法性，禁止攜帶目錄路徑
         name = FilePathUtils.validateFileName(name);
         if (size <= 0) {
             throw exception(FILE_IS_EMPTY);
         }
         File tempFile = null;
         try {
-            // 1.2 name 为空时按内容摘要命名：先边读边写到临时文件计算摘要，再从临时文件上传，不把整个文件读入内存
+            // 1.2 name 為空時按內容摘要命名：先邊讀邊寫到臨時檔案計算摘要，再從臨時檔案上傳，不把整個檔案讀入記憶體
             if (StrUtil.isEmpty(name)) {
                 tempFile = FileUtil.createTempFile();
                 FileUtil.writeFromStream(content, tempFile, false);
@@ -161,7 +161,7 @@ public class FileServiceImpl implements FileService {
                 size = tempFile.length();
             }
             try (InputStream tempInput = tempFile != null ? FileUtil.getInputStream(tempFile) : null) {
-                // 支持 mark / reset，类型探测只读取文件头部，读取后重置，上传时不丢失头部内容
+                // 支援 mark / reset，型別探測只讀取檔案頭部，讀取後重設，上傳時不丟失頭部內容
                 InputStream input = new BufferedInputStream(tempInput != null ? tempInput : content);
                 return doCreateFile(input, size, name, directory);
             }
@@ -171,19 +171,19 @@ public class FileServiceImpl implements FileService {
     }
 
     /**
-     * 上传文件到 master 存储器，并保存文件记录
+     * 上傳檔案到 master 儲存器，並儲存檔案記錄
      *
-     * content 必须支持 mark / reset。探测类型时只读取头部，读取后重置，上传时不丢失内容。
-     * 文件类型按实际内容识别，不信任客户端传入的类型。上传成功后才写数据库。
+     * content 必須支援 mark / reset。探測型別時只讀取頭部，讀取後重設，上傳時不丟失內容。
+     * 檔案型別按實際內容識別，不信任客戶端傳入的型別。上傳成功後才寫資料庫。
      *
-     * @param content   文件内容
-     * @param size      文件大小
-     * @param name      原文件名
-     * @param directory 目录，允许空
-     * @return 文件访问地址
+     * @param content   檔案內容
+     * @param size      檔案大小
+     * @param name      原檔名
+     * @param directory 目錄，允許空
+     * @return 檔案訪問地址
      */
     private String doCreateFile(InputStream content, long size, String name, String directory) throws Exception {
-        // 1.1 校验文件内容非空和实际类型，不信任客户端传入的 type
+        // 1.1 驗證檔案內容非空和實際型別，不信任客戶端傳入的 type
         content.mark(1);
         if (content.read() < 0) {
             throw exception(FILE_IS_EMPTY);
@@ -191,17 +191,17 @@ public class FileServiceImpl implements FileService {
         content.reset();
         String type = FileTypeUtils.getMineType(content, name);
         validateContentType(type, name);
-        // 1.2 如果 name 没有后缀，则按类型补充后缀
+        // 1.2 如果 name 沒有字尾，則按型別補充字尾
         name = appendExtension(name, type);
 
-        // 2.1 生成上传的 path，需要保证唯一
+        // 2.1 生成上傳的 path，需要保證唯一
         String path = generateUploadPath(name, directory);
-        // 2.2 边读边写到文件存储器
+        // 2.2 邊讀邊寫到檔案儲存器
         FileClient client = fileConfigService.getMasterFileClient();
-        Assert.notNull(client, "客户端(master) 不能为空");
+        Assert.notNull(client, "客戶端(master) 不能為空");
         String url = client.upload(content, size, path, type);
 
-        // 3. 保存到数据库
+        // 3. 儲存到資料庫
         fileMapper.insert(new FileDO().setConfigId(client.getId())
                 .setName(name).setPath(path).setUrl(url)
                 .setType(type).setSize(size));
@@ -209,15 +209,15 @@ public class FileServiceImpl implements FileService {
     }
 
     /**
-     * 校验文件的实际类型：必须在允许上传的类型内，且图片、二进制文件的后缀与实际类型一致
+     * 驗證檔案的實際型別：必須在允許上傳的型別內，且圖片、二進位制檔案的字尾與實際型別一致
      *
-     * @param type 文件内容探测的类型
-     * @param name 文件名
+     * @param type 檔案內容探測的型別
+     * @param name 檔名
      */
     private void validateContentType(String type, String name) {
         String nameType = StrUtil.isNotEmpty(FileUtil.extName(name)) ? validateFileType(name) : null;
         if (!isAllowedFileType(type, name)
-                // 图片、二进制文件（例如说 .bin 固件）：内容识别的类型，必须与后缀一致
+                // 圖片、二進位制檔案（例如說 .bin 韌體）：內容識別的型別，必須與字尾一致
                 || ((FileTypeUtils.isImage(nameType) || isAllowedBinaryFile(nameType, name))
                     && ObjUtil.notEqual(type, nameType))) {
             throw exception(FILE_TYPE_NOT_ALLOWED);
@@ -225,11 +225,11 @@ public class FileServiceImpl implements FileService {
     }
 
     /**
-     * 如果 name 没有后缀，则按文件类型补充后缀
+     * 如果 name 沒有字尾，則按檔案型別補充字尾
      *
-     * @param name 文件名
-     * @param type 文件类型
-     * @return 文件名
+     * @param name 檔名
+     * @param type 檔案型別
+     * @return 檔名
      */
     private static String appendExtension(String name, String type) {
         if (StrUtil.isNotEmpty(FileUtil.extName(name))) {
@@ -241,22 +241,22 @@ public class FileServiceImpl implements FileService {
 
     @VisibleForTesting
     String generateUploadPath(String name, String directory) {
-        // 1.1 处理 name 和 directory 的合法性
+        // 1.1 處理 name 和 directory 的合法性
         name = FilePathUtils.validateFileName(name);
         FilePathUtils.validatePath(name);
         FilePathUtils.validateDirectory(directory);
-        // 1.2 生成前缀、后缀
+        // 1.2 生成字首、字尾
         String prefix = null;
         if (PATH_PREFIX_DATE_ENABLE) {
             prefix = LocalDateTimeUtil.format(LocalDateTimeUtil.now(), PURE_DATE_PATTERN);
         }
         String suffix = null;
         if (PATH_SUFFIX_TIMESTAMP_ENABLE) {
-            // 5 位随机数，避免同一毫秒内的重复
+            // 5 位隨機數，避免同一毫秒內的重複
             suffix = String.valueOf(System.currentTimeMillis()) + RandomUtil.randomInt(10000, 100000);
         }
 
-        // 2.1 先拼接 suffix 后缀
+        // 2.1 先拼接 suffix 字尾
         if (StrUtil.isNotEmpty(suffix)) {
             if (PATH_SUFFIX_AS_DIRECTORY) {
                 name = suffix + StrUtil.SLASH + name;
@@ -269,11 +269,11 @@ public class FileServiceImpl implements FileService {
                 }
             }
         }
-        // 2.2 再拼接 prefix 前缀
+        // 2.2 再拼接 prefix 字首
         if (StrUtil.isNotEmpty(prefix)) {
             name = prefix + StrUtil.SLASH + name;
         }
-        // 2.3 最后拼接 directory 目录
+        // 2.3 最後拼接 directory 目錄
         if (StrUtil.isNotEmpty(directory)) {
             name = directory + StrUtil.SLASH + name;
         }
@@ -283,12 +283,12 @@ public class FileServiceImpl implements FileService {
     @Override
     @SneakyThrows
     public FilePresignedUrlRespVO presignPutUrl(String name, String directory) {
-        // 1.1 生成上传的 path，需要保证唯一
+        // 1.1 生成上傳的 path，需要保證唯一
         String path = generateUploadPath(name, directory);
-        // 1.2 前端直传无法读取文件内容，此处仅校验文件名类型
+        // 1.2 前端直傳無法讀取檔案內容，此處僅驗證檔名型別
         validateFileType(name);
 
-        // 2. 获取文件预签名地址
+        // 2. 取得檔案預簽名地址
         FileClient fileClient = fileConfigService.getMasterFileClient();
         String uploadUrl = fileClient.presignPutUrl(path);
         String visitUrl = fileClient.presignGetUrl(path, null);
@@ -313,31 +313,31 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public Long createFile(FileCreateReqVO createReqVO) {
-        // 1.1 校验参数的合法性
+        // 1.1 驗證引數的合法性
         FilePathUtils.validatePath(createReqVO.getPath());
         createReqVO.setName(FilePathUtils.validateFileName(createReqVO.getName()));
-        // 1.2 校验原文件名和存储路径的类型，前端直传不校验文件内容
+        // 1.2 驗證原檔名和儲存路徑的型別，前端直傳不驗證檔案內容
         String type = validateFileType(createReqVO.getName());
         if (ObjUtil.notEqual(type, validateFileType(FileUtil.getName(createReqVO.getPath())))) {
             throw exception(FILE_TYPE_NOT_ALLOWED);
         }
         createReqVO.setType(type);
-        // 1.3 处理 URL 的合法性，移除 URL 中的查询参数（例如签名参数），保证 URL 的唯一性
-        createReqVO.setUrl(HttpUtils.removeUrlQuery(createReqVO.getUrl())); // 目的：移除私有桶情况下，URL 的签名参数
+        // 1.3 處理 URL 的合法性，移除 URL 中的查詢引數（例如簽名引數），保證 URL 的唯一性
+        createReqVO.setUrl(HttpUtils.removeUrlQuery(createReqVO.getUrl())); // 目的：移除私有桶情況下，URL 的簽名引數
 
-        // 2. 保存到数据库
+        // 2. 儲存到資料庫
         FileDO file = BeanUtils.toBean(createReqVO, FileDO.class);
         fileMapper.insert(file);
         return file.getId();
     }
 
     /**
-     * 按文件名后缀获得类型，并校验它允许上传
+     * 按檔名字尾獲得型別，並驗證它允許上傳
      *
-     * 不允许时抛出 FILE_TYPE_NOT_ALLOWED。
+     * 不允許時丟擲 FILE_TYPE_NOT_ALLOWED。
      *
-     * @param name 文件名
-     * @return 文件类型
+     * @param name 檔名
+     * @return 檔案型別
      */
     private String validateFileType(String name) {
         String type = FileTypeUtils.getMineType(name);
@@ -352,13 +352,13 @@ public class FileServiceImpl implements FileService {
     }
 
     /**
-     * 判断是否是允许上传的二进制文件，例如说 .bin 固件
+     * 判斷是否是允許上傳的二進位制檔案，例如說 .bin 韌體
      *
-     * 只有类型识别为 application/octet-stream 时，才按后缀白名单放行。后缀不区分大小写。
+     * 只有型別識別為 application/octet-stream 時，才按字尾白名單放行。字尾不區分大小寫。
      *
-     * @param type 文件类型
-     * @param name 文件名
-     * @return 是否允许
+     * @param type 檔案型別
+     * @param name 檔名
+     * @return 是否允許
      */
     private static boolean isAllowedBinaryFile(String type, String name) {
         if (ObjUtil.notEqual(type, MimeTypes.OCTET_STREAM)) {
@@ -375,17 +375,17 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public void deleteFile(Long id) throws Exception {
-        // 1.1 校验存在
+        // 1.1 驗證存在
         FileDO file = validateFileExists(id);
-        // 1.2 校验路径合法性，避免误删文件存储器中的其他文件
+        // 1.2 驗證路徑合法性，避免誤刪檔案儲存器中的其他檔案
         FilePathUtils.validatePath(file.getPath());
 
-        // 2.1 从文件存储器中删除
+        // 2.1 從檔案儲存器中刪除
         FileClient client = fileConfigService.getFileClient(file.getConfigId());
-        Assert.notNull(client, "客户端({}) 不能为空", file.getConfigId());
+        Assert.notNull(client, "客戶端({}) 不能為空", file.getConfigId());
         client.delete(file.getPath());
 
-        // 2.2 删除记录
+        // 2.2 刪除記錄
         fileMapper.deleteById(id);
     }
 
@@ -395,22 +395,22 @@ public class FileServiceImpl implements FileService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 1. 先校验全部文件的路径和客户端，避免删除了部分文件存储器中的文件后才失败
+        // 1. 先驗證全部檔案的路徑和客戶端，避免刪除了部分檔案儲存器中的檔案後才失敗
         List<FileDO> files = fileMapper.selectByIds(ids);
         List<FileClient> clients = new ArrayList<>(files.size());
         for (FileDO file : files) {
             FilePathUtils.validatePath(file.getPath());
             FileClient client = fileConfigService.getFileClient(file.getConfigId());
-            Assert.notNull(client, "客户端({}) 不能为空", file.getConfigId());
+            Assert.notNull(client, "客戶端({}) 不能為空", file.getConfigId());
             clients.add(client);
         }
 
-        // 2.1 从文件存储器中删除
+        // 2.1 從檔案儲存器中刪除
         for (int i = 0; i < files.size(); i++) {
             clients.get(i).delete(files.get(i).getPath());
         }
 
-        // 2.2 删除记录
+        // 2.2 刪除記錄
         fileMapper.deleteByIds(ids);
     }
 
@@ -424,25 +424,25 @@ public class FileServiceImpl implements FileService {
 
     @Override
     public byte[] getFileContent(Long configId, String path) throws Exception {
-        // 1. 校验路径合法性
+        // 1. 驗證路徑合法性
         FilePathUtils.validatePath(path);
 
-        // 2.1 获取客户端
+        // 2.1 取得客戶端
         FileClient client = fileConfigService.getFileClient(configId);
-        Assert.notNull(client, "客户端({}) 不能为空", configId);
-        // 2.2 获取文件内容
+        Assert.notNull(client, "客戶端({}) 不能為空", configId);
+        // 2.2 取得檔案內容
         return client.getContent(path);
     }
 
     @Override
     public InputStream getFileStream(Long configId, String path) throws Exception {
-        // 1. 校验路径合法性
+        // 1. 驗證路徑合法性
         FilePathUtils.validatePath(path);
 
-        // 2.1 获取客户端
+        // 2.1 取得客戶端
         FileClient client = fileConfigService.getFileClient(configId);
-        Assert.notNull(client, "客户端({}) 不能为空", configId);
-        // 2.2 打开文件流，由调用方关闭
+        Assert.notNull(client, "客戶端({}) 不能為空", configId);
+        // 2.2 開啟檔案流，由呼叫方關閉
         return client.getStream(path);
     }
 

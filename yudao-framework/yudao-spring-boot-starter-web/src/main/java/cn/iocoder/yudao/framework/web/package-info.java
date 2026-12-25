@@ -1,4 +1,4 @@
 /**
- * 针对 SpringMVC 的基础封装
+ * 針對 SpringMVC 的基礎封裝
  */
 package cn.iocoder.yudao.framework.web;

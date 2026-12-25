@@ -6,7 +6,7 @@ import { useStudentTeacherFormSchema } from '../data';
 import { getStudentTeacherByStudentId } from '#/api/infra/demo';
 
 const props = defineProps<{
-   studentId?: number // 学生编号（主表的关联字段）
+   studentId?: number // 學生編號（主表的關聯欄位）
 }>()
 
 const [Form, formApi] = useVbenForm({
@@ -22,7 +22,7 @@ const [Form, formApi] = useVbenForm({
   showDefaultActions: false
 });
 
-/** 暴露出表单校验方法和表单值获取方法 */
+/** 暴露出表單驗證方法和表單值取得方法 */
 defineExpose({
   validate: async () => {
     const { valid } = await formApi.validate();
@@ -31,7 +31,7 @@ defineExpose({
   getValues: formApi.getValues,
 });
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
+/** 監聽主表的關聯欄位的變化，載入對應的子表資料 */
 watch(
     () => props.studentId,
     async (val) => {

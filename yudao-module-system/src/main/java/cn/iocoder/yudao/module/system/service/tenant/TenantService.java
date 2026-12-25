@@ -114,7 +114,7 @@ public interface TenantService {
 
     /**
      * 進行租戶的資訊處理邏輯
-     * 其中，租戶編號從 {@link TenantContextHolder} 上下文中獲取
+     * 其中，租戶編號從 {@link TenantContextHolder} 上下文中取得
      *
      * @param handler 處理器
      */
@@ -122,7 +122,7 @@ public interface TenantService {
 
     /**
      * 進行租戶的選單處理邏輯
-     * 其中，租戶編號從 {@link TenantContextHolder} 上下文中獲取
+     * 其中，租戶編號從 {@link TenantContextHolder} 上下文中取得
      *
      * @param handler 處理器
      */
@@ -136,7 +136,7 @@ public interface TenantService {
     List<Long> getTenantIdList();
 
     /**
-     * 校驗租戶是否合法
+     * 驗證租戶是否合法
      *
      * @param id 租戶編號
      */

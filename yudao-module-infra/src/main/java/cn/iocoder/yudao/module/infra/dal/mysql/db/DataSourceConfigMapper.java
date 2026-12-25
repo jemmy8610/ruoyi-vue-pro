@@ -5,9 +5,9 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.db.DataSourceConfigDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 数据源配置 Mapper
+ * 資料來源設定 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface DataSourceConfigMapper extends BaseMapperX<DataSourceConfigDO> {

@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * MyBatis 工具类
+ * MyBatis 工具類
  */
 public class MyBatisUtils {
 
@@ -47,10 +47,10 @@ public class MyBatisUtils {
     }
 
     public static <T> Page<T> buildPage(PageParam pageParam, Collection<SortingField> sortingFields) {
-        // 页码 + 数量
+        // 頁碼 + 數量
         Page<T> page = new Page<>(pageParam.getPageNo(), pageParam.getPageSize());
-        page.setOptimizeJoinOfCountSql(false); // 关联 issue：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID2QLL
-        // 排序字段
+        page.setOptimizeJoinOfCountSql(false); // 關聯 issue：https://gitee.com/zhijiantianya/yudao-cloud/issues/ID2QLL
+        // 排序欄位
         if (CollUtil.isNotEmpty(sortingFields)) {
             for (SortingField sortingField : sortingFields) {
                 String columnName = buildSafeOrderColumn(sortingField.getField());
@@ -64,13 +64,13 @@ public class MyBatisUtils {
     }
 
     /**
-     * 构建指定偏移量的分页对象
+     * 構建指定偏移量的分頁物件
      *
-     * @param offset 偏移量，负数按 0 处理，不要求是每页条数的整数倍
-     * @param size 每页条数
-     * @param searchCount 是否查询总数
-     * @param <T> 记录类型
-     * @return 分页对象
+     * @param offset 偏移量，負數按 0 處理，不要求是每頁條數的整數倍
+     * @param size 每頁條數
+     * @param searchCount 是否查詢總數
+     * @param <T> 記錄型別
+     * @return 分頁物件
      */
     public static <T> Page<T> buildPage(long offset, long size, boolean searchCount) {
         return new Page<T>(1, size, searchCount) {
@@ -98,7 +98,7 @@ public class MyBatisUtils {
                 query.orderBy(true, isAscOrder(sortingField.getOrder()), columnName);
             }
         } else if (wrapper instanceof LambdaQueryWrapper<T>) {
-            // LambdaQueryWrapper 不直接支持字符串字段排序，使用 last 方法拼接 ORDER BY
+            // LambdaQueryWrapper 不直接支援字串欄位排序，使用 last 方法拼接 ORDER BY
             LambdaQueryWrapper<T> lambdaQuery = (LambdaQueryWrapper<T>) wrapper;
             StringBuilder orderBy = new StringBuilder();
             for (SortingField sortingField : sortingFields) {
@@ -114,7 +114,7 @@ public class MyBatisUtils {
             if (StrUtil.isNotEmpty(orderBy)) {
                 lambdaQuery.last("ORDER BY " + orderBy);
             }
-            // 另外个思路：https://blog.csdn.net/m0_59084856/article/details/138450913
+            // 另外個思路：https://blog.csdn.net/m0_59084856/article/details/138450913
         } else {
             throw new IllegalArgumentException("Unsupported wrapper type: " + wrapper.getClass().getName());
         }
@@ -135,10 +135,10 @@ public class MyBatisUtils {
     }
 
     /**
-     * 将排序字段转换为下划线列名，并校验只包含安全字符，避免拼接到 ORDER BY 时产生 SQL 注入
+     * 將排序欄位轉換為下劃線列名，並驗證只包含安全字元，避免拼接到 ORDER BY 時產生 SQL 注入
      *
-     * @param field 排序字段
-     * @return 列名；转换结果为空或不安全时返回 null
+     * @param field 排序欄位
+     * @return 列名；轉換結果為空或不安全時返回 null
      */
     private static String buildSafeOrderColumn(String field) {
         String columnName = StrUtil.toUnderlineCase(field);
@@ -149,11 +149,11 @@ public class MyBatisUtils {
     }
 
     /**
-     * 将拦截器添加到链中
-     * 由于 MybatisPlusInterceptor 不支持添加拦截器，所以只能全量设置
+     * 將攔截器新增到鏈中
+     * 由於 MybatisPlusInterceptor 不支援新增攔截器，所以只能全量設定
      *
-     * @param interceptor 链
-     * @param inner       拦截器
+     * @param interceptor 鏈
+     * @param inner       攔截器
      * @param index       位置
      */
     public static void addInterceptor(MybatisPlusInterceptor interceptor, InnerInterceptor inner, int index) {
@@ -163,12 +163,12 @@ public class MyBatisUtils {
     }
 
     /**
-     * 获得 Table 对应的表名
+     * 獲得 Table 對應的表名
      * <p>
-     * 兼容 MySQL 转义表名 `t_xxx`
+     * 相容 MySQL 轉義表名 `t_xxx`
      *
      * @param table 表
-     * @return 去除转移字符后的表名
+     * @return 去除轉移字元後的表名
      */
     public static String getTableName(Table table) {
         String tableName = table.getName();
@@ -179,12 +179,12 @@ public class MyBatisUtils {
     }
 
     /**
-     * 构建 Column 对象
+     * 構建 Column 物件
      *
      * @param tableName  表名
-     * @param tableAlias 别名
-     * @param column     字段名
-     * @return Column 对象
+     * @param tableAlias 別名
+     * @param column     欄位名
+     * @return Column 物件
      */
     public static Column buildColumn(String tableName, Alias tableAlias, String column) {
         if (tableAlias != null) {
@@ -194,9 +194,9 @@ public class MyBatisUtils {
     }
 
     /**
-     * 跨数据库的 find_in_set 实现
+     * 跨資料庫的 find_in_set 實現
      *
-     * @param columnName 字段名称
+     * @param columnName 欄位名稱
      * @return sql
      */
     public static String findInSet(String columnName) {
@@ -204,10 +204,10 @@ public class MyBatisUtils {
     }
 
     /**
-     * 跨数据库的 find_in_set 实现，适用于同一个 apply 语句中有多个参数的场景
+     * 跨資料庫的 find_in_set 實現，適用於同一個 apply 語句中有多個引數的場景
      *
-     * @param columnName 字段名称
-     * @param paramIndex apply 参数序号
+     * @param columnName 欄位名稱
+     * @param paramIndex apply 引數序號
      * @return sql
      */
     public static String findInSetWithParamIndex(String columnName, int paramIndex) {
@@ -215,12 +215,12 @@ public class MyBatisUtils {
     }
 
     /**
-     * 跨数据库的 find_in_set 实现，适用于同一字段匹配多个参数的场景
+     * 跨資料庫的 find_in_set 實現，適用於同一欄位匹配多個引數的場景
      *
-     * 每个参数生成一个 find_in_set 条件，并使用 OR 连接。
+     * 每個引數生成一個 find_in_set 條件，並使用 OR 連線。
      *
-     * @param columnName 字段名称
-     * @param values 参数集合
+     * @param columnName 欄位名稱
+     * @param values 引數集合
      * @return sql
      */
     public static String findInSet(String columnName, Collection<?> values) {
@@ -254,23 +254,23 @@ public class MyBatisUtils {
     }
 
     /**
-     * 判断表名或列名是否只包含字母、数字、下划线及层级分隔点
+     * 判斷表名或列名是否只包含字母、數字、下劃線及層級分隔點
      *
-     * @param columnName 表名或列名，可带表别名前缀
-     * @return 是否满足安全标识符格式
+     * @param columnName 表名或列名，可帶表別名字首
+     * @return 是否滿足安全識別符號格式
      */
     static boolean isSafeColumnName(String columnName) {
         return StrUtil.isNotEmpty(columnName) && SAFE_COLUMN_NAME_PATTERN.matcher(columnName).matches();
     }
 
     /**
-     * 将驼峰命名转换为下划线命名
+     * 將駝峰命名轉換為下劃線命名
      *
-     * 使用场景：
-     * 1. <a href="https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1357/files">fix:修复"商品统计聚合函数的别名与排序字段不符"导致的 SQL 异常</a>
+     * 使用場景：
+     * 1. <a href="https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1357/files">fix:修復"商品統計聚合函式的別名與排序欄位不符"導致的 SQL 異常</a>
      *
-     * @param func 字段名函数(驼峰命名)
-     * @return 字段名(下划线命名)
+     * @param func 欄位名函式(駝峰命名)
+     * @return 欄位名(下劃線命名)
      */
     public static <T> String toUnderlineCase(Func1<T, ?> func) {
         String fieldName = LambdaUtil.getFieldName(func);

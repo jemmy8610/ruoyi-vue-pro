@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 代码生成器的字段过滤条件枚举
+ * 程式碼產生器的欄位過濾條件列舉
  */
 @AllArgsConstructor
 @Getter
@@ -20,7 +20,7 @@ public enum CodegenColumnListConditionEnum {
     BETWEEN("BETWEEN");
 
     /**
-     * 条件
+     * 條件
      */
     private final String condition;
 

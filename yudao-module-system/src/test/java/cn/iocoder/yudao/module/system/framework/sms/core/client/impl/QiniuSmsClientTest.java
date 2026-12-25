@@ -24,16 +24,16 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * {@link QiniuSmsClient} 的单元测试
+ * {@link QiniuSmsClient} 的單元測試
  *
  * @author scholar
  */
 public class QiniuSmsClientTest extends BaseMockitoUnitTest {
 
     private final SmsChannelProperties properties = new SmsChannelProperties()
-            .setApiKey(randomString())// 随机一个 apiKey，避免构建报错
-            .setApiSecret(randomString()) // 随机一个 apiSecret，避免构建报错
-            .setSignature("芋道源码");
+            .setApiKey(randomString())// 隨機一個 apiKey，避免構建報錯
+            .setApiSecret(randomString()) // 隨機一個 apiSecret，避免構建報錯
+            .setSignature("芋道原始碼");
 
     @InjectMocks
     private QiniuSmsClient smsClient = new QiniuSmsClient(properties);
@@ -41,7 +41,7 @@ public class QiniuSmsClientTest extends BaseMockitoUnitTest {
     @Test
     public void testDoSendSms_success() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
+            // 準備引數
             Long sendLogId = randomLongId();
             String mobile = randomString();
             String apiTemplateId = randomString() + " " + randomString();
@@ -50,10 +50,10 @@ public class QiniuSmsClientTest extends BaseMockitoUnitTest {
             // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.post(anyString(), anyMap(), anyString()))
                     .thenReturn("{\"message_id\":\"17245678901\"}");
-            // 调用
+            // 呼叫
             SmsSendRespDTO result = smsClient.sendSms(sendLogId, mobile,
                     apiTemplateId, templateParams);
-            // 断言
+            // 斷言
             assertTrue(result.getSuccess());
             assertEquals("17245678901", result.getSerialNo());
         }
@@ -62,7 +62,7 @@ public class QiniuSmsClientTest extends BaseMockitoUnitTest {
     @Test
     public void testDoSendSms_fail() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
+            // 準備引數
             Long sendLogId = randomLongId();
             String mobile = randomString();
             String apiTemplateId = randomString() + " " + randomString();
@@ -71,10 +71,10 @@ public class QiniuSmsClientTest extends BaseMockitoUnitTest {
             // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.post(anyString(), anyMap(), anyString()))
                     .thenReturn("{\"error\":\"BadToken\",\"message\":\"Your authorization token is invalid\",\"request_id\":\"etziWcJFo1C8Ne8X\"}");
-            // 调用
+            // 呼叫
             SmsSendRespDTO result = smsClient.sendSms(sendLogId, mobile,
                     apiTemplateId, templateParams);
-            // 断言
+            // 斷言
             assertFalse(result.getSuccess());
             assertEquals("BadToken", result.getApiCode());
             assertEquals("Your authorization token is invalid", result.getApiMsg());
@@ -85,16 +85,16 @@ public class QiniuSmsClientTest extends BaseMockitoUnitTest {
     @Test
     public void testGetSmsTemplate() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
+            // 準備引數
             String apiTemplateId = randomString();
             // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.get(anyString(), anyMap()))
-                    .thenReturn("{\"audit_status\":\"passed\",\"created_at\":1724231187,\"description\":\"\",\"disable_broadcast\":false,\"disable_broadcast_reason\":\"\",\"disable_reason\":\"\",\"disabled\":false,\"id\":\"1826184073773596672\",\"is_oversea\":false,\"name\":\"dd\",\"parameters\":[\"code\"],\"reject_reason\":\"\",\"signature_id\":\"1826099896017498112\",\"signature_text\":\"yudao\",\"template\":\"您的验证码为：${code}\",\"type\":\"verification\",\"uid\":1383022432,\"updated_at\":1724288561,\"variable_count\":0}");
-            // 调用
+                    .thenReturn("{\"audit_status\":\"passed\",\"created_at\":1724231187,\"description\":\"\",\"disable_broadcast\":false,\"disable_broadcast_reason\":\"\",\"disable_reason\":\"\",\"disabled\":false,\"id\":\"1826184073773596672\",\"is_oversea\":false,\"name\":\"dd\",\"parameters\":[\"code\"],\"reject_reason\":\"\",\"signature_id\":\"1826099896017498112\",\"signature_text\":\"yudao\",\"template\":\"您的驗證碼為：${code}\",\"type\":\"verification\",\"uid\":1383022432,\"updated_at\":1724288561,\"variable_count\":0}");
+            // 呼叫
             SmsTemplateRespDTO result = smsClient.getSmsTemplate(apiTemplateId);
-            // 断言
+            // 斷言
             assertEquals("1826184073773596672", result.getId());
-            assertEquals("您的验证码为：${code}", result.getContent());
+            assertEquals("您的驗證碼為：${code}", result.getContent());
             assertEquals(SmsTemplateAuditStatusEnum.SUCCESS.getStatus(), result.getAuditStatus());
             assertEquals("", result.getAuditReason());
         }
@@ -102,11 +102,11 @@ public class QiniuSmsClientTest extends BaseMockitoUnitTest {
 
     @Test
     public void testParseSmsReceiveStatus() {
-        // 准备参数
+        // 準備引數
         String text = "{\"items\":[{\"mobile\":\"18881234567\",\"message_id\":\"10135515063508004167\",\"status\":\"DELIVRD\",\"delivrd_at\":1724591666,\"error\":\"DELIVRD\",\"seq\":\"123\"}]}";
-        // 调用
+        // 呼叫
         List<SmsReceiveRespDTO> statuses = smsClient.parseSmsReceiveStatus(text);
-        // 断言
+        // 斷言
         assertEquals(1, statuses.size());
         SmsReceiveRespDTO status = statuses.get(0);
         assertTrue(status.getSuccess());
@@ -126,6 +126,6 @@ public class QiniuSmsClientTest extends BaseMockitoUnitTest {
         assertEquals(SmsTemplateAuditStatusEnum.FAIL.getStatus(),
                 smsClient.convertSmsTemplateAuditStatus("rejected"));
         assertThrows(IllegalArgumentException.class, () -> smsClient.convertSmsTemplateAuditStatus("unknown"),
-                "未知审核状态(3)");
+                "未知稽核狀態(3)");
     }
 }

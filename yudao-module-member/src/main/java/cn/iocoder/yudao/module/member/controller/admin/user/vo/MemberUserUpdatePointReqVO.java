@@ -6,17 +6,17 @@ import lombok.ToString;
 
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理后台 - 用户修改积分 Request VO")
+@Schema(description = "管理後台 - 使用者修改積分 Request VO")
 @Data
 @ToString(callSuper = true)
 public class MemberUserUpdatePointReqVO {
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "23788")
-    @NotNull(message = "用户编号不能为空")
+    @Schema(description = "使用者編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "23788")
+    @NotNull(message = "使用者編號不能為空")
     private Long id;
 
-    @Schema(description = "变动积分，正数为增加，负数为减少", requiredMode = Schema.RequiredMode.REQUIRED, example = "100")
-    @NotNull(message = "变动积分不能为空")
+    @Schema(description = "變動積分，正數為增加，負數為減少", requiredMode = Schema.RequiredMode.REQUIRED, example = "100")
+    @NotNull(message = "變動積分不能為空")
     private Integer point;
 
 }

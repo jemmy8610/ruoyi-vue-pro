@@ -1,18 +1,18 @@
 package cn.iocoder.yudao.module.infra.api.config;
 
 /**
- * 参数配置 API 接口
+ * 參數設定 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface ConfigApi {
 
 
     /**
-     * 根据参数键查询参数值
+     * 根據參數鍵查詢參數值
      *
-     * @param key 参数键
-     * @return 参数值
+     * @param key 參數鍵
+     * @return 參數值
      */
     String getConfigValueByKey(String key);
 

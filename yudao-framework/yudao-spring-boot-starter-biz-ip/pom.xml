@@ -12,11 +12,11 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>IP 拓展，支持如下功能：
-        1. IP 功能：查询 IP 对应的城市信息
-            基于 https://gitee.com/lionsoul/ip2region 实现
-        2. 城市功能：查询城市编码对应的城市信息
-            基于 https://github.com/modood/Administrative-divisions-of-China 实现
+    <description>IP 拓展，支援如下功能：
+        1. IP 功能：查詢 IP 對應的城市資訊
+            基於 https://gitee.com/lionsoul/ip2region 實現
+        2. 城市功能：查詢城市編碼對應的城市資訊
+            基於 https://github.com/modood/Administrative-divisions-of-China 實現
     </description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
@@ -26,7 +26,7 @@
             <artifactId>yudao-common</artifactId>
         </dependency>
 
-        <!-- IP地址检索 -->
+        <!-- IP地址檢索 -->
         <dependency>
             <groupId>org.lionsoul</groupId>
             <artifactId>ip2region</artifactId>
@@ -40,10 +40,10 @@
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有工具类需要使用到 -->
+            <scope>provided</scope> <!-- 設定為 provided，只有工具類需要使用到 -->
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- Test 測試相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-test</artifactId>

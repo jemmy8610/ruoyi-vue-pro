@@ -15,9 +15,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.USER_MOBILE_NOT_EXISTS;
 
 /**
- * 会员用户的 API 实现类
+ * 會員使用者的 API 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated

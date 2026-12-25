@@ -4,12 +4,12 @@ import lombok.*;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
-@Schema(description = "管理后台 - GoView 项目创建 Request VO")
+@Schema(description = "管理後台 - GoView 專案建立 Request VO")
 @Data
 public class GoViewProjectCreateReqVO {
 
-    @Schema(description = "项目名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
-    @NotEmpty(message = "项目名称不能为空")
+    @Schema(description = "專案名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "王五")
+    @NotEmpty(message = "專案名稱不能為空")
     private String name;
 
 }

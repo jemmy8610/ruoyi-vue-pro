@@ -39,12 +39,12 @@ import java.util.Set;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 自定义的 Spring Security 配置适配器实现
+ * 自定義的 Spring Security 配置介面卡實現
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AutoConfiguration
-@AutoConfigureOrder(-1) // 目的：先于 Spring Security 自动配置，避免一键改包后，org.* 基础包无法生效
+@AutoConfigureOrder(-1) // 目的：先於 Spring Security 自動配置，避免一鍵改包後，org.* 基礎包無法生效
 @EnableMethodSecurity(securedEnabled = true)
 public class YudaoWebSecurityConfigurerAdapter {
 
@@ -54,23 +54,23 @@ public class YudaoWebSecurityConfigurerAdapter {
     private SecurityProperties securityProperties;
 
     /**
-     * 认证失败处理类 Bean
+     * 認證失敗處理類 Bean
      */
     @Resource
     private AuthenticationEntryPoint authenticationEntryPoint;
     /**
-     * 权限不够处理器 Bean
+     * 許可權不夠處理器 Bean
      */
     @Resource
     private AccessDeniedHandler accessDeniedHandler;
     /**
-     * Token 认证过滤器 Bean
+     * Token 認證過濾器 Bean
      */
     @Resource
     private TokenAuthenticationFilter authenticationTokenFilter;
 
     /**
-     * 自定义的权限映射 Bean 们
+     * 自定義的許可權對映 Bean 們
      *
      * @see #filterChain(HttpSecurity)
      */
@@ -81,8 +81,8 @@ public class YudaoWebSecurityConfigurerAdapter {
     private ApplicationContext applicationContext;
 
     /**
-     * 由于 Spring Security 创建 AuthenticationManager 对象时，没声明 @Bean 注解，导致无法被注入
-     * 通过覆写父类的该方法，添加 @Bean 注解，解决该问题
+     * 由於 Spring Security 建立 AuthenticationManager 物件時，沒宣告 @Bean 註解，導致無法被注入
+     * 透過覆寫父類的該方法，新增 @Bean 註解，解決該問題
      */
     @Bean
     public AuthenticationManager authenticationManagerBean(AuthenticationConfiguration authenticationConfiguration) throws Exception {
@@ -92,62 +92,62 @@ public class YudaoWebSecurityConfigurerAdapter {
     /**
      * 配置 URL 的安全配置
      *
-     * anyRequest          |   匹配所有请求路径
-     * access              |   SpringEl表达式结果为true时可以访问
-     * anonymous           |   匿名可以访问
-     * denyAll             |   用户不能访问
-     * fullyAuthenticated  |   用户完全认证可以访问（非remember-me下自动登录）
-     * hasAnyAuthority     |   如果有参数，参数表示权限，则其中任何一个权限可以访问
-     * hasAnyRole          |   如果有参数，参数表示角色，则其中任何一个角色可以访问
-     * hasAuthority        |   如果有参数，参数表示权限，则其权限可以访问
-     * hasIpAddress        |   如果有参数，参数表示IP地址，如果用户IP和参数匹配，则可以访问
-     * hasRole             |   如果有参数，参数表示角色，则其角色可以访问
-     * permitAll           |   用户可以任意访问
-     * rememberMe          |   允许通过remember-me登录的用户访问
-     * authenticated       |   用户登录后可访问
+     * anyRequest          |   匹配所有請求路徑
+     * access              |   SpringEl表示式結果為true時可以訪問
+     * anonymous           |   匿名可以訪問
+     * denyAll             |   使用者不能訪問
+     * fullyAuthenticated  |   使用者完全認證可以訪問（非remember-me下自動登入）
+     * hasAnyAuthority     |   如果有引數，參數列示許可權，則其中任何一個許可權可以訪問
+     * hasAnyRole          |   如果有引數，參數列示角色，則其中任何一個角色可以訪問
+     * hasAuthority        |   如果有引數，參數列示許可權，則其許可權可以訪問
+     * hasIpAddress        |   如果有引數，參數列示IP地址，如果使用者IP和引數匹配，則可以訪問
+     * hasRole             |   如果有引數，參數列示角色，則其角色可以訪問
+     * permitAll           |   使用者可以任意訪問
+     * rememberMe          |   允許透過remember-me登入的使用者訪問
+     * authenticated       |   使用者登入後可存取
      */
     @Bean
     protected SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
         // 登出
         httpSecurity
-                // 开启跨域
+                // 開啟跨域
                 .cors(Customizer.withDefaults())
-                // CSRF 禁用，因为不使用 Session
+                // CSRF 禁用，因為不使用 Session
                 .csrf(AbstractHttpConfigurer::disable)
-                // 基于 token 机制，所以不需要 Session
+                // 基於 token 機制，所以不需要 Session
                 .sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .headers(c -> c.frameOptions(HeadersConfigurer.FrameOptionsConfig::disable))
-                // 一堆自定义的 Spring Security 处理器
+                // 一堆自定義的 Spring Security 處理器
                 .exceptionHandling(c -> c.authenticationEntryPoint(authenticationEntryPoint)
                         .accessDeniedHandler(accessDeniedHandler));
-        // 登录、登录暂时不使用 Spring Security 的拓展点，主要考虑一方面拓展多用户、多种登录方式相对复杂，一方面用户的学习成本较高
+        // 登入、登入暫時不使用 Spring Security 的拓展點，主要考慮一方面拓展多使用者、多種登入方式相對複雜，一方面使用者的學習成本較高
 
-        // 获得 @PermitAll 带来的 URL 列表，免登录
+        // 獲得 @PermitAll 帶來的 URL 列表，免登入
         Multimap<HttpMethod, String> permitAllUrls = getPermitAllUrlsFromAnnotations();
-        // 设置每个请求的权限
+        // 設定每個請求的許可權
         httpSecurity
-                // ①：全局共享规则
+                // ①：全域性共享規則
                 .authorizeHttpRequests(c -> c
-                    // 1.1 静态资源，可匿名访问
+                    // 1.1 靜態資源，可匿名訪問
                     .requestMatchers(HttpMethod.GET, "/*.html", "/*.css", "/*.js").permitAll()
-                    // 1.2 设置 @PermitAll 无需认证
+                    // 1.2 設定 @PermitAll 無需認證
                     .requestMatchers(HttpMethod.GET, permitAllUrls.get(HttpMethod.GET).toArray(new String[0])).permitAll()
                     .requestMatchers(HttpMethod.POST, permitAllUrls.get(HttpMethod.POST).toArray(new String[0])).permitAll()
                     .requestMatchers(HttpMethod.PUT, permitAllUrls.get(HttpMethod.PUT).toArray(new String[0])).permitAll()
                     .requestMatchers(HttpMethod.DELETE, permitAllUrls.get(HttpMethod.DELETE).toArray(new String[0])).permitAll()
                     .requestMatchers(HttpMethod.HEAD, permitAllUrls.get(HttpMethod.HEAD).toArray(new String[0])).permitAll()
                     .requestMatchers(HttpMethod.PATCH, permitAllUrls.get(HttpMethod.PATCH).toArray(new String[0])).permitAll()
-                    // 1.3 基于 yudao.security.permit-all-urls 无需认证
+                    // 1.3 基於 yudao.security.permit-all-urls 無需認證
                     .requestMatchers(securityProperties.getPermitAllUrls().toArray(new String[0])).permitAll()
                 )
-                // ②：每个项目的自定义规则
+                // ②：每個專案的自定義規則
                 .authorizeHttpRequests(c -> authorizeRequestsCustomizers.forEach(customizer -> customizer.customize(c)))
-                // ③：兜底规则，必须认证
+                // ③：兜底規則，必須認證
                 .authorizeHttpRequests(c -> c
-                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll() // WebFlux 异步请求，无需认证，目的：SSE 场景
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll() // WebFlux 非同步請求，無需認證，目的：SSE 場景
                         .anyRequest().authenticated());
 
-        // 添加 Token Filter
+        // 新增 Token Filter
         httpSecurity.addFilterBefore(authenticationTokenFilter, UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();
     }
@@ -157,25 +157,25 @@ public class YudaoWebSecurityConfigurerAdapter {
     }
 
     /**
-     * 扫描 {@link PermitAll} 注解，获得免登录的 URL
+     * 掃描 {@link PermitAll} 註解，獲得免登入的 URL
      *
-     * 方法或 Controller 类上有注解即生效。
-     * 未限定请求方法的 @RequestMapping 接口，按 GET、POST、PUT、DELETE、HEAD、PATCH 全部放行。
+     * 方法或 Controller 類上有註解即生效。
+     * 未限定請求方法的 @RequestMapping 介面，按 GET、POST、PUT、DELETE、HEAD、PATCH 全部放行。
      *
-     * @return 请求方法与 URL 的映射
+     * @return 請求方法與 URL 的對映
      */
     @SuppressWarnings("removal")
     private Multimap<HttpMethod, String> getPermitAllUrlsFromAnnotations() {
         Multimap<HttpMethod, String> result = HashMultimap.create();
-        // 获得接口对应的 HandlerMethod 集合
+        // 獲得介面對應的 HandlerMethod 集合
         RequestMappingHandlerMapping requestMappingHandlerMapping = (RequestMappingHandlerMapping)
                 applicationContext.getBean("requestMappingHandlerMapping");
         Map<RequestMappingInfo, HandlerMethod> handlerMethodMap = requestMappingHandlerMapping.getHandlerMethods();
-        // 获得有 @PermitAll 注解的接口
+        // 獲得有 @PermitAll 註解的介面
         for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMethodMap.entrySet()) {
             HandlerMethod handlerMethod = entry.getValue();
-            if (!handlerMethod.hasMethodAnnotation(PermitAll.class) // 方法级
-                && !handlerMethod.getBeanType().isAnnotationPresent(PermitAll.class)) { // 接口级
+            if (!handlerMethod.hasMethodAnnotation(PermitAll.class) // 方法級
+                && !handlerMethod.getBeanType().isAnnotationPresent(PermitAll.class)) { // 介面級
                 continue;
             }
             Set<String> urls = new HashSet<>();
@@ -189,7 +189,7 @@ public class YudaoWebSecurityConfigurerAdapter {
                 continue;
             }
 
-            // 特殊：使用 @RequestMapping 注解，并且未写 method 属性，此时认为都需要免登录
+            // 特殊：使用 @RequestMapping 註解，並且未寫 method 屬性，此時認為都需要免登入
             Set<RequestMethod> methods = entry.getKey().getMethodsCondition().getMethods();
             if (CollUtil.isEmpty(methods)) {
                 result.putAll(HttpMethod.GET, urls);
@@ -200,7 +200,7 @@ public class YudaoWebSecurityConfigurerAdapter {
                 result.putAll(HttpMethod.PATCH, urls);
                 continue;
             }
-            // 根据请求方法，添加到 result 结果
+            // 根據請求方法，新增到 result 結果
             entry.getKey().getMethodsCondition().getMethods().forEach(requestMethod -> {
                 switch (requestMethod) {
                     case GET:

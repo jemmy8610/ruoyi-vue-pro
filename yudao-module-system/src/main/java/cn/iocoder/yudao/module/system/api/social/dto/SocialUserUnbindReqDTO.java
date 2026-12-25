@@ -33,16 +33,16 @@ public class SocialUserUnbindReqDTO {
     private Integer userType;
 
     /**
-     * 社交平臺的型別
+     * 社交平台的型別
      */
     @InEnum(SocialTypeEnum.class)
-    @NotNull(message = "社交平臺的型別不能為空")
+    @NotNull(message = "社交平台的型別不能為空")
     private Integer socialType;
 
     /**
-     * 社交平臺的 openid
+     * 社交平台的 openid
      */
-    @NotEmpty(message = "社交平臺的 openid 不能為空")
+    @NotEmpty(message = "社交平台的 openid 不能為空")
     private String openid;
 
 }

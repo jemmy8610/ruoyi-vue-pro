@@ -25,7 +25,7 @@ public class OperateLogDO extends BaseDO {
     /**
      * 鏈路追蹤編號
      *
-     * 一般來說，透過鏈路追蹤編號，可以將訪問日誌，錯誤日誌，鏈路追蹤日誌，logger 列印日誌等，結合在一起，從而進行排錯。
+     * 一般來說，透過鏈路追蹤編號，可以將存取日誌，錯誤日誌，鏈路追蹤日誌，logger 列印日誌等，結合在一起，從而進行排錯。
      */
     private String traceId;
     /**

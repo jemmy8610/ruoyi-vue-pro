@@ -5,14 +5,14 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理后台 - 会员经验记录 Response VO")
+@Schema(description = "管理後台 - 會員經驗記錄 Response VO")
 @Data
 public class MemberExperienceRecordRespVO extends MemberExperienceRecordBaseVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "19610")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "19610")
     private Long id;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "建立時間", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;
 
 }

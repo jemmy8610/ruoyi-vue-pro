@@ -12,17 +12,17 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>消息队列，支持 Redis、RocketMQ、RabbitMQ、Kafka 四种</description>
+    <description>訊息佇列，支援 Redis、RocketMQ、RabbitMQ、Kafka 四種</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
-        <!-- DB 相关 -->
+        <!-- DB 相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-redis</artifactId>
         </dependency>
 
-        <!-- 消息队列相关 -->
+        <!-- 訊息佇列相關 -->
         <dependency>
             <groupId>org.springframework.kafka</groupId>
             <artifactId>spring-kafka</artifactId>
@@ -39,7 +39,7 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- Test 測試相關 -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-inline</artifactId>

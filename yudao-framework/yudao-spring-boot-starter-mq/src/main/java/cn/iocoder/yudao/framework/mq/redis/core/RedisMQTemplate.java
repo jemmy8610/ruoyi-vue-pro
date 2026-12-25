@@ -15,9 +15,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Redis MQ 操作模板类
+ * Redis MQ 操作範本類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 public class RedisMQTemplate {
@@ -25,20 +25,20 @@ public class RedisMQTemplate {
     @Getter
     private final RedisTemplate<String, ?> redisTemplate;
     /**
-     * 拦截器数组
+     * 攔截器陣列
      */
     @Getter
     private final List<RedisMessageInterceptor> interceptors = new ArrayList<>();
 
     /**
-     * 发送 Redis 消息，基于 Redis pub/sub 实现
+     * 傳送 Redis 訊息，基於 Redis pub/sub 實現
      *
-     * @param message 消息
+     * @param message 訊息
      */
     public <T extends AbstractRedisChannelMessage> void send(T message) {
         try {
             sendMessageBefore(message);
-            // 发送消息
+            // 傳送訊息
             redisTemplate.convertAndSend(message.getChannel(), JsonUtils.toJsonString(message));
         } finally {
             sendMessageAfter(message);
@@ -46,38 +46,38 @@ public class RedisMQTemplate {
     }
 
     /**
-     * 发送 Redis 消息，基于 Redis Stream 实现
+     * 傳送 Redis 訊息，基於 Redis Stream 實現
      *
-     * @param message 消息
-     * @return 消息记录的编号对象
+     * @param message 訊息
+     * @return 訊息記錄的編號物件
      */
     public <T extends AbstractRedisStreamMessage> RecordId send(T message) {
         try {
             sendMessageBefore(message);
-            // 发送消息
+            // 傳送訊息
             return redisTemplate.opsForStream().add(StreamRecords.newRecord()
-                    .ofObject(JsonUtils.toJsonString(message)) // 设置内容
-                    .withStreamKey(message.getStreamKey())); // 设置 stream key
+                    .ofObject(JsonUtils.toJsonString(message)) // 設定內容
+                    .withStreamKey(message.getStreamKey())); // 設定 stream key
         } finally {
             sendMessageAfter(message);
         }
     }
 
     /**
-     * 添加拦截器
+     * 新增攔截器
      *
-     * @param interceptor 拦截器
+     * @param interceptor 攔截器
      */
     public void addInterceptor(RedisMessageInterceptor interceptor) {
         interceptors.add(interceptor);
     }
 
     /**
-     * 发送前按注册顺序执行拦截器，例如把当前租户写入消息头
+     * 傳送前按註冊順序執行攔截器，例如把目前租戶寫入訊息頭
      *
-     * 与 {@link #sendMessageAfter(AbstractRedisMessage)} 顺序相反，后注册的拦截器先完成清理。
+     * 與 {@link #sendMessageAfter(AbstractRedisMessage)} 順序相反，後註冊的攔截器先完成清理。
      *
-     * @param message 消息
+     * @param message 訊息
      */
     private void sendMessageBefore(AbstractRedisMessage message) {
         // 正序

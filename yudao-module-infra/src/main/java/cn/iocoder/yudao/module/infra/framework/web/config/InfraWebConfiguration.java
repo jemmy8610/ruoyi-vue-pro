@@ -6,15 +6,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * infra 模块的 web 组件的 Configuration
+ * infra 模組的 web 元件的 Configuration
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
 public class InfraWebConfiguration {
 
     /**
-     * infra 模块的 API 分组
+     * infra 模組的 API 分組
      */
     @Bean
     public GroupedOpenApi infraGroupedOpenApi() {

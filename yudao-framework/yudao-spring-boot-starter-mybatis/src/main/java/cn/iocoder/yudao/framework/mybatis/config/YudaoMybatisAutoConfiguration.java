@@ -35,59 +35,59 @@ import java.util.concurrent.TimeUnit;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * MyBaits 配置类
+ * MyBaits 配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@AutoConfiguration(before = MybatisPlusAutoConfiguration.class) // 目的：先于 MyBatis Plus 自动配置，避免 @MapperScan 可能扫描不到 Mapper 打印 warn 日志
+@AutoConfiguration(before = MybatisPlusAutoConfiguration.class) // 目的：先於 MyBatis Plus 自動配置，避免 @MapperScan 可能掃描不到 Mapper 列印 warn 日誌
 @MapperScan(value = "${yudao.info.base-package}", annotationClass = Mapper.class,
-        lazyInitialization = "${mybatis.lazy-initialization:false}") // Mapper 懒加载，目前仅用于单元测试
+        lazyInitialization = "${mybatis.lazy-initialization:false}") // Mapper 懶載入，目前僅用於單元測試
 public class YudaoMybatisAutoConfiguration {
 
     static {
-        // 动态 SQL 智能优化支持本地缓存加速解析，更完善的租户复杂 XML 动态 SQL 支持，静态注入缓存
+        // 動態 SQL 智慧最佳化支援本地快取加速解析，更完善的租戶複雜 XML 動態 SQL 支援，靜態注入快取
         JsqlParserGlobal.setJsqlParseCache(new JdkSerialCaffeineJsqlParseCache(
                 (cache) -> cache.maximumSize(1024)
                         .expireAfterWrite(5, TimeUnit.SECONDS))
         );
-        // 特殊：Jackson3TypeHandler 先使用 JsonUtils 的 ObjectMapper（支持 LocalDateTime），避免使用 MyBatis Plus 默认的 ObjectMapper
+        // 特殊：Jackson3TypeHandler 先使用 JsonUtils 的 ObjectMapper（支援 LocalDateTime），避免使用 MyBatis Plus 預設的 ObjectMapper
         Jackson3TypeHandler.setObjectMapper(JsonUtils.getObjectMapper());
     }
 
     @Bean
     public MybatisPlusInterceptor mybatisPlusInterceptor() {
         MybatisPlusInterceptor mybatisPlusInterceptor = new MybatisPlusInterceptor();
-        mybatisPlusInterceptor.addInnerInterceptor(new PaginationInnerInterceptor()); // 分页插件
-        // 乐观锁插件：带 @Version 字段、且版本值非空的实体更新会进行乐观锁检查，其它实体不受影响
+        mybatisPlusInterceptor.addInnerInterceptor(new PaginationInnerInterceptor()); // 分頁外掛
+        // 樂觀鎖外掛：帶 @Version 欄位、且版本值非空的實體更新會進行樂觀鎖檢查，其它實體不受影響
         mybatisPlusInterceptor.addInnerInterceptor(new OptimisticLockerInnerInterceptor());
-        // 锁定读插件：需要位于末尾，在租户、数据权限、分页等插件改写 SQL 之后，改写 SQL Server 的行锁
+        // 鎖定讀外掛：需要位於末尾，在租戶、資料許可權、分頁等外掛改寫 SQL 之後，改寫 SQL Server 的行鎖
         mybatisPlusInterceptor.addInnerInterceptor(new ForUpdateInnerInterceptor());
-        // ↓↓↓ 按需开启，可能会影响到 updateBatch 的地方：例如说文件配置管理 ↓↓↓
-        // mybatisPlusInterceptor.addInnerInterceptor(new BlockAttackInnerInterceptor()); // 拦截没有指定条件的 update 和 delete 语句
+        // ↓↓↓ 按需開啟，可能會影響到 updateBatch 的地方：例如說檔案設定管理 ↓↓↓
+        // mybatisPlusInterceptor.addInnerInterceptor(new BlockAttackInnerInterceptor()); // 攔截沒有指定條件的 update 和 delete 語句
         return mybatisPlusInterceptor;
     }
 
     @Bean
     public MetaObjectHandler defaultMetaObjectHandler() {
-        return new DefaultDBFieldHandler(); // 自动填充参数类
+        return new DefaultDBFieldHandler(); // 自動填充引數類
     }
 
     @Bean
-    @Primary // 特殊：使用 @Primary 的原因，避免 MyBatis Plus Join 再创建 MPJSqlInjector 包装它
+    @Primary // 特殊：使用 @Primary 的原因，避免 MyBatis Plus Join 再建立 MPJSqlInjector 包裝它
     public ISqlInjector yudaoSqlInjector() {
-        return new YudaoSqlInjector(); // selectMaps 的结果行，使用 CaseInsensitiveResultMap
+        return new YudaoSqlInjector(); // selectMaps 的結果行，使用 CaseInsensitiveResultMap
     }
 
     @Bean
     public ConfigurationCustomizer caseInsensitiveResultMapConfigurationCustomizer() {
-        // 注册 CaseInsensitiveResultMap 的 resultMap，用于注解 SQL 的 @ResultMap
+        // 註冊 CaseInsensitiveResultMap 的 resultMap，用於註解 SQL 的 @ResultMap
         return configuration -> configuration.addResultMap(new ResultMap.Builder(configuration,
                 CaseInsensitiveResultMap.RESULT_MAP_ID, CaseInsensitiveResultMap.class, new ArrayList<>()).build());
     }
 
-    // TODO @AI：我们能不能不解决这个问题，先留个 TODO 在哪里记录下，等神通的驱动解决 ；（毕竟它是少数者）
-    // TODO 神通：等待神通 7.0.14 / oscarJDBC8-4.1.152（元数据 7.20）后续驱动修复 typed LocalDateTime 毫秒误读、跨时区写入偏移及 DST gap 读取；
-    //  项目先沿用 MyBatis 默认的 LocalDateTimeTypeHandler，升级驱动后需用真实访谈入口与小数秒、跨时区读写验证，不承诺升级已修复
+    // TODO @AI：我們能不能不解決這個問題，先留個 TODO 在哪裡記錄下，等神通的驅動解決 ；（畢竟它是少數者）
+    // TODO 神通：等待神通 7.0.14 / oscarJDBC8-4.1.152（後設資料 7.20）後續驅動修復 typed LocalDateTime 毫秒誤讀、跨時區寫入偏移及 DST gap 讀取；
+    //  專案先沿用 MyBatis 預設的 LocalDateTimeTypeHandler，升級驅動後需用真實訪談入口與小數秒、跨時區讀寫驗證，不承諾升級已修復
 
     @Bean
     @ConditionalOnProperty(prefix = "mybatis-plus.global-config.db-config", name = "id-type", havingValue = "INPUT")
@@ -96,7 +96,7 @@ public class YudaoMybatisAutoConfiguration {
         if (dbType != null) {
             switch (dbType) {
                 case POSTGRE_SQL:
-                case OSCAR: // 神通：与 PostgreSQL 相同，使用 nextval('序列名') 获取序列值
+                case OSCAR: // 神通：與 PostgreSQL 相同，使用 nextval('序列名') 取得序列值
                     return new PostgreKeyGenerator();
                 case ORACLE:
                 case ORACLE_12C:
@@ -109,14 +109,14 @@ public class YudaoMybatisAutoConfiguration {
                     return new DmKeyGenerator();
             }
         }
-        // 找不到合适的 IKeyGenerator 实现类
-        throw new IllegalArgumentException(StrUtil.format("DbType{} 找不到合适的 IKeyGenerator 实现类", dbType));
+        // 找不到合適的 IKeyGenerator 實現類
+        throw new IllegalArgumentException(StrUtil.format("DbType{} 找不到合適的 IKeyGenerator 實現類", dbType));
     }
 
     @Bean
     public SmartInitializingSingleton jacksonTypeHandlerInitializer(ObjectProvider<ObjectMapper> objectMappers) {
-        // 特殊：所有单例初始化后，设置 Jackson3TypeHandler 的 ObjectMapper，优先唯一或 @Primary 的 ObjectMapper，否则使用 JsonUtils 的
-        // 原因：避免延迟初始化未设置、多个 ObjectMapper 时取到不支持 LocalDateTime 的，且不在创建 SqlSessionFactory 时获取 ObjectMapper。https://t.zsxq.com/KmPNU
+        // 特殊：所有單例初始化後，設定 Jackson3TypeHandler 的 ObjectMapper，優先唯一或 @Primary 的 ObjectMapper，否則使用 JsonUtils 的
+        // 原因：避免延遲初始化未設定、多個 ObjectMapper 時取到不支援 LocalDateTime 的，且不在建立 SqlSessionFactory 時取得 ObjectMapper。https://t.zsxq.com/KmPNU
         return () -> Jackson3TypeHandler.setObjectMapper(objectMappers.getIfUnique(JsonUtils::getObjectMapper));
     }
 

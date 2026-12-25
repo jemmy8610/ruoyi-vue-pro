@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-@Schema(description = "管理後臺 - 字典資料建立/修改 Request VO")
+@Schema(description = "管理後台 - 字典資料建立/修改 Request VO")
 @Data
 public class DictDataSaveReqVO {
 

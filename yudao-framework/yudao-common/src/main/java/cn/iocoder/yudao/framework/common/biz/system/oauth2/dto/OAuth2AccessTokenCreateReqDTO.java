@@ -9,31 +9,31 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * OAuth2.0 访问令牌创建 Request DTO
+ * OAuth2.0 訪問權杖建立 Request DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class OAuth2AccessTokenCreateReqDTO implements Serializable {
 
     /**
-     * 用户编号
+     * 使用者編號
      */
-    @NotNull(message = "用户编号不能为空")
+    @NotNull(message = "使用者編號不能為空")
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      */
-    @NotNull(message = "用户类型不能为空")
-    @InEnum(value = UserTypeEnum.class, message = "用户类型必须是 {value}")
+    @NotNull(message = "使用者型別不能為空")
+    @InEnum(value = UserTypeEnum.class, message = "使用者型別必須是 {value}")
     private Integer userType;
     /**
-     * 客户端编号
+     * 客戶端編號
      */
-    @NotNull(message = "客户端编号不能为空")
+    @NotNull(message = "客戶端編號不能為空")
     private String clientId;
     /**
-     * 授权范围
+     * 授權範圍
      */
     private List<String> scopes;
 

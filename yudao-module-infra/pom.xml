@@ -13,19 +13,19 @@
 
     <name>${project.artifactId}</name>
     <description>
-        infra 模块，主要提供两块能力：
-            1. 我们放基础设施的运维与管理，支撑上层的通用与核心业务。 例如说：定时任务的管理、服务器的信息等等
-            2. 研发工具，提升研发效率与质量。 例如说：代码生成器、接口文档等等
+        infra 模組，主要提供兩塊能力：
+            1. 我們放基礎設施的運維與管理，支撐上層的通用與核心業務。 例如說：排程任務的管理、伺服器的資訊等等
+            2. 研發工具，提升研發效率與質量。 例如說：程式碼產生器、介面文件等等
     </description>
 
     <dependencies>
-        <!-- 业务组件 -->
+        <!-- 業務元件 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-biz-tenant</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- Web 相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-security</artifactId>
@@ -36,14 +36,14 @@
             <artifactId>yudao-spring-boot-starter-websocket</artifactId>
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- DB 相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-mybatis</artifactId>
         </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
-            <artifactId>mybatis-plus-generator</artifactId> <!-- 代码生成器，使用它解析表结构 -->
+            <artifactId>mybatis-plus-generator</artifactId> <!-- 程式碼產生器，使用它解析表結構 -->
         </dependency>
 
         <dependency>
@@ -51,28 +51,28 @@
             <artifactId>yudao-spring-boot-starter-redis</artifactId>
         </dependency>
 
-        <!-- Config 配置中心相关 -->
+        <!-- Config 配置中心相關 -->
 
-        <!-- Job 定时任务相关 -->
+        <!-- Job 排程任務相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-job</artifactId>
         </dependency>
 
-        <!-- 消息队列相关 -->
+        <!-- 訊息佇列相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-mq</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- Test 測試相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- 工具類相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-excel</artifactId>
@@ -80,10 +80,10 @@
 
         <dependency>
             <groupId>org.apache.velocity</groupId>
-            <artifactId>velocity-engine-core</artifactId> <!-- 实现代码生成 -->
+            <artifactId>velocity-engine-core</artifactId> <!-- 實現程式碼產生 -->
         </dependency>
 
-        <!-- 监控相关 -->
+        <!-- 監控相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-monitor</artifactId>
@@ -91,20 +91,20 @@
 
         <dependency>
             <groupId>de.codecentric</groupId>
-            <artifactId>spring-boot-admin-starter-server</artifactId> <!-- 实现 Spring Boot Admin Server 服务端 -->
+            <artifactId>spring-boot-admin-starter-server</artifactId> <!-- 實現 Spring Boot Admin Server 服務端 -->
             <optional>true</optional>
         </dependency>
 
-        <!-- 三方云服务相关 -->
+        <!-- 三方雲服務相關 -->
         <dependency>
             <groupId>commons-net</groupId>
-            <artifactId>commons-net</artifactId> <!-- 文件客户端：解决 ftp 连接 -->
+            <artifactId>commons-net</artifactId> <!-- 檔案客戶端：解決 ftp 連線 -->
         </dependency>
         <dependency>
             <groupId>com.github.mwiede</groupId>
-            <artifactId>jsch</artifactId> <!-- 文件客户端：解决 sftp 连接 -->
+            <artifactId>jsch</artifactId> <!-- 檔案客戶端：解決 sftp 連線 -->
         </dependency>
-        <!-- 文件客户端：解决阿里云、腾讯云、minio、rustfs 等 S3 连接 -->
+        <!-- 檔案客戶端：解決阿里雲、騰訊雲、minio、rustfs 等 S3 連線 -->
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
@@ -112,7 +112,7 @@
 
         <dependency>
             <groupId>org.apache.tika</groupId>
-            <artifactId>tika-core</artifactId> <!-- 文件客户端：文件类型的识别 -->
+            <artifactId>tika-core</artifactId> <!-- 檔案客戶端：檔案型別的識別 -->
         </dependency>
 
     </dependencies>

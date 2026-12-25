@@ -14,13 +14,13 @@ import { http } from '@/http/http'
 #set ($subSimpleClassName = $subSimpleClassNames.get($index))
 #set ($subColumns = $subColumnsList.get($index))
 #set ($subJoinColumn = $subJoinColumns.get($index))
-/** ${subTable.classComment}信息 */
+/** ${subTable.classComment}資訊 */
 export interface ${subSimpleClassName} {
 #foreach ($column in $subColumns)
 #if ($column.primaryKey || $column.createOperation || $column.updateOperation || $column.listOperationResult)
 #set ($javaType = $column.javaType.toLowerCase())
 #set ($optional = $column.nullable || $column.primaryKey || ($table.templateType != 11 && $column.id == $subJoinColumn.id))
-#if ($codegenHelper.isCollection($column))## 集合字段
+#if ($codegenHelper.isCollection($column))## 集合欄位
   ${column.javaField}#if($optional)?#end: ${codegenHelper.getCollectionTsType($column)}
 #elseif(${javaType} == "long" || ${javaType} == "integer" || ${javaType} == "short" || ${javaType} == "float" || ${javaType} == "double" || ${javaType} == "bigdecimal" || ${javaType} == "byte")
   ${column.javaField}#if($optional)?#end: number
@@ -36,13 +36,13 @@ export interface ${subSimpleClassName} {
 }
 
 #end
-/** ${table.classComment}信息 */
+/** ${table.classComment}資訊 */
 export interface ${simpleClassName} {
 #foreach ($column in $columns)
 #if ($column.primaryKey || $column.createOperation || $column.updateOperation || $column.listOperationResult)
 #set ($javaType = $column.javaType.toLowerCase())
 #set ($optional = $column.nullable || $column.primaryKey)
-#if ($codegenHelper.isCollection($column))## 集合字段
+#if ($codegenHelper.isCollection($column))## 集合欄位
   ${column.javaField}#if($optional)?#end: ${codegenHelper.getCollectionTsType($column)}
 #elseif(${javaType} == "long" || ${javaType} == "integer" || ${javaType} == "short" || ${javaType} == "float" || ${javaType} == "double" || ${javaType} == "bigdecimal" || ${javaType} == "byte")
   ${column.javaField}#if($optional)?#end: number
@@ -69,23 +69,23 @@ export interface ${simpleClassName} {
 }
 
 #if ($table.templateType == 2)
-/** 获取${table.classComment}列表 */
+/** 取得${table.classComment}列表 */
 export function get${simpleClassName}List(params?: Record<string, any>) {
   return http.get<${simpleClassName}[]>('/${table.moduleName}/${simpleClassName_strikeCase}/list', params)
 }
 #else
-/** 获取${table.classComment}分页列表 */
+/** 取得${table.classComment}分頁列表 */
 export function get${simpleClassName}Page(params: PageParam) {
   return http.get<PageResult<${simpleClassName}>>('/${table.moduleName}/${simpleClassName_strikeCase}/page', params)
 }
 #end
 
-/** 获取${table.classComment}详情 */
+/** 取得${table.classComment}詳情 */
 export function get${simpleClassName}(id: ${primaryTsType}) {
   return http.get<${simpleClassName}>(`/${table.moduleName}/${simpleClassName_strikeCase}/get?id=${id}`)
 }
 
-/** 创建${table.classComment} */
+/** 建立${table.classComment} */
 export function create${simpleClassName}(data: ${simpleClassName}) {
   return http.post<${primaryTsType}>('/${table.moduleName}/${simpleClassName_strikeCase}/create', data)
 }
@@ -95,7 +95,7 @@ export function update${simpleClassName}(data: ${simpleClassName}) {
   return http.put<boolean>('/${table.moduleName}/${simpleClassName_strikeCase}/update', data)
 }
 
-/** 删除${table.classComment} */
+/** 刪除${table.classComment} */
 export function delete${simpleClassName}(id: ${primaryTsType}) {
   return http.delete<boolean>(`/${table.moduleName}/${simpleClassName_strikeCase}/delete?id=${id}`)
 }
@@ -123,17 +123,17 @@ export function delete${simpleClassName}(id: ${primaryTsType}) {
 // ==================== 子表：${subTable.classComment} ====================
 #if ($table.templateType == 11)
 
-/** 获取${subTable.classComment}分页列表 */
+/** 取得${subTable.classComment}分頁列表 */
 export function get${subSimpleClassName}Page(params: PageParam & { ${subJoinColumn.javaField}: ${subJoinTsType} }) {
   return http.get<PageResult<${subSimpleClassName}>>('/${table.moduleName}/${simpleClassName_strikeCase}/${subSimpleClassName_strikeCase}/page', params)
 }
 
-/** 获取${subTable.classComment}详情 */
+/** 取得${subTable.classComment}詳情 */
 export function get${subSimpleClassName}(id: ${subPrimaryTsType}) {
   return http.get<${subSimpleClassName}>(`/${table.moduleName}/${simpleClassName_strikeCase}/${subSimpleClassName_strikeCase}/get?id=${id}`)
 }
 
-/** 创建${subTable.classComment} */
+/** 建立${subTable.classComment} */
 export function create${subSimpleClassName}(data: ${subSimpleClassName}) {
   return http.post<${subPrimaryTsType}>('/${table.moduleName}/${simpleClassName_strikeCase}/${subSimpleClassName_strikeCase}/create', data)
 }
@@ -143,19 +143,19 @@ export function update${subSimpleClassName}(data: ${subSimpleClassName}) {
   return http.put<boolean>('/${table.moduleName}/${simpleClassName_strikeCase}/${subSimpleClassName_strikeCase}/update', data)
 }
 
-/** 删除${subTable.classComment} */
+/** 刪除${subTable.classComment} */
 export function delete${subSimpleClassName}(id: ${subPrimaryTsType}) {
   return http.delete<boolean>(`/${table.moduleName}/${simpleClassName_strikeCase}/${subSimpleClassName_strikeCase}/delete?id=${id}`)
 }
 #elseif ($subTable.subJoinMany)
 
-/** 获取${subTable.classComment}列表 */
+/** 取得${subTable.classComment}列表 */
 export function get${subSimpleClassName}ListBy${SubJoinColumnName}(${subJoinColumn.javaField}: ${subJoinTsType}) {
   return http.get<${subSimpleClassName}[]>(`/${table.moduleName}/${simpleClassName_strikeCase}/${subSimpleClassName_strikeCase}/list-by-${subJoinColumn_strikeCase}?${subJoinColumn.javaField}=#[[${]]#${subJoinColumn.javaField}#[[}]]#`)
 }
 #else
 
-/** 获取${subTable.classComment} */
+/** 取得${subTable.classComment} */
 export function get${subSimpleClassName}By${SubJoinColumnName}(${subJoinColumn.javaField}: ${subJoinTsType}) {
   return http.get<${subSimpleClassName} | null>(`/${table.moduleName}/${simpleClassName_strikeCase}/${subSimpleClassName_strikeCase}/get-by-${subJoinColumn_strikeCase}?${subJoinColumn.javaField}=#[[${]]#${subJoinColumn.javaField}#[[}]]#`)
 }

@@ -16,16 +16,16 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * SSE 消息的发送器，只在 yudao.sse.enable=true 时存在
+ * SSE 訊息的傳送器，只在 yudao.sse.enable=true 時存在
  *
- * 1. 发送：补全 eventId、租户、时间后，调用 {@link #doPublish(SseMessage)}；
- *    local 直接本节点投递，Redis、RocketMQ、Kafka、RabbitMQ 先广播，各节点消费后调用 {@link #deliver(SseMessage)}
- * 2. 本节点投递：只投递到 {@link SseEmitterSessionManager} 的连接
- *    定位：connectionId（以 sse: 开头）、tenantId + userType + userId、tenantId + userType 广播；
- *    隔离：消息租户不为空时，只投递给同租户的连接；
- *    失败：发送失败立即移除连接，等待发送锁超时则跳过本条，连续失败达到上限后断开
+ * 1. 傳送：補全 eventId、租戶、時間後，呼叫 {@link #doPublish(SseMessage)}；
+ *    local 直接本節點投遞，Redis、RocketMQ、Kafka、RabbitMQ 先廣播，各節點消費後呼叫 {@link #deliver(SseMessage)}
+ * 2. 本節點投遞：只投遞到 {@link SseEmitterSessionManager} 的連線
+ *    定位：connectionId（以 sse: 開頭）、tenantId + userType + userId、tenantId + userType 廣播；
+ *    隔離：訊息租戶不為空時，只投遞給同租戶的連線；
+ *    失敗：傳送失敗立即移除連線，等待傳送鎖超時則跳過本條，連續失敗達到上限後斷開
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public abstract class SseMessageSender {
@@ -33,11 +33,11 @@ public abstract class SseMessageSender {
     private final SseEmitterSessionManager sessionManager;
 
     /**
-     * 等待发送锁的超时时间，单位：毫秒
+     * 等待傳送鎖的超時時間，單位：毫秒
      */
     private final long sendTimeoutMillis;
     /**
-     * 连续发送失败多少次后断开
+     * 連續傳送失敗多少次後斷開
      */
     private final int maxSendFailures;
 
@@ -48,34 +48,34 @@ public abstract class SseMessageSender {
     }
 
     /**
-     * 发送消息给指定用户
+     * 傳送訊息給指定使用者
      *
-     * @param userType 用户类型
-     * @param userId 用户编号
-     * @param messageType 消息类型，作为 SSE 的 event 名
-     * @param messageContent 消息内容，JSON 格式
+     * @param userType 使用者型別
+     * @param userId 使用者編號
+     * @param messageType 訊息型別，作為 SSE 的 event 名
+     * @param messageContent 訊息內容，JSON 格式
      */
     public void send(Integer userType, Long userId, String messageType, String messageContent) {
         send(null, userType, userId, messageType, messageContent);
     }
 
     /**
-     * 发送消息给指定用户类型
+     * 傳送訊息給指定使用者型別
      *
-     * @param userType 用户类型
-     * @param messageType 消息类型，作为 SSE 的 event 名
-     * @param messageContent 消息内容，JSON 格式
+     * @param userType 使用者型別
+     * @param messageType 訊息型別，作為 SSE 的 event 名
+     * @param messageContent 訊息內容，JSON 格式
      */
     public void send(Integer userType, String messageType, String messageContent) {
         send(null, userType, null, messageType, messageContent);
     }
 
     /**
-     * 发送消息给指定 SSE 连接
+     * 傳送訊息給指定 SSE 連線
      *
-     * @param connectionId SSE 连接编号，以 sse: 开头
-     * @param messageType 消息类型，作为 SSE 的 event 名
-     * @param messageContent 消息内容，JSON 格式
+     * @param connectionId SSE 連線編號，以 sse: 開頭
+     * @param messageType 訊息型別，作為 SSE 的 event 名
+     * @param messageContent 訊息內容，JSON 格式
      */
     public void send(String connectionId, String messageType, String messageContent) {
         send(connectionId, null, null, messageType, messageContent);
@@ -94,14 +94,14 @@ public abstract class SseMessageSender {
     }
 
     /**
-     * 发送消息
+     * 傳送訊息
      *
-     * @param connectionId SSE 连接编号，可为空
-     * @param userType 用户类型
-     * @param userId 用户编号，为空时发送给该用户类型的全部连接
-     * @param messageType 消息类型
-     * @param messageContent 消息内容，JSON 格式
-     * @return 事件编号
+     * @param connectionId SSE 連線編號，可為空
+     * @param userType 使用者型別
+     * @param userId 使用者編號，為空時傳送給該使用者型別的全部連線
+     * @param messageType 訊息型別
+     * @param messageContent 訊息內容，JSON 格式
+     * @return 事件編號
      */
     public String send(String connectionId, Integer userType, Long userId,
                        String messageType, String messageContent) {
@@ -114,60 +114,60 @@ public abstract class SseMessageSender {
     }
 
     /**
-     * 执行发布：local 直接调用 {@link #deliver(SseMessage)}；Redis、RocketMQ、Kafka、RabbitMQ 广播到集群
+     * 執行釋出：local 直接呼叫 {@link #deliver(SseMessage)}；Redis、RocketMQ、Kafka、RabbitMQ 廣播到叢集
      *
-     * @param message 消息
+     * @param message 訊息
      */
     protected abstract void doPublish(SseMessage message);
 
-    // ==================== 本节点投递 ====================
+    // ==================== 本節點投遞 ====================
 
     /**
-     * 投递消息到本节点的 SSE 连接
+     * 投遞訊息到本節點的 SSE 連線
      *
-     * local 直接调用；Redis、RocketMQ、Kafka、RabbitMQ 的 Consumer 消费广播消息后调用
+     * local 直接呼叫；Redis、RocketMQ、Kafka、RabbitMQ 的 Consumer 消費廣播訊息後呼叫
      *
-     * @param message 消息
+     * @param message 訊息
      */
     public void deliver(SseMessage message) {
-        // 1. 获得连接列表
+        // 1. 獲得連線列表
         List<SseConnection> connections = getConnectionList(message);
         if (CollUtil.isEmpty(connections)) {
             if (log.isDebugEnabled()) {
-                log.debug("[deliver][connectionId({}) tenantId({}) userType({}) userId({}) messageType({}) 未匹配到 SSE 连接]",
+                log.debug("[deliver][connectionId({}) tenantId({}) userType({}) userId({}) messageType({}) 未匹配到 SSE 連線]",
                         message.getConnectionId(), message.getTenantId(), message.getUserType(), message.getUserId(),
                         message.getMessageType());
             }
             return;
         }
-        // 2. 逐个发送
+        // 2. 逐個傳送
         for (SseConnection connection : connections) {
             doSend(connection, message);
         }
     }
 
     /**
-     * 向单个连接发送消息，并按发送结果处理连接
+     * 向單個連線傳送訊息，並按傳送結果處理連線
      *
-     * 发送失败时移除连接。等待发送锁超时视为慢客户端，跳过本条消息，连续失败达到上限后才断开。
+     * 傳送失敗時移除連線。等待傳送鎖超時視為慢客戶端，跳過本條訊息，連續失敗達到上限後才斷開。
      *
-     * @param connection 连接
-     * @param message    消息
+     * @param connection 連線
+     * @param message    訊息
      */
     private void doSend(SseConnection connection, SseMessage message) {
         SseConnection.SendResult result = connection.send(SseEventEncoder.encodeMessage(message), sendTimeoutMillis);
         if (result == SseConnection.SendResult.SUCCESS) {
-            log.info("[doSend][连接({}) 发送消息成功，eventId({}) messageType({})]",
+            log.info("[doSend][連線({}) 傳送訊息成功，eventId({}) messageType({})]",
                     connection.getConnectionId(), message.getEventId(), message.getMessageType());
             return;
         }
         if (result == SseConnection.SendResult.FAILED) {
-            log.warn("[doSend][连接({}) 发送消息失败，移除连接，eventId({})]", connection.getConnectionId(), message.getEventId());
+            log.warn("[doSend][連線({}) 傳送訊息失敗，移除連線，eventId({})]", connection.getConnectionId(), message.getEventId());
             sessionManager.abort(connection, null);
             return;
         }
-        // 慢客户端：跳过本条，连续失败达到上限后断开
-        log.warn("[doSend][连接({}) 等待发送锁超时，跳过 eventId({})，连续失败 {} 次]",
+        // 慢客戶端：跳過本條，連續失敗達到上限後斷開
+        log.warn("[doSend][連線({}) 等待傳送鎖超時，跳過 eventId({})，連續失敗 {} 次]",
                 connection.getConnectionId(), message.getEventId(), connection.getSendFailures());
         if (connection.getSendFailures() >= maxSendFailures) {
             sessionManager.abort(connection, null);
@@ -175,33 +175,33 @@ public abstract class SseMessageSender {
     }
 
     /**
-     * 获得消息要投递的本节点连接
+     * 獲得訊息要投遞的本節點連線
      *
-     * 按指定连接、指定用户、用户类型广播的优先级匹配。消息带租户时只投递给同租户的连接，避免跨租户投递。
+     * 按指定連線、指定使用者、使用者型別廣播的優先順序匹配。訊息帶租戶時只投遞給同租戶的連線，避免跨租戶投遞。
      *
-     * @param message 消息
-     * @return 连接列表，没有匹配时返回空列表
+     * @param message 訊息
+     * @return 連線列表，沒有匹配時返回空列表
      */
     private List<SseConnection> getConnectionList(SseMessage message) {
         Long tenantId = message.getTenantId();
-        // 情况一：指定连接
+        // 情況一：指定連線
         if (StrUtil.isNotEmpty(message.getConnectionId())) {
             SseConnection connection = sessionManager.getConnection(message.getConnectionId());
             if (connection == null) {
                 return Collections.emptyList();
             }
             if (tenantId != null && ObjUtil.notEqual(tenantId, connection.getTenantId())) {
-                log.warn("[getConnectionList][连接({}) 租户({}) 与消息租户({}) 不匹配，忽略投递]",
+                log.warn("[getConnectionList][連線({}) 租戶({}) 與訊息租戶({}) 不匹配，忽略投遞]",
                         connection.getConnectionId(), connection.getTenantId(), tenantId);
                 return Collections.emptyList();
             }
             return Collections.singletonList(connection);
         }
-        // 情况二：指定用户
+        // 情況二：指定使用者
         if (message.getUserType() != null && message.getUserId() != null) {
             return sessionManager.getConnectionList(tenantId, message.getUserType(), message.getUserId());
         }
-        // 情况三：指定用户类型广播；租户为空时为系统级广播
+        // 情況三：指定使用者型別廣播；租戶為空時為系統級廣播
         if (message.getUserType() != null) {
             return sessionManager.getConnectionList(tenantId, message.getUserType());
         }

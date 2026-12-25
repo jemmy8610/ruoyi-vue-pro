@@ -66,20 +66,20 @@ public interface RedisKeyConstants {
     String OAUTH_CLIENT = "oauth_client";
 
     /**
-     * 訪問令牌的快取
+     * 訪問權杖的快取
      * <p>
      * KEY 格式：oauth2_access_token:{token}
-     * VALUE 資料型別：String 訪問令牌資訊 {@link OAuth2AccessTokenDO}
+     * VALUE 資料型別：String 訪問權杖資訊 {@link OAuth2AccessTokenDO}
      * <p>
      * 由於動態過期時間，使用 RedisTemplate 操作
      */
     String OAUTH2_ACCESS_TOKEN = "oauth2_access_token:%s";
 
     /**
-     * 站內信模版的快取
+     * 站內信範本的快取
      * <p>
      * KEY 格式：notify_template:{code}
-     * VALUE 資料格式：String 模版資訊
+     * VALUE 資料格式：String 範本資訊
      */
     String NOTIFY_TEMPLATE = "notify_template";
 
@@ -92,26 +92,26 @@ public interface RedisKeyConstants {
     String MAIL_ACCOUNT = "mail_account";
 
     /**
-     * 郵件模版的快取
+     * 郵件範本的快取
      * <p>
      * KEY 格式：mail_template:{code}
-     * VALUE 資料格式：String 模版資訊
+     * VALUE 資料格式：String 範本資訊
      */
     String MAIL_TEMPLATE = "mail_template";
 
     /**
-     * 簡訊模版的快取
+     * 簡訊範本的快取
      * <p>
      * KEY 格式：sms_template:{id}
-     * VALUE 資料格式：String 模版資訊
+     * VALUE 資料格式：String 範本資訊
      */
     String SMS_TEMPLATE = "sms_template";
 
     /**
-     * 簡訊驗證碼校驗次數的快取
+     * 簡訊驗證碼驗證次數的快取
      * <p>
      * KEY 格式：sms_code_validate_count:{id}
-     * VALUE 資料型別：String 已預佔的校驗次數
+     * VALUE 資料型別：String 已預佔的驗證次數
      */
     String SMS_CODE_VALIDATE_COUNT = "sms_code_validate_count:%d";
     /**
@@ -125,15 +125,15 @@ public interface RedisKeyConstants {
      * 簡訊驗證碼 IP 每小時傳送數量的快取
      * <p>
      * KEY 格式：sms_code_send_ip_hour_count:{yyyyMMddHH}:{ip}
-     * VALUE 資料型別：String 當前小時傳送數量
+     * VALUE 資料型別：String 目前小時傳送數量
      */
     String SMS_CODE_SEND_IP_HOUR_COUNT = "sms_code_send_ip_hour_count:%s:%s";
 
     /**
-     * 小程式訂閱模版的快取
+     * 小程式訂閱範本的快取
      *
      * KEY 格式：wxa_subscribe_template:{userType}
-     * VALUE 資料格式 String, 模版資訊
+     * VALUE 資料格式 String, 範本資訊
      */
     String WXA_SUBSCRIBE_TEMPLATE = "wxa_subscribe_template";
 

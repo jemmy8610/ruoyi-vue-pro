@@ -23,7 +23,7 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.GROUP_HAS_
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.GROUP_NOT_EXISTS;
 
 /**
- * 用户分组 Service 实现类
+ * 使用者分組 Service 實現類
  *
  * @author owen
  */
@@ -48,7 +48,7 @@ public class MemberGroupServiceImpl implements MemberGroupService {
 
     @Override
     public void updateGroup(MemberGroupUpdateReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateGroupExists(updateReqVO.getId());
         // 更新
         MemberGroupDO updateObj = MemberGroupConvert.INSTANCE.convert(updateReqVO);
@@ -57,11 +57,11 @@ public class MemberGroupServiceImpl implements MemberGroupService {
 
     @Override
     public void deleteGroup(Long id) {
-        // 校验存在
+        // 驗證存在
         validateGroupExists(id);
-        // 校验分组下是否有用户
+        // 驗證分組下是否有使用者
         validateGroupHasUser(id);
-        // 删除
+        // 刪除
         memberGroupMapper.deleteById(id);
     }
 

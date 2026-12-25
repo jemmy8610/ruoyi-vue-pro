@@ -6,9 +6,9 @@ import cn.iocoder.yudao.framework.sse.core.sender.SseMessageSender;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 
 /**
- * 基于 RocketMQ 的 {@link SseMessageSender} 实现类
+ * 基於 RocketMQ 的 {@link SseMessageSender} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class RocketMQSseMessageSender extends SseMessageSender {
 

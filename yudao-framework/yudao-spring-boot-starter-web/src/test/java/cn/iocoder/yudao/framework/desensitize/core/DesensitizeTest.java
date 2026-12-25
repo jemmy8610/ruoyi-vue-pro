@@ -14,18 +14,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * {@link DesensitizeTest} 的单元测试
+ * {@link DesensitizeTest} 的單元測試
  */
 @ExtendWith(MockitoExtension.class)
 public class DesensitizeTest {
 
     @Test
     public void test() {
-        // 准备参数
+        // 準備引數
         DesensitizeDemo desensitizeDemo = new DesensitizeDemo();
-        desensitizeDemo.setNickname("芋道源码");
+        desensitizeDemo.setNickname("芋道原始碼");
         desensitizeDemo.setBankCard("9988002866797031");
-        desensitizeDemo.setCarLicense("粤A66666");
+        desensitizeDemo.setCarLicense("粵A66666");
         desensitizeDemo.setFixedPhone("01086551122");
         desensitizeDemo.setIdCard("530321199204074611");
         desensitizeDemo.setPassword("123456");
@@ -34,17 +34,17 @@ public class DesensitizeTest {
         desensitizeDemo.setSlider2("ABCDEFG");
         desensitizeDemo.setSlider3("ABCDEFG");
         desensitizeDemo.setEmail("1@email.com");
-        desensitizeDemo.setRegex("你好，我是芋道源码");
-        desensitizeDemo.setAddress("北京市海淀区上地十街10号");
-        desensitizeDemo.setOrigin("芋道源码");
+        desensitizeDemo.setRegex("你好，我是芋道原始碼");
+        desensitizeDemo.setAddress("北京市海淀區上地十街10號");
+        desensitizeDemo.setOrigin("芋道原始碼");
 
-        // 调用
+        // 呼叫
         DesensitizeDemo d = JsonUtils.parseObject(JsonUtils.toJsonString(desensitizeDemo), DesensitizeDemo.class);
-        // 断言
+        // 斷言
         assertNotNull(d);
         assertEquals("芋***", d.getNickname());
         assertEquals("998800********31", d.getBankCard());
-        assertEquals("粤A6***6", d.getCarLicense());
+        assertEquals("粵A6***6", d.getCarLicense());
         assertEquals("0108*****22", d.getFixedPhone());
         assertEquals("530321**********11", d.getIdCard());
         assertEquals("******", d.getPassword());
@@ -54,8 +54,8 @@ public class DesensitizeTest {
         assertEquals("*******", d.getSlider3());
         assertEquals("1****@email.com", d.getEmail());
         assertEquals("你好，我是*", d.getRegex());
-        assertEquals("北京市海淀区上地十街10号*", d.getAddress());
-        assertEquals("芋道源码", d.getOrigin());
+        assertEquals("北京市海淀區上地十街10號*", d.getAddress());
+        assertEquals("芋道原始碼", d.getOrigin());
     }
 
     @Data
@@ -83,7 +83,7 @@ public class DesensitizeTest {
         private String slider3;
         @EmailDesensitize
         private String email;
-        @RegexDesensitize(regex = "芋道源码", replacer = "*")
+        @RegexDesensitize(regex = "芋道原始碼", replacer = "*")
         private String regex;
         @Address
         private String address;

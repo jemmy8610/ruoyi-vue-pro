@@ -12,7 +12,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>数据库连接池、多数据源、事务、MyBatis 拓展</description>
+    <description>資料庫連線池、多資料來源、事務、MyBatis 拓展</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
@@ -21,14 +21,14 @@
             <artifactId>yudao-common</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- Web 相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-security</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有 DefaultDBFieldHandler 使用到 -->
+            <scope>provided</scope> <!-- 設定為 provided，只有 DefaultDBFieldHandler 使用到 -->
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- DB 相關 -->
         <dependency>
             <groupId>com.mysql</groupId>
             <artifactId>mysql-connector-j</artifactId>
@@ -83,16 +83,16 @@
         </dependency>
         <dependency>
             <groupId>com.baomidou</groupId>
-            <artifactId>dynamic-datasource-spring-boot4-starter</artifactId> <!-- 多数据源 -->
+            <artifactId>dynamic-datasource-spring-boot4-starter</artifactId> <!-- 多資料來源 -->
         </dependency>
 
         <dependency>
             <groupId>com.github.yulichang</groupId>
-            <artifactId>mybatis-plus-join-boot-starter</artifactId> <!-- MyBatis 联表查询 -->
+            <artifactId>mybatis-plus-join-boot-starter</artifactId> <!-- MyBatis 聯表查詢 -->
         </dependency>
 
         <dependency>
-            <groupId>org.dromara</groupId> <!-- VO 数据翻译 -->
+            <groupId>org.dromara</groupId> <!-- VO 資料翻譯 -->
             <artifactId>easy-trans-spring-boot-starter</artifactId>
         </dependency>
         <dependency>
@@ -100,7 +100,7 @@
             <artifactId>easy-trans-mybatis-plus-extend</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- Test 測試相關 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>

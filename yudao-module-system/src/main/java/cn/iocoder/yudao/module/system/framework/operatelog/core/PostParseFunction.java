@@ -34,10 +34,10 @@ public class PostParseFunction implements IParseFunction {
             return "";
         }
 
-        // 獲取崗位資訊
+        // 取得崗位資訊
         PostDO post = postService.getPost(Convert.toLong(value));
         if (post == null) {
-            log.warn("[apply][獲取崗位{{}}為空", value);
+            log.warn("[apply][取得崗位{{}}為空", value);
             return "";
         }
         return post.getName();

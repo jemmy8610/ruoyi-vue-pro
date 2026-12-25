@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 @Data
-@Schema(description = "管理後臺 - 使用者個人中心資訊 Response VO")
+@Schema(description = "管理後台 - 使用者個人中心資訊 Response VO")
 public class UserProfileRespVO {
 
     @Schema(description = "使用者編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
@@ -22,7 +22,7 @@ public class UserProfileRespVO {
     @Schema(description = "使用者暱稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
     private String nickname;
 
-    @Schema(description = "使用者郵箱", example = "yudao@iocoder.cn")
+    @Schema(description = "使用者信箱", example = "yudao@iocoder.cn")
     private String email;
 
     @Schema(description = "手機號碼", example = "15601691300")

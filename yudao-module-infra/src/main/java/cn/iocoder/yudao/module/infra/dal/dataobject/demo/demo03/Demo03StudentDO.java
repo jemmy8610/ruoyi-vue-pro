@@ -9,12 +9,12 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * 学生 DO
+ * 學生 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("yudao_demo03_student")
-@KeySequence("yudao_demo03_student_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("yudao_demo03_student_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 public class Demo03StudentDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
@@ -31,9 +31,9 @@ public class Demo03StudentDO extends BaseDO {
      */
     private String name;
     /**
-     * 性别
+     * 性別
      *
-     * 枚举 {@link TODO system_user_sex 对应的类}
+     * 列舉 {@link TODO system_user_sex 對應的類}
      */
     private Integer sex;
     /**
@@ -41,7 +41,7 @@ public class Demo03StudentDO extends BaseDO {
      */
     private LocalDateTime birthday;
     /**
-     * 简介
+     * 簡介
      */
     private String description;
 

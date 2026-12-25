@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 import org.hibernate.validator.constraints.URL;
 
 
-@Schema(description = "管理後臺 - 使用者個人資訊更新 Request VO")
+@Schema(description = "管理後台 - 使用者個人資訊更新 Request VO")
 @Data
 public class UserProfileUpdateReqVO {
 
@@ -19,13 +19,13 @@ public class UserProfileUpdateReqVO {
     @Size(max = 30, message = "使用者暱稱長度不能超過 30 個字元")
     private String nickname;
 
-    @Schema(description = "使用者郵箱", example = "yudao@iocoder.cn")
-    @Email(message = "郵箱格式不正確")
-    @Size(max = 50, message = "郵箱長度不能超過 50 個字元")
+    @Schema(description = "使用者信箱", example = "yudao@iocoder.cn")
+    @Email(message = "信箱格式不正確")
+    @Size(max = 50, message = "信箱長度不能超過 50 個字元")
     private String email;
 
     @Schema(description = "手機號碼", example = "15601691300")
-    @Length(min = 11, max = 11, message = "手機號長度必須 11 位")
+    @Length(min = 11, max = 11, message = "手機號碼長度必須 11 位")
     private String mobile;
 
     @Schema(description = "使用者性別，參見 SexEnum 列舉類", example = "1")

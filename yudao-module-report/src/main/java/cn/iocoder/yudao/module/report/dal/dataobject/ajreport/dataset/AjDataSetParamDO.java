@@ -9,16 +9,16 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * AJ 数据集查询参数 DO
+ * AJ 資料集查詢引數 DO
  *
- * 独立子表：取数、预览、设计器按数据集编码查询参数，校验脚本单独做权限判断；
- * 随数据集保存：按编号和库里的比对，匹配的修改、其余新增、提交里没有的逻辑删除，排序按提交顺序重排；
- * 没有状态、版本号，由数据集的版本号保护
+ * 獨立子表：取數、預覽、設計器按資料集編碼查詢引數，驗證指令碼單獨做許可權判斷；
+ * 隨資料集儲存：按編號和庫裡的比對，匹配的修改、其餘新增、提交裡沒有的邏輯刪除，排序按提交順序重排；
+ * 沒有狀態、版本號，由資料集的版本號保護
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("report_aj_data_set_param")
-@KeySequence("report_aj_data_set_param_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("report_aj_data_set_param_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -26,35 +26,35 @@ import lombok.*;
 public class AjDataSetParamDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 数据集编码
+     * 資料集編碼
      *
-     * 关联 {@link AjDataSetDO#getCode()}
+     * 關聯 {@link AjDataSetDO#getCode()}
      */
     private String setCode;
     /**
-     * 参数名，对应 SQL 里的 ${参数名}，也是取数时 contextData 的键
+     * 引數名，對應 SQL 裡的 ${引數名}，也是取數時 contextData 的鍵
      */
     private String name;
     /**
-     * 参数描述
+     * 引數描述
      */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String description;
     /**
-     * 参数类型，例如 int
+     * 引數型別，例如 int
      *
-     * 页面可手工输入其他值，保持开放字符串；取数只认 sql：校验脚本的返回值作为 SQL 片段拼入（AjSqlTemplate），其余类型不影响取数；
-     * 带校验脚本的参数改为或改离 sql 需要脚本权限
+     * 頁面可手工輸入其他值，保持開放字串；取數只認 sql：驗證指令碼的返回值作為 SQL 片段拼入（AjSqlTemplate），其餘型別不影響取數；
+     * 帶驗證指令碼的引數改為或改離 sql 需要指令碼許可權
      */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String type;
     /**
-     * 示例值，预览取数和设计器的默认参数值
+     * 示例值，預覽取數和設計器的預設引數值
      */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String sampleValue;
@@ -63,7 +63,7 @@ public class AjDataSetParamDO extends BaseDO {
      */
     private Boolean required;
     /**
-     * 校验脚本（JS），返回 true 表示通过，也可以返回转换后的参数值
+     * 驗證指令碼（JS），返回 true 表示透過，也可以返回轉換後的引數值
      */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String validationScript;

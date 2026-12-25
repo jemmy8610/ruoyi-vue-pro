@@ -17,8 +17,8 @@
   const formData = ref<InfraStudentApi.StudentContact>();
   const getTitle = computed(() => {
     return formData.value?.id
-        ? $t('ui.actionTitle.edit', ['学生联系人'])
-        : $t('ui.actionTitle.create', ['学生联系人']);
+        ? $t('ui.actionTitle.edit', ['學生聯絡人'])
+        : $t('ui.actionTitle.create', ['學生聯絡人']);
   });
 
   const [Form, formApi] = useVbenForm({
@@ -42,12 +42,12 @@
       }
 
       modalApi.lock();
-      // 提交表单
+      // 提交表單
       const data = (await formApi.getValues()) as InfraStudentApi.StudentContact;
       data.studentId = formData.value?.studentId;
       try {
         await (formData.value?.id ? updateStudentContact(data) : createStudentContact(data));
-        // 关闭并提示
+        // 關閉並提示
         await modalApi.close();
         emit('success');
         ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -61,7 +61,7 @@
         return;
       }
 
-      // 加载数据
+      // 載入資料
       let data = modalApi.getData() as InfraStudentApi.StudentContact;
       if (!data) {
         return;
@@ -74,7 +74,7 @@
           modalApi.unlock();
         }
       }
-      // 设置到 values
+      // 設定到 values
       formData.value = data;
       await formApi.setValues(formData.value);
     },

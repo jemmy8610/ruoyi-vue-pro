@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 郵箱傳送 Service 實現類
+ * 信箱傳送 Service 實現類
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -58,14 +58,14 @@ public class MailSendServiceImpl implements MailSendService {
                                Long userId, Integer userType,
                                String templateCode, Map<String, Object> templateParams,
                                File... attachments) {
-        // 1.1 校驗郵箱模版是否合法
+        // 1.1 驗證信箱範本是否合法
         MailTemplateDO template = validateMailTemplate(templateCode);
-        // 1.2 校驗郵箱帳號是否合法
+        // 1.2 驗證信箱帳號是否合法
         MailAccountDO account = validateMailAccount(template.getAccountId());
-        // 1.3 校驗郵件引數是否缺失
+        // 1.3 驗證郵件引數是否缺失
         validateTemplateParams(template, templateParams);
 
-        // 2. 組裝郵箱
+        // 2. 組裝信箱
         String userMail = getUserMail(userId, userType);
         Collection<String> toMailSet = new LinkedHashSet<>();
         Collection<String> ccMailSet = new LinkedHashSet<>();
@@ -86,13 +86,13 @@ public class MailSendServiceImpl implements MailSendService {
             throw exception(MAIL_SEND_MAIL_NOT_EXISTS);
         }
 
-        // 3. 建立傳送日誌。如果模板被禁用，則不傳送郵件，只記錄日誌
+        // 3. 建立傳送日誌。如果範本被禁用，則不傳送郵件，只記錄日誌
         Boolean isSend = CommonStatusEnum.isEnable(template.getStatus());
         String title = formatMailTitle(template.getTitle(), templateParams);
         String content = mailTemplateService.formatMailTemplateContent(template.getContent(), templateParams);
         Long sendLogId = mailLogService.createMailLog(userId, userType, toMailSet, ccMailSet, bccMailSet,
                 account, template, content, templateParams, isSend);
-        // 4. 模板啟用時，傳送 MQ 訊息，非同步傳送郵件
+        // 4. 範本啟用時，傳送 MQ 訊息，非同步傳送郵件
         if (isSend) {
             mailProducer.sendMailSendMessage(sendLogId, toMailSet, ccMailSet, bccMailSet,
                     account.getId(), template.getNickname(), title, content, attachments);
@@ -106,7 +106,7 @@ public class MailSendServiceImpl implements MailSendService {
      * 標題是純文字，不按 HTML 正文解析（避免 < > 等字元被當作標籤）：
      * 只替換引數，並按原有的替換鏈反轉義 HTML 實體（先替換一次 &amp;amp;，&amp;nbsp; 替換為空格）
      *
-     * @param title 標題模板
+     * @param title 標題範本
      * @param params 引數
      * @return 標題
      */
@@ -125,7 +125,7 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 按使用者型別獲得使用者的郵箱：後臺使用者讀使用者表，會員讀會員模組
+     * 按使用者型別獲得使用者的信箱：後台使用者讀使用者表，會員讀會員模組
      *
      * 使用者編號或型別為空、使用者不存在、型別不支援時返回 null，由呼叫方與顯式傳入的收件人合併
      */
@@ -163,7 +163,7 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 組裝傳送用的 SMTP 帳號；有發件人暱稱時，發件人寫成「暱稱 &lt;郵箱&gt;」
+     * 組裝傳送用的 SMTP 帳號；有發件人暱稱時，發件人寫成「暱稱 &lt;信箱&gt;」
      */
     private MailAccount buildMailAccount(MailAccountDO account, String nickname) {
         String from = StrUtil.isNotEmpty(nickname) ? nickname + " <" + account.getMail() + ">" : account.getMail();
@@ -176,9 +176,9 @@ public class MailSendServiceImpl implements MailSendService {
 
     @VisibleForTesting
     MailTemplateDO validateMailTemplate(String templateCode) {
-        // 獲得郵件模板。考慮到效率，從快取中獲取
+        // 獲得郵件範本。考慮到效率，從快取中取得
         MailTemplateDO template = mailTemplateService.getMailTemplateByCodeFromCache(templateCode);
-        // 郵件模板不存在
+        // 郵件範本不存在
         if (template == null) {
             throw exception(MAIL_TEMPLATE_NOT_EXISTS);
         }
@@ -187,9 +187,9 @@ public class MailSendServiceImpl implements MailSendService {
 
     @VisibleForTesting
     MailAccountDO validateMailAccount(Long accountId) {
-        // 獲得郵箱帳號。考慮到效率，從快取中獲取
+        // 獲得信箱帳號。考慮到效率，從快取中取得
         MailAccountDO account = mailAccountService.getMailAccountFromCache(accountId);
-        // 郵箱帳號不存在
+        // 信箱帳號不存在
         if (account == null) {
             throw exception(MAIL_ACCOUNT_NOT_EXISTS);
         }
@@ -197,9 +197,9 @@ public class MailSendServiceImpl implements MailSendService {
     }
 
     /**
-     * 校驗郵件引數是否缺失
+     * 驗證郵件引數是否缺失
      *
-     * @param template 郵箱模板
+     * @param template 信箱範本
      * @param templateParams 引數列表
      */
     @VisibleForTesting

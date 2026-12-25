@@ -14,9 +14,9 @@ import org.springframework.context.annotation.Bean;
 import java.util.List;
 
 /**
- * 数据权限的自动配置类
+ * 資料許可權的自動配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AutoConfiguration
 public class YudaoDataPermissionAutoConfiguration {
@@ -29,11 +29,11 @@ public class YudaoDataPermissionAutoConfiguration {
     @Bean
     public DataPermissionRuleHandler dataPermissionRuleHandler(MybatisPlusInterceptor interceptor,
                                                                DataPermissionRuleFactory ruleFactory) {
-        // 创建 DataPermissionInterceptor 拦截器
+        // 建立 DataPermissionInterceptor 攔截器
         DataPermissionRuleHandler handler = new DataPermissionRuleHandler(ruleFactory);
         DataPermissionInterceptor inner = new DataPermissionInterceptor(handler);
-        // 添加到 interceptor 中
-        // 需要加在首个，主要是为了在分页插件前面。这个是 MyBatis Plus 的规定
+        // 新增到 interceptor 中
+        // 需要加在首個，主要是為了在分頁外掛前面。這個是 MyBatis Plus 的規定
         MyBatisUtils.addInterceptor(interceptor, inner, 0);
         return handler;
     }

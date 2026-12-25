@@ -14,9 +14,9 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * List<Long> 的类型转换器实现类，对应数据库的 varchar 类型
+ * List<Long> 的型別轉換器實現類，對應資料庫的 varchar 型別
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @MappedJdbcTypes(JdbcType.VARCHAR)
 @MappedTypes(List.class)
@@ -26,7 +26,7 @@ public class LongListTypeHandler implements TypeHandler<List<Long>> {
 
     @Override
     public void setParameter(PreparedStatement ps, int i, List<Long> strings, JdbcType jdbcType) throws SQLException {
-        // 设置占位符
+        // 設定佔位符
         ps.setString(i, CollUtil.join(strings, COMMA));
     }
 

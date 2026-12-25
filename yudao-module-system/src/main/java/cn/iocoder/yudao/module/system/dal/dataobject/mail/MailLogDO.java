@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 郵箱日誌 DO
+ * 信箱日誌 DO
  * 記錄每一次郵件的傳送
  *
  * @author wangjingyi
@@ -49,65 +49,65 @@ public class MailLogDO extends BaseDO implements Serializable {
     private Integer userType;
 
     /**
-     * 接收郵箱地址
+     * 接收電子信箱
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> toMails;
     /**
-     * 接收郵箱地址
+     * 接收電子信箱
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> ccMails;
     /**
-     * 密送郵箱地址
+     * 密送電子信箱
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> bccMails;
 
     /**
-     * 郵箱帳號編號
+     * 信箱帳號編號
      *
      * 關聯 {@link MailAccountDO#getId()}
      */
     private Long accountId;
     /**
-     * 傳送郵箱地址
+     * 傳送電子信箱
      *
      * 冗餘 {@link MailAccountDO#getMail()}
      */
     private String fromMail;
 
-    // ========= 模板相關欄位 =========
+    // ========= 範本相關欄位 =========
     /**
-     * 模版編號
+     * 範本編號
      *
      * 關聯 {@link MailTemplateDO#getId()}
      */
     private Long templateId;
     /**
-     * 模版編碼
+     * 範本編碼
      *
      * 冗餘 {@link MailTemplateDO#getCode()}
      */
     private String templateCode;
     /**
-     * 模版傳送人名稱
+     * 範本傳送人名稱
      *
      * 冗餘 {@link MailTemplateDO#getNickname()}
      */
     private String templateNickname;
     /**
-     * 模版標題
+     * 範本標題
      */
     private String templateTitle;
     /**
-     * 模版內容
+     * 範本內容
      *
      * 基於 {@link MailTemplateDO#getContent()} 格式化後的內容
      */
     private String templateContent;
     /**
-     * 模版引數
+     * 範本引數
      *
      * 基於 {@link MailTemplateDO#getParams()} 輸入後的引數
      */

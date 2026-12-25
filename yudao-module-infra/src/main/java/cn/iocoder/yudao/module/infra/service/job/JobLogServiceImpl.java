@@ -14,9 +14,9 @@ import org.springframework.validation.annotation.Validated;
 import java.time.LocalDateTime;
 
 /**
- * Job 日志 Service 实现类
+ * Job 日誌 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -55,11 +55,11 @@ public class JobLogServiceImpl implements JobLogService {
     public Integer cleanJobLog(Integer exceedDay, Integer deleteLimit) {
         int count = 0;
         LocalDateTime expireDate = LocalDateTime.now().minusDays(exceedDay);
-        // 循环删除，直到没有满足条件的数据
+        // 迴圈刪除，直到沒有滿足條件的資料
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             int deleteCount = jobLogMapper.deleteByCreateTimeLt(expireDate, deleteLimit);
             count += deleteCount;
-            // 达到删除预期条数，说明到底了
+            // 達到刪除預期條數，說明到底了
             if (deleteCount < deleteLimit) {
                 break;
             }

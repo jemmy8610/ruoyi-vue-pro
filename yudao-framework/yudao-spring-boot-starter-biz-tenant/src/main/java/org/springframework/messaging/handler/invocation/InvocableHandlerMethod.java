@@ -39,8 +39,8 @@ import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.HEADER_
  * argument values resolved from the current HTTP request through a list of
  * {@link HandlerMethodArgumentResolver}.
  *
- * 针对 rabbitmq-spring 和 kafka-spring，不存在合适的拓展点，可以实现 Consumer 消费前，读取 Header 中的 tenant-id 设置到 {@link TenantContextHolder} 中
- * TODO 芋艿：持续跟进，看看有没新的拓展点
+ * 針對 rabbitmq-spring 和 kafka-spring，不存在合適的拓展點，可以實現 Consumer 消費前，讀取 Header 中的 tenant-id 設定到 {@link TenantContextHolder} 中
+ * TODO 芋艿：持續跟進，看看有沒新的拓展點
  *
  * @author Rossen Stoyanchev
  * @author Juergen Hoeller
@@ -123,13 +123,13 @@ public class InvocableHandlerMethod extends HandlerMethod {
         if (logger.isTraceEnabled()) {
             logger.trace("Arguments: " + Arrays.toString(args));
         }
-        // 注意：如下是本类的改动点！！！
-        // 情况一：无租户编号的情况
+        // 注意：如下是本類的改動點！！！
+        // 情況一：無租戶編號的情況
         Long tenantId= parseTenantId(message);
         if (tenantId == null) {
             return doInvoke(args);
         }
-        // 情况二：有租户的情况下
+        // 情況二：有租戶的情況下
         return TenantUtils.execute(tenantId, () -> doInvoke(args));
     }
 
@@ -150,7 +150,7 @@ public class InvocableHandlerMethod extends HandlerMethod {
         if (tenantId instanceof byte[]) {
             return Long.parseLong(new String((byte[]) tenantId));
         }
-        throw new IllegalArgumentException("未知的数据类型：" + tenantId);
+        throw new IllegalArgumentException("未知的資料型別：" + tenantId);
     }
 
     /**

@@ -26,7 +26,7 @@ public class YudaoIdempotentConfiguration {
         return new IdempotentRedisDAO(stringRedisTemplate);
     }
 
-    // ========== 各种 IdempotentKeyResolver Bean ==========
+    // ========== 各種 IdempotentKeyResolver Bean ==========
 
     @Bean
     public DefaultIdempotentKeyResolver defaultIdempotentKeyResolver() {

@@ -1,6 +1,6 @@
-#set ($subColumns = $subColumnsList.get($subIndex))##当前字段数组
+#set ($subColumns = $subColumnsList.get($subIndex))##目前欄位陣列
 #set ($subSimpleClassName = $subSimpleClassNames.get($subIndex))
-#set ($subJoinColumn = $subJoinColumns.get($subIndex))##当前 join 字段
+#set ($subJoinColumn = $subJoinColumns.get($subIndex))##目前 join 欄位
 <template>
   <Dialog :title="dialogTitle" v-model="dialogVisible">
     <el-form
@@ -17,8 +17,8 @@
         #set ($javaType = $column.javaType)
         #set ($AttrName = $column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
         #set ($comment = $column.columnComment)
-        #set ($dictMethod = "getDictOptions")## 计算使用哪个 dict 字典方法
-        #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+        #set ($dictMethod = "getDictOptions")## 計算使用哪個 dict 字典方法
+        #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
             #set ($dictMethod = "getStrDictOptions")
         #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
             #set ($dictMethod = "getIntDictOptions")
@@ -27,57 +27,57 @@
         #elseif ($javaType == "Boolean")
             #set ($dictMethod = "getBoolDictOptions")
         #end
-        #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写
-        #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主键，不用在表单里
+        #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 欄位，不用填寫
+        #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主鍵，不用在表單裡
       <el-form-item label="${comment}" prop="${javaField}">
-        <el-input v-model="formData.${javaField}" placeholder="请输入${comment}" />
+        <el-input v-model="formData.${javaField}" placeholder="請輸入${comment}" />
       </el-form-item>
-        #elseif($column.htmlType == "imageUpload")## 图片上传
+        #elseif($column.htmlType == "imageUpload")## 圖片上傳
       <el-form-item label="${comment}" prop="${javaField}">
         <UploadImg v-model="formData.${javaField}" />
       </el-form-item>
-        #elseif($column.htmlType == "fileUpload")## 文件上传
+        #elseif($column.htmlType == "fileUpload")## 檔案上傳
       <el-form-item label="${comment}" prop="${javaField}">
         <UploadFile v-model="formData.${javaField}" />
       </el-form-item>
-        #elseif($column.htmlType == "editor")## 文本编辑器
+        #elseif($column.htmlType == "editor")## 文字編輯器
       <el-form-item label="${comment}" prop="${javaField}">
         <Editor v-model="formData.${javaField}" height="150px" />
       </el-form-item>
         #elseif($column.htmlType == "select")## 下拉框
       <el-form-item label="${comment}" prop="${javaField}">
-        <el-select v-model="formData.${javaField}" placeholder="请选择${comment}">
-                #if ("" != $dictType)## 有数据字典
+        <el-select v-model="formData.${javaField}" placeholder="請選擇${comment}">
+                #if ("" != $dictType)## 有資料字典
           <el-option
             v-for="dict in $dictMethod(DICT_TYPE.$dictType.toUpperCase())"
             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
             :label="dict.label"
             :value="dict.value"
           />
-                #else##没数据字典
-          <el-option label="请选择字典生成" value="" />
+                #else##沒資料字典
+          <el-option label="請選擇字典生成" value="" />
                 #end
         </el-select>
       </el-form-item>
-        #elseif($column.htmlType == "checkbox")## 多选框
+        #elseif($column.htmlType == "checkbox")## 多選框
       <el-form-item label="${comment}" prop="${javaField}">
         <el-checkbox-group v-model="formData.${javaField}">
-                #if ("" != $dictType)## 有数据字典
+                #if ("" != $dictType)## 有資料字典
           <el-checkbox
             v-for="dict in $dictMethod(DICT_TYPE.$dictType.toUpperCase())"
             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
             :label="dict.label"
             :value="dict.value"
           />
-                #else##没数据字典
-          <el-checkbox label="请选择字典生成" />
+                #else##沒資料字典
+          <el-checkbox label="請選擇字典生成" />
                 #end
         </el-checkbox-group>
       </el-form-item>
-        #elseif($column.htmlType == "radio")## 单选框
+        #elseif($column.htmlType == "radio")## 單選框
       <el-form-item label="${comment}" prop="${javaField}">
         <el-radio-group v-model="formData.${javaField}">
-                #if ("" != $dictType)## 有数据字典
+                #if ("" != $dictType)## 有資料字典
           <el-radio
             v-for="dict in $dictMethod(DICT_TYPE.$dictType.toUpperCase())"
             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -85,30 +85,30 @@
           >
             {{ dict.label }}
           </el-radio>
-                #else##没数据字典
-          <el-radio value="1">请选择字典生成</el-radio>
+                #else##沒資料字典
+          <el-radio value="1">請選擇字典生成</el-radio>
                 #end
         </el-radio-group>
       </el-form-item>
-        #elseif($column.htmlType == "datetime")## 时间框
+        #elseif($column.htmlType == "datetime")## 時間框
       <el-form-item label="${comment}" prop="${javaField}">
         <el-date-picker
           v-model="formData.${javaField}"
           type="date"
           value-format="x"
-          placeholder="选择${comment}"
+          placeholder="選擇${comment}"
         />
       </el-form-item>
-        #elseif($column.htmlType == "textarea")## 文本框
+        #elseif($column.htmlType == "textarea")## 文字框
       <el-form-item label="${comment}" prop="${javaField}">
-        <el-input v-model="formData.${javaField}" type="textarea" placeholder="请输入${comment}" />
+        <el-input v-model="formData.${javaField}" type="textarea" placeholder="請輸入${comment}" />
       </el-form-item>
         #end
     #end
 #end
     </el-form>
     <template #footer>
-      <el-button @click="submitForm" type="primary" :disabled="formLoading">确 定</el-button>
+      <el-button @click="submitForm" type="primary" :disabled="formLoading">確 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
@@ -117,14 +117,14 @@
 import { getIntDictOptions, getStrDictOptions, getBoolDictOptions, DICT_TYPE } from '@/utils/dict'
 import { ${simpleClassName}Api, ${subSimpleClassName} } from '@/api/${table.moduleName}/${table.businessName}'
 
-const { t } = useI18n() // 国际化
-const message = useMessage() // 消息弹窗
+const { t } = useI18n() // 國際化
+const message = useMessage() // 訊息彈窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('') // 弹窗的标题
-const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
-const formType = ref('') // 表单的类型：create - 新增；update - 修改
-## 多选框需要独立数组，文件上传组件使用空字符串
+const dialogVisible = ref(false) // 彈窗的是否展示
+const dialogTitle = ref('') // 彈窗的標題
+const formLoading = ref(false) // 表單的載入中：1）修改時的資料載入；2）提交的按鈕禁用
+const formType = ref('') // 表單的型別：create - 新增；update - 修改
+## 多選框需要獨立陣列，檔案上傳元件使用空字串
 #macro (vue3SubFormDefaultValue $column)#if ($codegenHelper.isLongCollection($column))[] as string[]#elseif ($column.htmlType == "checkbox")[]#elseif ($column.htmlType == "fileUpload")''#{else}undefined#end#end
 #set ($formArrayDefault = false)
 #foreach ($column in $subColumns)
@@ -146,20 +146,20 @@ const formData = ref({ ...defaultData })
 #end
 const formRules = reactive({
 #foreach ($column in $subColumns)
-    #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 创建或者更新操作 && 要求非空 && 非主键
+    #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 建立或者更新操作 && 要求非空 && 非主鍵
         #set($comment=$column.columnComment)
-        #if ($codegenHelper.isCollection($column))## 集合字段：使用 array 类型校验，避免空数组通过必填校验
-  $column.javaField: [{ required: true, type: 'array', message: '${comment}不能为空', trigger: 'change' }],
+        #if ($codegenHelper.isCollection($column))## 集合欄位：使用 array 型別驗證，避免空陣列透過必填驗證
+  $column.javaField: [{ required: true, type: 'array', message: '${comment}不能為空', trigger: 'change' }],
         #else
-  $column.javaField: [{ required: true, message: '${comment}不能为空', trigger: #if($column.htmlType == 'select')'change'#else'blur'#end }],
+  $column.javaField: [{ required: true, message: '${comment}不能為空', trigger: #if($column.htmlType == 'select')'change'#else'blur'#end }],
         #end
     #end
 #end
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref() // 表單 Ref
 #if ($formArrayDefault)
 
-/** 构建表单默认值，含数组字段时每次返回新对象 */
+/** 構建表單預設值，含陣列欄位時每次返回新物件 */
 function buildDefaultData() {
   return {
 #foreach ($column in $subColumns)
@@ -171,23 +171,23 @@ function buildDefaultData() {
 }
 #end
 
-/** 打开弹窗 */
+/** 開啟彈窗 */
 const open = async (type: string, id?: number, ${subJoinColumn.javaField}?: number) => {
   dialogVisible.value = true
   dialogTitle.value = t('action.' + type)
   formType.value = type
   resetForm()
   formData.value.${subJoinColumn.javaField} = ${subJoinColumn.javaField}  as any
-  // 修改时，设置数据
+  // 修改時，設定資料
   if (id) {
     formLoading.value = true
     try {
       formData.value = await ${simpleClassName}Api.get${subSimpleClassName}(id)
 #foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-      formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+      formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多選欄位：歷史資料可能為 null
 #else
-      formData.value.${column.javaField} = formData.value.${column.javaField} ?? [] // 多选字段：历史数据可能为 null
+      formData.value.${column.javaField} = formData.value.${column.javaField} ?? [] // 多選欄位：歷史資料可能為 null
 #end
 #end
     } finally {
@@ -195,14 +195,14 @@ const open = async (type: string, id?: number, ${subJoinColumn.javaField}?: numb
     }
   }
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open }) // 提供 open 方法，用於開啟彈窗
 
-/** 提交表单 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+/** 提交表單 */
+const emit = defineEmits(['success']) // 定義 success 事件，用於操作成功後的回撥
 const submitForm = async () => {
-  // 校验表单
+  // 驗證表單
   await formRef.value.validate()
-  // 提交请求
+  // 提交請求
   formLoading.value = true
   try {
     const data = formData.value as unknown as ${subSimpleClassName}
@@ -214,14 +214,14 @@ const submitForm = async () => {
       message.success(t('common.updateSuccess'))
     }
     dialogVisible.value = false
-    // 发送操作成功的事件
+    // 傳送操作成功的事件
     emit('success')
   } finally {
     formLoading.value = false
   }
 }
 
-/** 重置表单 */
+/** 重設表單 */
 const resetForm = () => {
 #if ($formArrayDefault)
   formData.value = buildDefaultData()

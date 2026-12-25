@@ -17,9 +17,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link MemberUserServiceImpl} 管理员更新会员状态的单元测试类：禁用会员时撤销它的访问令牌
+ * {@link MemberUserServiceImpl} 管理員更新會員狀態的單元測試類：禁用會員時撤銷它的訪問權杖
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 class MemberUserServiceImplStatusTest extends BaseMockitoUnitTest {
 
@@ -33,16 +33,16 @@ class MemberUserServiceImplStatusTest extends BaseMockitoUnitTest {
 
     @Test
     void testUpdateUser_disableRevokesToken() {
-        // 准备参数
+        // 準備引數
         Long userId = 1L;
         MemberUserUpdateReqVO reqVO = new MemberUserUpdateReqVO().setId(userId);
         reqVO.setStatus(CommonStatusEnum.DISABLE.getStatus().byteValue());
-        // mock 方法（用户存在）
+        // mock 方法（使用者存在）
         when(memberUserMapper.selectById(userId)).thenReturn(MemberUserDO.builder().id(userId).build());
 
-        // 调用
+        // 呼叫
         userService.updateUser(reqVO);
-        // 断言
+        // 斷言
         verify(memberUserMapper).updateById(argThat((MemberUserDO user) -> user.getId().equals(userId)
                 && CommonStatusEnum.isDisable(user.getStatus())));
         verify(oauth2TokenApi).removeAccessToken(userId, UserTypeEnum.MEMBER.getValue());
@@ -50,16 +50,16 @@ class MemberUserServiceImplStatusTest extends BaseMockitoUnitTest {
 
     @Test
     void testUpdateUser_enableKeepsToken() {
-        // 准备参数
+        // 準備引數
         Long userId = 1L;
         MemberUserUpdateReqVO reqVO = new MemberUserUpdateReqVO().setId(userId);
         reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus().byteValue());
-        // mock 方法（用户存在）
+        // mock 方法（使用者存在）
         when(memberUserMapper.selectById(userId)).thenReturn(MemberUserDO.builder().id(userId).build());
 
-        // 调用
+        // 呼叫
         userService.updateUser(reqVO);
-        // 断言
+        // 斷言
         verify(oauth2TokenApi, never()).removeAccessToken(userId, UserTypeEnum.MEMBER.getValue());
     }
 

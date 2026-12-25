@@ -7,7 +7,7 @@ import org.hibernate.validator.constraints.URL;
 import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 簡訊渠道 Response VO")
+@Schema(description = "管理後台 - 簡訊渠道 Response VO")
 @Data
 public class SmsChannelRespVO {
 

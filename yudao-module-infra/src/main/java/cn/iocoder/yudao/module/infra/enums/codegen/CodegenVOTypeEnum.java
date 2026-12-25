@@ -4,12 +4,12 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 代码生成的 VO 类型枚举
+ * 程式碼產生的 VO 型別列舉
  *
- * 目前的作用：Controller 新增、修改、响应时，使用 VO 还是 DO
- * 注意：不包括 Controller 的分页参数！
+ * 目前的作用：Controller 新增、修改、響應時，使用 VO 還是 DO
+ * 注意：不包括 Controller 的分頁引數！
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 @Getter
@@ -19,11 +19,11 @@ public enum CodegenVOTypeEnum {
     DO(20, "DO");
 
     /**
-     * 场景
+     * 場景
      */
     private final Integer type;
     /**
-     * 场景名
+     * 場景名
      */
     private final String name;
 

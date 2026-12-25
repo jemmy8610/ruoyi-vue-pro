@@ -3,7 +3,7 @@ package cn.iocoder.yudao.framework.desensitize.core.regex.handler;
 import cn.iocoder.yudao.framework.desensitize.core.regex.annotation.EmailDesensitize;
 
 /**
- * {@link EmailDesensitize} 的脱敏处理器
+ * {@link EmailDesensitize} 的脫敏處理器
  *
  * @author gaibu
  */

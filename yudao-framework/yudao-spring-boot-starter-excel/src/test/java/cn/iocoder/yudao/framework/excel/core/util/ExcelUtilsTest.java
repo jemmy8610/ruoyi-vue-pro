@@ -36,9 +36,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link ExcelUtils} 的单元测试
+ * {@link ExcelUtils} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ExcelUtilsTest extends BaseMockitoUnitTest {
 
@@ -54,59 +54,59 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 字段未配置 converter 的 Long 编号，需要导出为文本，避免丢失精度
+     * 欄位未配置 converter 的 Long 編號，需要匯出為文字，避免丟失精度
      */
     @Test
     public void testWrite_class() throws Exception {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
-        // 准备参数
+        // 準備引數
         MockHttpServletResponse response = new MockHttpServletResponse();
         List<TestUser> list = Arrays.asList(
                 new TestUser().setId(1981234567890123456L).setAge(18).setStatus(0),
                 new TestUser().setId(Long.MAX_VALUE).setAge(20).setStatus(1));
 
-        // 调用
-        ExcelUtils.write(response, "用户.xls", "数据", TestUser.class, list);
-        // 断言
+        // 呼叫
+        ExcelUtils.write(response, "使用者.xls", "資料", TestUser.class, list);
+        // 斷言
         try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(response.getContentAsByteArray()))) {
-            Sheet sheet = workbook.getSheet("数据");
-            // 断言 Long 编号
+            Sheet sheet = workbook.getSheet("資料");
+            // 斷言 Long 編號
             assertStringCell("1981234567890123456", sheet.getRow(1).getCell(0));
             assertStringCell("9223372036854775807", sheet.getRow(2).getCell(0));
-            // 断言普通数值
+            // 斷言普通數值
             assertNumericCell(18, sheet.getRow(1).getCell(1));
             assertNumericCell(20, sheet.getRow(2).getCell(1));
-            // 断言字典转换
-            assertStringCell("开启", sheet.getRow(1).getCell(2));
-            assertStringCell("关闭", sheet.getRow(2).getCell(2));
-            // 断言下拉框
+            // 斷言字典轉換
+            assertStringCell("開啟", sheet.getRow(1).getCell(2));
+            assertStringCell("關閉", sheet.getRow(2).getCell(2));
+            // 斷言下拉框
             assertNotNull(workbook.getSheet("字典sheet"));
             assertEquals(1, sheet.getDataValidations().size());
-            // 断言列宽：19 位 Long 字符串，加上 2 个字符的留白
+            // 斷言列寬：19 位 Long 字串，加上 2 個字元的留白
             assertEquals((19 + 2) * 256, sheet.getColumnWidth(0));
         }
     }
 
     @Test
     public void testWrite_dynamicHead() throws Exception {
-        // 准备参数
+        // 準備引數
         MockHttpServletResponse response = new MockHttpServletResponse();
-        List<List<String>> head = Arrays.asList(Collections.singletonList("编号"), Collections.singletonList("年龄"));
+        List<List<String>> head = Arrays.asList(Collections.singletonList("編號"), Collections.singletonList("年齡"));
         List<List<Object>> list = Arrays.asList(
                 Arrays.asList(1981234567890123456L, 18),
                 Arrays.asList(Long.MAX_VALUE, 20));
 
-        // 调用
-        ExcelUtils.write(response, "用户.xls", "数据", head, list);
-        // 断言
+        // 呼叫
+        ExcelUtils.write(response, "使用者.xls", "資料", head, list);
+        // 斷言
         try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(response.getContentAsByteArray()))) {
-            Sheet sheet = workbook.getSheet("数据");
-            assertStringCell("编号", sheet.getRow(0).getCell(0));
-            // 断言 Long 编号
+            Sheet sheet = workbook.getSheet("資料");
+            assertStringCell("編號", sheet.getRow(0).getCell(0));
+            // 斷言 Long 編號
             assertStringCell("1981234567890123456", sheet.getRow(1).getCell(0));
             assertStringCell("9223372036854775807", sheet.getRow(2).getCell(0));
-            // 断言普通数值
+            // 斷言普通數值
             assertNumericCell(18, sheet.getRow(1).getCell(1));
             assertNumericCell(20, sheet.getRow(2).getCell(1));
         }
@@ -114,26 +114,26 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
 
     @Test
     public void testRead_maxRowCount() throws Exception {
-        // mock 数据
+        // mock 資料
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         FesodSheet.write(outputStream, TestRow.class).sheet().doWrite(Arrays.asList(
-                new TestRow("员工一"), new TestRow("员工二"), new TestRow("员工三")));
+                new TestRow("員工一"), new TestRow("員工二"), new TestRow("員工三")));
         MockMultipartFile file = new MockMultipartFile(
                 "file", "employees.xlsx", null, outputStream.toByteArray());
 
-        // 调用
+        // 呼叫
         List<TestRow> rows = ExcelUtils.read(file, TestRow.class, 2);
 
-        // 断言
+        // 斷言
         assertEquals(2, rows.size());
-        assertEquals("员工一", rows.get(0).getName());
-        assertEquals("员工二", rows.get(1).getName());
+        assertEquals("員工一", rows.get(0).getName());
+        assertEquals("員工二", rows.get(1).getName());
     }
 
     private void mockDictDatas() {
         List<DictDataRespDTO> dictDatas = ListUtil.of(
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("0").setLabel("开启")),
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("1").setLabel("关闭"))
+                randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("0").setLabel("開啟")),
+                randomPojo(DictDataRespDTO.class, o -> o.setDictType(DICT_TYPE).setValue("1").setLabel("關閉"))
         );
         when(dictDataApi.getDictDataList(eq(DICT_TYPE))).thenReturn(dictDatas);
     }
@@ -152,13 +152,13 @@ public class ExcelUtilsTest extends BaseMockitoUnitTest {
     @Accessors(chain = true)
     public static class TestUser {
 
-        @ExcelProperty("编号")
+        @ExcelProperty("編號")
         private Long id;
 
-        @ExcelProperty("年龄")
+        @ExcelProperty("年齡")
         private Integer age;
 
-        @ExcelProperty(value = "状态", converter = DictConvert.class)
+        @ExcelProperty(value = "狀態", converter = DictConvert.class)
         @DictFormat(DICT_TYPE)
         @ExcelColumnSelect(dictType = DICT_TYPE)
         private Integer status;

@@ -37,30 +37,30 @@ import java.util.Optional;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 
 /**
- * Swagger 自动配置类，基于 OpenAPI + Springdoc 实现。
+ * Swagger 自動配置類，基於 OpenAPI + Springdoc 實現。
  *
  * 友情提示：
- * 1. Springdoc 文档地址：<a href="https://github.com/springdoc/springdoc-openapi">仓库</a>
- * 2. Swagger 规范，于 2015 更名为 OpenAPI 规范，本质是一个东西
+ * 1. Springdoc 文件地址：<a href="https://github.com/springdoc/springdoc-openapi">倉庫</a>
+ * 2. Swagger 規範，於 2015 更名為 OpenAPI 規範，本質是一個東西
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@AutoConfiguration(before = Knife4jAutoConfiguration.class) // before 原因，保证覆写的 Knife4jOpenApiCustomizer 先生效！相关 https://github.com/YunaiV/ruoyi-vue-pro/issues/954 讨论
+@AutoConfiguration(before = Knife4jAutoConfiguration.class) // before 原因，保證覆寫的 Knife4jOpenApiCustomizer 先生效！相關 https://github.com/YunaiV/ruoyi-vue-pro/issues/954 討論
 @ConditionalOnClass({OpenAPI.class})
 @EnableConfigurationProperties(SwaggerProperties.class)
-@ConditionalOnProperty(prefix = "springdoc.api-docs", name = "enabled", havingValue = "true", matchIfMissing = true) // 设置为 false 时，禁用
+@ConditionalOnProperty(prefix = "springdoc.api-docs", name = "enabled", havingValue = "true", matchIfMissing = true) // 設定為 false 時，禁用
 @Import(Knife4jOpenApiCustomizer.class)
 public class YudaoSwaggerAutoConfiguration {
 
-    // ========== 全局 OpenAPI 配置 ==========
+    // ========== 全域性 OpenAPI 配置 ==========
 
     @Bean
     public OpenAPI createApi(SwaggerProperties properties) {
         Map<String, SecurityScheme> securitySchemas = buildSecuritySchemes();
         OpenAPI openAPI = new OpenAPI()
-                // 接口信息
+                // 介面資訊
                 .info(buildInfo(properties))
-                // 接口安全配置
+                // 介面安全配置
                 .components(new Components().securitySchemes(securitySchemas))
                 .addSecurityItem(new SecurityRequirement().addList(HttpHeaders.AUTHORIZATION));
         securitySchemas.keySet().forEach(key -> openAPI.addSecurityItem(new SecurityRequirement().addList(key)));
@@ -68,7 +68,7 @@ public class YudaoSwaggerAutoConfiguration {
     }
 
     /**
-     * API 摘要信息
+     * API 摘要資訊
      */
     private Info buildInfo(SwaggerProperties properties) {
         return new Info()
@@ -80,23 +80,23 @@ public class YudaoSwaggerAutoConfiguration {
     }
 
     /**
-     * 安全模式，这里配置通过请求头 Authorization 传递 token 参数
+     * 安全模式，這裡配置透過請求頭 Authorization 傳遞 token 引數
      */
     private Map<String, SecurityScheme> buildSecuritySchemes() {
         Map<String, SecurityScheme> securitySchemes = new HashMap<>();
         SecurityScheme securityScheme = new SecurityScheme()
-                .type(SecurityScheme.Type.APIKEY) // 类型
-                .name(HttpHeaders.AUTHORIZATION) // 请求头的 name
+                .type(SecurityScheme.Type.APIKEY) // 型別
+                .name(HttpHeaders.AUTHORIZATION) // 請求頭的 name
                 .in(SecurityScheme.In.HEADER); // token 所在位置
         securitySchemes.put(HttpHeaders.AUTHORIZATION, securityScheme);
         return securitySchemes;
     }
 
     /**
-     * 自定义 OpenAPI 处理器
+     * 自定義 OpenAPI 處理器
      */
     @Bean
-    @Primary // 目的：以我们创建的 OpenAPIService Bean 为主，避免一键改包后，启动报错！
+    @Primary // 目的：以我們建立的 OpenAPIService Bean 為主，避免一鍵改包後，啟動報錯！
     public OpenAPIService openApiBuilder(Optional<OpenAPI> openAPI,
                                          SecurityService securityParser,
                                          SpringDocConfigProperties springDocConfigProperties,
@@ -108,10 +108,10 @@ public class YudaoSwaggerAutoConfiguration {
                 propertyResolverUtils, openApiBuilderCustomizers, serverBaseUrlCustomizers, javadocProvider);
     }
 
-    // ========== 分组 OpenAPI 配置 ==========
+    // ========== 分組 OpenAPI 配置 ==========
 
     /**
-     * 所有模块的 API 分组
+     * 所有模組的 API 分組
      */
     @Bean
     public GroupedOpenApi allGroupedOpenApi() {
@@ -134,49 +134,49 @@ public class YudaoSwaggerAutoConfiguration {
     }
 
     /**
-     * 构建 Tenant 租户编号请求头参数
+     * 構建 Tenant 租戶編號請求頭引數
      *
-     * @return 多租户参数
+     * @return 多租戶引數
      */
     private static Parameter buildTenantHeaderParameter() {
         return new Parameter()
                 .name(HEADER_TENANT_ID) // header 名
-                .description("租户编号") // 描述
-                .in(String.valueOf(SecurityScheme.In.HEADER)) // 请求 header
-                .schema(new IntegerSchema()._default(1L).name(HEADER_TENANT_ID).description("租户编号")); // 默认：使用租户编号为 1
+                .description("租戶編號") // 描述
+                .in(String.valueOf(SecurityScheme.In.HEADER)) // 請求 header
+                .schema(new IntegerSchema()._default(1L).name(HEADER_TENANT_ID).description("租戶編號")); // 預設：使用租戶編號為 1
     }
 
     /**
-     * 构建 Authorization 认证请求头参数
+     * 構建 Authorization 認證請求頭引數
      *
-     * 解决 Knife4j <a href="https://gitee.com/xiaoym/knife4j/issues/I69QBU">Authorize 未生效，请求header里未包含参数</a>
+     * 解決 Knife4j <a href="https://gitee.com/xiaoym/knife4j/issues/I69QBU">Authorize 未生效，請求header裡未包含引數</a>
      *
-     * @return 认证参数
+     * @return 認證引數
      */
     private static Parameter buildSecurityHeaderParameter() {
         return new Parameter()
                 .name(HttpHeaders.AUTHORIZATION) // header 名
-                .description("认证 Token") // 描述
-                .in(String.valueOf(SecurityScheme.In.HEADER)) // 请求 header
-                .schema(new StringSchema()._default("Bearer test1").name(HEADER_TENANT_ID).description("认证 Token")); // 默认：使用用户编号为 1
+                .description("認證 Token") // 描述
+                .in(String.valueOf(SecurityScheme.In.HEADER)) // 請求 header
+                .schema(new StringSchema()._default("Bearer test1").name(HEADER_TENANT_ID).description("認證 Token")); // 預設：使用使用者編號為 1
     }
 
     /**
-     * 核心：自定义OperationId生成规则，组合「类名前缀 + 方法名」
+     * 核心：自定義OperationId生成規則，組合「類名字首 + 方法名」
      *
-     * @see <a href="https://github.com/YunaiV/ruoyi-vue-pro/issues/957">app-api 前缀不生效，都是使用 admin-api</a>
+     * @see <a href="https://github.com/YunaiV/ruoyi-vue-pro/issues/957">app-api 字首不生效，都是使用 admin-api</a>
      */
     private static OperationCustomizer buildOperationIdCustomizer() {
         return (operation, handlerMethod) -> {
-            // 1. 获取控制器类名（如 UserController）
+            // 1. 取得控制器類名（如 UserController）
             String className = handlerMethod.getBeanType().getSimpleName();
-            // 2. 提取类名前缀（去除 Controller 后缀，如 UserController -> User）
+            // 2. 提取類名字首（去除 Controller 字尾，如 UserController -> User）
             String classPrefix = className.replaceAll("Controller$", "");
-            // 3. 获取方法名（如 list）
+            // 3. 取得方法名（如 list）
             String methodName = handlerMethod.getMethod().getName();
-            // 4. 组合生成 operationId（如 User_list）
+            // 4. 組合生成 operationId（如 User_list）
             String operationId = classPrefix + "_" + methodName;
-            // 5. 设置自定义 operationId
+            // 5. 設定自定義 operationId
             operation.setOperationId(operationId);
             return operation;
         };

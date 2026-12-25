@@ -12,9 +12,9 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>任务拓展
-        1. 定时任务，基于 Quartz 拓展
-        2. 异步任务，基于 Spring Async 拓展
+    <description>任務拓展
+        1. 排程任務，基於 Quartz 拓展
+        2. 非同步任務，基於 Spring Async 拓展
     </description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
@@ -24,13 +24,13 @@
             <artifactId>yudao-common</artifactId>
         </dependency>
 
-        <!-- Job 定时任务相关 -->
+        <!-- Job 排程任務相關 -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-quartz</artifactId>
         </dependency>
 
-        <!-- 工具类相关 -->
+        <!-- 工具類相關 -->
         <dependency>
             <groupId>jakarta.validation</groupId>
             <artifactId>jakarta.validation-api</artifactId>

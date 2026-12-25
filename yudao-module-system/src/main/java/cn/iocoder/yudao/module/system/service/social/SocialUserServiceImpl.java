@@ -72,7 +72,7 @@ public class SocialUserServiceImpl implements SocialUserService {
         socialUserBindMapper.deleteByUserTypeAndUserIdAndSocialType(reqDTO.getUserType(), reqDTO.getUserId(),
                 socialUser.getType());
 
-        // 繫結當前登入的社交使用者
+        // 繫結目前登入的社交使用者
         SocialUserBindDO socialUserBind = SocialUserBindDO.builder()
                 .userId(reqDTO.getUserId()).userType(reqDTO.getUserType())
                 .socialUserId(socialUser.getId()).socialType(socialUser.getType()).build();
@@ -123,23 +123,23 @@ public class SocialUserServiceImpl implements SocialUserService {
      * 授權獲得對應的社交使用者
      * 如果授權失敗，則會丟擲 {@link ServiceException} 異常
      *
-     * @param socialType 社交平臺的型別 {@link SocialTypeEnum}
+     * @param socialType 社交平台的型別 {@link SocialTypeEnum}
      * @param userType 使用者型別
      * @param code     授權碼
      * @param state    state
-     * @param redirectUri 發起授權時的回撥地址，換取令牌時需與其一致；為空時使用配置中的回撥地址
+     * @param redirectUri 發起授權時的回撥地址，換取權杖時需與其一致；為空時使用配置中的回撥地址
      * @return 授權使用者
      */
     @NotNull
     public SocialUserDO authSocialUser(Integer socialType, Integer userType, String code, String state, String redirectUri) {
-        // 優先從 DB 中獲取，因為 code 有且可以使用一次。
+        // 優先從 DB 中取得，因為 code 有且可以使用一次。
         // 在社交登入時，當未繫結 User 時，需要繫結登入，此時需要 code 使用兩次
         SocialUserDO socialUser = socialUserMapper.selectByTypeAndCodeAndState(socialType, code, state);
         if (socialUser != null) {
             return socialUser;
         }
 
-        // 請求獲取
+        // 請求取得
         AuthUser authUser = socialClientService.getAuthUser(socialType, userType, code, state, redirectUri);
         Assert.notNull(authUser, "三方使用者不能為空");
 

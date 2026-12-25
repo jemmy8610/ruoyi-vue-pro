@@ -3,7 +3,7 @@ package cn.iocoder.yudao.framework.desensitize.core.slider.handler;
 import cn.iocoder.yudao.framework.desensitize.core.slider.annotation.IdCardDesensitize;
 
 /**
- * {@link IdCardDesensitize} 的脱敏处理器
+ * {@link IdCardDesensitize} 的脫敏處理器
  *
  * @author gaibu
  */

@@ -25,7 +25,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理后台 - 签到记录")
+@Tag(name = "管理後台 - 簽到記錄")
 @RestController
 @RequestMapping("/member/point/record")
 @Validated
@@ -38,16 +38,16 @@ public class MemberPointRecordController {
     private MemberUserService memberUserService;
 
     @GetMapping("/page")
-    @Operation(summary = "获得用户积分记录分页")
+    @Operation(summary = "獲得使用者積分記錄分頁")
     @PreAuthorize("@ss.hasPermission('point:record:query')")
     public CommonResult<PageResult<MemberPointRecordRespVO>> getPointRecordPage(@Valid MemberPointRecordPageReqVO pageVO) {
-        // 执行分页查询
+        // 執行分頁查詢
         PageResult<MemberPointRecordDO> pageResult = pointRecordService.getPointRecordPage(pageVO);
         if (CollectionUtils.isEmpty(pageResult.getList())) {
             return success(PageResult.empty(pageResult.getTotal()));
         }
 
-        // 拼接结果返回
+        // 拼接結果返回
         List<MemberUserDO> users = memberUserService.getUserList(
                 convertSet(pageResult.getList(), MemberPointRecordDO::getUserId));
         return success(MemberPointRecordConvert.INSTANCE.convertPage(pageResult, users));

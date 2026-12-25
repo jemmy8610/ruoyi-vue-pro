@@ -16,9 +16,9 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 字典工具类
+ * 字典工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class DictFrameworkUtils {
@@ -26,10 +26,10 @@ public class DictFrameworkUtils {
     private static DictDataCommonApi dictDataApi;
 
     /**
-     * 针对 dictType 的字段数据缓存
+     * 針對 dictType 的欄位資料快取
      */
     private static final LoadingCache<String, List<DictDataRespDTO>> GET_DICT_DATA_CACHE = CacheUtils.buildAsyncReloadingCache(
-            Duration.ofMinutes(1L), // 过期时间 1 分钟
+            Duration.ofMinutes(1L), // 過期時間 1 分鐘
             new CacheLoader<String, List<DictDataRespDTO>>() {
 
                 @Override

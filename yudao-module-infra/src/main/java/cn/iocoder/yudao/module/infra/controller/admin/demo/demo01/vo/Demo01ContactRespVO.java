@@ -9,38 +9,38 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理后台 - 示例联系人 Response VO")
+@Schema(description = "管理後台 - 示例聯絡人 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class Demo01ContactRespVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "21555")
-    @ExcelProperty("编号")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "21555")
+    @ExcelProperty("編號")
     private Long id;
 
-    @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
+    @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "張三")
     @ExcelProperty("名字")
     private String name;
 
-    @Schema(description = "性别", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "性别", converter = DictConvert.class)
-    @DictFormat("system_user_sex") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @Schema(description = "性別", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty(value = "性別", converter = DictConvert.class)
+    @DictFormat("system_user_sex") // TODO 程式碼最佳化：建議設定到對應的 DictTypeConstants 列舉類中
     private Integer sex;
 
     @Schema(description = "出生年", requiredMode = Schema.RequiredMode.REQUIRED)
     @ExcelProperty("出生年")
     private LocalDateTime birthday;
 
-    @Schema(description = "简介", requiredMode = Schema.RequiredMode.REQUIRED, example = "你说的对")
-    @ExcelProperty("简介")
+    @Schema(description = "簡介", requiredMode = Schema.RequiredMode.REQUIRED, example = "你說的對")
+    @ExcelProperty("簡介")
     private String description;
 
-    @Schema(description = "头像")
-    @ExcelProperty("头像")
+    @Schema(description = "頭像")
+    @ExcelProperty("頭像")
     private String avatar;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @Schema(description = "建立時間", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("建立時間")
     private LocalDateTime createTime;
 
 }

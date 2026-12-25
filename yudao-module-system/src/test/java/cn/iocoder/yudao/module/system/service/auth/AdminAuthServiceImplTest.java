@@ -72,7 +72,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     @BeforeEach
     public void setUp() {
         authService.setCaptchaEnable(true);
-        // 注入一个 Validator 对象
+        // 注入一個 Validator 物件
         ReflectUtil.setFieldValue(authService, "validator",
                 Validation.buildDefaultValidatorFactory().getValidator());
     }
@@ -84,29 +84,29 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testAuthenticate_success() {
-        // 准备参数
+        // 準備引數
         String username = randomString();
         String password = randomString();
-        // mock user 数据
+        // mock user 資料
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setUsername(username)
                 .setPassword(password).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUserByUsername(eq(username))).thenReturn(user);
         // mock password 匹配
         when(userService.isPasswordMatch(eq(password), eq(user.getPassword()))).thenReturn(true);
 
-        // 调用
+        // 呼叫
         AdminUserDO loginUser = authService.authenticate(username, password);
-        // 校验
+        // 驗證
         assertPojoEquals(user, loginUser);
     }
 
     @Test
     public void testAuthenticate_userNotFound() {
-        // 准备参数
+        // 準備引數
         String username = randomString();
         String password = randomString();
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> authService.authenticate(username, password),
                 AUTH_LOGIN_BAD_CREDENTIALS);
         verify(loginLogService).createLoginLog(
@@ -118,15 +118,15 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testAuthenticate_badCredentials() {
-        // 准备参数
+        // 準備引數
         String username = randomString();
         String password = randomString();
-        // mock user 数据
+        // mock user 資料
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setUsername(username)
                 .setPassword(password).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUserByUsername(eq(username))).thenReturn(user);
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> authService.authenticate(username, password),
                 AUTH_LOGIN_BAD_CREDENTIALS);
         verify(loginLogService).createLoginLog(
@@ -138,17 +138,17 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testAuthenticate_userDisabled() {
-        // 准备参数
+        // 準備引數
         String username = randomString();
         String password = randomString();
-        // mock user 数据
+        // mock user 資料
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setUsername(username)
                 .setPassword(password).setStatus(CommonStatusEnum.DISABLE.getStatus()));
         when(userService.getUserByUsername(eq(username))).thenReturn(user);
         // mock password 匹配
         when(userService.isPasswordMatch(eq(password), eq(user.getPassword()))).thenReturn(true);
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> authService.authenticate(username, password),
                 AUTH_LOGIN_USER_DISABLED);
         verify(loginLogService).createLoginLog(
@@ -160,28 +160,28 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testLogin_success() {
-        // 准备参数
+        // 準備引數
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class, o ->
                 o.setUsername("test_username").setPassword("test_password")
                         .setSocialType(randomEle(SocialTypeEnum.values()).getType()));
-        // mock 验证码正确
+        // mock 驗證碼正確
         authService.setCaptchaEnable(false);
-        // mock user 数据
+        // mock user 資料
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L).setUsername("test_username")
                 .setPassword("test_password").setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUserByUsername(eq("test_username"))).thenReturn(user);
         // mock password 匹配
         when(userService.isPasswordMatch(eq("test_password"), eq(user.getPassword()))).thenReturn(true);
-        // mock 缓存登录用户到 Redis
+        // mock 快取登入使用者到 Redis
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class, o -> o.setUserId(1L)
                 .setUserType(UserTypeEnum.ADMIN.getValue()));
         when(oauth2TokenService.createAccessToken(eq(1L), eq(UserTypeEnum.ADMIN.getValue()), eq("default"), isNull()))
                 .thenReturn(accessTokenDO);
 
-        // 调用，并校验
+        // 呼叫，並驗證
         AuthLoginRespVO loginRespVO = authService.login(reqVO);
         assertPojoEquals(accessTokenDO, loginRespVO);
-        // 校验调用参数
+        // 驗證呼叫引數
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_USERNAME.getType())
                         && o.getResult().equals(LoginResultEnum.SUCCESS.getResult())
@@ -194,17 +194,17 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testSendSmsCode() {
-        // 准备参数
+        // 準備引數
         String mobile = randomString();
         Integer scene = SmsSceneEnum.ADMIN_MEMBER_LOGIN.getScene();
         AuthSmsSendReqVO reqVO = new AuthSmsSendReqVO(mobile, scene);
-        // mock 方法（用户信息）
+        // mock 方法（使用者資訊）
         AdminUserDO user = randomPojo(AdminUserDO.class);
         when(userService.getUserByMobile(eq(mobile))).thenReturn(user);
 
-        // 调用
+        // 呼叫
         authService.sendSmsCode(reqVO);
-        // 断言
+        // 斷言
         verify(smsCodeApi).sendSmsCode(argThat(sendReqDTO -> {
             assertEquals(mobile, sendReqDTO.getMobile());
             assertEquals(scene, sendReqDTO.getScene());
@@ -214,31 +214,31 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testSmsLogin_success() {
-        // 准备参数
+        // 準備引數
         String mobile = randomString();
         String code = randomString();
         AuthSmsLoginReqVO reqVO = new AuthSmsLoginReqVO(mobile, code);
-        // mock 方法（验证码）
+        // mock 方法（驗證碼）
         doNothing().when(smsCodeApi).useSmsCode((argThat(smsCodeUseReqDTO -> {
             assertEquals(mobile, smsCodeUseReqDTO.getMobile());
             assertEquals(code, smsCodeUseReqDTO.getCode());
             assertEquals(SmsSceneEnum.ADMIN_MEMBER_LOGIN.getScene(), smsCodeUseReqDTO.getScene());
             return true;
         })));
-        // mock 方法（用户信息）
+        // mock 方法（使用者資訊）
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L)
                 .setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUserByMobile(eq(mobile))).thenReturn(user);
-        // mock 缓存登录用户到 Redis
+        // mock 快取登入使用者到 Redis
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class, o -> o.setUserId(1L)
                 .setUserType(UserTypeEnum.ADMIN.getValue()));
         when(oauth2TokenService.createAccessToken(eq(1L), eq(UserTypeEnum.ADMIN.getValue()), eq("default"), isNull()))
                 .thenReturn(accessTokenDO);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         AuthLoginRespVO loginRespVO = authService.smsLogin(reqVO);
         assertPojoEquals(accessTokenDO, loginRespVO);
-        // 断言调用
+        // 斷言呼叫
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_MOBILE.getType())
                         && o.getResult().equals(LoginResultEnum.SUCCESS.getResult())
@@ -248,26 +248,26 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testSocialLogin_success() {
-        // 准备参数
+        // 準備引數
         AuthSocialLoginReqVO reqVO = randomPojo(AuthSocialLoginReqVO.class);
-        // mock 方法（绑定的用户编号）
+        // mock 方法（繫結的使用者編號）
         Long userId = 1L;
         when(socialUserService.getSocialUserByCode(eq(UserTypeEnum.ADMIN.getValue()), eq(reqVO.getType()),
                 eq(reqVO.getCode()), eq(reqVO.getState()), isNull())).thenReturn(new SocialUserRespDTO(randomString(), randomString(), randomString(), userId));
-        // mock（用户）
+        // mock（使用者）
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(userId)
                 .setStatus(CommonStatusEnum.ENABLE.getStatus()));
         when(userService.getUser(eq(userId))).thenReturn(user);
-        // mock 缓存登录用户到 Redis
+        // mock 快取登入使用者到 Redis
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class, o -> o.setUserId(1L)
                 .setUserType(UserTypeEnum.ADMIN.getValue()));
         when(oauth2TokenService.createAccessToken(eq(1L), eq(UserTypeEnum.ADMIN.getValue()), eq("default"), isNull()))
                 .thenReturn(accessTokenDO);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         AuthLoginRespVO loginRespVO = authService.socialLogin(reqVO);
         assertPojoEquals(accessTokenDO, loginRespVO);
-        // 断言调用
+        // 斷言呼叫
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_SOCIAL.getType())
                         && o.getResult().equals(LoginResultEnum.SUCCESS.getResult())
@@ -277,12 +277,12 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testSmsLogin_userDisabled() {
-        // 准备参数
+        // 準備引數
         AuthSmsLoginReqVO reqVO = new AuthSmsLoginReqVO(randomString(), randomString());
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus()));
         when(userService.getUserByMobile(eq(reqVO.getMobile()))).thenReturn(user);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertServiceException(() -> authService.smsLogin(reqVO), AUTH_LOGIN_USER_DISABLED);
         verify(loginLogService).createLoginLog(argThat(o ->
                 o.getLogType().equals(LoginLogTypeEnum.LOGIN_MOBILE.getType())
@@ -293,7 +293,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testSocialLogin_userDisabled() {
-        // 准备参数
+        // 準備引數
         AuthSocialLoginReqVO reqVO = randomPojo(AuthSocialLoginReqVO.class);
         Long userId = 1L;
         when(socialUserService.getSocialUserByCode(eq(UserTypeEnum.ADMIN.getValue()), eq(reqVO.getType()),
@@ -303,7 +303,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
                 .setStatus(CommonStatusEnum.DISABLE.getStatus()));
         when(userService.getUser(eq(userId))).thenReturn(user);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertServiceException(() -> authService.socialLogin(reqVO), AUTH_LOGIN_USER_DISABLED);
         verify(loginLogService).createLoginLog(argThat(o ->
                 o.getLogType().equals(LoginLogTypeEnum.LOGIN_SOCIAL.getType())
@@ -314,7 +314,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testRegister_success() {
-        // 准备参数
+        // 準備引數
         AuthRegisterReqVO reqVO = randomPojo(AuthRegisterReqVO.class);
         authService.setCaptchaEnable(false);
         AdminUserDO user = randomPojo(AdminUserDO.class, o -> o.setId(1L)
@@ -325,7 +325,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         when(oauth2TokenService.createAccessToken(eq(user.getId()), eq(UserTypeEnum.ADMIN.getValue()),
                 eq("default"), isNull())).thenReturn(accessTokenDO);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         AuthLoginRespVO loginRespVO = authService.register(reqVO);
         assertPojoEquals(accessTokenDO, loginRespVO);
         verify(userService, never()).getUser(anyLong());
@@ -333,42 +333,42 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testValidateCaptcha_successWithEnable() {
-        // 准备参数
+        // 準備引數
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-        // mock 验证通过
+        // mock 驗證透過
         when(captchaService.verification(argThat(captchaVO -> {
             assertEquals(reqVO.getCaptchaVerification(), captchaVO.getCaptchaVerification());
             return true;
         }))).thenReturn(ResponseModel.success());
 
-        // 调用，无需断言
+        // 呼叫，無需斷言
         authService.validateCaptcha(reqVO);
     }
 
     @Test
     public void testValidateCaptcha_successWithDisable() {
-        // 准备参数
+        // 準備引數
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-        // mock 验证码关闭
+        // mock 驗證碼關閉
         authService.setCaptchaEnable(false);
 
-        // 调用，无需断言
+        // 呼叫，無需斷言
         authService.validateCaptcha(reqVO);
     }
 
     @Test
     public void testCaptcha_fail() {
-        // 准备参数
+        // 準備引數
         AuthLoginReqVO reqVO = randomPojo(AuthLoginReqVO.class);
-        // mock 验证通过
+        // mock 驗證透過
         when(captchaService.verification(argThat(captchaVO -> {
             assertEquals(reqVO.getCaptchaVerification(), captchaVO.getCaptchaVerification());
             return true;
-        }))).thenReturn(ResponseModel.errorMsg("就是不对"));
+        }))).thenReturn(ResponseModel.errorMsg("就是不對"));
 
-        // 调用, 并断言异常
-        assertServiceException(() -> authService.validateCaptcha(reqVO), AUTH_LOGIN_CAPTCHA_CODE_ERROR, "就是不对");
-        // 校验调用参数
+        // 呼叫, 並斷言異常
+        assertServiceException(() -> authService.validateCaptcha(reqVO), AUTH_LOGIN_CAPTCHA_CODE_ERROR, "就是不對");
+        // 驗證呼叫引數
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGIN_USERNAME.getType())
                         && o.getResult().equals(LoginResultEnum.CAPTCHA_CODE_ERROR.getResult()))
@@ -377,7 +377,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testQrcodeLogin_success() {
-        // 准备参数与 mock
+        // 準備引數與 mock
         AuthQrcodePollReqVO reqVO = mockConfirmedQrcode();
         AdminUserDO user = qrcodeUser();
         when(userService.getUser(1L)).thenReturn(user);
@@ -385,9 +385,9 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
         when(oauth2TokenService.createAccessToken(1L, UserTypeEnum.ADMIN.getValue(),
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT, null)).thenReturn(token);
 
-        // 调用
+        // 呼叫
         AuthQrcodePollRespVO result = authService.qrcodeLogin(reqVO);
-        // 校验
+        // 驗證
         assertEquals(AuthQrcodeStatusEnum.CONFIRMED.getStatus(), result.getStatus());
         assertEquals(token.getAccessToken(), result.getLogin().getAccessToken());
         verify(loginLogService).createLoginLog(argThat(log ->
@@ -398,11 +398,11 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testQrcodeLogin_disabled() {
-        // 准备参数与 mock
+        // 準備引數與 mock
         AuthQrcodePollReqVO reqVO = mockConfirmedQrcode();
         when(userService.getUser(1L)).thenReturn(qrcodeUser().setStatus(CommonStatusEnum.DISABLE.getStatus()));
 
-        // 调用并校验：复用普通登录的禁用校验和失败日志。
+        // 呼叫並驗證：複用普通登入的禁用驗證和失敗日誌。
         assertServiceException(() -> authService.qrcodeLogin(reqVO), AUTH_LOGIN_USER_DISABLED);
         verifyNoInteractions(oauth2TokenService);
         verify(loginLogService).createLoginLog(argThat(log ->
@@ -412,23 +412,23 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testQrcodeLogin_deleted() {
-        // 准备参数与 mock
+        // 準備引數與 mock
         AuthQrcodePollReqVO reqVO = mockConfirmedQrcode();
 
-        // 调用并校验
+        // 呼叫並驗證
         assertServiceException(() -> authService.qrcodeLogin(reqVO), USER_NOT_EXISTS);
         verifyNoInteractions(oauth2TokenService);
     }
 
     @Test
     public void testQrcodeLogin_waiting() {
-        // 准备参数与 mock
+        // 準備引數與 mock
         AuthQrcodePollReqVO reqVO = qrcodeRequest();
         when(authQrcodeService.pollAuthQrcode(reqVO)).thenReturn(Pair.of(AuthQrcodeStatusEnum.WAITING, null));
 
-        // 调用
+        // 呼叫
         AuthQrcodePollRespVO result = authService.qrcodeLogin(reqVO);
-        // 校验
+        // 驗證
         assertEquals(AuthQrcodeStatusEnum.WAITING.getStatus(), result.getStatus());
         assertNull(result.getLogin());
         verifyNoInteractions(userService, oauth2TokenService, loginLogService);
@@ -436,7 +436,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testQrcodeLogin_currentTenant() {
-        // 准备参数与 mock：扫码登录沿用请求已确定的租户，不切换租户。
+        // 準備引數與 mock：掃碼登入沿用請求已確定的租戶，不切換租戶。
         TenantContextHolder.setTenantId(7L);
         AuthQrcodePollReqVO reqVO = mockConfirmedQrcode();
         when(userService.getUser(1L)).thenReturn(qrcodeUser());
@@ -448,9 +448,9 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
                     return token;
                 });
 
-        // 调用
+        // 呼叫
         AuthQrcodePollRespVO result = authService.qrcodeLogin(reqVO);
-        // 校验
+        // 驗證
         assertEquals(token.getAccessToken(), result.getLogin().getAccessToken());
         assertEquals(7L, TenantContextHolder.getTenantId());
         assertFalse(TenantContextHolder.isIgnore());
@@ -458,20 +458,20 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testQrcodeLogin_issueFailure() {
-        // 准备参数与 mock
+        // 準備引數與 mock
         AuthQrcodePollReqVO reqVO = mockConfirmedQrcode();
         when(userService.getUser(1L)).thenReturn(qrcodeUser());
         when(oauth2TokenService.createAccessToken(any(), any(), any(), any()))
                 .thenThrow(new IllegalStateException("issue failed"));
 
-        // 调用并校验：失败不重领二维码或重签令牌。
+        // 呼叫並驗證：失敗不重領QR Code或重籤權杖。
         assertThrows(IllegalStateException.class, () -> authService.qrcodeLogin(reqVO));
         verify(authQrcodeService, times(1)).pollAuthQrcode(reqVO);
         verify(oauth2TokenService, times(1)).createAccessToken(any(), any(), any(), any());
     }
 
     /**
-     * mock 二维码已被确认：轮询返回 CONFIRMED，确认人用户编号为 1，与 {@link #qrcodeUser()} 对应
+     * mock QR Code已被確認：輪詢返回 CONFIRMED，確認人使用者編號為 1，與 {@link #qrcodeUser()} 對應
      */
     private AuthQrcodePollReqVO mockConfirmedQrcode() {
         AuthQrcodePollReqVO reqVO = qrcodeRequest();
@@ -486,7 +486,7 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 扫码确认的后台用户：编号 1、默认启用，租户编号 7；需要禁用场景时由调用方覆盖状态
+     * 掃碼確認的後台使用者：編號 1、預設啟用，租戶編號 7；需要禁用場景時由呼叫方覆蓋狀態
      */
     private static AdminUserDO qrcodeUser() {
         AdminUserDO user = new AdminUserDO().setId(1L).setUsername("qrcode-user")
@@ -497,47 +497,47 @@ public class AdminAuthServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testRefreshToken() {
-        // 准备参数
+        // 準備引數
         String refreshToken = randomString();
         // mock 方法
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class);
         when(oauth2TokenService.refreshAccessToken(eq(refreshToken), eq("default")))
                 .thenReturn(accessTokenDO);
 
-        // 调用
+        // 呼叫
         AuthLoginRespVO loginRespVO = authService.refreshToken(refreshToken);
-        // 断言
+        // 斷言
         assertPojoEquals(accessTokenDO, loginRespVO);
     }
 
     @Test
     public void testLogout_success() {
-        // 准备参数
+        // 準備引數
         String token = randomString();
         // mock
         OAuth2AccessTokenDO accessTokenDO = randomPojo(OAuth2AccessTokenDO.class, o -> o.setUserId(1L)
                 .setUserType(UserTypeEnum.ADMIN.getValue()));
         when(oauth2TokenService.removeAccessToken(eq(token))).thenReturn(accessTokenDO);
 
-        // 调用
+        // 呼叫
         authService.logout(token, LoginLogTypeEnum.LOGOUT_SELF.getType());
-        // 校验调用参数
+        // 驗證呼叫引數
         verify(loginLogService).createLoginLog(
                 argThat(o -> o.getLogType().equals(LoginLogTypeEnum.LOGOUT_SELF.getType())
                         && o.getResult().equals(LoginResultEnum.SUCCESS.getResult()))
         );
-        // 调用，并校验
+        // 呼叫，並驗證
 
     }
 
     @Test
     public void testLogout_fail() {
-        // 准备参数
+        // 準備引數
         String token = randomString();
 
-        // 调用
+        // 呼叫
         authService.logout(token, LoginLogTypeEnum.LOGOUT_SELF.getType());
-        // 校验调用参数
+        // 驗證呼叫引數
         verify(loginLogService, never()).createLoginLog(any());
     }
 

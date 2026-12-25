@@ -7,11 +7,11 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.core.env.ConfigurableEnvironment;
 
 /**
- * 多租户的 Kafka 的 {@link EnvironmentPostProcessor} 实现类
+ * 多租戶的 Kafka 的 {@link EnvironmentPostProcessor} 實現類
  *
- * Kafka Producer 发送消息时，增加 {@link TenantKafkaProducerInterceptor} 拦截器
+ * Kafka Producer 傳送訊息時，增加 {@link TenantKafkaProducerInterceptor} 攔截器
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class TenantKafkaEnvironmentPostProcessor implements EnvironmentPostProcessor {
@@ -20,7 +20,7 @@ public class TenantKafkaEnvironmentPostProcessor implements EnvironmentPostProce
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        // 添加 TenantKafkaProducerInterceptor 拦截器
+        // 新增 TenantKafkaProducerInterceptor 攔截器
         try {
             String value = environment.getProperty(PROPERTY_KEY_INTERCEPTOR_CLASSES);
             if (StrUtil.isEmpty(value)) {
@@ -30,7 +30,7 @@ public class TenantKafkaEnvironmentPostProcessor implements EnvironmentPostProce
             }
             environment.getSystemProperties().put(PROPERTY_KEY_INTERCEPTOR_CLASSES, value);
         } catch (NoClassDefFoundError ignore) {
-            // 如果触发 NoClassDefFoundError 异常，说明 TenantKafkaProducerInterceptor 类不存在，即没引入 kafka-spring 依赖
+            // 如果觸發 NoClassDefFoundError 異常，說明 TenantKafkaProducerInterceptor 類不存在，即沒引入 kafka-spring 依賴
         }
     }
 

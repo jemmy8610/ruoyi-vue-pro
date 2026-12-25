@@ -9,12 +9,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 会员经验记录 DO
+ * 會員經驗記錄 DO
  *
  * @author owen
  */
 @TableName("member_experience_record")
-@KeySequence("member_experience_record_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("member_experience_record_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -22,28 +22,28 @@ import lombok.*;
 public class MemberExperienceRecordDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 用户编号
+     * 使用者編號
      *
-     * 关联 {@link MemberUserDO#getId()} 字段
+     * 關聯 {@link MemberUserDO#getId()} 欄位
      */
     private Long userId;
     /**
-     * 业务类型
+     * 業務型別
      * <p>
-     * 枚举 {@link MemberExperienceBizTypeEnum}
+     * 列舉 {@link MemberExperienceBizTypeEnum}
      */
     private Integer bizType;
     /**
-     * 业务编号
+     * 業務編號
      */
     private String bizId;
     /**
-     * 标题
+     * 標題
      */
     private String title;
     /**
@@ -51,11 +51,11 @@ public class MemberExperienceRecordDO extends BaseDO {
      */
     private String description;
     /**
-     * 经验
+     * 經驗
      */
     private Integer experience;
     /**
-     * 变更后的经验
+     * 變更後的經驗
      */
     private Integer totalExperience;
 

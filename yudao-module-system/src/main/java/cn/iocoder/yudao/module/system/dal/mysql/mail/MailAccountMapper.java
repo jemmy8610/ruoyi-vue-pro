@@ -8,7 +8,7 @@ import cn.iocoder.yudao.module.system.dal.dataobject.mail.MailAccountDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 郵箱帳號 Mapper
+ * 信箱帳號 Mapper
  *
  * @author 芋道原始碼
  */

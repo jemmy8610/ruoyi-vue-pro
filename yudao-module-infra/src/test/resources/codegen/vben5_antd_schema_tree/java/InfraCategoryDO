@@ -6,12 +6,12 @@ import com.baomidou.mybatisplus.annotation.*;
 import cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO;
 
 /**
- * 分类 DO
+ * 分類 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("infra_category")
-@KeySequence("infra_category_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_category_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,7 +21,7 @@ public class InfraCategoryDO extends BaseDO {
     public static final Long PARENT_ID_ROOT = 0L;
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
@@ -30,7 +30,7 @@ public class InfraCategoryDO extends BaseDO {
      */
     private String name;
     /**
-     * 父编号
+     * 父編號
      */
     private Long parentId;
 

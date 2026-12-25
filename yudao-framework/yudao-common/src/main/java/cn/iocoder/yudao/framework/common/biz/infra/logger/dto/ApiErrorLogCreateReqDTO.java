@@ -6,101 +6,101 @@ import jakarta.validation.constraints.NotNull;
 import java.time.LocalDateTime;
 
 /**
- * API 错误日志
+ * API 錯誤日誌
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class ApiErrorLogCreateReqDTO {
 
     /**
-     * 链路编号
+     * 鏈路編號
      */
     private String traceId;
     /**
-     * 账号编号
+     * 帳號編號
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      */
     private Integer userType;
     /**
-     * 应用名
+     * 應用名
      */
-    @NotNull(message = "应用名不能为空")
+    @NotNull(message = "應用名不能為空")
     private String applicationName;
 
     /**
-     * 请求方法名
+     * 請求方法名
      */
-    @NotNull(message = "http 请求方法不能为空")
+    @NotNull(message = "http 請求方法不能為空")
     private String requestMethod;
     /**
-     * 访问地址
+     * 訪問地址
      */
-    @NotNull(message = "访问地址不能为空")
+    @NotNull(message = "訪問地址不能為空")
     private String requestUrl;
     /**
-     * 请求参数
+     * 請求引數
      */
-    @NotNull(message = "请求参数不能为空")
+    @NotNull(message = "請求引數不能為空")
     private String requestParams;
     /**
-     * 用户 IP
+     * 使用者 IP
      */
-    @NotNull(message = "ip 不能为空")
+    @NotNull(message = "ip 不能為空")
     private String userIp;
     /**
-     * 浏览器 UA
+     * 瀏覽器 UA
      */
-    @NotNull(message = "User-Agent 不能为空")
+    @NotNull(message = "User-Agent 不能為空")
     private String userAgent;
 
     /**
-     * 异常时间
+     * 異常時間
      */
-    @NotNull(message = "异常时间不能为空")
+    @NotNull(message = "異常時間不能為空")
     private LocalDateTime exceptionTime;
     /**
-     * 异常名
+     * 異常名
      */
-    @NotNull(message = "异常名不能为空")
+    @NotNull(message = "異常名不能為空")
     private String exceptionName;
     /**
-     * 异常发生的类全名
+     * 異常發生的類全名
      */
-    @NotNull(message = "异常发生的类全名不能为空")
+    @NotNull(message = "異常發生的類全名不能為空")
     private String exceptionClassName;
     /**
-     * 异常发生的类文件
+     * 異常發生的類檔案
      */
-    @NotNull(message = "异常发生的类文件不能为空")
+    @NotNull(message = "異常發生的類檔案不能為空")
     private String exceptionFileName;
     /**
-     * 异常发生的方法名
+     * 異常發生的方法名
      */
-    @NotNull(message = "异常发生的方法名不能为空")
+    @NotNull(message = "異常發生的方法名不能為空")
     private String exceptionMethodName;
     /**
-     * 异常发生的方法所在行
+     * 異常發生的方法所在行
      */
-    @NotNull(message = "异常发生的方法所在行不能为空")
+    @NotNull(message = "異常發生的方法所在行不能為空")
     private Integer exceptionLineNumber;
     /**
-     * 异常的栈轨迹异常的栈轨迹
+     * 異常的棧軌跡異常的棧軌跡
      */
-    @NotNull(message = "异常的栈轨迹不能为空")
+    @NotNull(message = "異常的棧軌跡不能為空")
     private String exceptionStackTrace;
     /**
-     * 异常导致的根消息
+     * 異常導致的根訊息
      */
-    @NotNull(message = "异常导致的根消息不能为空")
+    @NotNull(message = "異常導致的根訊息不能為空")
     private String exceptionRootCauseMessage;
     /**
-     * 异常导致的消息
+     * 異常導致的訊息
      */
-    @NotNull(message = "异常导致的消息不能为空")
+    @NotNull(message = "異常導致的訊息不能為空")
     private String exceptionMessage;
 
 

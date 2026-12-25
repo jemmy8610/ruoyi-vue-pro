@@ -14,32 +14,32 @@ import java.util.Collections;
 import java.util.Set;
 
 /**
- * AJ 报表 Mapper
+ * AJ 報表 Mapper
  *
- * 约定：
- * 1. 按编号、编码的读写都带类型条件（types 是调用方所属功能域允许的类型），打印接口碰不到报表行，反过来也一样
- * 2. 列表、元数据查询不读 content 列，只有 selectWithContent 开头的方法读
- * 3. 版本号用显式条件更新；Service 不直接调用 updateById、deleteById
+ * 約定：
+ * 1. 按編號、編碼的讀寫都帶型別條件（types 是呼叫方所屬功能域允許的型別），列印介面碰不到報表行，反過來也一樣
+ * 2. 列表、後設資料查詢不讀 content 列，只有 selectWithContent 開頭的方法讀
+ * 3. 版本號用顯式條件更新；Service 不直接呼叫 updateById、deleteById
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface AjReportMapper extends BaseMapperX<AjReportDO> {
 
     /**
-     * 元数据查询（详情）不读的属性：设计内容
+     * 後設資料查詢（詳情）不讀的屬性：設計內容
      */
     Set<String> META_EXCLUDE_PROPERTIES = Collections.singleton("content");
     /**
-     * 列表不读的属性：除设计内容外，再排除默认参数、可见范围及名单（AjReportRespVO 有名单字段，列表不能因共用而返回）
+     * 列表不讀的屬性：除設計內容外，再排除預設引數、可見範圍及名單（AjReportRespVO 有名單欄位，列表不能因共用而返回）
      */
     Set<String> PAGE_EXCLUDE_PROPERTIES = Collections.unmodifiableSet(
             SetUtils.asSet("content", "setParam", "viewScope", "viewUserIds", "viewRoleIds"));
 
     /**
-     * 报表列表：大屏、文档、打印模板共用，types 为调用方所属功能域允许的类型
+     * 報表列表：大屏、文件、列印範本共用，types 為呼叫方所屬功能域允許的型別
      *
-     * 查询列见 {@link #PAGE_EXCLUDE_PROPERTIES}，含关联的数据集编码 setCodes；按更新时间、编号倒序
+     * 查詢列見 {@link #PAGE_EXCLUDE_PROPERTIES}，含關聯的資料集編碼 setCodes；按更新時間、編號倒序
      */
     default PageResult<AjReportDO> selectPage(AjReportPageReqVO reqVO, Collection<String> types) {
         return selectPage(reqVO, metaQuery(new LambdaQueryWrapperX<AjReportDO>(), PAGE_EXCLUDE_PROPERTIES)
@@ -57,7 +57,7 @@ public interface AjReportMapper extends BaseMapperX<AjReportDO> {
     }
 
     /**
-     * 按编码查元数据，不限类型：只给看表入口、分享定位、编码查重用
+     * 按編碼查後設資料，不限型別：只給看表入口、分享定位、編碼查重用
      */
     default AjReportDO selectMetaByCode(String code) {
         return selectOne(metaQuery(new LambdaQueryWrapperX<AjReportDO>()).eq(AjReportDO::getCode, code));
@@ -72,11 +72,11 @@ public interface AjReportMapper extends BaseMapperX<AjReportDO> {
     }
 
     /**
-     * 按版本号条件更新，并把版本号加一：修改基本信息、保存设计内容、修改打印模板都走这里，同一张报表共用一个版本号
+     * 按版本號條件更新，並把版本號加一：修改基本資訊、儲存設計內容、修改列印範本都走這裡，同一張報表共用一個版本號
      *
-     * @param updateObj 只带要改的列；编号、编码、类型、版本号必须为 null
-     * @param version   调用方打开页面时拿到的版本号
-     * @return 影响行数，0 表示报表不存在（已删除、类型不符）或版本号不一致
+     * @param updateObj 只帶要改的列；編號、編碼、型別、版本號必須為 null
+     * @param version   呼叫方開啟頁面時拿到的版本號
+     * @return 影響行數，0 表示報表不存在（已刪除、型別不符）或版本號不一致
      */
     default int updateByIdAndVersion(AjReportDO updateObj, Long id, Collection<String> types, Integer version) {
         return update(updateObj, new LambdaUpdateWrapper<AjReportDO>()
@@ -86,14 +86,14 @@ public interface AjReportMapper extends BaseMapperX<AjReportDO> {
     }
 
     /**
-     * 逻辑删除，带类型条件；删除后同编码可以重新创建（唯一索引建在只对未删除行有值的生成列上）
+     * 邏輯刪除，帶型別條件；刪除後同編碼可以重新建立（唯一索引建在只對未刪除行有值的生成列上）
      */
     default int deleteByIdAndTypes(Long id, Collection<String> types) {
         return delete(new LambdaQueryWrapperX<AjReportDO>().eq(AjReportDO::getId, id).in(AjReportDO::getType, types));
     }
 
     /**
-     * 下载次数加一；update_time 原样写回，避免 MySQL 的 ON UPDATE CURRENT_TIMESTAMP 让列表因下载重排。不动版本号
+     * 下載次數加一；update_time 原樣寫回，避免 MySQL 的 ON UPDATE CURRENT_TIMESTAMP 讓列表因下載重排。不動版本號
      */
     default int updateDownloadCountIncr(String code, Collection<String> types) {
         return update(null, new LambdaUpdateWrapper<AjReportDO>()
@@ -103,14 +103,14 @@ public interface AjReportMapper extends BaseMapperX<AjReportDO> {
     }
 
     /**
-     * 元数据查询：除 content 以外的全部列
+     * 後設資料查詢：除 content 以外的全部列
      */
     default LambdaQueryWrapperX<AjReportDO> metaQuery(LambdaQueryWrapperX<AjReportDO> wrapper) {
         return metaQuery(wrapper, META_EXCLUDE_PROPERTIES);
     }
 
     /**
-     * 查询除 excludeProperties 以外的全部列（主键总会查）
+     * 查詢除 excludeProperties 以外的全部列（主鍵總會查）
      */
     default LambdaQueryWrapperX<AjReportDO> metaQuery(LambdaQueryWrapperX<AjReportDO> wrapper, Set<String> excludeProperties) {
         wrapper.select(AjReportDO.class, field -> !excludeProperties.contains(field.getProperty()));

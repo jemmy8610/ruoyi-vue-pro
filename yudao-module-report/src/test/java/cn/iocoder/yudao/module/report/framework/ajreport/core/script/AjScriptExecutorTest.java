@@ -20,9 +20,9 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_SCRIPT_
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link AjScriptExecutor} 的单元测试：真实执行 Nashorn、Groovy，语义对齐 AJ-Report
+ * {@link AjScriptExecutor} 的單元測試：真實執行 Nashorn、Groovy，語義對齊 AJ-Report
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AjScriptExecutorTest {
 
@@ -36,7 +36,7 @@ public class AjScriptExecutorTest {
         AjScriptExecutor.VerificationParam param = new AjScriptExecutor.VerificationParam();
         param.setSetCode("set1");
         param.setParamName("orderNo");
-        param.setParamDesc("订单号");
+        param.setParamDesc("訂單號");
         param.setParamType("String");
         param.setSampleItem(sampleItem);
         param.setRequiredFlag(1);
@@ -50,33 +50,33 @@ public class AjScriptExecutorTest {
         assertEquals(AJ_SCRIPT_EXECUTE_ERROR.getCode(), ex.getCode());
     }
 
-    // ========== JS 数据转换 ==========
+    // ========== JS 資料轉換 ==========
 
     @Test
     public void testTransformJs_returnInputList() {
-        // 准备参数
+        // 準備引數
         List<JSONObject> data = rows("[{\"a\":1},{\"a\":2}]");
 
-        // 调用
-        // 同源默认模板：直接返回入参（Java List），原样使用
+        // 呼叫
+        // 同源預設範本：直接返回入參（Java List），原樣使用
         List<JSONObject> result = executor.transformJs("function dataTransform(data){\n\treturn data;\n}", data);
 
-        // 断言：返回的就是入参对象本身
+        // 斷言：返回的就是入參物件本身
         assertSame(data, result);
     }
 
     @Test
     public void testTransformJs_javaObjectInput() {
-        // 准备参数
-        // 同源：入参是 Java 的 List<JSONObject>，可以调用 Java 方法、按 Map 读写字段
+        // 準備引數
+        // 同源：入參是 Java 的 List<JSONObject>，可以呼叫 Java 方法、按 Map 讀寫欄位
         String script = "function dataTransform(data){"
                 + " for (var i = 0; i < data.size(); i++) { var row = data.get(i); row.put('b', row.get('a') * 10); row.c = 'x' + i; }"
                 + " return data; }";
 
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformJs(script, rows("[{\"a\":1},{\"a\":2}]"));
 
-        // 断言：每一行都被脚本改写
+        // 斷言：每一行都被指令碼改寫
         assertEquals(2, result.size());
         assertEquals(20, result.get(1).getIntValue("b"));
         assertEquals("x1", result.get(1).getString("c"));
@@ -84,31 +84,31 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformJs_javaTypeAllowed() {
-        // 准备参数
-        // 同源：可以访问 Java（Java.type），只禁止黑名单里的类
+        // 準備引數
+        // 同源：可以訪問 Java（Java.type），只禁止黑名單裡的類
         String script = "function dataTransform(data){"
                 + " var ArrayList = Java.type('java.util.ArrayList'); var JSONObject = Java.type('com.alibaba.fastjson2.JSONObject');"
                 + " var list = new ArrayList(); var row = new JSONObject(); row.put('n', data.size()); list.add(row); return list; }";
 
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformJs(script, rows("[{\"a\":1},{\"a\":2},{\"a\":3}]"));
 
-        // 断言：脚本通过 Java.type 创建的对象被正确返回
+        // 斷言：指令碼透過 Java.type 建立的物件被正確返回
         assertEquals(1, result.size());
         assertEquals(3, result.get(0).getIntValue("n"));
     }
 
     @Test
     public void testTransformJs_jsArrayReturned() {
-        // 准备参数
-        // 同源：JS 数组返回给 Java 是 {"0":{...}} 这样的对象，按顺序取各个值作为数据行
+        // 準備引數
+        // 同源：JS 陣列返回給 Java 是 {"0":{...}} 這樣的物件，按順序取各個值作為資料行
         String script = "function dataTransform(data){ var r = []; for (var i = 0; i < data.size(); i++) {"
                 + " r.push({name: data.get(i).name, v: i}); } return r; }";
 
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformJs(script, rows("[{\"name\":\"a\"},{\"name\":\"b\"}]"));
 
-        // 断言：JS 数组转成数据行，顺序与取值正确
+        // 斷言：JS 陣列轉成資料行，順序與取值正確
         assertEquals(2, result.size());
         assertEquals("a", result.get(0).getString("name"));
         assertEquals("b", result.get(1).getString("name"));
@@ -117,22 +117,22 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformJs_nestedArraysAndObjects_serializedAsJson() {
-        // 准备参数：返回 JS 数组，第一行原样返回入参的 Java 行，第二行是带混合嵌套数组、对象的 JS 对象（上游跟进 UP-23）
+        // 準備引數：返回 JS 陣列，第一行原樣返回入參的 Java 行，第二行是帶混合巢狀陣列、物件的 JS 物件（上游跟進 UP-23）
         List<JSONObject> data = rows("[{\"id\":1,\"keep\":[1,2],\"o\":{\"q\":\"w\"}}]");
         JSONObject first = data.get(0);
         String script = "function dataTransform(data){ return [data[0], {name: 'a', n: 1, f: 1.5, tags: ['x', 'y'],"
                 + " items: [{sku: 'p1', qty: 2}, [3, [4]]], meta: {level: 1, path: [1, {z: true}]},"
                 + " empty: [], obj: {}, nul: null, und: undefined, holes: [1, null, undefined]}]; }";
 
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformJs(script, data);
 
-        // 断言：原样返回的行仍是入参对象，字段不变
+        // 斷言：原樣返回的行仍是入參物件，欄位不變
         assertEquals(2, result.size());
         assertSame(first, result.get(0));
         assertEquals(JSON.parseObject("{\"id\":1,\"keep\":[1,2],\"o\":{\"q\":\"w\"}}"),
                 JSON.parseObject(JsonUtils.toJsonString(result.get(0))));
-        // 断言：行内的 JS 数组、对象逐层转成 JSONArray、JSONObject；普通字段、null 不变，undefined 为 null
+        // 斷言：行內的 JS 陣列、物件逐層轉成 JSONArray、JSONObject；普通欄位、null 不變，undefined 為 null
         JSONObject row = result.get(1);
         assertEquals(JSONArray.class, row.get("tags").getClass());
         assertEquals("[\"x\",\"y\"]", row.getString("tags"));
@@ -140,7 +140,7 @@ public class AjScriptExecutorTest {
         assertEquals(JSONArray.class, row.getJSONArray("items").get(1).getClass());
         assertTrue(row.containsKey("nul") && row.get("nul") == null);
         assertTrue(row.containsKey("und") && row.get("und") == null);
-        // 断言：接口的 Jackson 序列化（JsonUtils，忽略 null 值的字段）与 fastjson 得到同样的 JSON 数组、对象
+        // 斷言：介面的 Jackson 序列化（JsonUtils，忽略 null 值的欄位）與 fastjson 得到同樣的 JSON 陣列、物件
         String expected = "{\"name\":\"a\",\"n\":1,\"f\":1.5,\"tags\":[\"x\",\"y\"],"
                 + "\"items\":[{\"sku\":\"p1\",\"qty\":2},[3,[4]]],\"meta\":{\"level\":1,\"path\":[1,{\"z\":true}]},"
                 + "\"empty\":[],\"obj\":{},\"holes\":[1,null,null]}";
@@ -150,41 +150,41 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformJs_sparseArrayByLengthAndSlot() {
-        // 准备参数：真正的稀疏数组（a[3] 赋值留下 1、2 两个空位，字面量 [, x] 的空位），数组上另加属性 note，末尾显式 undefined、null
+        // 準備引數：真正的稀疏陣列（a[3] 賦值留下 1、2 兩個空位，字面量 [, x] 的空位），陣列上另加屬性 note，末尾顯式 undefined、null
         String script = "function dataTransform(data){ var a = [1]; a[3] = 'x'; a.note = 'private';"
                 + " var b = [, {k: 1}]; var c = [null, undefined]; c.length = 4;"
                 + " return [{a: a, b: b, c: c, n: a.length}]; }";
 
-        // 调用
+        // 呼叫
         JSONObject row = executor.transformJs(script, rows("[]")).get(0);
 
-        // 断言：按 length 逐个下标输出，空位、null、undefined 为 null，顺序不变；附加属性 note 不作为元素
+        // 斷言：按 length 逐個下標輸出，空位、null、undefined 為 null，順序不變；附加屬性 note 不作為元素
         assertEquals("[1,null,null,\"x\"]", JsonUtils.toJsonString(row.get("a")));
         assertEquals("[null,{\"k\":1}]", JsonUtils.toJsonString(row.get("b")));
         assertEquals("[null,null,null,null]", JsonUtils.toJsonString(row.get("c")));
         assertEquals(4, row.getIntValue("n"));
         assertEquals("[1,null,null,\"x\"]", JSON.toJSONString(row.get("a"), JSONWriter.Feature.WriteNulls));
 
-        // 调用，并断言异常：只设 length、没有元素的稀疏数组，length 超出 Java 的 int 范围（JS 允许到 2^32 - 1），报脚本错误，不截断
+        // 呼叫，並斷言異常：只設 length、沒有元素的稀疏陣列，length 超出 Java 的 int 範圍（JS 允許到 2^32 - 1），報指令碼錯誤，不截斷
         for (String length : new String[]{"2147483648", "4294967295"}) {
             ServiceException ex = assertThrows(ServiceException.class, () -> executor.transformJs("function dataTransform(data){"
                     + " var a = []; a.length = " + length + "; return [{a: a}]; }", rows("[]")));
             assertEquals(AJ_SCRIPT_EXECUTE_ERROR.getCode(), ex.getCode());
-            assertTrue(ex.getMessage().contains("数组长度 " + length + " 超出范围"), ex.getMessage());
+            assertTrue(ex.getMessage().contains("陣列長度 " + length + " 超出範圍"), ex.getMessage());
         }
     }
 
     @Test
     public void testTransformJs_nestedObjectOwnEnumerableKeysOnly() {
-        // 准备参数：嵌套对象以 {inherited} 为原型，自身有 own、值为 undefined 的 und，另有不可枚举的 hidden
+        // 準備引數：巢狀物件以 {inherited} 為原型，自身有 own、值為 undefined 的 und，另有不可列舉的 hidden
         String script = "function dataTransform(data){ var proto = {inherited: 'p'}; var o = Object.create(proto);"
                 + " o.own = 2; o.und = undefined; Object.defineProperty(o, 'hidden', {value: 3, enumerable: false});"
                 + " return [{o: o, list: [o]}]; }";
 
-        // 调用
+        // 呼叫
         JSONObject row = executor.transformJs(script, rows("[]")).get(0);
 
-        // 断言：只有自身的可枚举属性，原型上的 inherited、不可枚举的 hidden 不混入；undefined 为 null
+        // 斷言：只有自身的可列舉屬性，原型上的 inherited、不可列舉的 hidden 不混入；undefined 為 null
         JSONObject o = row.getJSONObject("o");
         assertEquals(Arrays.asList("own", "und"), new ArrayList<>(o.keySet()));
         assertEquals(2, o.getIntValue("own"));
@@ -194,16 +194,16 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformJs_jsValuesWrittenIntoJavaRows() {
-        // 准备参数：直接返回入参（Java List），脚本往 Java 行里写入 JS 数组、对象，另一行不动
+        // 準備引數：直接返回入參（Java List），指令碼往 Java 行裡寫入 JS 陣列、物件，另一行不動
         List<JSONObject> data = rows("[{\"id\":1},{\"id\":2,\"keep\":[1,2]}]");
         JSONArray keep = data.get(1).getJSONArray("keep");
         String script = "function dataTransform(data){ data[0].tags = ['x']; data[0].obj = {k: [1, {z: 2}]};"
                 + " data[0].s = 'v'; return data; }";
 
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformJs(script, data);
 
-        // 断言：仍是入参列表；写入的 JS 值转成 JSON 数组、对象，字符串与另一行原样保留
+        // 斷言：仍是入參列表；寫入的 JS 值轉成 JSON 陣列、物件，字串與另一行原樣保留
         assertSame(data, result);
         assertEquals("[\"x\"]", JsonUtils.toJsonString(result.get(0).get("tags")));
         assertEquals("{\"k\":[1,{\"z\":2}]}", JsonUtils.toJsonString(result.get(0).get("obj")));
@@ -213,11 +213,11 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformJs_arrayPushedIntoRowByLengthLoop() {
-        // 准备参数：上游 I8Z72F 原帖脚本，按 data.length 遍历入参，给每行的 value 赋一个 push 出来的 JS 数组
+        // 準備引數：上游 I8Z72F 原帖指令碼，按 data.length 遍歷入參，給每行的 value 賦一個 push 出來的 JS 陣列
         List<JSONObject> data = rows("[{\"create_time\":\"2023-05-05\",\"sum_nums\":25}]");
         String script = "function dataTransform(data){\n"
                 + "\tfor(var i = 0;i<data.length;i++){\n"
-                + "\t\t//自定义脚本内容\n"
+                + "\t\t//自定義指令碼內容\n"
                 + "\t\t//var obj = eval(data[i]);\n"
                 + "\t\tvar obj = data[i];\n"
                 + "\t\tvar arr = [];\n"
@@ -229,10 +229,10 @@ public class AjScriptExecutorTest {
                 + "\treturn data;\n"
                 + "}";
 
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformJs(script, data);
 
-        // 断言：value 是数组 [1,2]，不是原帖的 {"0":1,"1":2}；其余字段不变
+        // 斷言：value 是陣列 [1,2]，不是原帖的 {"0":1,"1":2}；其餘欄位不變
         assertEquals(1, result.size());
         JSONObject row = result.get(0);
         assertEquals(JSONArray.class, row.get("value").getClass());
@@ -243,33 +243,33 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformJs_blackListedClassesDenied() {
-        // 调用，并断言异常：黑名单类（含字符串拼接的类名）无法访问
-        // 同源 ClassFilter：Runtime、ProcessBuilder 不能访问；脚本文本里的类名也会被去掉
+        // 呼叫，並斷言異常：黑名單類（含字串拼接的類名）無法訪問
+        // 同源 ClassFilter：Runtime、ProcessBuilder 不能訪問；指令碼文字里的類名也會被去掉
         assertScriptError(() -> executor.transformJs("function dataTransform(data){"
                 + " var R = Java.type('java.lang.Run' + 'time'); return data; }", rows("[]")));
         assertScriptError(() -> executor.transformJs("function dataTransform(data){"
                 + " var P = Java.type('java.lang.ProcessBuilder'); return data; }", rows("[]")));
-        // 断言：脚本文本中的黑名单类名被过滤掉
+        // 斷言：指令碼文字中的黑名單類名被過濾掉
         assertEquals("var P = Java.type('');", AjScriptExecutor.filter("var P = Java.type('java.lang.ProcessBuilder');"));
     }
 
     @Test
     public void testTransformJs_freshGlobalEachCall() {
-        // 调用：先执行一个定义了全局变量 leaked 的脚本
+        // 呼叫：先執行一個定義了全域性變數 leaked 的指令碼
         executor.transformJs("var leaked = 1; function dataTransform(data){ return data; }", rows("[]"));
 
-        // 上一个脚本的函数、变量不会残留：没有定义 dataTransform 时报错，而不是调用到上一个脚本的函数
+        // 上一個指令碼的函式、變數不會殘留：沒有定義 dataTransform 時報錯，而不是呼叫到上一個指令碼的函式
         assertScriptError(() -> executor.transformJs("var x = 1;", rows("[]")));
-        // 调用：再执行读取 leaked 的脚本
+        // 呼叫：再執行讀取 leaked 的指令碼
         List<JSONObject> result = executor.transformJs("function dataTransform(data){"
                 + " data.get(0).put('t', typeof leaked); return data; }", rows("[{}]"));
-        // 断言：上一个脚本的全局变量没有残留
+        // 斷言：上一個指令碼的全域性變數沒有殘留
         assertEquals("undefined", result.get(0).getString("t"));
     }
 
     @Test
     public void testTransformJs_errors() {
-        // 调用，并断言异常：脚本抛错、语法错误、返回值无法转成数据行，均报脚本执行错误
+        // 呼叫，並斷言異常：指令碼拋錯、語法錯誤、返回值無法轉成資料行，均報指令碼執行錯誤
         assertScriptError(() -> executor.transformJs("function dataTransform(data){ throw new Error('boom'); }", rows("[]")));
         assertScriptError(() -> executor.transformJs("function dataTransform(data { ", rows("[]")));
         assertScriptError(() -> executor.transformJs("function dataTransform(data){ return 1; }", rows("[]")));
@@ -278,15 +278,15 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformJs_processImplDenied() {
-        // 同源黑名单的第三个类：ClassFilter 拒绝，脚本文本里的类名也会被去掉
-        // 断言：三个黑名单类不暴露给脚本，普通类放行
+        // 同源黑名單的第三個類：ClassFilter 拒絕，指令碼文字里的類名也會被去掉
+        // 斷言：三個黑名單類不暴露給指令碼，普通類放行
         assertFalse(AjScriptExecutor.isExposedToScripts("java.lang.ProcessImpl"));
         assertFalse(AjScriptExecutor.isExposedToScripts("java.lang.Runtime"));
         assertFalse(AjScriptExecutor.isExposedToScripts("java.lang.ProcessBuilder"));
         assertTrue(AjScriptExecutor.isExposedToScripts("java.util.ArrayList"));
-        // 断言：脚本文本中的类名被过滤掉
+        // 斷言：指令碼文字中的類名被過濾掉
         assertEquals("Java.type('')", AjScriptExecutor.filter("Java.type('java.lang.ProcessImpl')"));
-        // 调用，并断言异常：访问 ProcessImpl 被拒绝（字符串拼接与直接书写两种写法）
+        // 呼叫，並斷言異常：訪問 ProcessImpl 被拒絕（字串拼接與直接書寫兩種寫法）
         assertScriptError(() -> executor.transformJs("function dataTransform(data){"
                 + " Java.type('java.lang.Process' + 'Impl'); return data; }", rows("[]")));
         assertScriptError(() -> executor.transformJs("function dataTransform(data){"
@@ -295,67 +295,67 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testCreateJsEngine_selectedByReflection() {
-        // JDK 11+ 且类路径有 nashorn-core 时用独立的 org.openjdk.nashorn；JDK 8 的回退路径见 jdk8-check 的冒烟记录
-        // 调用
+        // JDK 11+ 且類路徑有 nashorn-core 時用獨立的 org.openjdk.nashorn；JDK 8 的回退路徑見 jdk8-check 的冒煙記錄
+        // 呼叫
         javax.script.ScriptEngine engine = AjScriptExecutor.createJsEngine();
-        // 断言：使用独立的 org.openjdk.nashorn 引擎
+        // 斷言：使用獨立的 org.openjdk.nashorn 引擎
         assertEquals("org.openjdk.nashorn.api.scripting.NashornScriptEngine", engine.getClass().getName());
     }
 
-    // ========== JS 参数校验 ==========
+    // ========== JS 引數驗證 ==========
 
     @Test
     public void testValidateParam_fullParamObject() {
-        // 准备参数
-        // 同源：入参是参数对象，可以读 sampleItem、paramName 等字段
+        // 準備引數
+        // 同源：入參是引數物件，可以讀 sampleItem、paramName 等欄位
         String script = "function verification(data){ return data.paramName + ':' + data.sampleItem + ':' + data.setCode"
                 + " + ':' + data.requiredFlag + ':' + data.orderNum + ':' + data.paramDesc + ':' + data.paramType; }";
 
-        // 调用，并断言：脚本读到参数对象的各个字段
-        assertEquals("orderNo:A1:set1:1:3:订单号:String", executor.validateParam(script, verificationParam("A1")));
+        // 呼叫，並斷言：指令碼讀到引數物件的各個欄位
+        assertEquals("orderNo:A1:set1:1:3:訂單號:String", executor.validateParam(script, verificationParam("A1")));
     }
 
     @Test
     public void testValidateParam_scriptCanAssignProperty() {
-        // 入参的 setter 是链式的（返回 this）：脚本里给属性赋值仍然生效，同源 DataSetParamDto 的写法
-        // 准备参数
+        // 入參的 setter 是鏈式的（返回 this）：指令碼里給屬性賦值仍然生效，同源 DataSetParamDto 的寫法
+        // 準備引數
         AjScriptExecutor.VerificationParam param = verificationParam("a1");
-        // 调用，并断言：脚本修改 sampleItem 后返回新值
+        // 呼叫，並斷言：指令碼修改 sampleItem 後返回新值
         assertEquals("A1", executor.validateParam("function verification(data){ data.sampleItem = data.sampleItem.toUpperCase();"
                 + " return data.sampleItem; }", param));
-        // 断言：入参对象本身的属性也被修改
+        // 斷言：入參物件本身的屬性也被修改
         assertEquals("A1", param.getSampleItem());
     }
 
     @Test
     public void testValidateParam_resultTypes() {
-        // 调用，并断言：以下按返回值类型逐类验证
-        // 布尔原样返回
+        // 呼叫，並斷言：以下按返回值型別逐類驗證
+        // 布林原樣返回
         assertEquals(true, executor.validateParam("function verification(data){ return data.sampleItem == 'ok'; }",
                 verificationParam("ok")));
         assertEquals(false, executor.validateParam("function verification(data){ return data.sampleItem == 'ok'; }",
                 verificationParam("no")));
-        // 字符串、数字转成字符串（同源 Jackson convertValue）
+        // 字串、數字轉成字串（同源 Jackson convertValue）
         assertEquals("2099-01-01 00:00:00", executor.validateParam(
                 "function verification(data){ return \"2099-01-01 00:00:00\"; }", verificationParam("")));
         assertEquals("5", executor.validateParam("function verification(data){ return 5; }", verificationParam("")));
-        // 可以访问 Java
+        // 可以訪問 Java
         assertEquals("cba", executor.validateParam("function verification(data){"
                 + " var SB = Java.type('java.lang.StringBuilder'); return new SB(data.sampleItem).reverse().toString(); }",
                 verificationParam("abc")));
-        // 没有返回值
+        // 沒有返回值
         assertNull(executor.validateParam("function verification(data){ }", verificationParam("")));
         assertNull(executor.validateParam("function verification(data){ return null; }", verificationParam("")));
-        // 对象：源 Jackson 转字符串失败
+        // 物件：源 Jackson 轉字串失敗
         assertScriptError(() -> executor.validateParam("function verification(data){ return {a: 1}; }", verificationParam("")));
-        // 没有 verification 函数
+        // 沒有 verification 函式
         assertScriptError(() -> executor.validateParam("var a = 1;", verificationParam("")));
     }
 
     // ========== Groovy ==========
 
     /**
-     * 前端新建脚本的模板：新接口 AjGroovyHandler、Fastjson2 的 JSONObject
+     * 前端新建指令碼的範本：新介面 AjGroovyHandler、Fastjson2 的 JSONObject
      */
     private static final String GROOVY_TEMPLATE = "package com;\n\n"
             + "import com.alibaba.fastjson2.JSONObject;\n"
@@ -371,19 +371,19 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformGroovy_templateScript() {
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformGroovy(GROOVY_TEMPLATE, rows("[{\"a\":1},{\"a\":5}]"));
 
-        // 断言：模板脚本能编译执行
+        // 斷言：範本指令碼能編譯執行
         assertEquals(2, result.get(0).getIntValue("g"));
         assertEquals(6, result.get(1).getIntValue("g"));
-        // 再次执行命中编译缓存
+        // 再次執行命中編譯快取
         assertEquals(2, executor.transformGroovy(GROOVY_TEMPLATE, rows("[{\"a\":1}]")).get(0).getIntValue("g"));
     }
 
     @Test
     public void testTransformGroovy_createdRowInTransformParams() {
-        // 准备参数：前置处理的脚本自己构造新行返回
+        // 準備引數：前置處理的指令碼自己構造新行返回
         String script = "package com;\n\n"
                 + "import com.alibaba.fastjson2.JSONObject;\n"
                 + "import cn.iocoder.yudao.module.report.framework.ajreport.core.script.AjGroovyHandler;\n\n"
@@ -395,14 +395,14 @@ public class AjScriptExecutorTest {
                 + "    }\n"
                 + "}";
 
-        // 调用，并断言：返回的行作为改写后的参数
+        // 呼叫，並斷言：返回的行作為改寫後的引數
         assertEquals(Collections.singletonMap("label", "created"),
                 executor.transformParams(true, script, Collections.singletonMap("label", "input")));
     }
 
     @Test
     public void testTransformGroovy_fastjson2Template() {
-        // 准备参数：前端新建脚本的模板（Fastjson2 的 JSONObject），脚本里检查拿到的行类型
+        // 準備引數：前端新建指令碼的範本（Fastjson2 的 JSONObject），指令碼里檢查拿到的行型別
         String script = "package com;\n\n"
                 + "import com.alibaba.fastjson2.JSONObject;\n"
                 + "import cn.iocoder.yudao.module.report.framework.ajreport.core.script.AjGroovyHandler;\n\n"
@@ -416,17 +416,17 @@ public class AjScriptExecutorTest {
                 + "}";
         List<JSONObject> data = rows("[{\"a\":1}]");
 
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformGroovy(script, data);
 
-        // 断言：直接拿到 Fastjson2 的行，原样返回时仍是入参
+        // 斷言：直接拿到 Fastjson2 的行，原樣返回時仍是入參
         assertSame(data, result);
         assertTrue(result.get(0).getBooleanValue("native"));
     }
 
     @Test
     public void testTransformGroovy_returnNull() {
-        // 调用，并断言：返回 null 时为 null（由调用方按空数据处理）
+        // 呼叫，並斷言：返回 null 時為 null（由呼叫方按空資料處理）
         String handler = "import " + AjGroovyHandler.class.getName() + "\n";
         assertNull(executor.transformGroovy(handler + "class N implements AjGroovyHandler { List transform(List d) { null } }",
                 rows("[{\"a\":1}]")));
@@ -434,8 +434,8 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformGroovy_inProcessJavaAccess() {
-        // 同源：在本进程执行，可以使用 Java 类
-        // 准备参数
+        // 同源：在本程序執行，可以使用 Java 類
+        // 準備引數
         String script = "import cn.iocoder.yudao.module.report.framework.ajreport.core.script.AjGroovyHandler\n"
                 + "import com.alibaba.fastjson2.JSONObject\n"
                 + "class H implements AjGroovyHandler {\n"
@@ -445,10 +445,10 @@ public class AjScriptExecutorTest {
                 + "  }\n"
                 + "}";
 
-        // 调用
+        // 呼叫
         List<JSONObject> result = executor.transformGroovy(script, rows("[{},{}]"));
 
-        // 断言：脚本在本进程执行，能使用 Java 类
+        // 斷言：指令碼在本程序執行，能使用 Java 類
         assertEquals(1, result.size());
         assertEquals(2, result.get(0).getIntValue("n"));
         assertTrue(result.get(0).getBooleanValue("p"));
@@ -456,26 +456,26 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformGroovy_notHandler_returnsDataUnchanged() {
-        // 准备参数
+        // 準備引數
         List<JSONObject> data = rows("[{\"a\":1}]");
 
-        // 调用，并断言：脚本不是处理器时原样返回入参
+        // 呼叫，並斷言：指令碼不是處理器時原樣返回入參
         assertSame(data, executor.transformGroovy("class NotHandler { def x = 1 }", data));
     }
 
     @Test
     public void testTransformGroovy_errors() {
-        // 调用，并断言异常
-        // 编译失败
+        // 呼叫，並斷言異常
+        // 編譯失敗
         assertScriptError(() -> executor.transformGroovy("class Broken implements {", rows("[]")));
-        // 执行失败
+        // 執行失敗
         assertScriptError(() -> executor.transformGroovy("import " + AjGroovyHandler.class.getName() + "\n"
                 + "class Boom implements AjGroovyHandler { List transform(List d) { throw new IllegalStateException('boom') } }", rows("[]")));
     }
 
     @Test
     public void testTransformGroovy_newInterface_compiledAndExecuted() {
-        // 准备参数：实现 AjGroovyHandler，每行写入 tag 字段
+        // 準備引數：實現 AjGroovyHandler，每行寫入 tag 欄位
         String script = "import " + AjGroovyHandler.class.getName() + "\n"
                 + "import com.alibaba.fastjson2.JSONObject\n"
                 + "class TagHandler implements AjGroovyHandler {\n"
@@ -485,50 +485,50 @@ public class AjScriptExecutorTest {
                 + "  }\n"
                 + "}";
 
-        // 调用，并断言：新接口的处理器被编译并执行
+        // 呼叫，並斷言：新介面的處理器被編譯並執行
         assertEquals("ajhandler", executor.transformGroovy(script, rows("[{\"a\":1}]")).get(0).getString("tag"));
     }
 
     @Test
     @SuppressWarnings("unchecked")
     public void testTransformGroovy_cacheHitAndEviction() {
-        // 准备参数：通过反射取出脚本编译缓存
+        // 準備引數：透過反射取出指令碼編譯快取
         Map<String, Class<?>> cache = (Map<String, Class<?>>) ReflectionTestUtils.getField(executor, "groovyClassCache");
         String first = "class Cached0 { }";
-        // 调用：首次执行，编译并放入缓存
+        // 呼叫：首次執行，編譯並放入快取
         executor.transformGroovy(first, rows("[]"));
         Class<?> firstClass = cache.get(first);
-        // 断言：缓存中有该脚本编译出的类
+        // 斷言：快取中有該指令碼編譯出的類
         assertNotNull(firstClass);
-        // 同一段脚本命中缓存，不重新编译
+        // 同一段指令碼命中快取，不重新編譯
         executor.transformGroovy(first, rows("[]"));
         assertSame(firstClass, cache.get(first));
 
-        // 写满之后再多一个：最久未用的被淘汰，缓存不超过上限
+        // 寫滿之後再多一個：最久未用的被淘汰，快取不超過上限
         for (int i = 1; i <= AjScriptExecutor.GROOVY_CACHE_SIZE; i++) {
             executor.transformGroovy("class Cached" + i + " { }", rows("[]"));
         }
         assertEquals(AjScriptExecutor.GROOVY_CACHE_SIZE, cache.size());
         assertFalse(cache.containsKey(first));
-        // 被淘汰的脚本再次执行会重新编译出新的类
+        // 被淘汰的指令碼再次執行會重新編譯出新的類
         executor.transformGroovy(first, rows("[]"));
         assertNotSame(firstClass, cache.get(first));
     }
 
     @Test
     public void testToRows_andBrief() {
-        // 调用，并断言：toRows 按键顺序取出各行
+        // 呼叫，並斷言：toRows 按鍵順序取出各行
         assertEquals(Arrays.asList("a", "b"), Arrays.asList(
                 AjScriptExecutor.toRows(JSON.parseObject("{\"0\":{\"k\":\"a\"},\"1\":{\"k\":\"b\"}}")).get(0).getString("k"),
                 AjScriptExecutor.toRows(JSON.parseObject("{\"0\":{\"k\":\"a\"},\"1\":{\"k\":\"b\"}}")).get(1).getString("k")));
-        // 调用，并断言异常：入参不是 JSON 对象
+        // 呼叫，並斷言異常：入參不是 JSON 物件
         assertThrows(IllegalArgumentException.class, () -> AjScriptExecutor.toRows("x"));
-        // 调用，并断言：brief 取最内层异常信息并去掉换行，无信息时取异常类名
+        // 呼叫，並斷言：brief 取最內層異常資訊並去掉換行，無資訊時取異常類名
         assertEquals("inner msg", AjScriptExecutor.brief(new RuntimeException("outer", new IllegalStateException("inner\n msg"))));
         assertEquals("IllegalStateException", AjScriptExecutor.brief(new IllegalStateException()));
     }
 
-    // ========== 前置处理 ==========
+    // ========== 前置處理 ==========
 
     private static Map<String, Object> params(Object... kv) {
         Map<String, Object> map = new LinkedHashMap<>();
@@ -540,7 +540,7 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformParams_js() {
-        // 准备参数：JS 改写一个参数、新增一个数组参数、删除一个参数；返回的第一行即全部参数
+        // 準備引數：JS 改寫一個引數、新增一個陣列引數、刪除一個引數；返回的第一行即全部引數
         String script = "function dataTransform(data) {\n"
                 + "  var p = data[0];\n"
                 + "  p.status = p.status + 'X'; p.ids = [1, '2']; p.removed = undefined;\n"
@@ -548,10 +548,10 @@ public class AjScriptExecutorTest {
                 + "}";
         Map<String, Object> input = params("status", "A", "removed", "r");
 
-        // 调用
+        // 呼叫
         Map<String, Object> result = executor.transformParams(false, script, input);
 
-        // 断言：JS 数组转成 List；undefined 为 null；入参不被修改
+        // 斷言：JS 陣列轉成 List；undefined 為 null；入參不被修改
         assertEquals("AX", result.get("status"));
         assertEquals(Arrays.asList(1, "2"), result.get("ids"));
         assertNull(result.get("removed"));
@@ -560,20 +560,20 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformParams_groovy() {
-        // 准备参数：Groovy 处理器，入口同数据转换
+        // 準備引數：Groovy 處理器，入口同資料轉換
         String script = "import cn.iocoder.yudao.module.report.framework.ajreport.core.script.AjGroovyHandler\n"
                 + "import com.alibaba.fastjson2.JSONObject\n"
                 + "class P implements AjGroovyHandler {\n"
                 + "  List<JSONObject> transform(List<JSONObject> data) { data[0].put('status', data[0].getString('status') + 'G'); data }\n"
                 + "}";
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertEquals("AG", executor.transformParams(true, script, params("status", "A")).get("status"));
     }
 
     @Test
     public void testTransformParams_groovyPrimitiveArray() {
-        // 准备参数：Groovy 返回基本类型数组 int[]，同 Object[] 作为简单值的数组
+        // 準備引數：Groovy 返回基本型別陣列 int[]，同 Object[] 作為簡單值的陣列
         String script = "import cn.iocoder.yudao.module.report.framework.ajreport.core.script.AjGroovyHandler\n"
                 + "import com.alibaba.fastjson2.JSONObject\n"
                 + "class P implements AjGroovyHandler {\n"
@@ -582,21 +582,21 @@ public class AjScriptExecutorTest {
                 + "  }\n"
                 + "}";
 
-        // 调用
+        // 呼叫
         Map<String, Object> result = executor.transformParams(true, script, params());
 
-        // 断言
+        // 斷言
         assertEquals(Arrays.asList(1, 2), result.get("ids"));
         assertEquals(Arrays.asList("a", "b"), result.get("names"));
     }
 
     @Test
     public void testToParamValue_arrays() {
-        // 调用，并断言：基本类型数组、Object[] 转成 List
+        // 呼叫，並斷言：基本型別陣列、Object[] 轉成 List
         assertEquals(Arrays.asList(1L, 2L), AjScriptExecutor.toParamValue(new long[]{1L, 2L}));
         assertEquals(Arrays.asList(true, false), AjScriptExecutor.toParamValue(new boolean[]{true, false}));
         assertEquals(Arrays.asList("a", null), AjScriptExecutor.toParamValue(new Object[]{"a", null}));
-        // 调用，并断言：嵌套数组（含基本类型数组的数组）、对象数组不是简单值的数组
+        // 呼叫，並斷言：巢狀陣列（含基本型別陣列的陣列）、物件陣列不是簡單值的陣列
         assertFalse(AjScriptExecutor.toParamValue(new int[][]{{1}}) instanceof List);
         assertFalse(AjScriptExecutor.toParamValue(new Object[]{new int[]{1}}) instanceof List);
         assertFalse(AjScriptExecutor.toParamValue(Collections.singletonList(Collections.singletonList(1))) instanceof List);
@@ -605,7 +605,7 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformParams_emptyResultKeepsParams() {
-        // 调用，并断言：没有返回行时参数不变
+        // 呼叫，並斷言：沒有返回行時引數不變
         Map<String, Object> result = executor.transformParams(false, "function dataTransform(data) { return []; }",
                 params("status", "A"));
         assertEquals(Collections.singletonMap("status", "A"), result);
@@ -613,7 +613,7 @@ public class AjScriptExecutorTest {
 
     @Test
     public void testTransformParams_complexValueRejected() {
-        // 调用，并断言异常：对象、嵌套数组不是简单值
+        // 呼叫，並斷言異常：物件、巢狀陣列不是簡單值
         ServiceException ex = assertThrows(ServiceException.class, () -> executor.transformParams(false,
                 "function dataTransform(data) { data[0].o = {a: 1}; return data; }", params()));
         assertEquals(AJ_SCRIPT_EXECUTE_ERROR.getCode(), ex.getCode());

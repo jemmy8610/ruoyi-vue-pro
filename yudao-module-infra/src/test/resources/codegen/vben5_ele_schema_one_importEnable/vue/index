@@ -31,27 +31,27 @@ const [ImportFormModal, importFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 导入学生 */
+/** 匯入學生 */
 function handleImport() {
   importFormModalApi.open();
 }
 
-/** 刷新表格 */
+/** 重新整理表格 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建学生 */
+/** 建立學生 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 编辑学生 */
+/** 編輯學生 */
 function handleEdit(row: InfraStudentApi.Student) {
   formModalApi.setData(row).open();
 }
 
-/** 删除学生 */
+/** 刪除學生 */
 async function handleDelete(row: InfraStudentApi.Student) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
@@ -65,7 +65,7 @@ async function handleDelete(row: InfraStudentApi.Student) {
   }
 }
 
-/** 批量删除学生 */
+/** 批次刪除學生 */
 async function handleDeleteBatch() {
   await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const loadingInstance = ElLoading.service({
@@ -90,10 +90,10 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 导出表格 */
+/** 匯出表格 */
 async function handleExport() {
   const data = await exportStudent(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
+  downloadFileFromBlobPart({ fileName: '學生.xls', source: data });
 }
 
 
@@ -136,19 +136,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
   <Page auto-content-height>
     <FormModal @success="handleRefresh" />
     <ImportFormModal @success="handleRefresh" />
-    <Grid table-title="学生列表">
+    <Grid table-title="學生列表">
       <template #toolbar-tools>
         <TableAction
           :actions="[
             {
-              label: $t('ui.actionTitle.create', ['学生']),
+              label: $t('ui.actionTitle.create', ['學生']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:student:create'],
               onClick: handleCreate,
             },
             {
-              label: '导入',
+              label: '匯入',
               type: 'primary',
               auth: ['infra:student:import'],
               onClick: handleImport,

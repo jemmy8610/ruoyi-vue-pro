@@ -9,7 +9,7 @@ import lombok.ToString;
  *
  * @author 芋道原始碼
  */
-@Schema(description = "管理後臺 - 掃碼登入結果 Response VO")
+@Schema(description = "管理後台 - 掃碼登入結果 Response VO")
 @Data
 public class AuthQrcodePollRespVO {
 

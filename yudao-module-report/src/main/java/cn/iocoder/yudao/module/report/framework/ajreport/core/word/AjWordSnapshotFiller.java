@@ -15,98 +15,98 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_WORD_TE
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.word.AjWordDocBody.*;
 
 /**
- * 把数据集数据填进 Word 模板快照（Univer IDocumentData），得到预览快照；导出 docx 写的也是同一份结果（D07、D08）
+ * 把資料集資料填進 Word 範本快照（Univer IDocumentData），得到預覽快照；匯出 docx 寫的也是同一份結果（D07、D08）
  *
- * 模板合同同 yudao-univer docs 的 fillDatasetIntoDocSnapshot（doc-sdt-utils.ts），按同样的顺序处理：
- * 1. 明细行：模板元数据（resources 里名为 {@value #TEMPLATE_RESOURCE} 的资源，见 types/doc-sdt.ts 的 IDocTemplateMetadata）
- *    的 tableRowLoops，键为「表格编号:行号」，按 listKey 数据集的每行数据复制该行；
- *    repeatHeaderRow（默认是）把明细行上面的行设为跨页重复的表头（w:tblHeader），为 false 时这些行都不是表头；没有数据时按 emptyStrategy 处理：
- *    keep-blank（默认）留一行、占位符填空，placeholder 留一行、第一格写 emptyPlaceholderText（默认「暂无明细数据」）、其余格清空，
- *    remove 删掉该行（表格只有这一行时按 keep-blank）。同一表格的多个明细行从下往上展开，行号都按模板里的行
- * 2. SDT 控件（customRanges 里 rangeType 为 2）：按 properties.bindingPath、dataBinding.xpath、tag 依次取绑定路径，写入值
- * 3. 行内占位符 #{数据集编码.字段} 或 ${数据集编码.字段}：正文、表格、页眉、页脚
- * 占位符的值：明细行里 listKey 数据集、不带数据集的字段（${name}、#{_index}）取当前行（_index 为从 1 开始的行号），没有数据时整行为空文字；
- * 其他数据集取第一行；数据集没有数据或字段为空时为空文字。
- * 字段路径同 yudao-univer 的 resolvePathValue：先按完整的字段名（列名可以带点号），再按 a.b、a[0].b 逐层取对象属性、数组元素
+ * 範本合同同 yudao-univer docs 的 fillDatasetIntoDocSnapshot（doc-sdt-utils.ts），按同樣的順序處理：
+ * 1. 明細行：範本後設資料（resources 里名為 {@value #TEMPLATE_RESOURCE} 的資源，見 types/doc-sdt.ts 的 IDocTemplateMetadata）
+ *    的 tableRowLoops，鍵為「表格編號:行號」，按 listKey 資料集的每行資料複製該行；
+ *    repeatHeaderRow（預設是）把明細行上面的行設為跨頁重複的表頭（w:tblHeader），為 false 時這些行都不是表頭；沒有資料時按 emptyStrategy 處理：
+ *    keep-blank（預設）留一行、佔位符填空，placeholder 留一行、第一格寫 emptyPlaceholderText（預設「暫無明細資料」）、其餘格清空，
+ *    remove 刪掉該行（表格只有這一行時按 keep-blank）。同一表格的多個明細行從下往上展開，行號都按範本裡的行
+ * 2. SDT 控制元件（customRanges 裡 rangeType 為 2）：按 properties.bindingPath、dataBinding.xpath、tag 依次取繫結路徑，寫入值
+ * 3. 行內佔位符 #{資料集編碼.欄位} 或 ${資料集編碼.欄位}：正文、表格、頁首、頁尾
+ * 佔位符的值：明細行裡 listKey 資料集、不帶資料集的欄位（${name}、#{_index}）取目前行（_index 為從 1 開始的行號），沒有資料時整行為空文字；
+ * 其他資料集取第一行；資料集沒有資料或欄位為空時為空文字。
+ * 欄位路徑同 yudao-univer 的 resolvePathValue：先按完整的欄位名（列名可以帶點號），再按 a.b、a[0].b 逐層取物件屬性、陣列元素
  *
- * 与 yudao-univer 的差异（服务端按显式配置生成，不做推断）：
- * 1. 只认显式配置的明细行，不按数据是否为数组推断（D07「服务端应只认显式的 listKey」）；明细行里 #{#数据集.字段} 同 #{数据集.字段}，
- *    明细行外不支持段落循环（#{#数据集.字段}）、visibleIf 条件显示、表格公式，这些写法原样保留
- * 2. 明细行整行复制：单元格里的多个段落、各段文字样式、SDT、图片都保留（yudao-univer 只保留每格第一段的样式，丢掉行内的 SDT）
- * 3. 占位符引用的数据集没有取数（不在报表登记的数据集里）时原样保留（明细行没有数据的空行除外）；取了数但没有值时写空文字（yudao-univer 保留占位符）；
- *    明细行外不带数据集的 ${字段} 原样保留（数据都是数据集的数据行，没有 yudao-univer 的根级标量）
- * 4. SDT 只写文本类（text、richText、number、date、dropDownList、comboBox），复选框、单选等原样保留；值同 formatSdtDisplayText：
- *    去掉首尾空白，下拉显示选项文字、sdtValue 为选项值，日期按 date.format 显示、date.fullDate 为值的前 10 位；
- *    值为空时连同控件一起去掉，不显示占位提示
- * 5. 数据里的换行拆成段落（沿用所在段落的格式），其他控制字符去掉
- * 6. 明细行含跨行合并的单元格、或嵌套表格时拒绝（AJ_WORD_TEMPLATE_UNSUPPORTED），不猜测合并怎么延伸
- * 7. 生成结果去掉模板元数据（明细已展开，再填一次会重复展开；示例数据不随结果输出）
- * 8. 数据按数据集取数的结果传入：每个数据集是数据行的列表（为 null 的行跳过），明细行外的占位符取第一行；
- *    yudao-univer 按对象路径取值（数据集为数组时，#{数据集.字段} 取不到值、原样保留）
+ * 與 yudao-univer 的差異（服務端按顯式配置生成，不做推斷）：
+ * 1. 只認顯式配置的明細行，不按資料是否為陣列推斷（D07「服務端應只認顯式的 listKey」）；明細行裡 #{#資料集.欄位} 同 #{資料集.欄位}，
+ *    明細行外不支援段落迴圈（#{#資料集.欄位}）、visibleIf 條件顯示、表格公式，這些寫法原樣保留
+ * 2. 明細行整行復制：單元格里的多個段落、各段文字樣式、SDT、圖片都保留（yudao-univer 只保留每格第一段的樣式，丟掉行內的 SDT）
+ * 3. 佔位符引用的資料集沒有取數（不在報表登記的資料集裡）時原樣保留（明細行沒有資料的空行除外）；取了數但沒有值時寫空文字（yudao-univer 保留佔位符）；
+ *    明細行外不帶資料集的 ${欄位} 原樣保留（資料都是資料集的資料行，沒有 yudao-univer 的根級標量）
+ * 4. SDT 只寫文字類（text、richText、number、date、dropDownList、comboBox），核取方塊、單選等原樣保留；值同 formatSdtDisplayText：
+ *    去掉首尾空白，下拉顯示選項文字、sdtValue 為選項值，日期按 date.format 顯示、date.fullDate 為值的前 10 位；
+ *    值為空時連同控制元件一起去掉，不顯示佔位提示
+ * 5. 資料裡的換行拆成段落（沿用所在段落的格式），其他控制字元去掉
+ * 6. 明細行含跨行合併的單元格、或巢狀表格時拒絕（AJ_WORD_TEMPLATE_UNSUPPORTED），不猜測合併怎麼延伸
+ * 7. 生成結果去掉範本後設資料（明細已展開，再填一次會重複展開；示例資料不隨結果輸出）
+ * 8. 資料按資料集取數的結果傳入：每個資料集是資料行的列表（為 null 的行跳過），明細行外的佔位符取第一行；
+ *    yudao-univer 按物件路徑取值（資料集為陣列時，#{資料集.欄位} 取不到值、原樣保留）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public final class AjWordSnapshotFiller {
 
     /**
-     * 模板元数据的资源名，同 yudao-univer 的 YUDAO_DOCS_TEMPLATE_RESOURCE
+     * 範本後設資料的資源名，同 yudao-univer 的 YUDAO_DOCS_TEMPLATE_RESOURCE
      */
     public static final String TEMPLATE_RESOURCE = "YUDAO_DOCS_TEMPLATE_RESOURCE";
 
     /**
-     * 行内占位符，同 yudao-univer 的 INLINE_VALUE_TOKEN_RE：#{路径} 或 ${路径}，路径由字母、数字、_ . [ ] - 组成；
-     * 路径前可带 #（#{#数据集.字段}，同 ANY_DATASET_DOT_TOKEN_RE），只在明细行里按同样的路径取值，明细行外原样保留（不支持段落循环）。
-     * group(1) 为可选的 #，group(2) 为路径
+     * 行內佔位符，同 yudao-univer 的 INLINE_VALUE_TOKEN_RE：#{路徑} 或 ${路徑}，路徑由字母、數字、_ . [ ] - 組成；
+     * 路徑前可帶 #（#{#資料集.欄位}，同 ANY_DATASET_DOT_TOKEN_RE），只在明細行裡按同樣的路徑取值，明細行外原樣保留（不支援段落迴圈）。
+     * group(1) 為可選的 #，group(2) 為路徑
      */
     static final Pattern TOKEN = Pattern.compile("[$#]\\{(#?)([\\p{L}\\p{N}_.\\[\\]-]+)}");
 
     /**
-     * 日期值的开头，同 yudao-univer 的 formatIsoDateByPattern
+     * 日期值的開頭，同 yudao-univer 的 formatIsoDateByPattern
      */
     private static final Pattern DATE = Pattern.compile("^(\\d{4})[-/年](\\d{1,2})[-/月](\\d{1,2})");
 
     /**
-     * SDT 的 rangeType，见 CustomRangeType
+     * SDT 的 rangeType，見 CustomRangeType
      */
     static final int RANGE_TYPE_SDT = 2;
 
     /**
-     * 写入值的 SDT 类型；其他类型（复选框、单选、多选、图片等）原样保留
+     * 寫入值的 SDT 型別；其他型別（核取方塊、單選、多選、圖片等）原樣保留
      */
     private static final Set<String> TEXT_SDT_KINDS = new HashSet<>(Arrays.asList("text", "richText", "number", "date",
             "dropDownList", "comboBox"));
 
     /**
-     * 明细行没有数据时的处理（模板元数据 tableRowLoops 的 emptyStrategy）：留一行、占位符填空（默认）
+     * 明細行沒有資料時的處理（範本後設資料 tableRowLoops 的 emptyStrategy）：留一行、佔位符填空（預設）
      */
     private static final String EMPTY_KEEP_BLANK = "keep-blank";
     /**
-     * 明细行没有数据时删掉该行（表格只有这一行时按 {@link #EMPTY_KEEP_BLANK}）
+     * 明細行沒有資料時刪掉該行（表格只有這一行時按 {@link #EMPTY_KEEP_BLANK}）
      */
     private static final String EMPTY_REMOVE = "remove";
     /**
-     * 明细行没有数据时留一行，第一格写 emptyPlaceholderText，其余格清空
+     * 明細行沒有資料時留一行，第一格寫 emptyPlaceholderText，其餘格清空
      */
     private static final String EMPTY_PLACEHOLDER = "placeholder";
     /**
-     * emptyPlaceholderText 没配置时的提示文字
+     * emptyPlaceholderText 沒配置時的提示文字
      */
-    private static final String DEFAULT_PLACEHOLDER = "暂无明细数据";
+    private static final String DEFAULT_PLACEHOLDER = "暫無明細資料";
 
     /**
-     * 数据：key 为数据集编码，value 为数据行；没有取数的数据集不在其中
+     * 資料：key 為資料集編碼，value 為資料行；沒有取數的資料集不在其中
      */
     private final Map<String, List<JSONObject>> data;
     /**
-     * 文档的 drawings：复制明细行里的图片时一并复制
+     * 文件的 drawings：複製明細行裡的圖片時一併複製
      */
     private JSONObject drawings;
     /**
-     * 已写入值的 SDT，避免整篇处理时重复写
+     * 已寫入值的 SDT，避免整篇處理時重複寫
      */
     private final Set<JSONObject> filledRanges = Collections.newSetFromMap(new IdentityHashMap<>());
     /**
-     * 明细行展开时被替换掉的图片块编号：展开完如果正文里不再引用，删掉对应的图片
+     * 明細行展開時被替換掉的圖片塊編號：展開完如果正文裡不再引用，刪掉對應的圖片
      */
     private final Set<String> droppedBlockIds = new HashSet<>();
 
@@ -115,13 +115,13 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 模板引用的数据集编码：占位符、SDT 绑定路径、明细行的 listKey，按出现顺序
+     * 範本引用的資料集編碼：佔位符、SDT 繫結路徑、明細行的 listKey，按出現順序
      */
     public static Set<String> collectSetCodes(JSONObject snapshot) {
         Set<String> result = new LinkedHashSet<>();
         Map<String, JSONObject> loops = readLoops(snapshot);
         for (JSONObject body : bodies(snapshot)) {
-            // #{#数据集.字段} 只在已配置的明细行里解析；其他位置原样显示，不为它取数
+            // #{#資料集.欄位} 只在已配置的明細行裡解析；其他位置原樣顯示，不為它取數
             List<int[]> loopRows = body == snapshot.get("body") ? loopRows(body, loops) : Collections.<int[]>emptyList();
             Matcher matcher = TOKEN.matcher(StrUtil.nullToEmpty(body.getString("dataStream")));
             while (matcher.find()) {
@@ -144,14 +144,14 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 填数：直接修改并返回传入的快照
+     * 填數：直接修改並返回傳入的快照
      *
-     * @param snapshot 模板快照，调用方每次传入新解析的对象
-     * @param data     数据，key 为数据集编码；只填其中有的数据集
-     * @return 填好数据的快照
+     * @param snapshot 範本快照，呼叫方每次傳入新解析的物件
+     * @param data     資料，key 為資料集編碼；只填其中有的資料集
+     * @return 填好資料的快照
      */
     public static JSONObject fill(JSONObject snapshot, Map<String, List<JSONObject>> data) {
-        // 为 null 的数据行跳过：不当作「没有数据」，也不让明细行外取第一行时出错
+        // 為 null 的資料行跳過：不當作「沒有資料」，也不讓明細行外取第一行時出錯
         Map<String, List<JSONObject>> rows = new HashMap<>();
         for (Map.Entry<String, List<JSONObject>> entry : data.entrySet()) {
             List<JSONObject> items = new ArrayList<>();
@@ -168,19 +168,19 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 填数的主流程：正文先展开明细行再写 SDT、占位符，页眉页脚只写 SDT、占位符，最后去掉不再引用的图片和模板元数据
+     * 填數的主流程：正文先展開明細行再寫 SDT、佔位符，頁首頁尾只寫 SDT、佔位符，最後去掉不再引用的圖片和範本後設資料
      */
     private JSONObject doFill(JSONObject snapshot) {
         drawings = snapshot.getJSONObject("drawings");
         Map<String, JSONObject> loops = readLoops(snapshot);
-        // 1. 正文：先展开明细行，再写 SDT、行内占位符
+        // 1. 正文：先展開明細行，再寫 SDT、行內佔位符
         AjWordDocBody body = AjWordDocBody.parse(snapshot.getJSONObject("body"));
         expandLoops(body, snapshot.getJSONObject("tableSource"), loops);
         fillRegion(body, 0, body.length(), null);
         if (snapshot.get("body") != null) {
             snapshot.put("body", body.toJSON());
         }
-        // 2. 页眉、页脚：写 SDT、行内占位符
+        // 2. 頁首、頁尾：寫 SDT、行內佔位符
         for (String key : Arrays.asList("headers", "footers")) {
             JSONObject stories = snapshot.getJSONObject(key);
             if (stories == null) {
@@ -194,16 +194,16 @@ public final class AjWordSnapshotFiller {
                 }
             }
         }
-        // 3. 收尾：去掉不再引用的图片、模板元数据
+        // 3. 收尾：去掉不再引用的圖片、範本後設資料
         removeDroppedDrawings(snapshot);
         removeTemplateResource(snapshot);
         return snapshot;
     }
 
-    // ========== 明细行 ==========
+    // ========== 明細行 ==========
 
     /**
-     * 按表格分组，同一表格从下往上展开，模板里的行号不受前面展开的影响
+     * 按表格分組，同一表格從下往上展開，範本裡的行號不受前面展開的影響
      */
     private void expandLoops(AjWordDocBody body, JSONObject tableSource, Map<String, JSONObject> loops) {
         Map<String, TreeMap<Integer, JSONObject>> byTable = new LinkedHashMap<>();
@@ -223,12 +223,12 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 展开一个明细行
+     * 展開一個明細行
      *
-     * @param table tableSource 里的表格定义，可为 null（只改正文）
+     * @param table tableSource 裡的表格定義，可為 null（只改正文）
      */
     private void expandLoop(AjWordDocBody body, String tableId, JSONObject table, JSONObject loop) {
-        // 1. 找到模板行；数据集没有取数时原样保留
+        // 1. 找到範本行；資料集沒有取數時原樣保留
         int tableStart = body.findTable(tableId);
         List<int[]> rows = tableStart >= 0 ? body.rows(tableStart) : Collections.emptyList();
         int rowIndex = loop.getIntValue("rowIndex");
@@ -241,8 +241,8 @@ public final class AjWordSnapshotFiller {
         JSONObject rowDefinition = tableRows != null && rowIndex < tableRows.size() ? tableRows.getJSONObject(rowIndex) : null;
         validateLoopRow(body, row, rowDefinition, rowIndex);
 
-        // 2. 跨页重复表头，同 yudao-univer：明细行上面的行都设为表头（第一行同时为 isFirstRow）；
-        //    显式关闭（repeatHeaderRow 为 false）时，上面的行（明细行是第一行时为第一行）都不是表头，导出的 docx 不写 w:tblHeader
+        // 2. 跨頁重複表頭，同 yudao-univer：明細行上面的行都設為表頭（第一行同時為 isFirstRow）；
+        //    顯式關閉（repeatHeaderRow 為 false）時，上面的行（明細行是第一行時為第一行）都不是表頭，匯出的 docx 不寫 w:tblHeader
         List<JSONObject> items = data.get(listKey) != null ? data.get(listKey) : Collections.emptyList();
         String emptyStrategy = StrUtil.blankToDefault(loop.getString("emptyStrategy"), EMPTY_KEEP_BLANK);
         if (tableRows != null) {
@@ -260,7 +260,7 @@ public final class AjWordSnapshotFiller {
             }
         }
 
-        // 3. 没有数据且删除：去掉这一行（表格只剩这一行时按 keep-blank，表格不能没有行）
+        // 3. 沒有資料且刪除：去掉這一行（表格只剩這一行時按 keep-blank，表格不能沒有行）
         collectBlockIds(body, row[0], row[1] + 1);
         if (items.isEmpty() && EMPTY_REMOVE.equals(emptyStrategy) && rows.size() > 1) {
             body.remove(row[0], row[1] + 1);
@@ -273,7 +273,7 @@ public final class AjWordSnapshotFiller {
             return;
         }
 
-        // 4. 按数据行复制模板行：先复制出所有副本，再替换掉模板行，逐个副本写入当前数据行
+        // 4. 按資料行復制範本行：先複製出所有副本，再替換掉範本行，逐個副本寫入目前資料行
         List<JSONObject> effective = items.isEmpty() ? Collections.singletonList(null) : items;
         List<List<AjWordDocBody.Ch>> copies = new ArrayList<>(effective.size());
         for (int i = 0; i < effective.size(); i++) {
@@ -294,7 +294,7 @@ public final class AjWordSnapshotFiller {
             position += length;
         }
 
-        // 5. 行定义同样复制：副本都不是表头；明细行是第一行时，第一个副本为 isFirstRow
+        // 5. 行定義同樣複製：副本都不是表頭；明細行是第一行時，第一個副本為 isFirstRow
         if (rowDefinition != null) {
             tableRows.remove(rowIndex);
             for (int i = 0; i < effective.size(); i++) {
@@ -307,28 +307,28 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 明细行不能含跨行合并的单元格（rowSpan 大于 1，或是被上面合并覆盖的 0），也不能含嵌套表格
+     * 明細行不能含跨行合併的單元格（rowSpan 大於 1，或是被上面合併覆蓋的 0），也不能含巢狀表格
      */
     private static void validateLoopRow(AjWordDocBody body, int[] row, JSONObject rowDefinition, int rowIndex) {
         for (int i = row[0] + 1; i < row[1]; i++) {
             if (body.chars.get(i).c == TABLE_START) {
-                throw exception(AJ_WORD_TEMPLATE_UNSUPPORTED, "明细行（第 " + (rowIndex + 1) + " 行）里不能有嵌套表格");
+                throw exception(AJ_WORD_TEMPLATE_UNSUPPORTED, "明細行（第 " + (rowIndex + 1) + " 行）裡不能有巢狀表格");
             }
         }
         for (JSONObject cell : objects(rowDefinition, "tableCells")) {
             Integer rowSpan = cell.getInteger("rowSpan");
             if (rowSpan != null && rowSpan != 1) {
-                throw exception(AJ_WORD_TEMPLATE_UNSUPPORTED, "明细行（第 " + (rowIndex + 1) + " 行）里不能有跨行合并的单元格");
+                throw exception(AJ_WORD_TEMPLATE_UNSUPPORTED, "明細行（第 " + (rowIndex + 1) + " 行）裡不能有跨行合併的單元格");
             }
         }
     }
 
     /**
-     * 没有数据、按 placeholder 处理：第一格只留占位文字（可多行），其余格清空；每格保留第一段的段落格式。
-     * 行里的 SDT 一并去掉：否则区间会落到占位文字上，整篇写 SDT 时又被数据覆盖
+     * 沒有資料、按 placeholder 處理：第一格只留佔位文字（可多行），其餘格清空；每格保留第一段的段落格式。
+     * 行裡的 SDT 一併去掉：否則區間會落到佔位文字上，整篇寫 SDT 時又被資料覆蓋
      *
-     * @param rowStart 行开始字符的位置
-     * @return 长度变化
+     * @param rowStart 行開始字元的位置
+     * @return 長度變化
      */
     private static int fillPlaceholder(AjWordDocBody body, int rowStart, String placeholder) {
         int delta = 0;
@@ -346,7 +346,7 @@ public final class AjWordSnapshotFiller {
         }
         for (int c = cells.size() - 1; c >= 0; c--) {
             int[] cell = cells.get(c);
-            // 1. 第一段之后、单元格结尾分节之前的内容（其余段落）删掉
+            // 1. 第一段之後、單元格結尾分節之前的內容（其餘段落）刪掉
             int firstParagraph = indexOf(body, PARAGRAPH, cell[0] + 1, cell[1]);
             int sectionBreak = cell[1] - 1;
             if (firstParagraph < 0 || body.chars.get(sectionBreak).c != SECTION_BREAK) {
@@ -356,16 +356,16 @@ public final class AjWordSnapshotFiller {
                 delta -= sectionBreak - firstParagraph - 1;
                 body.remove(firstParagraph + 1, sectionBreak);
             }
-            // 2. 第一段的文字换成占位文字（第一格，换行拆成段落）或清空
+            // 2. 第一段的文字換成佔位文字（第一格，換行拆成段落）或清空
             delta += replaceWithParagraphs(body, cell[0] + 1, firstParagraph, c == 0 ? placeholder : "");
         }
         return delta;
     }
 
-    // ========== SDT、行内占位符 ==========
+    // ========== SDT、行內佔位符 ==========
 
     /**
-     * 明细行内的数据范围：listKey 数据集取 item（没有数据时为 null），行号 index 从 0 开始
+     * 明細行內的資料範圍：listKey 資料集取 item（沒有資料時為 null），行號 index 從 0 開始
      */
     private static final class Scope {
 
@@ -382,10 +382,10 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 在 [start, end) 里先写 SDT，再替换行内占位符
+     * 在 [start, end) 裡先寫 SDT，再替換行內佔位符
      *
-     * @param scope 明细行的数据范围；整篇处理时为 null
-     * @return 长度变化
+     * @param scope 明細行的資料範圍；整篇處理時為 null
+     * @return 長度變化
      */
     private int fillRegion(AjWordDocBody body, int start, int end, Scope scope) {
         int delta = fillSdts(body, start, end, scope);
@@ -393,10 +393,10 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 写 SDT：从后往前，前面的位置不受影响
+     * 寫 SDT：從後往前，前面的位置不受影響
      */
     private int fillSdts(AjWordDocBody body, int start, int end, Scope scope) {
-        // 1. 找出范围内的 SDT 起止
+        // 1. 找出範圍內的 SDT 起止
         Map<JSONObject, Integer> starts = new IdentityHashMap<>();
         List<int[]> spans = new ArrayList<>();
         List<JSONObject> ranges = new ArrayList<>();
@@ -419,7 +419,7 @@ public final class AjWordSnapshotFiller {
                 }
             }
         }
-        // 2. 从后往前写入值
+        // 2. 從後往前寫入值
         int delta = 0;
         for (int k = spans.size() - 1; k >= 0; k--) {
             JSONObject range = ranges.get(k);
@@ -433,14 +433,14 @@ public final class AjWordSnapshotFiller {
             filledRanges.add(range);
             int[] span = spans.get(k);
             String text = displayText(properties, kind, value);
-            if (text.isEmpty()) { // 值为空：连同控件去掉
+            if (text.isEmpty()) { // 值為空：連同控制元件去掉
                 body.chars.get(span[0]).rangeStarts.remove(range);
                 body.chars.get(span[1]).rangeEnds.remove(range);
             } else {
                 JSONObject copy = new JSONObject(properties);
                 copy.put("showingPlaceholder", false);
                 copy.put("sdtValue", normalizedValue(properties, kind, value));
-                if ("date".equals(kind)) { // 日期控件读回时取 date.fullDate，需同步更新
+                if ("date".equals(kind)) { // 日期控制元件讀回時取 date.fullDate，需同步更新
                     JSONObject date = properties.getJSONObject("date") != null ? new JSONObject(properties.getJSONObject("date")) : new JSONObject();
                     date.put("fullDate", copy.getString("sdtValue"));
                     date.put("format", dateFormat(properties));
@@ -450,7 +450,7 @@ public final class AjWordSnapshotFiller {
             }
             int replaced = replaceWithParagraphs(body, span[0], span[1] + 1, text);
             delta += replaced;
-            // 有值时换成「已填写」的样式，同 yudao-univer 的 computeSdtVisualStyle（不再是占位提示的灰字）
+            // 有值時換成「已填寫」的樣式，同 yudao-univer 的 computeSdtVisualStyle（不再是佔位提示的灰字）
             if (!text.isEmpty()) {
                 JSONObject run = new JSONObject();
                 run.put("ts", sdtFilledStyle(properties, text, value));
@@ -463,12 +463,12 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 已填写的 SDT 的文字样式，同 yudao-univer 的 matchSdtHighlightRule、computeSdtVisualStyle（只写文本类，不是复选框、单选）：
-     * 命中 highlightRules 关键字时按规则高亮；否则只读控件为琥珀色，绑定数据的为浅绿底，其余为浅蓝底
+     * 已填寫的 SDT 的文字樣式，同 yudao-univer 的 matchSdtHighlightRule、computeSdtVisualStyle（只寫文字類，不是核取方塊、單選）：
+     * 命中 highlightRules 關鍵字時按規則高亮；否則只讀控制元件為琥珀色，繫結資料的為淺綠底，其餘為淺藍底
      */
     private static JSONObject sdtFilledStyle(JSONObject properties, String text, String value) {
         JSONObject style = new JSONObject();
-        // 1. 高亮规则：关键字不区分大小写，按顺序取第一个命中的
+        // 1. 高亮規則：關鍵字不區分大小寫，按順序取第一個命中的
         String target = (text + " " + value).trim().toLowerCase();
         for (JSONObject rule : objects(properties, "highlightRules")) {
             String keyword = StrUtil.trimToEmpty(rule.getString("keyword")).toLowerCase();
@@ -481,7 +481,7 @@ public final class AjWordSnapshotFiller {
             style.put("bl", 1);
             return style;
         }
-        // 2. 按锁定、绑定（绑定只看 bindingPath、dataBinding.xpath，不看 tag）
+        // 2. 按鎖定、繫結（繫結只看 bindingPath、dataBinding.xpath，不看 tag）
         JSONObject dataBinding = properties.getJSONObject("dataBinding");
         String bindingPath = StrUtil.blankToDefault(properties.getString("bindingPath"),
                 dataBinding != null ? dataBinding.getString("xpath") : null);
@@ -500,10 +500,10 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 替换行内占位符：已是填数生成的文字不再解析；从后往前替换
+     * 替換行內佔位符：已是填數生成的文字不再解析；從後往前替換
      */
     private int replaceTokens(AjWordDocBody body, int start, int end, Scope scope) {
-        // 1. 找出范围内的占位符
+        // 1. 找出範圍內的佔位符
         StringBuilder text = new StringBuilder(end - start);
         for (int i = start; i < end; i++) {
             text.append(body.chars.get(i).c);
@@ -518,7 +518,7 @@ public final class AjWordSnapshotFiller {
                 values.add(value);
             }
         }
-        // 2. 从后往前替换
+        // 2. 從後往前替換
         int delta = 0;
         for (int k = spans.size() - 1; k >= 0; k--) {
             delta += replaceWithParagraphs(body, spans.get(k)[0], spans.get(k)[1], values.get(k));
@@ -527,9 +527,9 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 替换文字：换行拆成段落，新段落沿用其后第一个段落的格式；其他控制字符去掉（制表符保留）
+     * 替換文字：換行拆成段落，新段落沿用其後第一個段落的格式；其他控制字元去掉（製表符保留）
      *
-     * @return 长度变化
+     * @return 長度變化
      */
     private static int replaceWithParagraphs(AjWordDocBody body, int start, int end, String value) {
         String text = value.replace("\r\n", "\n").replace('\r', '\n');
@@ -546,7 +546,7 @@ public final class AjWordSnapshotFiller {
         if (sb.indexOf(String.valueOf(PARAGRAPH)) < 0) {
             return delta;
         }
-        // 新生成的段落结束符：挂上其后第一个段落的格式（新编号）
+        // 新生成的段落結束符：掛上其後第一個段落的格式（新編號）
         int nextParagraph = indexOf(body, PARAGRAPH, start + sb.length(), body.length());
         JSONObject template = nextParagraph >= 0 ? body.chars.get(nextParagraph).paragraph : null;
         for (int i = start; i < start + sb.length(); i++) {
@@ -560,15 +560,15 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 取占位符、SDT 绑定路径的值
+     * 取佔位符、SDT 繫結路徑的值
      *
-     * 明细行里同 yudao-univer 显式 listKey 的 replaceRowCellTokens：没有数据时都为空文字；listKey 数据集的字段、
-     * 不带数据集的 _index 与字段（${name}、#{_index}）取当前行；其他路径当前行有值时取当前行，否则按下面明细行外的规则。
-     * 不带数据集的字段当前行没有时为空文字（yudao-univer 回退到根数据的标量，这里的数据都是数据集的数据行，没有根级标量）
+     * 明細行裡同 yudao-univer 顯式 listKey 的 replaceRowCellTokens：沒有資料時都為空文字；listKey 資料集的欄位、
+     * 不帶資料集的 _index 與欄位（${name}、#{_index}）取目前行；其他路徑目前行有值時取目前行，否則按下面明細行外的規則。
+     * 不帶資料集的欄位目前行沒有時為空文字（yudao-univer 回退到根資料的標量，這裡的資料都是資料集的資料行，沒有根級標量）
      *
-     * @param path  数据集编码.字段；明细行里也可以是当前行的字段
-     * @param scope 明细行的数据范围，可为 null
-     * @return 值的文字；明细行外不是「数据集编码.字段」、或数据集没有取数时为 null（原样保留）
+     * @param path  資料集編碼.欄位；明細行裡也可以是目前行的欄位
+     * @param scope 明細行的資料範圍，可為 null
+     * @return 值的文字；明細行外不是「資料集編碼.欄位」、或資料集沒有取數時為 null（原樣保留）
      */
     private String resolve(String path, Scope scope) {
         if (StrUtil.isEmpty(path)) {
@@ -576,7 +576,7 @@ public final class AjWordSnapshotFiller {
         }
         int dot = path.indexOf('.');
         boolean setPath = dot > 0 && dot < path.length() - 1;
-        // 1. 明细行：当前行
+        // 1. 明細行：目前行
         if (scope != null) {
             String prefix = scope.listKey + ".";
             boolean listPath = path.startsWith(prefix);
@@ -596,7 +596,7 @@ public final class AjWordSnapshotFiller {
         }
         String setCode = path.substring(0, dot);
         String field = path.substring(dot + 1);
-        // 2. 其他数据集：第一行；没有取数时原样保留
+        // 2. 其他資料集：第一行；沒有取數時原樣保留
         if (!data.containsKey(setCode)) {
             return null;
         }
@@ -605,8 +605,8 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 按字段路径取值，同 yudao-univer 的 resolvePathValue：完整的字段名优先（列名可以带点号），
-     * 否则把 a[0] 换成 a.0，逐层取对象属性、数组元素；中途不是对象、数组时为 null
+     * 按欄位路徑取值，同 yudao-univer 的 resolvePathValue：完整的欄位名優先（列名可以帶點號），
+     * 否則把 a[0] 換成 a.0，逐層取物件屬性、陣列元素；中途不是物件、陣列時為 null
      */
     static Object resolvePath(Map<String, Object> source, String path) {
         if (source == null || StrUtil.isEmpty(path)) {
@@ -634,7 +634,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 值的文字：数值按原精度（BigDecimal 不用科学计数法），对象、数组写成 JSON
+     * 值的文字：數值按原精度（BigDecimal 不用科學計數法），物件、陣列寫成 JSON
      */
     static String format(Object value) {
         if (value == null) {
@@ -650,7 +650,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * SDT 显示的文字，同 yudao-univer 的 formatSdtDisplayText：下拉按选项的显示文字，日期按格式，其余为值本身
+     * SDT 顯示的文字，同 yudao-univer 的 formatSdtDisplayText：下拉按選項的顯示文字，日期按格式，其餘為值本身
      */
     private static String displayText(JSONObject properties, String kind, String value) {
         if (value.isEmpty()) {
@@ -667,7 +667,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * SDT 的 sdtValue，同 formatSdtDisplayText 的 normalizedValue：下拉为选项值，日期为前 10 位，其余为值本身
+     * SDT 的 sdtValue，同 formatSdtDisplayText 的 normalizedValue：下拉為選項值，日期為前 10 位，其餘為值本身
      */
     private static String normalizedValue(JSONObject properties, String kind, String value) {
         if ("dropDownList".equals(kind) || "comboBox".equals(kind)) {
@@ -681,7 +681,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 下拉、组合框的选项：value 或 displayText 与传入的值相等的第一项，没有时为 null
+     * 下拉、組合框的選項：value 或 displayText 與傳入的值相等的第一項，沒有時為 null
      */
     private static JSONObject matchListItem(JSONObject properties, String value) {
         for (JSONObject item : objects(properties, "listItems")) {
@@ -693,7 +693,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 日期控件的显示格式（date.format），没配置时为 YYYY-MM-DD
+     * 日期控制元件的顯示格式（date.format），沒配置時為 YYYY-MM-DD
      */
     private static String dateFormat(JSONObject properties) {
         JSONObject date = properties.getJSONObject("date");
@@ -701,7 +701,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 日期的显示，同 yudao-univer 的 formatIsoDateByPattern：开头是「年-月-日」（- / 年月日分隔）时按格式补零输出，否则原样
+     * 日期的顯示，同 yudao-univer 的 formatIsoDateByPattern：開頭是「年-月-日」（- / 年月日分隔）時按格式補零輸出，否則原樣
      */
     private static String formatDate(String value, String format) {
         Matcher matcher = DATE.matcher(value);
@@ -721,7 +721,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * SDT 的绑定路径：同 yudao-univer 的 parseSdtRangeToResolved，bindingPath、dataBinding.xpath、tag 依次取
+     * SDT 的繫結路徑：同 yudao-univer 的 parseSdtRangeToResolved，bindingPath、dataBinding.xpath、tag 依次取
      */
     static String sdtBindingPath(JSONObject range) {
         JSONObject properties = range.getJSONObject("properties");
@@ -738,10 +738,10 @@ public final class AjWordSnapshotFiller {
         return properties.getString("tag");
     }
 
-    // ========== 模板元数据 ==========
+    // ========== 範本後設資料 ==========
 
     /**
-     * 模板元数据里的明细行配置，key 为「表格编号:行号」
+     * 範本後設資料裡的明細行配置，key 為「表格編號:行號」
      */
     static Map<String, JSONObject> readLoops(JSONObject snapshot) {
         JSONObject metadata = readTemplateMetadata(snapshot);
@@ -758,7 +758,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 模板元数据：resources 里 name 为 {@value #TEMPLATE_RESOURCE} 的 data（JSON 字符串）；解析失败时同 yudao-univer 视为没有
+     * 範本後設資料：resources 裡 name 為 {@value #TEMPLATE_RESOURCE} 的 data（JSON 字串）；解析失敗時同 yudao-univer 視為沒有
      */
     static JSONObject readTemplateMetadata(JSONObject snapshot) {
         for (JSONObject resource : objects(snapshot, "resources")) {
@@ -774,7 +774,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 去掉结果里的模板元数据：明细行已展开，留着会被再次填数时重复展开
+     * 去掉結果裡的範本後設資料：明細行已展開，留著會被再次填數時重複展開
      */
     private static void removeTemplateResource(JSONObject snapshot) {
         JSONArray resources = snapshot.getJSONArray("resources");
@@ -787,7 +787,7 @@ public final class AjWordSnapshotFiller {
     // ========== 工具 ==========
 
     /**
-     * 正文、页眉、页脚的 body
+     * 正文、頁首、頁尾的 body
      */
     static List<JSONObject> bodies(JSONObject snapshot) {
         List<JSONObject> result = new ArrayList<>();
@@ -809,7 +809,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 正文里已配置的明细行位置：每项为 [行开始, 行结束]，同 expandLoop 的取行方式
+     * 正文裡已配置的明細行位置：每項為 [行開始, 行結束]，同 expandLoop 的取行方式
      */
     private static List<int[]> loopRows(JSONObject body, Map<String, JSONObject> loops) {
         if (loops.isEmpty()) {
@@ -876,7 +876,7 @@ public final class AjWordSnapshotFiller {
     }
 
     /**
-     * 明细行展开时替换掉的图片块，正文、页眉、页脚都不再引用时删掉对应的图片
+     * 明細行展開時替換掉的圖片塊，正文、頁首、頁尾都不再引用時刪掉對應的圖片
      */
     private void removeDroppedDrawings(JSONObject snapshot) {
         if (droppedBlockIds.isEmpty() || drawings == null) {
@@ -893,7 +893,7 @@ public final class AjWordSnapshotFiller {
                 drawings.remove(blockId);
             }
         }
-        // 绘制顺序：去掉已删的，补上复制出的
+        // 繪製順序：去掉已刪的，補上複製出的
         JSONArray order = snapshot.getJSONArray("drawingsOrder");
         if (order != null) {
             order.removeIf(id -> !drawings.containsKey(String.valueOf(id)));

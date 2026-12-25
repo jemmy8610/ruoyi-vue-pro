@@ -73,17 +73,17 @@ public class SocialClientApiImpl implements SocialClientApi {
 
     @Override
     public void sendWxaSubscribeMessage(SocialWxaSubscribeMessageSendReqDTO reqDTO) {
-        // 1.1 獲得訂閱模版列表
+        // 1.1 獲得訂閱範本列表
         List<TemplateInfo> templateList = socialClientService.getSubscribeTemplateList(reqDTO.getUserType());
         if (CollUtil.isEmpty(templateList)) {
-            log.warn("[sendSubscribeMessage][reqDTO({}) 傳送訂閱訊息失敗，原因：沒有找到訂閱模板]", reqDTO);
+            log.warn("[sendSubscribeMessage][reqDTO({}) 傳送訂閱訊息失敗，原因：沒有找到訂閱範本]", reqDTO);
             return;
         }
-        // 1.2 獲得需要使用的模版
+        // 1.2 獲得需要使用的範本
         TemplateInfo template = findOne(templateList, item ->
                 ObjUtil.equals(item.getTitle(), reqDTO.getTemplateTitle()));
         if (template == null) {
-            log.warn("[sendWxaSubscribeMessage][reqDTO({}) 傳送訂閱訊息失敗，原因：沒有找到訂閱模板]", reqDTO);
+            log.warn("[sendWxaSubscribeMessage][reqDTO({}) 傳送訂閱訊息失敗，原因：沒有找到訂閱範本]", reqDTO);
             return;
         }
 

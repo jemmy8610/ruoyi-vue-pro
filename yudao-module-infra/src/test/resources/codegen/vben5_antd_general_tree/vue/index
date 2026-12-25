@@ -18,16 +18,16 @@ import { $t } from '#/locales';
 import { getCategoryList, deleteCategory, exportCategory } from '#/api/infra/demo';
 
 
-const loading = ref(true) // 列表的加载中
-const list = ref<any[]>([]) // 树列表的数据
+const loading = ref(true) // 列表的載入中
+const list = ref<any[]>([]) // 樹列表的資料
 
 const queryParams = reactive({
         name: undefined,
 })
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
+const queryFormRef = ref() // 搜尋的表單
+const exportLoading = ref(false) // 匯出的載入中
 
-/** 查询列表 */
+/** 查詢列表 */
 async function getList() {
   loading.value = true
   try {
@@ -38,12 +38,12 @@ async function getList() {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜尋按鈕操作 */
 function handleQuery() {
   getList()
 }
 
-/** 重置按钮操作 */
+/** 重設按鈕操作 */
 function resetQuery() {
   queryFormRef.value.resetFields()
   handleQuery()
@@ -54,22 +54,22 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 创建分类 */
+/** 建立分類 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 编辑分类 */
+/** 編輯分類 */
 function handleEdit(row: CategoryApi.Category) {
   formModalApi.setData(row).open();
 }
 
-/** 新增下级分类 */
+/** 新增下級分類 */
 function handleAppend(row: CategoryApi.Category) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
-/** 删除分类 */
+/** 刪除分類 */
 async function handleDelete(row: CategoryApi.Category) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
@@ -85,20 +85,20 @@ async function handleDelete(row: CategoryApi.Category) {
 }
 
 
-/** 导出表格 */
+/** 匯出表格 */
 async function handleExport() {
 try {
   exportLoading.value = true;
     const params = cloneDeep(queryParams) as any;
   const data = await exportCategory(params);
-  downloadFileFromBlobPart({ fileName: '分类.xls', source: data });
+  downloadFileFromBlobPart({ fileName: '分類.xls', source: data });
 }finally {
   exportLoading.value = false;
 }
 }
 
 
-/** 切换树形展开/收缩状态 */
+/** 切換樹形展開/收縮狀態 */
 const isExpanded = ref(true);
 function handleExpand() {
   isExpanded.value = !isExpanded.value;
@@ -123,7 +123,7 @@ onMounted(() => {
     <FormModal @success="getList" />
 
     <Card v-if="!hiddenSearchBar" class="mb-4">
-      <!-- 搜索工作栏 -->
+      <!-- 搜尋工作列 -->
       <Form
           :model="queryParams"
           ref="queryFormRef"
@@ -132,30 +132,30 @@ onMounted(() => {
                     <Form.Item label="名字" name="name">
                       <Input
                           v-model:value="queryParams.name"
-                          placeholder="请输入名字"
+                          placeholder="請輸入名字"
                           allowClear
                           @pressEnter="handleQuery"
                            class="w-full"
                       />
                     </Form.Item>
         <Form.Item>
-          <Button class="ml-2" @click="resetQuery"> 重置 </Button>
+          <Button class="ml-2" @click="resetQuery"> 重設 </Button>
           <Button class="ml-2" @click="handleQuery" type="primary">
-            搜索
+            搜尋
           </Button>
         </Form.Item>
       </Form>
     </Card>
 
     <!-- 列表 -->
-    <Card title="分类">
+    <Card title="分類">
       <template #extra>
         <VbenVxeTableToolbar
             :ref="setTableToolbarRef"
             v-model:hidden-search="hiddenSearchBar"
         >
           <Button @click="handleExpand" class="mr-2">
-            {{ isExpanded ? '收缩' : '展开' }}
+            {{ isExpanded ? '收縮' : '展開' }}
           </Button>
           <Button
               class="ml-2"
@@ -164,7 +164,7 @@ onMounted(() => {
               @click="handleCreate"
               v-access:code="['infra:category:create']"
           >
-            {{ $t('ui.actionTitle.create', ['分类']) }}
+            {{ $t('ui.actionTitle.create', ['分類']) }}
           </Button>
           <Button
               :icon="h(Download)"
@@ -191,9 +191,9 @@ onMounted(() => {
           show-overflow
           :loading="loading"
       >
-                              <VxeColumn field="id" title="编号" align="center" />
+                              <VxeColumn field="id" title="編號" align="center" />
                     <VxeColumn field="name" title="名字" align="center"  tree-node/>
-                    <VxeColumn field="parentId" title="父编号" align="center" />
+                    <VxeColumn field="parentId" title="父編號" align="center" />
         <VxeColumn field="operation" title="操作" align="center">
           <template #default="{row}">
   <Button
@@ -202,7 +202,7 @@ onMounted(() => {
       @click="handleAppend(row)"
       v-access:code="['infra:category:create']"
   >
-    新增下级
+    新增下級
   </Button>
             <Button
                 size="small"

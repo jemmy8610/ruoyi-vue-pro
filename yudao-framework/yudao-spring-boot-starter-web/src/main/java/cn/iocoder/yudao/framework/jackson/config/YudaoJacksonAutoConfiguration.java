@@ -26,7 +26,7 @@ import java.time.LocalTime;
 public class YudaoJacksonAutoConfiguration {
 
     /**
-     * 从 Builder 源头定制（关键：使用 *ByType，避免 handledType 要求）
+     * 從 Builder 源頭定製（關鍵：使用 *ByType，避免 handledType 要求）
      */
     @Bean
     public JsonMapperBuilderCustomizer ldtEpochMillisCustomizer(JacksonModule timestampSupportModuleBean) {
@@ -34,12 +34,12 @@ public class YudaoJacksonAutoConfiguration {
     }
 
     /**
-     * 以 Bean 形式暴露 Module（Boot 会自动注册到所有 ObjectMapper）
+     * 以 Bean 形式暴露 Module（Boot 會自動註冊到所有 ObjectMapper）
      */
     @Bean
     public JacksonModule timestampSupportModuleBean() {
         SimpleModule m = new SimpleModule("TimestampSupportModule");
-        // Long -> Number，避免前端精度丢失
+        // Long -> Number，避免前端精度丟失
         m.addSerializer(Long.class, NumberSerializer.INSTANCE);
         m.addSerializer(Long.TYPE, NumberSerializer.INSTANCE);
         // LocalDate / LocalTime
@@ -54,7 +54,7 @@ public class YudaoJacksonAutoConfiguration {
     }
 
     /**
-     * 初始化全局 JsonUtils，直接使用主 ObjectMapper
+     * 初始化全域性 JsonUtils，直接使用主 ObjectMapper
      */
     @Bean
     @SuppressWarnings("InstantiationOfUtilityClass")

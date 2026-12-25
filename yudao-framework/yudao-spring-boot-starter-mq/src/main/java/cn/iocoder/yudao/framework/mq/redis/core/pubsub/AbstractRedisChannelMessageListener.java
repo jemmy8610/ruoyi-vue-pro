@@ -14,16 +14,16 @@ import java.lang.reflect.Type;
 import java.util.List;
 
 /**
- * Redis Pub/Sub 监听器抽象类，用于实现广播消费
+ * Redis Pub/Sub 監聽器抽象類，用於實現廣播消費
  *
- * @param <T> 消息类型。一定要填写噢，不然会报错
+ * @param <T> 訊息型別。一定要填寫噢，不然會報錯
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public abstract class AbstractRedisChannelMessageListener<T extends AbstractRedisChannelMessage> implements MessageListener {
 
     /**
-     * 消息类型
+     * 訊息型別
      */
     private final Class<T> messageType;
     /**
@@ -43,7 +43,7 @@ public abstract class AbstractRedisChannelMessageListener<T extends AbstractRedi
     }
 
     /**
-     * 获得 Sub 订阅的 Redis Channel 通道
+     * 獲得 Sub 訂閱的 Redis Channel 通道
      *
      * @return channel
      */
@@ -56,7 +56,7 @@ public abstract class AbstractRedisChannelMessageListener<T extends AbstractRedi
         T messageObj = JsonUtils.parseObject(message.getBody(), messageType);
         try {
             consumeMessageBefore(messageObj);
-            // 消费消息
+            // 消費訊息
             this.onMessage(messageObj);
         } finally {
             consumeMessageAfter(messageObj);
@@ -64,22 +64,22 @@ public abstract class AbstractRedisChannelMessageListener<T extends AbstractRedi
     }
 
     /**
-     * 处理消息
+     * 處理訊息
      *
-     * @param message 消息
+     * @param message 訊息
      */
     public abstract void onMessage(T message);
 
     /**
-     * 通过解析类上的泛型，获得消息类型
+     * 透過解析類上的泛型，獲得訊息型別
      *
-     * @return 消息类型
+     * @return 訊息型別
      */
     @SuppressWarnings("unchecked")
     private Class<T> getMessageClass() {
         Type type = TypeUtil.getTypeArgument(getClass(), 0);
         if (type == null) {
-            throw new IllegalStateException(String.format("类型(%s) 需要设置消息类型", getClass().getName()));
+            throw new IllegalStateException(String.format("型別(%s) 需要設定訊息型別", getClass().getName()));
         }
         return (Class<T>) type;
     }

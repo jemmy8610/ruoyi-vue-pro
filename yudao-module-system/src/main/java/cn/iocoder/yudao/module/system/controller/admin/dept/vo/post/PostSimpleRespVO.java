@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import org.apache.fesod.sheet.annotation.ExcelProperty;
 
-@Schema(description = "管理後臺 - 崗位資訊的精簡 Response VO")
+@Schema(description = "管理後台 - 崗位資訊的精簡 Response VO")
 @Data
 public class PostSimpleRespVO {
 

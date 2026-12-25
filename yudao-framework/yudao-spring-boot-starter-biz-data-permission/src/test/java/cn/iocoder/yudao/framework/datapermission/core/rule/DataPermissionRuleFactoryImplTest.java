@@ -19,9 +19,9 @@ import static cn.iocoder.yudao.framework.test.core.util.RandomUtils.randomString
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link DataPermissionRuleFactoryImpl} 单元测试
+ * {@link DataPermissionRuleFactoryImpl} 單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 class DataPermissionRuleFactoryImplTest extends BaseMockitoUnitTest {
 
@@ -39,66 +39,66 @@ class DataPermissionRuleFactoryImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testGetDataPermissionRule_02() {
-        // 准备参数
+        // 準備引數
         String mappedStatementId = randomString();
 
-        // 调用
+        // 呼叫
         List<DataPermissionRule> result = dataPermissionRuleFactory.getDataPermissionRule(mappedStatementId);
-        // 断言
+        // 斷言
         assertSame(rules, result);
     }
 
     @Test
     public void testGetDataPermissionRule_03() {
-        // 准备参数
+        // 準備引數
         String mappedStatementId = randomString();
         // mock 方法
         DataPermissionContextHolder.add(AnnotationUtils.findAnnotation(TestClass03.class, DataPermission.class));
 
-        // 调用
+        // 呼叫
         List<DataPermissionRule> result = dataPermissionRuleFactory.getDataPermissionRule(mappedStatementId);
-        // 断言
+        // 斷言
         assertTrue(result.isEmpty());
     }
 
     @Test
     public void testGetDataPermissionRule_04() {
-        // 准备参数
+        // 準備引數
         String mappedStatementId = randomString();
         // mock 方法
         DataPermissionContextHolder.add(AnnotationUtils.findAnnotation(TestClass04.class, DataPermission.class));
 
-        // 调用
+        // 呼叫
         List<DataPermissionRule> result = dataPermissionRuleFactory.getDataPermissionRule(mappedStatementId);
-        // 断言
+        // 斷言
         assertEquals(1, result.size());
         assertEquals(DataPermissionRule01.class, result.get(0).getClass());
     }
 
     @Test
     public void testGetDataPermissionRule_05() {
-        // 准备参数
+        // 準備引數
         String mappedStatementId = randomString();
         // mock 方法
         DataPermissionContextHolder.add(AnnotationUtils.findAnnotation(TestClass05.class, DataPermission.class));
 
-        // 调用
+        // 呼叫
         List<DataPermissionRule> result = dataPermissionRuleFactory.getDataPermissionRule(mappedStatementId);
-        // 断言
+        // 斷言
         assertEquals(1, result.size());
         assertEquals(DataPermissionRule02.class, result.get(0).getClass());
     }
 
     @Test
     public void testGetDataPermissionRule_06() {
-        // 准备参数
+        // 準備引數
         String mappedStatementId = randomString();
         // mock 方法
         DataPermissionContextHolder.add(AnnotationUtils.findAnnotation(TestClass06.class, DataPermission.class));
 
-        // 调用
+        // 呼叫
         List<DataPermissionRule> result = dataPermissionRuleFactory.getDataPermissionRule(mappedStatementId);
-        // 断言
+        // 斷言
         assertSame(rules, result);
     }
 

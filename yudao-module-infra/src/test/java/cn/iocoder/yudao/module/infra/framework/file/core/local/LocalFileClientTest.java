@@ -26,51 +26,51 @@ public class LocalFileClientTest {
 
     @Test
     public void testUpload_success() {
-        // 准备参数
+        // 準備引數
         LocalFileClient client = createClient();
         byte[] content = "test".getBytes(StandardCharsets.UTF_8);
         String path = "avatar/test.txt";
 
-        // 调用
+        // 呼叫
         String url = client.upload(content, path, "text/plain");
 
-        // 断言
+        // 斷言
         assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/avatar/test.txt", url);
         assertArrayEquals(content, FileUtil.readBytes(new File(tempDir, path)));
         assertArrayEquals(content, client.getContent(path));
 
-        // 删除
+        // 刪除
         client.delete(path);
         assertFalse(FileUtil.exist(new File(tempDir, path)));
     }
 
     @Test
     public void testUpload_encodeUrlPath() {
-        // 准备参数
+        // 準備引數
         LocalFileClient client = createClient();
         byte[] content = "test".getBytes(StandardCharsets.UTF_8);
-        String path = "avatar/中文 100%+文件.txt";
+        String path = "avatar/中文 100%+檔案.txt";
 
-        // 调用
+        // 呼叫
         String url = client.upload(content, path, "text/plain");
 
-        // 断言
+        // 斷言
         assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/avatar/%E4%B8%AD%E6%96%87%20100%25+%E6%96%87%E4%BB%B6.txt", url);
         assertArrayEquals(content, FileUtil.readBytes(new File(tempDir, path)));
     }
 
     @Test
     public void testUpload_stream() throws Exception {
-        // 准备参数：3MB 的文件流
+        // 準備引數：3MB 的檔案流
         LocalFileClient client = createClient();
         byte[] content = new byte[3 * 1024 * 1024];
         Arrays.fill(content, (byte) 'a');
-        String path = "avatar/大文件.txt";
+        String path = "avatar/大檔案.txt";
 
-        // 调用
+        // 呼叫
         String url = client.upload(new ByteArrayInputStream(content), content.length, path, "text/plain");
 
-        // 断言：边读边写到目标文件，打开的文件流读取到完整内容
+        // 斷言：邊讀邊寫到目標檔案，開啟的檔案流讀取到完整內容
         assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/avatar/%E5%A4%A7%E6%96%87%E4%BB%B6.txt", url);
         assertArrayEquals(content, FileUtil.readBytes(new File(tempDir, path)));
         try (InputStream input = client.getStream(path)) {
@@ -80,21 +80,21 @@ public class LocalFileClientTest {
 
     @Test
     public void testGetStream_notExists() {
-        // 准备参数
+        // 準備引數
         LocalFileClient client = createClient();
 
-        // 调用，并断言：文件不存在时返回 null，沿用 404 规则；路径越界仍拒绝
+        // 呼叫，並斷言：檔案不存在時返回 null，沿用 404 規則；路徑越界仍拒絕
         assertNull(client.getStream("avatar/missing.txt"));
         assertThrows(ServiceException.class, () -> client.getStream("../test.txt"));
     }
 
     @Test
     public void testUpload_pathInvalid() {
-        // 准备参数
+        // 準備引數
         LocalFileClient client = createClient();
         byte[] content = "test".getBytes(StandardCharsets.UTF_8);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertThrows(ServiceException.class, () -> client.upload(content, "../test.txt", "text/plain"));
         assertFalse(FileUtil.exist(new File(tempDir.getParentFile(), "test.txt")));
     }
@@ -102,30 +102,30 @@ public class LocalFileClientTest {
     @Test
     @Disabled
     public void test() {
-        // 创建客户端
+        // 建立客戶端
         LocalFileClientConfig config = new LocalFileClientConfig();
         config.setDomain("http://127.0.0.1:48080");
         config.setBasePath("/Users/yunai/file_test");
         LocalFileClient client = new LocalFileClient(0L, config);
         client.init();
-        // 上传文件
+        // 上傳檔案
         String path = IdUtil.fastSimpleUUID() + ".jpg";
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         String fullPath = client.upload(content, path, "image/jpeg");
-        System.out.println("访问地址：" + fullPath);
+        System.out.println("訪問地址：" + fullPath);
         client.delete(path);
     }
 
     @Test
     @Disabled
     public void testGetContent_notFound() {
-        // 创建客户端
+        // 建立客戶端
         LocalFileClientConfig config = new LocalFileClientConfig();
         config.setDomain("http://127.0.0.1:48080");
         config.setBasePath("/Users/yunai/file_test");
         LocalFileClient client = new LocalFileClient(0L, config);
         client.init();
-        // 上传文件
+        // 上傳檔案
         byte[] content = client.getContent(randomString());
         System.out.println();
     }

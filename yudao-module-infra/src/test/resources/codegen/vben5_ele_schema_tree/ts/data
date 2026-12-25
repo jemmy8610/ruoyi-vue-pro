@@ -6,7 +6,7 @@ import { getDictOptions } from '@vben/hooks';
 import { getCategoryList } from '#/api/infra/demo';
 import { handleTree } from '@vben/utils';
 
-/** 新增/修改的表单 */
+/** 新增/修改的表單 */
 export function useFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -19,22 +19,22 @@ export function useFormSchema(): VbenFormSchema[] {
     },
     {
       fieldName: 'parentId',
-      label: '上级分类',
+      label: '上級分類',
       component: 'ApiTreeSelect',
       componentProps: {
         clearable: true,
         api: async () => {
-          const data: Partial<InfraCategoryApi.Category>[] = await getCategoryList({}); // 顶级节点只有编号、名称，所以使用 Partial
+          const data: Partial<InfraCategoryApi.Category>[] = await getCategoryList({}); // 頂級節點只有編號、名稱，所以使用 Partial
           data.unshift({
             id: 0,
-            name: '顶级分类',
+            name: '頂級分類',
           });
           return handleTree(data, 'id', 'parentId');
         },
         labelField: 'name',
         valueField: 'id',
         childrenField: 'children',
-        placeholder: '请选择上级分类',
+        placeholder: '請選擇上級分類',
         defaultExpandAll: true,
         checkStrictly: true,
       },
@@ -46,13 +46,13 @@ export function useFormSchema(): VbenFormSchema[] {
       rules: 'required',
       component: 'Input',
       componentProps: {
-        placeholder: '请输入名字',
+        placeholder: '請輸入名字',
       },
     },
   ];
 }
 
-/** 列表的搜索表单 */
+/** 列表的搜尋表單 */
 export function useGridFormSchema(): VbenFormSchema[] {
   return [
     {
@@ -61,18 +61,18 @@ export function useGridFormSchema(): VbenFormSchema[] {
       component: 'Input',
       componentProps: {
         clearable: true,
-        placeholder: '请输入名字',
+        placeholder: '請輸入名字',
       },
     },
   ];
 }
 
-/** 列表的字段 */
+/** 列表的欄位 */
 export function useGridColumns(): VxeTableGridOptions<InfraCategoryApi.Category>['columns'] {
   return [
     {
       field: 'id',
-      title: '编号',
+      title: '編號',
       minWidth: 120,
     },
     {
@@ -83,7 +83,7 @@ export function useGridColumns(): VxeTableGridOptions<InfraCategoryApi.Category>
     },
     {
       field: 'parentId',
-      title: '父编号',
+      title: '父編號',
       minWidth: 120,
     },
     {

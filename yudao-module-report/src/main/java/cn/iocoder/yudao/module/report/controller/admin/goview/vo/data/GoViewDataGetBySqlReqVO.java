@@ -5,12 +5,12 @@ import lombok.Data;
 
 import jakarta.validation.constraints.NotBlank;
 
-@Schema(description = "管理后台 - GoView 使用 SQL 查询数据 Request VO")
+@Schema(description = "管理後台 - GoView 使用 SQL 查詢資料 Request VO")
 @Data
 public class GoViewDataGetBySqlReqVO {
 
-    @Schema(description = "SQL 语句", requiredMode = Schema.RequiredMode.REQUIRED, example = "SELECT * FROM user")
-    @NotBlank(message = "SQL 语句不能为空")
+    @Schema(description = "SQL 語句", requiredMode = Schema.RequiredMode.REQUIRED, example = "SELECT * FROM user")
+    @NotBlank(message = "SQL 語句不能為空")
     private String sql;
 
 }

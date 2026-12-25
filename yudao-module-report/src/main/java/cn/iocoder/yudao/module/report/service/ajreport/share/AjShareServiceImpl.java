@@ -38,58 +38,58 @@ import static cn.iocoder.yudao.module.report.enums.PermissionConstants.AJ_DOCUME
 import static cn.iocoder.yudao.module.report.enums.PermissionConstants.AJ_PRINT_SHARE;
 
 /**
- * AJ 报表分享 Service 实现类（管理端），移植自 AJ-Report 的 ReportShareServiceImpl
+ * AJ 報表分享 Service 實現類（管理端），移植自 AJ-Report 的 ReportShareServiceImpl
  *
- * 与 AJ 原版的差异：
- * 1. 分享的报表类型取自报表目录，不信任请求；创建时按功能域校验大屏、文档（Excel、Word、PDF）或打印模板的分享权限，并把类型存进分享记录（report_type），之后不变
- *    为什么不对齐？源只有一个分享管理权限，类型只用来拼链接；这里按类型分别授权，类型取自请求就能绕过校验
- * 2. 分享码（password，源 share_password）原样存口令：随机 4 位，或创建时自定义的 4 ~ 10 位字母数字（上游跟进 UP-F31）；token_seed 列（源 share_token）存随机令牌种子，
- *    访问令牌由 {@link AjShareAccessServiceImpl} 按种子签发；延期不重新生成种子，同源不让已发令牌失效
- *    为什么不对齐？源把分享码放进 JWT 存库，这里库里只存口令和种子，不存令牌本身
- * 3. 链接（源 share_url，完整地址）只存应用内路径 /report/aj/share-link/{分享编码}，不含域名和前端部署路径
- *    为什么不对齐？源存前端传来的完整地址；这里由后端按固定路径生成，展示、复制时由前端按当前站点和路由部署路径补全，换域名、子路径后仍可用
- * 4. 有效天数（源 share_valid_type）限制在 0 ~ 3650 天
- *    为什么不对齐？源不限制；有效天数可在宿主字典里新增，后端兜底，避免超大天数算出超出数据库日期范围的过期时间
- * 5. 延期同源只在原过期时间上顺延、不改有效天数；两处避免出现异常的永久分享：已经永久的分享延期后仍是永久（源顺延到 2099 年之后），
- *    延期 0 天（改为永久）时有效天数同步为 0（源保留原天数，列表仍显示 N 天）
- *    为什么不对齐？源的永久分享会被顺延到 2099 年之后，改为永久后列表仍显示原天数
+ * 與 AJ 原版的差異：
+ * 1. 分享的報表型別取自報表目錄，不信任請求；建立時按功能域驗證大屏、文件（Excel、Word、PDF）或列印範本的分享許可權，並把型別存進分享記錄（report_type），之後不變
+ *    為什麼不對齊？源只有一個分享管理許可權，型別只用來拼連結；這裡按型別分別授權，型別取自請求就能繞過驗證
+ * 2. 分享碼（password，源 share_password）原樣存口令：隨機 4 位，或建立時自定義的 4 ~ 10 位字母數字（上游跟進 UP-F31）；token_seed 列（源 share_token）存隨機權杖種子，
+ *    訪問權杖由 {@link AjShareAccessServiceImpl} 按種子簽發；延期不重新生成種子，同源不讓已發權杖失效
+ *    為什麼不對齊？源把分享碼放進 JWT 存庫，這裡庫裡只存口令和種子，不存權杖本身
+ * 3. 連結（源 share_url，完整地址）只存應用內路徑 /report/aj/share-link/{分享編碼}，不含域名和前端部署路徑
+ *    為什麼不對齊？源存前端傳來的完整地址；這裡由後端按固定路徑生成，展示、複製時由前端按目前站點和路由部署路徑補全，換域名、子路徑後仍可用
+ * 4. 有效天數（源 share_valid_type）限制在 0 ~ 3650 天
+ *    為什麼不對齊？源不限制；有效天數可在宿主字典裡新增，後端兜底，避免超大天數算出超出資料庫日期範圍的過期時間
+ * 5. 延期同源只在原過期時間上順延、不改有效天數；兩處避免出現異常的永久分享：已經永久的分享延期後仍是永久（源順延到 2099 年之後），
+ *    延期 0 天（改為永久）時有效天數同步為 0（源保留原天數，列表仍顯示 N 天）
+ *    為什麼不對齊？源的永久分享會被順延到 2099 年之後，改為永久後列表仍顯示原天數
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
 public class AjShareServiceImpl implements AjShareService {
 
     /**
-     * 分享编码的字符集
+     * 分享編碼的字符集
      */
     private static final String SHARE_CODE_CHARS = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
     /**
-     * 分享码（口令）的字符集
+     * 分享碼（口令）的字符集
      */
     private static final String PASSWORD_CHARS = "0123456789abcdefghijklmnopqrstuvwxyz";
     /**
-     * 分享编码的长度
+     * 分享編碼的長度
      */
     private static final int SHARE_CODE_LENGTH = 8;
     /**
-     * 分享码（口令）的长度
+     * 分享碼（口令）的長度
      */
     private static final int PASSWORD_LENGTH = 4;
     /**
-     * 分享链接的应用内路径前缀，与前端路由 ReportAjShareLink 一致
+     * 分享連結的應用內路徑字首，與前端路由 ReportAjShareLink 一致
      */
     static final String SHARE_LINK_PATH = "/report/aj/share-link/";
     /**
-     * 永久有效的过期时间，同源的 DateUtil
+     * 永久有效的過期時間，同源的 DateUtil
      */
     static final LocalDateTime PERMANENT_EXPIRE_TIME = LocalDateTime.of(2099, 1, 1, 0, 0, 0);
     /**
-     * 分享编码撞码时的最多生成次数
+     * 分享編碼撞碼時的最多生成次數
      */
     private static final int SHARE_CODE_MAX_RETRY = 5;
     /**
-     * 生成分享编码、分享码、令牌种子用的安全随机数
+     * 生成分享編碼、分享碼、權杖種子用的安全隨機數
      */
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -102,7 +102,7 @@ public class AjShareServiceImpl implements AjShareService {
     private SecurityFrameworkService securityFrameworkService;
 
     /**
-     * 分享编码生成器；单元测试替换它来模拟撞码
+     * 分享編碼生成器；單元測試替換它來模擬撞碼
      */
     private Supplier<String> shareCodeGenerator = () -> randomString(SHARE_CODE_CHARS, SHARE_CODE_LENGTH);
 
@@ -115,44 +115,44 @@ public class AjShareServiceImpl implements AjShareService {
     @LogRecord(type = AJ_SHARE_TYPE, subType = AJ_SHARE_CREATE_SUB_TYPE, bizNo = "{{#share.id}}",
             success = AJ_SHARE_CREATE_SUCCESS)
     public AjShareCreateRespVO createShare(AjShareCreateReqVO createReqVO) {
-        // 1.1 按编码读当前报表
+        // 1.1 按編碼讀目前報表
         AjReportDO report = reportService.getReportByCode(createReqVO.getReportCode());
         if (report == null) {
             throw exception(AJ_REPORT_NOT_EXISTS);
         }
-        // 1.2 校验当前用户有该类型的分享权限、在报表的可见范围内
+        // 1.2 驗證目前使用者有該型別的分享許可權、在報表的可見範圍內
         validateSharePermission(report);
         reportService.validateReportReadable(report);
 
-        // 2.1 生成分享码（口令：自定义的，或随机 4 位）、令牌种子、有效期；分享码与分享编码（链接）各自独立，链接仍随机生成
+        // 2.1 生成分享碼（口令：自定義的，或隨機 4 位）、權杖種子、有效期；分享碼與分享編碼（連結）各自獨立，連結仍隨機生成
         String password = createReqVO.isPasswordEnabled()
                 ? StrUtil.blankToDefault(createReqVO.getPassword(), randomString(PASSWORD_CHARS, PASSWORD_LENGTH)) : null;
         AjShareDO share = BeanUtils.toBean(createReqVO, AjShareDO.class, o -> o
                 .setExpireTime(calcExpireTime(LocalDateTime.now(), createReqVO.getValidDays()))
                 .setTokenSeed(newTokenSeed()).setPassword(password)
                 .setReportCode(report.getCode()).setReportType(report.getType()).setReportName(report.getName()));
-        // 2.2 插入分享：分享编码冲突时重试
+        // 2.2 插入分享：分享編碼衝突時重試
         insertShare(share);
 
-        // 3. 记录操作日志上下文；返回的分享码只在这里出现一次
+        // 3. 記錄操作日誌上下文；返回的分享碼只在這裡出現一次
         LogRecordContext.putVariable("share", share);
         return new AjShareCreateRespVO(share.getCode(), share.getUrl(), password, share.getExpireTime());
     }
 
     /**
-     * 插入分享：生成分享编码，冲突时重新生成，最多 {@link #SHARE_CODE_MAX_RETRY} 次
+     * 插入分享：生成分享編碼，衝突時重新生成，最多 {@link #SHARE_CODE_MAX_RETRY} 次
      *
-     * @param share 分享，插入后带上编号、分享编码、链接
+     * @param share 分享，插入後帶上編號、分享編碼、連結
      */
     private void insertShare(AjShareDO share) {
         for (int i = 0; i < SHARE_CODE_MAX_RETRY; i++) {
             String shareCode = shareCodeGenerator.get();
             share.setCode(shareCode).setUrl(SHARE_LINK_PATH + shareCode);
-            // 1. 查重包含已删除的分享：分享编码不复用，撤销的链接不会被新分享“复活”
+            // 1. 查重包含已刪除的分享：分享編碼不復用，撤銷的連結不會被新分享“復活”
             if (shareMapper.selectCountByCodeIncludeDeleted(shareCode) > 0) {
                 continue;
             }
-            // 2. 插入；并发撞码时由 code 唯一索引兜底，重新生成
+            // 2. 插入；併發撞碼時由 code 唯一索引兜底，重新生成
             try {
                 shareMapper.insert(share);
                 return;
@@ -164,13 +164,13 @@ public class AjShareServiceImpl implements AjShareService {
     }
 
     /**
-     * 校验当前用户有该报表所属功能域的分享权限：大屏要 {@code AJ_DASHBOARD_SHARE}，打印模板要 {@code AJ_PRINT_SHARE}，
-     * Excel、Word、PDF 要 {@code AJ_DOCUMENT_SHARE}；各功能域只认自己的分享权限
+     * 驗證目前使用者有該報表所屬功能域的分享許可權：大屏要 {@code AJ_DASHBOARD_SHARE}，列印範本要 {@code AJ_PRINT_SHARE}，
+     * Excel、Word、PDF 要 {@code AJ_DOCUMENT_SHARE}；各功能域只認自己的分享許可權
      *
-     * @param report 报表，类型取自报表目录
+     * @param report 報表，型別取自報表目錄
      */
     private void validateSharePermission(AjReportDO report) {
-        // 按功能域校验分享权限：大屏域、打印域、文档域各认自己的；全部类型都可以分享
+        // 按功能域驗證分享許可權：大屏域、列印域、文件域各認自己的；全部型別都可以分享
         String permission = AjReportTypeEnum.SCREEN_TYPES.contains(report.getType()) ? AJ_DASHBOARD_SHARE
                 : AjReportTypeEnum.PRINT_TYPES.contains(report.getType()) ? AJ_PRINT_SHARE : AJ_DOCUMENT_SHARE;
         if (!securityFrameworkService.hasPermission(permission)) {
@@ -179,7 +179,7 @@ public class AjShareServiceImpl implements AjShareService {
     }
 
     /**
-     * 过期时间：有效天数 ≤ 0 为永久（2099-01-01），否则在 base 上加相应天数，同源的 DateUtil
+     * 過期時間：有效天數 ≤ 0 為永久（2099-01-01），否則在 base 上加相應天數，同源的 DateUtil
      */
     static LocalDateTime calcExpireTime(LocalDateTime base, int validDays) {
         if (validDays <= 0) {
@@ -189,7 +189,7 @@ public class AjShareServiceImpl implements AjShareService {
     }
 
     /**
-     * 令牌种子：32 字节安全随机数的十六进制串
+     * 權杖種子：32 位元組安全隨機數的十六進位制串
      */
     private static String newTokenSeed() {
         byte[] bytes = new byte[32];
@@ -198,7 +198,7 @@ public class AjShareServiceImpl implements AjShareService {
     }
 
     /**
-     * 生成随机字符串：分享编码、分享码是访问凭据，用 SecureRandom（hutool 的 RandomUtil.randomString 用 ThreadLocalRandom，可预测）
+     * 生成隨機字串：分享編碼、分享碼是訪問憑據，用 SecureRandom（hutool 的 RandomUtil.randomString 用 ThreadLocalRandom，可預測）
      */
     private static String randomString(String chars, int length) {
         StringBuilder sb = new StringBuilder(length);
@@ -218,26 +218,26 @@ public class AjShareServiceImpl implements AjShareService {
     @LogRecord(type = AJ_SHARE_TYPE, subType = AJ_SHARE_DELAY_SUB_TYPE, bizNo = "{{#delayReqVO.id}}",
             success = AJ_SHARE_DELAY_SUCCESS)
     public void delayShare(AjShareDelayReqVO delayReqVO) {
-        // 1.1 校验分享存在（有效天数由 VO 校验）：这里不加锁，只用来找到报表
+        // 1.1 驗證分享存在（有效天數由 VO 驗證）：這裡不加鎖，只用來找到報表
         AjShareDO share = delayReqVO.getId() == null ? null : shareMapper.selectById(delayReqVO.getId());
         if (share == null) {
             throw exception(AJ_SHARE_NOT_EXISTS);
         }
-        // 1.2 读当前报表，校验当前用户在报表的可见范围内；报表已删除时它的分享已一并撤销，按分享不存在处理
+        // 1.2 讀目前報表，驗證目前使用者在報表的可見範圍內；報表已刪除時它的分享已一併撤銷，按分享不存在處理
         AjReportDO report = reportService.getReportByCode(share.getReportCode());
         if (report == null) {
             throw exception(AJ_SHARE_NOT_EXISTS);
         }
         reportService.validateReportReadable(report);
-        // 1.3 再锁定分享行并重读：并发延期按顺序在上一次的结果上顺延，不会互相覆盖（不需要前端带版本号）
+        // 1.3 再鎖定分享行並重讀：併發延期按順序在上一次的結果上順延，不會互相覆蓋（不需要前端帶版本號）
         share = shareMapper.selectOneForUpdate(AjShareDO::getId, delayReqVO.getId());
         if (share == null || ObjUtil.notEqual(share.getReportCode(), report.getCode())) {
             throw exception(AJ_SHARE_NOT_EXISTS);
         }
 
-        // 2. 更新过期时间：同源，在原过期时间上顺延（已过期的也不从现在重算），只改过期时间，有效天数（创建时选的类型）不变；
-        //    已经永久的分享延期后仍是永久；延期 0 天改为永久，有效天数同步为 0
-        // 不重新生成令牌种子：延期只是延长有效期，已打开页面持有的访问令牌继续可用（原版延期也不让已发令牌失效）
+        // 2. 更新過期時間：同源，在原過期時間上順延（已過期的也不從現在重算），只改過期時間，有效天數（建立時選的型別）不變；
+        //    已經永久的分享延期後仍是永久；延期 0 天改為永久，有效天數同步為 0
+        // 不重新生成權杖種子：延期只是延長有效期，已開啟頁面持有的訪問權杖繼續可用（原版延期也不讓已發權杖失效）
         LocalDateTime base = share.getExpireTime() != null ? share.getExpireTime() : LocalDateTime.now();
         AjShareDO updateObj = new AjShareDO().setId(share.getId());
         if (delayReqVO.getValidDays() <= 0) {
@@ -247,7 +247,7 @@ public class AjShareServiceImpl implements AjShareService {
         }
         shareMapper.updateById(updateObj);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("share", share);
     }
 
@@ -256,13 +256,13 @@ public class AjShareServiceImpl implements AjShareService {
     @LogRecord(type = AJ_SHARE_TYPE, subType = AJ_SHARE_DELETE_SUB_TYPE, bizNo = "{{#id}}",
             success = AJ_SHARE_DELETE_SUCCESS)
     public void deleteShare(Long id) {
-        // 1. 校验存在
+        // 1. 驗證存在
         AjShareDO share = validateShareExists(id);
 
-        // 2. 删除分享：逻辑删除即撤销，匿名访问每次都重新查库，已签发的访问令牌在下一次请求时失效
+        // 2. 刪除分享：邏輯刪除即撤銷，匿名訪問每次都重新查庫，已簽發的訪問權杖在下一次請求時失效
         shareMapper.deleteById(id);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("share", share);
     }
 

@@ -12,19 +12,19 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 顶级脱敏注解，自定义注解需要使用此注解
+ * 頂級脫敏註解，自定義註解需要使用此註解
  *
  * @author gaibu
  */
 @Documented
 @Target(ElementType.ANNOTATION_TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@JacksonAnnotationsInside // 此注解是其他所有 jackson 注解的元注解，打上了此注解的注解表明是 jackson 注解的一部分
+@JacksonAnnotationsInside // 此註解是其他所有 jackson 註解的元註解，打上了此註解的註解表明是 jackson 註解的一部分
 @JsonSerialize(using = StringDesensitizeSerializer.class) // 指定序列化器
 public @interface DesensitizeBy {
 
     /**
-     * 脱敏处理器
+     * 脫敏處理器
      */
     @SuppressWarnings("rawtypes")
     Class<? extends DesensitizationHandler> handler();

@@ -20,11 +20,11 @@ import { ImageUpload } from "#/components/upload";
 import { FileUpload } from "#/components/upload";
 #end
 import { message,#if ($table.templateType == 10 || $table.templateType == 12) Tabs,#end Form#if ($codegenHelper.hasFormHtmlType($columns, "input")), Input#end#if ($codegenHelper.hasFormHtmlType($columns, "textarea")), Textarea#end#if ($codegenHelper.hasFormHtmlType($columns, "select")), Select#end#if ($codegenHelper.hasFormHtmlType($columns, "radio")), RadioGroup, Radio#end#if ($codegenHelper.hasFormHtmlType($columns, "checkbox")), CheckboxGroup, Checkbox#end#if ($codegenHelper.hasFormHtmlType($columns, "datetime")), DatePicker#end#if ($table.templateType == 2), TreeSelect#end } from 'ant-design-vue';
-#if($table.templateType == 2)## 树表需要导入这些
+#if($table.templateType == 2)## 樹表需要匯入這些
 import { get${simpleClassName}List } from '#/api/${table.moduleName}/${table.businessName}';
 import { handleTree } from '@vben/utils'
 #end
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 10 || $table.templateType == 12 )
   #foreach ($subSimpleClassName in $subSimpleClassNames)
   #set ($index = $foreach.count - 1)
@@ -52,19 +52,19 @@ const formData = ref<Partial<${simpleClassName}Api.${simpleClassName}>>({
 });
 const rules: Record<string, Rule[]> = {
   #foreach ($column in $columns)
-    #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 创建或者更新操作 && 要求非空 && 非主键
+    #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 建立或者更新操作 && 要求非空 && 非主鍵
       #set($comment=$column.columnComment)
-        #if ($codegenHelper.isCollection($column))## 集合字段：使用 array 类型校验，避免空数组通过必填校验
-        $column.javaField: [{ required: true, type: 'array', message: '${comment}不能为空', trigger: 'change' }],
+        #if ($codegenHelper.isCollection($column))## 集合欄位：使用 array 型別驗證，避免空陣列透過必填驗證
+        $column.javaField: [{ required: true, type: 'array', message: '${comment}不能為空', trigger: 'change' }],
         #else
-        $column.javaField: [{ required: true, message: '${comment}不能为空', trigger: #if($column.htmlType == 'select')'change'#else'blur'#end }],
+        $column.javaField: [{ required: true, message: '${comment}不能為空', trigger: #if($column.htmlType == 'select')'change'#else'blur'#end }],
         #end
     #end
   #end
 };
-## 特殊：树表专属逻辑
+## 特殊：樹表專屬邏輯
 #if ( $table.templateType == 2 )
-const ${classNameVar}Tree = ref<any[]>([]) // 树形结构
+const ${classNameVar}Tree = ref<any[]>([]) // 樹形結構
 #end
 const getTitle = computed(() => {
   return formData.value?.id
@@ -72,10 +72,10 @@ const getTitle = computed(() => {
     : $t('ui.actionTitle.create', ['${table.classComment}']);
 });
 
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 10 || $table.templateType == 12 )
   #if ( $subTables && $subTables.size() > 0 )
-  /** 子表的表单 */
+  /** 子表的表單 */
   const subTabsName = ref('$subClassNameVars.get(0)')
     #foreach ($subClassNameVar in $subClassNameVars)
       #set ($index = $foreach.count - 1)
@@ -85,7 +85,7 @@ const getTitle = computed(() => {
   #end
 #end
 
-/** 重置表单 */
+/** 重設表單 */
 function resetForm() {
   formData.value = {
     #foreach ($column in $columns)
@@ -101,15 +101,15 @@ function resetForm() {
   formRef.value?.resetFields();
 }
 
-## 特殊：树表专属逻辑
+## 特殊：樹表專屬邏輯
 #if ( $table.templateType == 2 )
-/** 获得${table.classComment}树 */
+/** 獲得${table.classComment}樹 */
 async function get${simpleClassName}Tree() {
   ${classNameVar}Tree.value = []
-  const data: Partial<${simpleClassName}Api.${simpleClassName}>[] = await get${simpleClassName}List({}); // 顶级节点只有编号、名称，所以使用 Partial
+  const data: Partial<${simpleClassName}Api.${simpleClassName}>[] = await get${simpleClassName}List({}); // 頂級節點只有編號、名稱，所以使用 Partial
   data.unshift({
     id: 0,
-    name: '顶级${table.classComment}',
+    name: '頂級${table.classComment}',
   });
     ${classNameVar}Tree.value = handleTree(data);
 }
@@ -118,14 +118,14 @@ async function get${simpleClassName}Tree() {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formRef.value?.validate();
-    ## 特殊：主子表专属逻辑
+    ## 特殊：主子表專屬邏輯
     #if ( $table.templateType == 10 || $table.templateType == 12 )
       #if ( $subTables && $subTables.size() > 0 )
-        // 校验子表单
+        // 驗證子表單
         #foreach ($subTable in $subTables)
           #set ($index = $foreach.count - 1)
           #set ($subClassNameVar = $subClassNameVars.get($index))
-          #if ($subTable.subJoinMany) ## 一对多
+          #if ($subTable.subJoinMany) ## 一對多
             if (!${subClassNameVar}FormRef.value?.validate()) {
               subTabsName.value = '${subClassNameVar}';
               return;
@@ -142,12 +142,12 @@ const [Modal, modalApi] = useVbenModal({
       #end
     #end
     modalApi.lock();
-    // 提交表单
+    // 提交表單
     const data = formData.value as ${simpleClassName}Api.${simpleClassName};
-    ## 特殊：主子表专属逻辑
+    ## 特殊：主子表專屬邏輯
     #if ( $table.templateType == 10 || $table.templateType == 12 )
       #if ( $subTables && $subTables.size() > 0 )
-        // 拼接子表的数据
+        // 拼接子表的資料
         #foreach ($subTable in $subTables)
           #set ($index = $foreach.count - 1)
           #set ($subClassNameVar = $subClassNameVars.get($index))
@@ -161,7 +161,7 @@ const [Modal, modalApi] = useVbenModal({
     #end
     try {
       await (formData.value?.id ? update${simpleClassName}(data) : create${simpleClassName}(data));
-      // 关闭并提示
+      // 關閉並提示
       await modalApi.close();
       emit('success');
       message.success({
@@ -176,7 +176,7 @@ const [Modal, modalApi] = useVbenModal({
       resetForm()
       return;
     }
-    // 加载数据
+    // 載入資料
     let data = modalApi.getData() as ${simpleClassName}Api.${simpleClassName};
     if (!data) {
       return;
@@ -191,14 +191,14 @@ const [Modal, modalApi] = useVbenModal({
     }
     formData.value = data;
 #foreach ($column in $codegenHelper.getCollectionFormColumns($columns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-    formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String); // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+    formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String); // 多選欄位：歷史資料可能為 null
 #else
-    formData.value.${column.javaField} ??= []; // 多选字段：历史数据可能为 null
+    formData.value.${column.javaField} ??= []; // 多選欄位：歷史資料可能為 null
 #end
 #end
 #if ( $table.templateType == 2 )
-    // 加载树数据
+    // 載入樹資料
     await get${simpleClassName}Tree()
 #end
   },
@@ -220,7 +220,7 @@ const [Modal, modalApi] = useVbenModal({
           #set ($javaField = $column.javaField)
           #set ($javaType = $column.javaType)
           #set ($comment = $column.columnComment)
-          #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+          #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
             #set ($dictMethod = "string")
           #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
             #set ($dictMethod = "number")
@@ -249,29 +249,29 @@ const [Modal, modalApi] = useVbenModal({
                 #end
                       checkable
                       treeDefaultExpandAll
-                      placeholder="请选择${comment}"
+                      placeholder="請選擇${comment}"
               />
             </Form.Item>
-          #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主键，不用在表单里
+          #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主鍵，不用在表單裡
             <Form.Item label="${comment}" name="${javaField}">
-              <Input v-model:value="formData.${javaField}" placeholder="请输入${comment}" />
+              <Input v-model:value="formData.${javaField}" placeholder="請輸入${comment}" />
             </Form.Item>
-          #elseif($column.htmlType == "imageUpload")## 图片上传
+          #elseif($column.htmlType == "imageUpload")## 圖片上傳
             <Form.Item label="${comment}" name="${javaField}">
               <ImageUpload v-model:value="formData.${javaField}" />
             </Form.Item>
-          #elseif($column.htmlType == "fileUpload")## 文件上传
+          #elseif($column.htmlType == "fileUpload")## 檔案上傳
             <Form.Item label="${comment}" name="${javaField}">
               <FileUpload v-model:value="formData.${javaField}" />
             </Form.Item>
-          #elseif($column.htmlType == "editor")## 文本编辑器
+          #elseif($column.htmlType == "editor")## 文字編輯器
             <Form.Item label="${comment}" name="${javaField}">
               <RichTextarea v-model="formData.${javaField}" height="500px" />
             </Form.Item>
           #elseif($column.htmlType == "select")## 下拉框
             <Form.Item label="${comment}" name="${javaField}">
-              <Select v-model:value="formData.${javaField}" placeholder="请选择${comment}">
-                #if ("" != $dictType)## 有数据字典
+              <Select v-model:value="formData.${javaField}" placeholder="請選擇${comment}">
+                #if ("" != $dictType)## 有資料字典
                   <Select.Option
                           v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                           :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -279,15 +279,15 @@ const [Modal, modalApi] = useVbenModal({
                   >
                     {{ dict.label }}
                   </Select.Option>
-                #else##没数据字典
-                  <Select.Option label="请选择字典生成" value="" />
+                #else##沒資料字典
+                  <Select.Option label="請選擇字典生成" value="" />
                 #end
               </Select>
             </Form.Item>
-          #elseif($column.htmlType == "checkbox")## 多选框
+          #elseif($column.htmlType == "checkbox")## 多選框
             <Form.Item label="${comment}" name="${javaField}">
               <CheckboxGroup v-model:value="formData.${javaField}">
-                #if ("" != $dictType)## 有数据字典
+                #if ("" != $dictType)## 有資料字典
                   <Checkbox
                           v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                           :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -295,15 +295,15 @@ const [Modal, modalApi] = useVbenModal({
                  >
                     {{ dict.label }}
                   </Checkbox>
-                #else##没数据字典
-                  <Checkbox label="请选择字典生成" />
+                #else##沒資料字典
+                  <Checkbox label="請選擇字典生成" />
                 #end
               </CheckboxGroup>
             </Form.Item>
-          #elseif($column.htmlType == "radio")## 单选框
+          #elseif($column.htmlType == "radio")## 單選框
             <Form.Item label="${comment}" name="${javaField}">
               <RadioGroup v-model:value="formData.${javaField}">
-                #if ("" != $dictType)## 有数据字典
+                #if ("" != $dictType)## 有資料字典
                   <Radio
                           v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                           :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -311,30 +311,30 @@ const [Modal, modalApi] = useVbenModal({
                   >
                     {{ dict.label }}
                   </Radio>
-                #else##没数据字典
-                  <Radio value="1">请选择字典生成</Radio>
+                #else##沒資料字典
+                  <Radio value="1">請選擇字典生成</Radio>
                 #end
               </RadioGroup>
             </Form.Item>
-          #elseif($column.htmlType == "datetime")## 时间框
+          #elseif($column.htmlType == "datetime")## 時間框
             <Form.Item label="${comment}" name="${javaField}">
               <DatePicker
                       v-model:value="formData.${javaField}"
                       valueFormat="x"
-                      placeholder="选择${comment}"
+                      placeholder="選擇${comment}"
               />
             </Form.Item>
-          #elseif($column.htmlType == "textarea")## 文本框
+          #elseif($column.htmlType == "textarea")## 文字框
             <Form.Item label="${comment}" name="${javaField}">
-              <Textarea v-model:value="formData.${javaField}" placeholder="请输入${comment}" />
+              <Textarea v-model:value="formData.${javaField}" placeholder="請輸入${comment}" />
             </Form.Item>
           #end
         #end
       #end
     </Form>
-    ## 特殊：主子表专属逻辑
+    ## 特殊：主子表專屬邏輯
     #if ( $table.templateType == 10 || $table.templateType == 12 )
-      <!-- 子表的表单 -->
+      <!-- 子表的表單 -->
       <Tabs v-model:active-key="subTabsName">
         #foreach ($subTable in $subTables)
           #set ($index = $foreach.count - 1)

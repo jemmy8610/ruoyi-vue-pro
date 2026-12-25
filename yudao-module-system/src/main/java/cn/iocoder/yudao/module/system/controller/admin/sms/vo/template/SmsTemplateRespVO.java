@@ -11,7 +11,7 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理後臺 - 簡訊模板 Response VO")
+@Schema(description = "管理後台 - 簡訊範本 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class SmsTemplateRespVO {
@@ -30,16 +30,16 @@ public class SmsTemplateRespVO {
     @DictFormat(DictTypeConstants.COMMON_STATUS)
     private Integer status;
 
-    @Schema(description = "模板編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "test_01")
-    @ExcelProperty("模板編碼")
+    @Schema(description = "範本編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "test_01")
+    @ExcelProperty("範本編碼")
     private String code;
 
-    @Schema(description = "模板名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
-    @ExcelProperty("模板名稱")
+    @Schema(description = "範本名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
+    @ExcelProperty("範本名稱")
     private String name;
 
-    @Schema(description = "模板內容", requiredMode = Schema.RequiredMode.REQUIRED, example = "你好，{name}。你長的太{like}啦！")
-    @ExcelProperty("模板內容")
+    @Schema(description = "範本內容", requiredMode = Schema.RequiredMode.REQUIRED, example = "你好，{name}。你長的太{like}啦！")
+    @ExcelProperty("範本內容")
     private String content;
 
     @Schema(description = "引數陣列", example = "name,code")
@@ -49,8 +49,8 @@ public class SmsTemplateRespVO {
     @ExcelProperty("備註")
     private String remark;
 
-    @Schema(description = "簡訊 API 的模板編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "4383920")
-    @ExcelProperty("簡訊 API 的模板編號")
+    @Schema(description = "簡訊 API 的範本編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "4383920")
+    @ExcelProperty("簡訊 API 的範本編號")
     private String apiTemplateId;
 
     @Schema(description = "簡訊渠道編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")

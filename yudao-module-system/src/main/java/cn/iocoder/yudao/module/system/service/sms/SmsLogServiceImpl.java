@@ -37,7 +37,7 @@ public class SmsLogServiceImpl implements SmsLogService {
                 : SmsSendStatusEnum.IGNORE.getStatus());
         // 設定手機相關欄位
         logBuilder.mobile(mobile).userId(userId).userType(userType);
-        // 設定模板相關欄位
+        // 設定範本相關欄位
         logBuilder.templateId(template.getId()).templateCode(template.getCode()).templateType(template.getType());
         logBuilder.templateContent(templateContent).templateParams(templateParams)
                 .apiTemplateId(template.getApiTemplateId());

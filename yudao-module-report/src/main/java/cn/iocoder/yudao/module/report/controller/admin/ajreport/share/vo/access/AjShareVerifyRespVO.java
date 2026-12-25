@@ -5,16 +5,16 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Schema(description = "匿名访问 - AJ 分享校验 Response VO")
+@Schema(description = "匿名訪問 - AJ 分享驗證 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class AjShareVerifyRespVO {
 
-    @Schema(description = "访问令牌，后续请求放在请求头 Aj-Share-Token")
+    @Schema(description = "訪問權杖，後續請求放在請求頭 Aj-Share-Token")
     private String accessToken;
 
-    @Schema(description = "访问令牌有效秒数", example = "900")
+    @Schema(description = "訪問權杖有效秒數", example = "900")
     private long expiresIn;
 
 }

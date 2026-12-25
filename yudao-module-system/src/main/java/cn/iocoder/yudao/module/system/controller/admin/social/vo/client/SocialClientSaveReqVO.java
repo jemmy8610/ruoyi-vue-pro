@@ -13,7 +13,7 @@ import lombok.Data;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理後臺 - 社交客戶端建立/修改 Request VO")
+@Schema(description = "管理後台 - 社交客戶端建立/修改 Request VO")
 @Data
 public class SocialClientSaveReqVO {
 
@@ -24,8 +24,8 @@ public class SocialClientSaveReqVO {
     @NotNull(message = "應用名不能為空")
     private String name;
 
-    @Schema(description = "社交平臺的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "31")
-    @NotNull(message = "社交平臺的型別不能為空")
+    @Schema(description = "社交平台的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "31")
+    @NotNull(message = "社交平台的型別不能為空")
     @InEnum(SocialTypeEnum.class)
     private Integer socialType;
 

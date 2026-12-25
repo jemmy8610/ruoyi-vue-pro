@@ -50,7 +50,7 @@ import java.util.*;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 @AutoConfiguration
-@ConditionalOnProperty(prefix = "yudao.tenant", value = "enable", matchIfMissing = true) // 允许使用 yudao.tenant.enable=false 禁用多租户
+@ConditionalOnProperty(prefix = "yudao.tenant", value = "enable", matchIfMissing = true) // 允許使用 yudao.tenant.enable=false 禁用多租戶
 @EnableConfigurationProperties(TenantProperties.class)
 public class YudaoTenantAutoConfiguration {
 
@@ -75,8 +75,8 @@ public class YudaoTenantAutoConfiguration {
     public TenantLineInnerInterceptor tenantLineInnerInterceptor(TenantProperties properties,
                                                                  MybatisPlusInterceptor interceptor) {
         TenantLineInnerInterceptor inner = new TenantLineInnerInterceptor(new TenantDatabaseInterceptor(properties));
-        // 添加到 interceptor 中
-        // 需要加在首个，主要是为了在分页插件前面。这个是 MyBatis Plus 的规定
+        // 新增到 interceptor 中
+        // 需要加在首個，主要是為了在分頁外掛前面。這個是 MyBatis Plus 的規定
         MyBatisUtils.addInterceptor(interceptor, inner, 0);
         return inner;
     }
@@ -125,25 +125,25 @@ public class YudaoTenantAutoConfiguration {
     }
 
     /**
-     * 如果 Controller 接口上，有 {@link TenantIgnore} 注解，则添加到忽略租户的 URL 集合中
+     * 如果 Controller 介面上，有 {@link TenantIgnore} 註解，則新增到忽略租戶的 URL 集合中
      *
-     * @return 忽略租户的 URL 集合
+     * @return 忽略租戶的 URL 集合
      */
     @SuppressWarnings("removal")
     private Set<String> getTenantIgnoreUrls() {
         Set<String> ignoreUrls = new HashSet<>();
-        // 获得接口对应的 HandlerMethod 集合
+        // 獲得介面對應的 HandlerMethod 集合
         RequestMappingHandlerMapping requestMappingHandlerMapping = (RequestMappingHandlerMapping)
                 applicationContext.getBean("requestMappingHandlerMapping");
         Map<RequestMappingInfo, HandlerMethod> handlerMethodMap = requestMappingHandlerMapping.getHandlerMethods();
-        // 获得有 @TenantIgnore 注解的接口
+        // 獲得有 @TenantIgnore 註解的介面
         for (Map.Entry<RequestMappingInfo, HandlerMethod> entry : handlerMethodMap.entrySet()) {
             HandlerMethod handlerMethod = entry.getValue();
-            if (!handlerMethod.hasMethodAnnotation(TenantIgnore.class) // 方法级
-                && !handlerMethod.getBeanType().isAnnotationPresent(TenantIgnore.class)) { // 接口级
+            if (!handlerMethod.hasMethodAnnotation(TenantIgnore.class) // 方法級
+                && !handlerMethod.getBeanType().isAnnotationPresent(TenantIgnore.class)) { // 介面級
                 continue;
             }
-            // 添加到忽略的 URL 中
+            // 新增到忽略的 URL 中
             if (entry.getKey().getPatternsCondition() != null) {
                 ignoreUrls.addAll(entry.getKey().getPatternsCondition().getPatterns());
             }
@@ -193,20 +193,20 @@ public class YudaoTenantAutoConfiguration {
     // ========== Redis ==========
 
     @Bean
-    @Primary // 引入租户时，tenantRedisCacheManager 为主 Bean
+    @Primary // 引入租戶時，tenantRedisCacheManager 為主 Bean
     public RedisCacheManager tenantRedisCacheManager(RedisTemplate<String, Object> redisTemplate,
                                                      RedisCacheConfiguration redisCacheConfiguration,
                                                      YudaoCacheProperties yudaoCacheProperties,
                                                      TenantProperties tenantProperties) {
-        // 创建 RedisCacheWriter 对象
+        // 建立 RedisCacheWriter 物件
         RedisConnectionFactory connectionFactory = Objects.requireNonNull(redisTemplate.getConnectionFactory());
         RedisCacheWriter cacheWriter = RedisCacheWriter.nonLockingRedisCacheWriter(connectionFactory,
                 BatchStrategies.scan(yudaoCacheProperties.getRedisScanBatchSize()));
-        // 创建 TenantRedisCacheManager 对象
+        // 建立 TenantRedisCacheManager 物件
         TenantRedisCacheManager cacheManager = new TenantRedisCacheManager(cacheWriter, redisCacheConfiguration,
                 tenantProperties.getIgnoreCaches());
-        // 开启事务感知：@Transactional 方法内的 @CacheEvict / @CachePut 自动延迟到 afterCommit，
-        //             避免事务未提交就清缓存被并发读穿写脏值；无事务时立即生效，行为不变
+        // 開啟事務感知：@Transactional 方法內的 @CacheEvict / @CachePut 自動延遲到 afterCommit，
+        //             避免事務未提交就清快取被併發讀穿寫髒值；無事務時立即生效，行為不變
         cacheManager.setTransactionAware(true);
         return cacheManager;
     }

@@ -6,15 +6,15 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link JsonUtils} 的单元测试
+ * {@link JsonUtils} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class JsonUtilsTest {
 
     @Test
     public void testParseTreeQuietly() {
-        // 调用，并断言：解析成功
+        // 呼叫，並斷言：解析成功
         JsonNode array = JsonUtils.parseTreeQuietly("[\"a\", 1]");
         assertNotNull(array);
         assertTrue(array.isArray());
@@ -22,11 +22,11 @@ public class JsonUtilsTest {
         JsonNode object = JsonUtils.parseTreeQuietly(" {\"name\": \"芋道\"} ");
         assertNotNull(object);
         assertEquals("芋道", object.get("name").asText());
-        // 调用，并断言：为空时返回 null
+        // 呼叫，並斷言：為空時返回 null
         assertNull(JsonUtils.parseTreeQuietly(null));
         assertNull(JsonUtils.parseTreeQuietly(""));
-        // 调用，并断言：格式不正确时返回 null，不抛出异常
-        assertNull(JsonUtils.parseTreeQuietly("这是几个标题：标题一"));
+        // 呼叫，並斷言：格式不正確時返回 null，不丟擲異常
+        assertNull(JsonUtils.parseTreeQuietly("這是幾個標題：標題一"));
         assertNull(JsonUtils.parseTreeQuietly("[\"a\""));
     }
 

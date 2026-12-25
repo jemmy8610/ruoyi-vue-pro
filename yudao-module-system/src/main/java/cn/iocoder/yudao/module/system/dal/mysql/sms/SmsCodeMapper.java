@@ -14,9 +14,9 @@ import org.apache.ibatis.annotations.Mapper;
 public interface SmsCodeMapper extends BaseMapperX<SmsCodeDO> {
 
     /**
-     * 獲得手機號的最後一個手機驗證碼
+     * 獲得手機號碼的最後一個手機驗證碼
      *
-     * @param mobile 手機號
+     * @param mobile 手機號碼
      * @param scene 傳送場景，選填
      * @param code 驗證碼 選填
      * @return 手機驗證碼

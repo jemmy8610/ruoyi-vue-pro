@@ -12,7 +12,7 @@ import java.util.Collection;
 public interface DictDataApi extends DictDataCommonApi {
 
     /**
-     * 校驗字典資料們是否有效。如下情況，視為無效：
+     * 驗證字典資料們是否有效。如下情況，視為無效：
      * 1. 字典資料不存在
      * 2. 字典資料被禁用
      *
@@ -22,7 +22,7 @@ public interface DictDataApi extends DictDataCommonApi {
     void validateDictDataList(String dictType, Collection<String> values);
 
     /**
-     * 校驗字典型別是否存在
+     * 驗證字典型別是否存在
      *
      * @param dictType 字典型別
      */

@@ -12,9 +12,9 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * 校验工具类
+ * 驗證工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ValidationUtils {
 

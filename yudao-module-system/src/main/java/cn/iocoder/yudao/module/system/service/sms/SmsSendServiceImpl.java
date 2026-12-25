@@ -56,7 +56,7 @@ public class SmsSendServiceImpl implements SmsSendService {
     @Override
     @DataPermission(enable = false) // 傳送簡訊時，無需考慮資料許可權
     public Long sendSingleSmsToAdmin(String mobile, Long userId, String templateCode, Map<String, Object> templateParams) {
-        // 如果 mobile 為空，則載入使用者編號對應的手機號
+        // 如果 mobile 為空，則載入使用者編號對應的手機號碼
         if (StrUtil.isEmpty(mobile)) {
             AdminUserDO user = adminUserService.getUser(userId);
             if (user != null) {
@@ -69,7 +69,7 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @Override
     public Long sendSingleSmsToMember(String mobile, Long userId, String templateCode, Map<String, Object> templateParams) {
-        // 如果 mobile 為空，則載入使用者編號對應的手機號
+        // 如果 mobile 為空，則載入使用者編號對應的手機號碼
         if (StrUtil.isEmpty(mobile)) {
             mobile = memberService.getMemberUserMobile(userId);
         }
@@ -80,17 +80,17 @@ public class SmsSendServiceImpl implements SmsSendService {
     @Override
     public Long sendSingleSms(String mobile, Long userId, Integer userType,
                               String templateCode, Map<String, Object> templateParams) {
-        // 校驗簡訊模板是否合法
+        // 驗證簡訊範本是否合法
         SmsTemplateDO template = validateSmsTemplate(templateCode);
-        // 校驗簡訊渠道是否合法
+        // 驗證簡訊渠道是否合法
         SmsChannelDO smsChannel = validateSmsChannel(template.getChannelId());
 
-        // 校驗手機號碼是否存在
+        // 驗證手機號碼是否存在
         mobile = validateMobile(mobile);
-        // 構建有序的模板引數。為什麼放在這個位置，是提前保證模板引數的正確性，而不是到了插入傳送日誌
+        // 構建有序的範本引數。為什麼放在這個位置，是提前保證範本引數的正確性，而不是到了插入傳送日誌
         List<KeyValue<String, Object>> newTemplateParams = buildTemplateParams(template, templateParams);
 
-        // 建立傳送日誌。如果模板被禁用，則不傳送簡訊，只記錄日誌
+        // 建立傳送日誌。如果範本被禁用，則不傳送簡訊，只記錄日誌
         Boolean isSend = CommonStatusEnum.isEnable(template.getStatus())
                 && CommonStatusEnum.isEnable(smsChannel.getStatus());
         String content = smsTemplateService.formatSmsTemplateContent(template.getContent(), templateParams);
@@ -106,9 +106,9 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @VisibleForTesting
     SmsChannelDO validateSmsChannel(Long channelId) {
-        // 獲得簡訊模板。考慮到效率，從快取中獲取
+        // 獲得簡訊範本。考慮到效率，從快取中取得
         SmsChannelDO channelDO = smsChannelService.getSmsChannel(channelId);
-        // 簡訊模板不存在
+        // 簡訊範本不存在
         if (channelDO == null) {
             throw exception(SMS_CHANNEL_NOT_EXISTS);
         }
@@ -117,9 +117,9 @@ public class SmsSendServiceImpl implements SmsSendService {
 
     @VisibleForTesting
     SmsTemplateDO validateSmsTemplate(String templateCode) {
-        // 獲得簡訊模板。考慮到效率，從快取中獲取
+        // 獲得簡訊範本。考慮到效率，從快取中取得
         SmsTemplateDO template = smsTemplateService.getSmsTemplateByCodeFromCache(templateCode);
-        // 簡訊模板不存在
+        // 簡訊範本不存在
         if (template == null) {
             throw exception(SMS_SEND_TEMPLATE_NOT_EXISTS);
         }
@@ -127,11 +127,11 @@ public class SmsSendServiceImpl implements SmsSendService {
     }
 
     /**
-     * 將引數模板，處理成有序的 KeyValue 陣列
+     * 將引數範本，處理成有序的 KeyValue 陣列
      * <p>
-     * 原因是，部分簡訊平臺並不是使用 key 作為引數，而是陣列下標，例如說 <a href="https://cloud.tencent.com/document/product/382/39023">騰訊雲</a>
+     * 原因是，部分簡訊平台並不是使用 key 作為引數，而是陣列下標，例如說 <a href="https://cloud.tencent.com/document/product/382/39023">騰訊雲</a>
      *
-     * @param template       簡訊模板
+     * @param template       簡訊範本
      * @param templateParams 原始引數
      * @return 處理後的引數
      */

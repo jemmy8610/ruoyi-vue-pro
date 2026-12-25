@@ -7,16 +7,16 @@ import com.google.common.annotations.VisibleForTesting;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * {@link ServiceException} 工具类
+ * {@link ServiceException} 工具類
  *
- * 目的在于，格式化异常信息提示。
- * 考虑到 String.format 在参数不正确时会报错，因此使用 {} 作为占位符，并使用 {@link #doFormat(int, String, Object...)} 方法来格式化
+ * 目的在於，格式化異常資訊提示。
+ * 考慮到 String.format 在引數不正確時會報錯，因此使用 {} 作為佔位符，並使用 {@link #doFormat(int, String, Object...)} 方法來格式化
  *
  */
 @Slf4j
 public class ServiceExceptionUtil {
 
-    // ========== 和 ServiceException 的集成 ==========
+    // ========== 和 ServiceException 的整合 ==========
 
     public static ServiceException exception(ErrorCode errorCode) {
         return exception0(errorCode.getCode(), errorCode.getMsg());
@@ -38,12 +38,12 @@ public class ServiceExceptionUtil {
     // ========== 格式化方法 ==========
 
     /**
-     * 将错误编号对应的消息使用 params 进行格式化。
+     * 將錯誤編號對應的訊息使用 params 進行格式化。
      *
-     * @param code           错误编号
-     * @param messagePattern 消息模版
-     * @param params         参数
-     * @return 格式化后的提示
+     * @param code           錯誤編號
+     * @param messagePattern 訊息範本
+     * @param params         引數
+     * @return 格式化後的提示
      */
     @VisibleForTesting
     public static String doFormat(int code, String messagePattern, Object... params) {
@@ -54,7 +54,7 @@ public class ServiceExceptionUtil {
         for (l = 0; l < params.length; l++) {
             j = messagePattern.indexOf("{}", i);
             if (j == -1) {
-                log.error("[doFormat][参数过多：错误码({})|错误内容({})|参数({})", code, messagePattern, params);
+                log.error("[doFormat][引數過多：錯誤碼({})|錯誤內容({})|引數({})", code, messagePattern, params);
                 if (i == 0) {
                     return messagePattern;
                 } else {
@@ -68,7 +68,7 @@ public class ServiceExceptionUtil {
             }
         }
         if (messagePattern.indexOf("{}", i) != -1) {
-            log.error("[doFormat][参数过少：错误码({})|错误内容({})|参数({})", code, messagePattern, params);
+            log.error("[doFormat][引數過少：錯誤碼({})|錯誤內容({})|引數({})", code, messagePattern, params);
         }
         sbuf.append(messagePattern.substring(i));
         return sbuf.toString();

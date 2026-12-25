@@ -10,11 +10,11 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// TODO @AI：AjExcelPreviewUtil 所爱 的 Test 噢。DONE：本类即 AjExcelPreviewUtil 对应的测试类，用例都只测它的 applyLineBreaks、lineBreaks、lineHeight，保持原位
+// TODO @AI：AjExcelPreviewUtil 所愛 的 Test 噢。DONE：本類即 AjExcelPreviewUtil 對應的測試類，用例都只測它的 applyLineBreaks、lineBreaks、lineHeight，保持原位
 /**
- * {@link AjExcelPreviewUtil} 的单元测试：预览里单元格换行的显示（上游 ICC9BM、ICCAAJ）
+ * {@link AjExcelPreviewUtil} 的單元測試：預覽裡單元格換行的顯示（上游 ICC9BM、ICCAAJ）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AjExcelPreviewUtilTest {
 
@@ -34,17 +34,17 @@ public class AjExcelPreviewUtilTest {
 
     @Test
     public void testApplyLineBreaks_plainTextToInlineStr() {
-        // 准备参数：CRLF（自动换行、带字体）、LF（未设 tb）、单独的 CR、单行文本
+        // 準備引數：CRLF（自動換行、帶字型）、LF（未設 tb）、單獨的 CR、單行文字
         List<JSONObject> sheets = sheets(null,
                 "{\"r\":1,\"c\":0,\"v\":{\"v\":\"甲行\\r\\n乙行\\r\\n丙行\",\"m\":\"甲行\\r\\n乙行\\r\\n丙行\",\"tb\":\"2\",\"fs\":12,\"bl\":1,\"fc\":\"#ff0000\",\"ct\":{\"fa\":\"General\",\"t\":\"g\"}}}",
                 "{\"r\":2,\"c\":1,\"v\":{\"v\":\"一\\n二\",\"m\":\"一\\n二\"}}",
                 "{\"r\":3,\"c\":0,\"v\":{\"v\":\"a\\rb\"}}",
-                "{\"r\":4,\"c\":0,\"v\":{\"v\":\"单行\",\"m\":\"单行\"}}");
+                "{\"r\":4,\"c\":0,\"v\":{\"v\":\"單行\",\"m\":\"單行\"}}");
 
-        // 调用
+        // 呼叫
         AjExcelPreviewUtil.applyLineBreaks(sheets);
 
-        // 断言：转成一段富文本，换行统一为 \r\n，字体同单元格，格式 fa 为文本（Luckysheet 才保留富文本），v、m 原样保留
+        // 斷言：轉成一段富文字，換行統一為 \r\n，字型同單元格，格式 fa 為文字（Luckysheet 才保留富文字），v、m 原樣保留
         JSONObject first = v(sheets, 0);
         assertEquals("inlineStr", first.getJSONObject("ct").getString("t"));
         assertEquals("@", first.getJSONObject("ct").getString("fa"));
@@ -64,7 +64,7 @@ public class AjExcelPreviewUtilTest {
         assertEquals("a\r\nb", third.getJSONObject("ct").getJSONArray("s").getJSONObject(0).getString("v"));
         assertEquals("a\rb", third.getString("v"));
         assertNull(v(sheets, 3).get("ct"));
-        // 断言：按行数撑高：3 行 12 号、2 行 10 号；单行的不写
+        // 斷言：按行數撐高：3 行 12 號、2 行 10 號；單行的不寫
         assertEquals(AjExcelPreviewUtil.lineHeight(12) * 3 + 4, rowLen(sheets).getIntValue("1"));
         assertEquals(AjExcelPreviewUtil.lineHeight(10) * 2 + 4, rowLen(sheets).getIntValue("2"));
         assertEquals(AjExcelPreviewUtil.lineHeight(10) * 2 + 4, rowLen(sheets).getIntValue("3"));
@@ -73,19 +73,19 @@ public class AjExcelPreviewUtilTest {
 
     @Test
     public void testApplyLineBreaks_keepsExplicitNoWrapAndFormula() {
-        // 准备参数：tb 为 1（溢出）、0（截断）、有公式；另有一个不带换行的工作表
+        // 準備引數：tb 為 1（溢位）、0（截斷）、有公式；另有一個不帶換行的工作表
         List<JSONObject> sheets = sheets("\"config\":{\"rowlen\":{\"0\":40}}",
                 "{\"r\":0,\"c\":0,\"v\":{\"v\":\"a\\nb\",\"tb\":\"1\"}}",
                 "{\"r\":1,\"c\":0,\"v\":{\"v\":\"a\\r\\nb\",\"tb\":0}}",
                 "{\"r\":2,\"c\":0,\"v\":{\"v\":\"a\\nb\",\"f\":\"=A1\"}}");
-        sheets.addAll(sheets(null, "{\"r\":0,\"c\":0,\"v\":{\"v\":\"单行\"}}"));
+        sheets.addAll(sheets(null, "{\"r\":0,\"c\":0,\"v\":{\"v\":\"單行\"}}"));
 
-        // 调用
+        // 呼叫
         AjExcelPreviewUtil.applyLineBreaks(sheets);
 
-        // 断言：都不转、不改行高；没有换行的工作表不加 config
+        // 斷言：都不轉、不改行高；沒有換行的工作表不加 config
         for (int i = 0; i < 3; i++) {
-            assertNull(v(sheets, i).get("ct"), "第 " + i + " 个");
+            assertNull(v(sheets, i).get("ct"), "第 " + i + " 個");
         }
         assertEquals(1, rowLen(sheets).size());
         assertNull(sheets.get(1).get("config"));
@@ -93,7 +93,7 @@ public class AjExcelPreviewUtilTest {
 
     @Test
     public void testApplyLineBreaks_existingInlineStrAndRowHeight() {
-        // 准备参数：已经是富文本（两段，第二段 14 号带单独的 LF）、原行高更高的行、隐藏的行、纵向合并
+        // 準備引數：已經是富文字（兩段，第二段 14 號帶單獨的 LF）、原行高更高的行、隱藏的行、縱向合併
         List<JSONObject> sheets = sheets("\"config\":{\"rowlen\":{\"1\":200},\"rowhidden\":{\"2\":0}}",
                 "{\"r\":0,\"c\":0,\"v\":{\"ct\":{\"t\":\"inlineStr\",\"s\":[{\"v\":\"甲\\r\\n\",\"bl\":1},{\"v\":\"乙\\n丙\",\"fs\":14}]}}}",
                 "{\"r\":1,\"c\":0,\"v\":{\"v\":\"a\\nb\"}}",
@@ -101,17 +101,17 @@ public class AjExcelPreviewUtilTest {
                 "{\"r\":3,\"c\":0,\"v\":{\"v\":\"a\\nb\",\"mc\":{\"r\":3,\"c\":0,\"rs\":2,\"cs\":1}}}",
                 "{\"r\":4,\"c\":0,\"v\":{\"mc\":{\"r\":3,\"c\":0}}}");
 
-        // 调用
+        // 呼叫
         AjExcelPreviewUtil.applyLineBreaks(sheets);
 
-        // 断言：富文本段原样（文字、样式不改），按 3 行、最大字号 14 撑高
+        // 斷言：富文欄位原樣（文字、樣式不改），按 3 行、最大字號 14 撐高
         JSONArray runs = v(sheets, 0).getJSONObject("ct").getJSONArray("s");
         assertEquals(2, runs.size());
         assertEquals("甲\r\n", runs.getJSONObject(0).getString("v"));
         assertEquals(1, runs.getJSONObject(0).getIntValue("bl"));
         assertEquals("乙\n丙", runs.getJSONObject(1).getString("v"));
         assertEquals(AjExcelPreviewUtil.lineHeight(14) * 3 + 4, rowLen(sheets).getIntValue("0"));
-        // 断言：原行高更高的保持；隐藏的行、纵向合并的单元格只转富文本、不撑高；被合并的格子不动
+        // 斷言：原行高更高的保持；隱藏的行、縱向合併的單元格只轉富文字、不撐高；被合併的格子不動
         assertEquals(200, rowLen(sheets).getIntValue("1"));
         assertFalse(rowLen(sheets).containsKey("2"));
         assertEquals("inlineStr", v(sheets, 3).getJSONObject("ct").getString("t"));
@@ -122,17 +122,17 @@ public class AjExcelPreviewUtilTest {
 
     @Test
     public void testApplyLineBreaks_shiftsChartsAndImagesBelowGrownRow() {
-        // 准备参数：第 0 行隐藏（不占位），第 1 行两行文字（19 -> 38 像素）；撑高前第 1 行的下边缘是 19 + 1 = 20
+        // 準備引數：第 0 行隱藏（不佔位），第 1 行兩行文字（19 -> 38 畫素）；撐高前第 1 行的下邊緣是 19 + 1 = 20
         List<JSONObject> sheets = sheets("\"config\":{\"rowhidden\":{\"0\":0}},"
                         + "\"chart\":[{\"chart_id\":\"in\",\"top\":5},{\"chart_id\":\"below\",\"top\":20}],"
                         + "\"images\":{\"in\":{\"default\":{\"top\":19.5}},\"below\":{\"default\":{\"top\":60}},"
                         + "\"fixed\":{\"isFixedPos\":true,\"default\":{\"top\":60}}}",
                 "{\"r\":1,\"c\":0,\"v\":{\"v\":\"a\\nb\"}}");
 
-        // 调用
+        // 呼叫
         AjExcelPreviewUtil.applyLineBreaks(sheets);
 
-        // 断言：撑高行之下的图表、图片下移 19 像素；撑高行内的、固定位置的不动
+        // 斷言：撐高行之下的圖表、圖片下移 19 畫素；撐高行內的、固定位置的不動
         int grow = AjExcelPreviewUtil.lineHeight(10) * 2 + 4 - AjExcelPreviewUtil.DEFAULT_ROW_HEIGHT;
         JSONObject sheet = sheets.get(0);
         assertEquals(5, sheet.getJSONArray("chart").getJSONObject(0).getDoubleValue("top"), 1e-9);
@@ -145,27 +145,27 @@ public class AjExcelPreviewUtilTest {
 
     @Test
     public void testApplyLineBreaks_skipsMergeCoveredHiddenText() {
-        // 准备参数：被覆盖的格子留着合并前的多行文字（v、m 普通文本，或富文本），mc 只有起始格的 r、c：
-        // B2 被 A2 横向合并覆盖；A4、A5 被 A3 纵向合并覆盖；起始格都是单行；下方有图表、图片
+        // 準備引數：被覆蓋的格子留著合併前的多行文字（v、m 普通文字，或富文字），mc 只有起始格的 r、c：
+        // B2 被 A2 橫向合併覆蓋；A4、A5 被 A3 縱向合併覆蓋；起始格都是單行；下方有圖表、圖片
         List<JSONObject> sheets = sheets("\"chart\":[{\"chart_id\":\"below\",\"top\":200}],"
                         + "\"images\":{\"below\":{\"default\":{\"top\":200}}}",
-                "{\"r\":1,\"c\":0,\"v\":{\"v\":\"标题\",\"mc\":{\"r\":1,\"c\":0,\"rs\":1,\"cs\":2}}}",
-                "{\"r\":1,\"c\":1,\"v\":{\"v\":\"旧\\n隐藏\",\"m\":\"旧\\n隐藏\",\"mc\":{\"r\":1,\"c\":0}}}",
-                "{\"r\":2,\"c\":0,\"v\":{\"v\":\"合并\",\"mc\":{\"r\":2,\"c\":0,\"rs\":3,\"cs\":1}}}",
+                "{\"r\":1,\"c\":0,\"v\":{\"v\":\"標題\",\"mc\":{\"r\":1,\"c\":0,\"rs\":1,\"cs\":2}}}",
+                "{\"r\":1,\"c\":1,\"v\":{\"v\":\"舊\\n隱藏\",\"m\":\"舊\\n隱藏\",\"mc\":{\"r\":1,\"c\":0}}}",
+                "{\"r\":2,\"c\":0,\"v\":{\"v\":\"合併\",\"mc\":{\"r\":2,\"c\":0,\"rs\":3,\"cs\":1}}}",
                 "{\"r\":3,\"c\":0,\"v\":{\"v\":\"a\\r\\nb\\rc\",\"m\":\"a\\r\\nb\\rc\",\"mc\":{\"r\":2,\"c\":0}}}",
                 "{\"r\":4,\"c\":0,\"v\":{\"ct\":{\"t\":\"inlineStr\",\"s\":[{\"v\":\"x\\ny\"}]},\"mc\":{\"r\":2,\"c\":0}}}");
 
-        // 调用
+        // 呼叫
         AjExcelPreviewUtil.applyLineBreaks(sheets);
 
-        // 断言：被覆盖格子的隐藏文字不转富文本，v、m 原样；富文本也不计行数
+        // 斷言：被覆蓋格子的隱藏文字不轉富文字，v、m 原樣；富文字也不計行數
         assertNull(v(sheets, 1).get("ct"));
-        assertEquals("旧\n隐藏", v(sheets, 1).getString("v"));
-        assertEquals("旧\n隐藏", v(sheets, 1).getString("m"));
+        assertEquals("舊\n隱藏", v(sheets, 1).getString("v"));
+        assertEquals("舊\n隱藏", v(sheets, 1).getString("m"));
         assertNull(v(sheets, 3).get("ct"));
         assertEquals("a\r\nb\rc", v(sheets, 3).getString("m"));
         assertEquals("x\ny", v(sheets, 4).getJSONObject("ct").getJSONArray("s").getJSONObject(0).getString("v"));
-        // 断言：不撑高行（不加 config）、不移动图表与图片
+        // 斷言：不撐高行（不加 config）、不移動圖表與圖片
         JSONObject sheet = sheets.get(0);
         assertNull(sheet.get("config"));
         assertEquals(200, sheet.getJSONArray("chart").getJSONObject(0).getDoubleValue("top"), 1e-9);
@@ -174,15 +174,15 @@ public class AjExcelPreviewUtilTest {
 
     @Test
     public void testApplyLineBreaks_horizontalMergeStartStillGrows() {
-        // 准备参数：横向合并起始格 A1 两行文字，被覆盖的 B1 留着三行的隐藏文字
+        // 準備引數：橫向合併起始格 A1 兩行文字，被覆蓋的 B1 留著三行的隱藏文字
         List<JSONObject> sheets = sheets(null,
                 "{\"r\":0,\"c\":0,\"v\":{\"v\":\"a\\nb\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}}}",
                 "{\"r\":0,\"c\":1,\"v\":{\"v\":\"x\\ny\\nz\",\"mc\":{\"r\":0,\"c\":0}}}");
 
-        // 调用
+        // 呼叫
         AjExcelPreviewUtil.applyLineBreaks(sheets);
 
-        // 断言：起始格照常转富文本、按两行撑高；被覆盖的 B1 不转，不按三行撑高
+        // 斷言：起始格照常轉富文字、按兩行撐高；被覆蓋的 B1 不轉，不按三行撐高
         assertEquals("a\r\nb", v(sheets, 0).getJSONObject("ct").getJSONArray("s").getJSONObject(0).getString("v"));
         assertNull(v(sheets, 1).get("ct"));
         assertEquals(AjExcelPreviewUtil.lineHeight(10) * 2 + 4, rowLen(sheets).getIntValue("0"));

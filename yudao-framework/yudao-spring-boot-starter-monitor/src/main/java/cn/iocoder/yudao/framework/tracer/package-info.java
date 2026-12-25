@@ -1,6 +1,6 @@
 /**
- * 使用 SkyWalking 组件，作为链路追踪、日志中心。
+ * 使用 SkyWalking 元件，作為鏈路追蹤、日誌中心。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 package cn.iocoder.yudao.framework.tracer;

@@ -14,7 +14,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * OAuth2 訪問令牌 DO
+ * OAuth2 訪問權杖 DO
  *
  * 如下欄位，暫時未使用，暫時不支援：
  * user_name、authentication（使用者資訊）
@@ -32,11 +32,11 @@ public class OAuth2AccessTokenDO extends TenantBaseDO {
     @TableId
     private Long id;
     /**
-     * 訪問令牌
+     * 訪問權杖
      */
     private String accessToken;
     /**
-     * 重新整理令牌
+     * 重新整理權杖
      */
     private String refreshToken;
     /**

@@ -17,7 +17,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link DictFrameworkUtils} 的单元测试
+ * {@link DictFrameworkUtils} 的單元測試
  */
 public class DictFrameworkUtilsTest extends BaseMockitoUnitTest {
 
@@ -32,29 +32,29 @@ public class DictFrameworkUtilsTest extends BaseMockitoUnitTest {
 
     @Test
     public void testParseDictDataLabel() {
-        // mock 数据
+        // mock 資料
         List<DictDataRespDTO> dictDatas = ListUtil.of(
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("cat").setLabel("猫")),
+                randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("cat").setLabel("貓")),
                 randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("dog").setLabel("狗"))
         );
         // mock 方法
         when(dictDataApi.getDictDataList(eq("animal"))).thenReturn(dictDatas);
 
-        // 断言返回值
+        // 斷言返回值
         assertEquals("狗", DictFrameworkUtils.parseDictDataLabel("animal", "dog"));
     }
 
     @Test
     public void testParseDictDataValue() {
-        // mock 数据
+        // mock 資料
         List<DictDataRespDTO> dictDatas = ListUtil.of(
-                randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("cat").setLabel("猫")),
+                randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("cat").setLabel("貓")),
                 randomPojo(DictDataRespDTO.class, o -> o.setDictType("animal").setValue("dog").setLabel("狗"))
         );
         // mock 方法
         when(dictDataApi.getDictDataList(eq("animal"))).thenReturn(dictDatas);
 
-        // 断言返回值
+        // 斷言返回值
         assertEquals("dog", DictFrameworkUtils.parseDictDataValue("animal", "狗"));
     }
 

@@ -26,9 +26,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-// TODO 芋艿：完全 review 完，在去 review 单测
+// TODO 芋艿：完全 review 完，在去 review 單測
 /**
- * {@link MemberGroupServiceImpl} 的单元测试类
+ * {@link MemberGroupServiceImpl} 的單元測試類
  *
  * @author owen
  */
@@ -46,13 +46,13 @@ public class MemberGroupServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateGroup_success() {
-        // 准备参数
+        // 準備引數
         MemberGroupCreateReqVO reqVO = randomPojo(MemberGroupCreateReqVO.class,
                 o -> o.setStatus(randomCommonStatus()));
 
-        // 调用
+        // 呼叫
         Long groupId = groupService.createGroup(reqVO);
-        // 断言
+        // 斷言
         assertNotNull(groupId);
         MemberGroupDO group = groupMapper.selectById(groupId);
         assertPojoEquals(reqVO, group);
@@ -60,65 +60,65 @@ public class MemberGroupServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateGroup_success() {
-        // mock 数据
+        // mock 資料
         MemberGroupDO dbGroup = randomPojo(MemberGroupDO.class);
-        groupMapper.insert(dbGroup);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        groupMapper.insert(dbGroup);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         MemberGroupUpdateReqVO reqVO = randomPojo(MemberGroupUpdateReqVO.class, o -> {
-            o.setId(dbGroup.getId()); // 设置更新的 ID
+            o.setId(dbGroup.getId()); // 設定更新的 ID
             o.setStatus(randomCommonStatus());
         });
 
-        // 调用
+        // 呼叫
         groupService.updateGroup(reqVO);
-        // 断言
-        MemberGroupDO group = groupMapper.selectById(reqVO.getId()); // 获取最新的
+        // 斷言
+        MemberGroupDO group = groupMapper.selectById(reqVO.getId()); // 取得最新的
         assertPojoEquals(reqVO, group);
     }
 
     @Test
     public void testUpdateGroup_notExists() {
-        // 准备参数
+        // 準備引數
         MemberGroupUpdateReqVO reqVO = randomPojo(MemberGroupUpdateReqVO.class);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> groupService.updateGroup(reqVO), GROUP_NOT_EXISTS);
     }
 
     @Test
     public void testDeleteGroup_success() {
-        // mock 数据
+        // mock 資料
         MemberGroupDO dbGroup = randomPojo(MemberGroupDO.class);
-        groupMapper.insert(dbGroup);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        groupMapper.insert(dbGroup);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbGroup.getId();
 
-        // 调用
+        // 呼叫
         groupService.deleteGroup(id);
-        // 断言：数据已经被删除
+        // 斷言：資料已經被刪除
         assertNull(groupMapper.selectById(id));
     }
 
     @Test
     public void testDeleteGroup_notExists() {
-        // 准备参数
+        // 準備引數
         Long id = randomLongId();
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> groupService.deleteGroup(id), GROUP_NOT_EXISTS);
     }
 
     @Test
     public void testDeleteGroup_hasUser() {
-        // mock 数据
+        // mock 資料
         MemberGroupDO dbGroup = randomPojo(MemberGroupDO.class);
-        groupMapper.insert(dbGroup);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        groupMapper.insert(dbGroup);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbGroup.getId();
-        // mock 方法（分组下有用户）
+        // mock 方法（分組下有使用者）
         when(memberUserService.getUserCountByGroupId(eq(id))).thenReturn(1L);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> groupService.deleteGroup(id), GROUP_HAS_USER);
     }
 
@@ -127,28 +127,28 @@ public class MemberGroupServiceImplTest extends BaseDbUnitTest {
         String name = randomString();
         int status = CommonStatusEnum.ENABLE.getStatus();
 
-        // mock 数据
-        MemberGroupDO dbGroup = randomPojo(MemberGroupDO.class, o -> { // 等会查询到
+        // mock 資料
+        MemberGroupDO dbGroup = randomPojo(MemberGroupDO.class, o -> { // 等會查詢到
             o.setName(name);
             o.setStatus(status);
             o.setCreateTime(buildTime(2023, 2, 18));
         });
         groupMapper.insert(dbGroup);
-        // 测试 name 不匹配
+        // 測試 name 不匹配
         groupMapper.insert(cloneIgnoreId(dbGroup, o -> o.setName("")));
-        // 测试 status 不匹配
+        // 測試 status 不匹配
         groupMapper.insert(cloneIgnoreId(dbGroup, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus())));
-        // 测试 createTime 不匹配
+        // 測試 createTime 不匹配
         groupMapper.insert(cloneIgnoreId(dbGroup, o -> o.setCreateTime(null)));
-        // 准备参数
+        // 準備引數
         MemberGroupPageReqVO reqVO = new MemberGroupPageReqVO();
         reqVO.setName(name);
         reqVO.setStatus(status);
         reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 
-        // 调用
+        // 呼叫
         PageResult<MemberGroupDO> pageResult = groupService.getGroupPage(reqVO);
-        // 断言
+        // 斷言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbGroup, pageResult.getList().get(0));

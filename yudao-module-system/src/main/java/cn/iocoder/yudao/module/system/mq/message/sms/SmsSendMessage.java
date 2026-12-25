@@ -20,9 +20,9 @@ public class SmsSendMessage {
     @NotNull(message = "簡訊日誌編號不能為空")
     private Long logId;
     /**
-     * 手機號
+     * 手機號碼
      */
-    @NotNull(message = "手機號不能為空")
+    @NotNull(message = "手機號碼不能為空")
     private String mobile;
     /**
      * 簡訊渠道編號
@@ -30,12 +30,12 @@ public class SmsSendMessage {
     @NotNull(message = "簡訊渠道編號不能為空")
     private Long channelId;
     /**
-     * 簡訊 API 的模板編號
+     * 簡訊 API 的範本編號
      */
-    @NotNull(message = "簡訊 API 的模板編號不能為空")
+    @NotNull(message = "簡訊 API 的範本編號不能為空")
     private String apiTemplateId;
     /**
-     * 簡訊模板引數
+     * 簡訊範本引數
      */
     private List<KeyValue<String, Object>> templateParams;
 

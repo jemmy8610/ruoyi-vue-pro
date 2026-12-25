@@ -30,7 +30,7 @@ import cn.iocoder.yudao.module.infra.controller.admin.demo.vo.*;
 import cn.iocoder.yudao.module.infra.dal.dataobject.demo.InfraStudentDO;
 import cn.iocoder.yudao.module.infra.service.demo.InfraStudentService;
 
-@Tag(name = "管理后台 - 学生")
+@Tag(name = "管理後台 - 學生")
 @RestController
 @RequestMapping("/infra/student")
 @Validated
@@ -40,14 +40,14 @@ public class InfraStudentController {
     private InfraStudentService studentService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建学生")
+    @Operation(summary = "建立學生")
     @PreAuthorize("@ss.hasPermission('infra:student:create')")
     public CommonResult<Long> createStudent(@Valid @RequestBody InfraStudentSaveReqVO createReqVO) {
         return success(studentService.createStudent(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新学生")
+    @Operation(summary = "更新學生")
     @PreAuthorize("@ss.hasPermission('infra:student:update')")
     public CommonResult<Boolean> updateStudent(@Valid @RequestBody InfraStudentSaveReqVO updateReqVO) {
         studentService.updateStudent(updateReqVO);
@@ -55,8 +55,8 @@ public class InfraStudentController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除学生")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "刪除學生")
+    @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('infra:student:delete')")
     public CommonResult<Boolean> deleteStudent(@RequestParam("id") Long id) {
         studentService.deleteStudent(id);
@@ -64,8 +64,8 @@ public class InfraStudentController {
     }
 
     @DeleteMapping("/delete-list")
-    @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除学生")
+    @Parameter(name = "ids", description = "編號", required = true)
+    @Operation(summary = "批次刪除學生")
                 @PreAuthorize("@ss.hasPermission('infra:student:delete')")
     public CommonResult<Boolean> deleteStudentList(@RequestParam("ids") List<Long> ids) {
         studentService.deleteStudentList(ids);
@@ -73,8 +73,8 @@ public class InfraStudentController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得学生")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得學生")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
     public CommonResult<InfraStudentRespVO> getStudent(@RequestParam("id") Long id) {
         InfraStudentDO student = studentService.getStudent(id);
@@ -82,7 +82,7 @@ public class InfraStudentController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得学生分页")
+    @Operation(summary = "獲得學生分頁")
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
     public CommonResult<PageResult<InfraStudentRespVO>> getStudentPage(@Valid InfraStudentPageReqVO pageReqVO) {
         PageResult<InfraStudentDO> pageResult = studentService.getStudentPage(pageReqVO);
@@ -90,29 +90,29 @@ public class InfraStudentController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出学生 Excel")
+    @Operation(summary = "匯出學生 Excel")
     @PreAuthorize("@ss.hasPermission('infra:student:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportStudentExcel(@Valid InfraStudentPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<InfraStudentDO> list = studentService.getStudentPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "学生.xls", "数据", InfraStudentRespVO.class,
+        // 匯出 Excel
+        ExcelUtils.write(response, "學生.xls", "資料", InfraStudentRespVO.class,
                         BeanUtils.toBean(list, InfraStudentRespVO.class));
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得导入学生模板")
+    @Operation(summary = "獲得匯入學生範本")
     @PreAuthorize("@ss.hasPermission('infra:student:import')")
     public void importTemplate(HttpServletResponse response) throws IOException {
-        ExcelUtils.write(response, "学生导入模板.xls", "数据",
+        ExcelUtils.write(response, "學生匯入範本.xls", "資料",
                 InfraStudentImportExcelVO.class, Collections.emptyList());
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入学生")
-    @Parameter(name = "file", description = "Excel 文件", required = true)
+    @Operation(summary = "匯入學生")
+    @Parameter(name = "file", description = "Excel 檔案", required = true)
     @PreAuthorize("@ss.hasPermission('infra:student:import')")
     public CommonResult<InfraStudentImportRespVO> importExcel(@RequestParam("file") MultipartFile file) throws Exception {
         List<InfraStudentImportExcelVO> list = ExcelUtils.read(file, InfraStudentImportExcelVO.class);

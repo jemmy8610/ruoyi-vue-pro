@@ -17,19 +17,19 @@ import org.springframework.jdbc.datasource.init.ResourceDatabasePopulator;
 import javax.sql.DataSource;
 
 /**
- * SQL 初始化的测试 Configuration
+ * SQL 初始化的測試 Configuration
  *
- * 为什么不使用 org.springframework.boot.sql.autoconfigure.init.DataSourceInitializationConfiguration 呢？
- * 因为我们在单元测试会使用 spring.main.lazy-initialization 为 true，开启延迟加载。此时，会导致 DataSourceInitializationConfiguration 初始化
- * 不过呢，当前类的实现代码，基本是复制 DataSourceInitializationConfiguration 的哈！
+ * 為什麼不使用 org.springframework.boot.sql.autoconfigure.init.DataSourceInitializationConfiguration 呢？
+ * 因為我們在單元測試會使用 spring.main.lazy-initialization 為 true，開啟延遲載入。此時，會導致 DataSourceInitializationConfiguration 初始化
+ * 不過呢，目前類的實現程式碼，基本是複製 DataSourceInitializationConfiguration 的哈！
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnMissingBean(AbstractScriptDatabaseInitializer.class)
 @ConditionalOnSingleCandidate(DataSource.class)
 @ConditionalOnClass(name = "org.springframework.jdbc.datasource.init.DatabasePopulator")
-@Lazy(value = false) // 禁止延迟加载
+@Lazy(value = false) // 禁止延遲載入
 @EnableConfigurationProperties(SqlInitializationProperties.class)
 public class SqlInitializationTestConfiguration {
 
@@ -41,7 +41,7 @@ public class SqlInitializationTestConfiguration {
 
 			@Override
 			protected void customize(ResourceDatabasePopulator populator) {
-				// 执行脚本前，先注册 H2 函数：脚本和之后的测试 SQL 都能使用。只有要执行脚本时才会走到这里，初始化被关闭时不注册
+				// 執行指令碼前，先註冊 H2 函式：指令碼和之後的測試 SQL 都能使用。只有要執行指令碼時才會走到這裡，初始化被關閉時不註冊
 				H2TestFunctions.register(getDataSource());
 				super.customize(populator);
 			}

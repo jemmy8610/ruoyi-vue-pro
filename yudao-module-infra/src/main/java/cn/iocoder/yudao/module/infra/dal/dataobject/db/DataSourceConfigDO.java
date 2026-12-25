@@ -9,40 +9,40 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 数据源配置
+ * 資料來源設定
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "infra_data_source_config", autoResultMap = true)
-@KeySequence("infra_data_source_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_data_source_config_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class DataSourceConfigDO extends BaseDO {
 
     /**
-     * 主键编号 - Master 数据源
+     * 主鍵編號 - Master 資料來源
      */
     public static final Long ID_MASTER = 0L;
 
     /**
-     * 主键编号
+     * 主鍵編號
      */
     private Long id;
     /**
-     * 连接名
+     * 連線名
      */
     private String name;
 
     /**
-     * 数据源连接
+     * 資料來源連線
      */
     private String url;
     /**
-     * 用户名
+     * 使用者名稱
      */
     private String username;
     /**
-     * 密码
+     * 密碼
      */
     @TableField(typeHandler = EncryptTypeHandler.class)
     private String password;

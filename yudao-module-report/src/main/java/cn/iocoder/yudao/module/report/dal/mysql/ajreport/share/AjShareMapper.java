@@ -11,9 +11,9 @@ import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 /**
- * AJ 报表分享 Mapper
+ * AJ 報表分享 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface AjShareMapper extends BaseMapperX<AjShareDO> {
@@ -37,7 +37,7 @@ public interface AjShareMapper extends BaseMapperX<AjShareDO> {
     }
 
     /**
-     * 统计分享编码的使用次数，包含已删除的分享、所有租户的分享：分享编码全局唯一、不复用，创建时查重用
+     * 統計分享編碼的使用次數，包含已刪除的分享、所有租戶的分享：分享編碼全域性唯一、不復用，建立時查重用
      */
     @Select("SELECT COUNT(*) FROM report_aj_share WHERE code = #{code}")
     @InterceptorIgnore(tenantLine = "true")

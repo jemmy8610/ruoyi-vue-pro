@@ -25,9 +25,9 @@ import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * {@link OAuth2CodeServiceImpl} 的单元测试类
+ * {@link OAuth2CodeServiceImpl} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import(OAuth2CodeServiceImpl.class)
 class OAuth2CodeServiceImplTest extends BaseDbUnitTest {
@@ -40,7 +40,7 @@ class OAuth2CodeServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateAuthorizationCode() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         Integer userType = RandomUtil.randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
@@ -49,14 +49,14 @@ class OAuth2CodeServiceImplTest extends BaseDbUnitTest {
         String state = randomString();
         LocalDateTime now = LocalDateTime.now().withNano(0);
 
-        // 调用
+        // 呼叫
         OAuth2CodeDO codeDO;
         try (MockedStatic<LocalDateTime> mockedTime = mockStatic(LocalDateTime.class, CALLS_REAL_METHODS)) {
             mockedTime.when(LocalDateTime::now).thenReturn(now);
             codeDO = oauth2CodeService.createAuthorizationCode(userId, userType, clientId,
                     scopes, redirectUri, state);
         }
-        // 断言
+        // 斷言
         OAuth2CodeDO dbCodeDO = oauth2CodeMapper.selectByCode(codeDO.getCode());
         assertPojoEquals(codeDO, dbCodeDO, "createTime", "updateTime", "deleted");
         assertEquals(userId, codeDO.getUserId());
@@ -71,35 +71,35 @@ class OAuth2CodeServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testConsumeAuthorizationCode_null() {
-        // 调用，并断言
+        // 呼叫，並斷言
         assertServiceException(() -> oauth2CodeService.consumeAuthorizationCode(randomString()),
                 OAUTH2_CODE_NOT_EXISTS);
     }
 
     @Test
     public void testConsumeAuthorizationCode_expired() {
-        // 准备参数
+        // 準備引數
         String code = "test_code";
-        // mock 数据
+        // mock 資料
         OAuth2CodeDO codeDO = randomPojo(OAuth2CodeDO.class).setCode(code)
                 .setExpiresTime(LocalDateTime.now().minusDays(1));
         oauth2CodeMapper.insert(codeDO);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         assertServiceException(() -> oauth2CodeService.consumeAuthorizationCode(code),
                 OAUTH2_CODE_EXPIRE);
     }
 
     @Test
     public void testConsumeAuthorizationCode_success() {
-        // 准备参数
+        // 準備引數
         String code = "test_code";
-        // mock 数据
+        // mock 資料
         OAuth2CodeDO codeDO = randomPojo(OAuth2CodeDO.class).setCode(code)
                 .setExpiresTime(LocalDateTime.now().plusDays(1).withNano(0));
         oauth2CodeMapper.insert(codeDO);
 
-        // 调用
+        // 呼叫
         OAuth2CodeDO result = oauth2CodeService.consumeAuthorizationCode(code);
         assertPojoEquals(codeDO, result);
         assertNull(oauth2CodeMapper.selectByCode(code));

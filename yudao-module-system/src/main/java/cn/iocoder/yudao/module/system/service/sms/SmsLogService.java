@@ -19,11 +19,11 @@ public interface SmsLogService {
     /**
      * 建立簡訊日誌
      *
-     * @param mobile 手機號
+     * @param mobile 手機號碼
      * @param userId 使用者編號
      * @param userType 使用者型別
      * @param isSend 是否傳送
-     * @param template 簡訊模板
+     * @param template 簡訊範本
      * @param templateContent 簡訊內容
      * @param templateParams 簡訊引數
      * @return 傳送日誌編號

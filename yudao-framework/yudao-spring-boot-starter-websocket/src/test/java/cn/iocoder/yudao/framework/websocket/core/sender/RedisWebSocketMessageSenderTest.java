@@ -30,26 +30,26 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.verify;
 
 /**
- * {@link RedisWebSocketMessageSender} 的单元测试
+ * {@link RedisWebSocketMessageSender} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, classes = RedisWebSocketMessageSenderTest.Application.class)
 @ActiveProfiles("unit-test")
 public class RedisWebSocketMessageSenderTest {
 
     /**
-     * 与 BaseRedisUnitTest 相同的内存 Redis 配置，额外引入 Redis MQ 的生产者、消费者配置
+     * 與 BaseRedisUnitTest 相同的記憶體 Redis 配置，額外引入 Redis MQ 的生產者、消費者配置
      */
     @Import({
-            RedisTestConfiguration.class, // Redis 测试配置类，用于启动 RedisServer
-            YudaoRedisAutoConfiguration.class, // 自己的 Redis 配置类，需要先于 DataRedisAutoConfiguration 注册 redisTemplate
+            RedisTestConfiguration.class, // Redis 測試配置類，用於啟動 RedisServer
+            YudaoRedisAutoConfiguration.class, // 自己的 Redis 配置類，需要先於 DataRedisAutoConfiguration 註冊 redisTemplate
             SpringUtil.class,
-            SenderConfig.class, // 先注册 Consumer，YudaoRedisMQConsumerAutoConfiguration 才会创建 Pub/Sub 监听容器
+            SenderConfig.class, // 先註冊 Consumer，YudaoRedisMQConsumerAutoConfiguration 才會建立 Pub/Sub 監聽容器
             YudaoRedisMQProducerAutoConfiguration.class, YudaoRedisMQConsumerAutoConfiguration.class,
-            // Spring Boot 4 的 DataRedisAutoConfiguration 也会按名称注册 redisMessageListenerContainer，需放在 Redis MQ 之后，由其 @ConditionalOnMissingBean 跳过
-            DataRedisAutoConfiguration.class, // Spring Redis 自动配置类
-            RedissonAutoConfigurationV4.class // Redisson 自动配置类
+            // Spring Boot 4 的 DataRedisAutoConfiguration 也會按名稱註冊 redisMessageListenerContainer，需放在 Redis MQ 之後，由其 @ConditionalOnMissingBean 跳過
+            DataRedisAutoConfiguration.class, // Spring Redis 自動配置類
+            RedissonAutoConfigurationV4.class // Redisson 自動配置類
     })
     public static class Application {
     }
@@ -83,12 +83,12 @@ public class RedisWebSocketMessageSenderTest {
 
     @Test
     public void testSendAndConsume() {
-        // 准备参数
+        // 準備引數
         TenantContextHolder.setTenantId(1L);
 
-        // 调用
+        // 呼叫
         sender.send(1, 100L, "notify-message-receive", "{\"id\":1}");
-        // 断言：经 Redis Pub/Sub 广播后，投递到本节点的 WebSocket 连接
+        // 斷言：經 Redis Pub/Sub 廣播後，投遞到本節點的 WebSocket 連線
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> verify(SESSION).sendMessage(
                 argThat(message -> ((TextMessage) message).getPayload().contains("notify-message-receive"))));
     }

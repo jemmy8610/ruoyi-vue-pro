@@ -95,61 +95,61 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.datasource.AjDataSourceExecutor.requireKey;
 
 /**
- * AJ-Report 的 HTTP 请求：HTTP 数据源、HTTP 数据集、Elasticsearch SQL，移植自 AJ-Report 的 DataSourceServiceImpl（含取数的参数替换、
- * 结果解析，见 {@link #query(Long, AjDataSourceTypeEnum, JSONObject, AjDataSourceQuery)}）、
- * HttpClientConfig（RestTemplate + HttpClient 4 连接池）。同源用 Spring RestTemplate 发请求、按响应 Content-Type 转换响应体，
- * 底层是本类自己的 HttpClient 5 连接池，行为对齐如下（配置项 yudao.report.ajreport.http）：
+ * AJ-Report 的 HTTP 請求：HTTP 資料來源、HTTP 資料集、Elasticsearch SQL，移植自 AJ-Report 的 DataSourceServiceImpl（含取數的引數替換、
+ * 結果解析，見 {@link #query(Long, AjDataSourceTypeEnum, JSONObject, AjDataSourceQuery)}）、
+ * HttpClientConfig（RestTemplate + HttpClient 4 連線池）。同源用 Spring RestTemplate 發請求、按響應 Content-Type 轉換響應體，
+ * 底層是本類自己的 HttpClient 5 連線池，行為對齊如下（設定項 yudao.report.ajreport.http）：
  *
- * 1. 连接超时 2 秒、读取超时 30 秒、连接池获取 200 毫秒；连接池总数 1000、单路由 200；长连接保持时间同源：
- *    响应头 Keep-Alive 的 timeout > 按目标主机配置的 keep-alive-target-host > 默认 60 秒
- * 2. 重试 2 次，同 HttpClient 4 的 DefaultHttpRequestRetryHandler(2, true)：IO 异常重试（含已发送的 POST），
- *    超时、连接被拒、域名解析失败、SSL 异常不重试；不按状态码重试
- * 3. 重定向同 HttpClient 4 的 DefaultRedirectStrategy：GET、HEAD 跟随 301、302、307、308，303 一律改为 GET（HEAD 仍为 HEAD）跟随；
- *    其他方法的 3xx 不跟随，按普通响应返回（RestTemplate 只把 4xx、5xx 当错误）
- * 4. 信任所有 HTTPS 证书、不校验主机名；默认请求头 User-Agent、Accept-Encoding、Accept-Language、Connection，
- *    以及 RestTemplate 按响应类型加的 Accept；调用方传了同名请求头时以调用方为准
- * 5. 请求体只随 POST、PUT、PATCH 发送；没有 Content-Type（或为空白）时同 StringHttpMessageConverter 用 text/plain;charset=UTF-8；
- *    请求头的值为 null 时按空串发送，名称为空的请求头不发送
- * 6. 地址同 RestTemplate 对字符串地址的处理：非法字符（空格、中文等）按 UTF-8 编码；已编码的 %XX 保持不变
- * 7. 响应体同 RestTemplate.exchange(..., Object.class)：只有 Jackson 能读 Object，按响应 Content-Type 转换：
- *    application/json、application/*+json 转成 Map、List、String、数字等，空响应体为 null；
- *    其他类型（text/plain 即使内容是 JSON、没有 Content-Type 但有内容）、JSON 不合法、4xx、5xx 都按连接失败报错
+ * 1. 連線超時 2 秒、讀取超時 30 秒、連線池取得 200 毫秒；連線池總數 1000、單路由 200；長連線保持時間同源：
+ *    響應頭 Keep-Alive 的 timeout > 按目標主機配置的 keep-alive-target-host > 預設 60 秒
+ * 2. 重試 2 次，同 HttpClient 4 的 DefaultHttpRequestRetryHandler(2, true)：IO 異常重試（含已傳送的 POST），
+ *    超時、連線被拒、域名解析失敗、SSL 異常不重試；不按狀態碼重試
+ * 3. 重定向同 HttpClient 4 的 DefaultRedirectStrategy：GET、HEAD 跟隨 301、302、307、308，303 一律改為 GET（HEAD 仍為 HEAD）跟隨；
+ *    其他方法的 3xx 不跟隨，按普通響應返回（RestTemplate 只把 4xx、5xx 當錯誤）
+ * 4. 信任所有 HTTPS 證書、不驗證主機名；預設請求頭 User-Agent、Accept-Encoding、Accept-Language、Connection，
+ *    以及 RestTemplate 按響應型別加的 Accept；呼叫方傳了同名請求頭時以呼叫方為準
+ * 5. 請求體只隨 POST、PUT、PATCH 傳送；沒有 Content-Type（或為空白）時同 StringHttpMessageConverter 用 text/plain;charset=UTF-8；
+ *    請求頭的值為 null 時按空串傳送，名稱為空的請求頭不傳送
+ * 6. 地址同 RestTemplate 對字串地址的處理：非法字元（空格、中文等）按 UTF-8 編碼；已編碼的 %XX 保持不變
+ * 7. 響應體同 RestTemplate.exchange(..., Object.class)：只有 Jackson 能讀 Object，按響應 Content-Type 轉換：
+ *    application/json、application/*+json 轉成 Map、List、String、數字等，空響應體為 null；
+ *    其他型別（text/plain 即使內容是 JSON、沒有 Content-Type 但有內容）、JSON 不合法、4xx、5xx 都按連線失敗報錯
  *
- * 与源的差异：
- * 1. 不保存 Cookie（源的 HttpClient 全局共享 Cookie）；不使用系统代理，同源
- *    为什么不对齐？共享 Cookie 会把一个请求收到的 Cookie 带到其他用户的请求
- * 2. 可选的响应体上限 max-response-bytes，默认 0 不限制（同源），只在部署方配置后生效；
- *    配置后先把完整的最终响应体（解压之后）读进不超过上限的缓存，再交给 RestTemplate 转换
- *    为什么不对齐？默认同源，只是给部署方的可选资源保护
- * 3. 源的 DELETE 也带请求体、GET 也带 Content-Type 请求头（Spring 5 + HttpClient 4 的行为），这里按已确认的行为不带
- * 4. 源的 RestTemplate 还有 CBOR 转换器（Accept 多一个 application/cbor，能读 CBOR 响应），宿主没有 jackson-dataformat-cbor，
- *    暂不引入，是否对齐待确认
- * 5. 错误信息不带请求地址：IO 异常只取异常本身的信息；4xx、5xx 按 Spring 5 的格式「状态码 状态描述: "响应体"」；
- *    压缩空白并限长 {@link #MAX_ERROR_LENGTH}（源原样带上异常信息、响应体）
- *    为什么不对齐？地址里可能有令牌；4xx、5xx 的响应体可能是整页 HTML，原样放进提示没法看。JDBC、脚本的错误信息同样限长
- * 6. HTTP 数据源可选的第三方鉴权（参考上游 AJ-Report PR !91 的鉴权流程）：先发鉴权请求，从 JSON 响应中取出令牌，
- *    写入业务请求的请求头，见 {@link #withAuthToken}。源的 HTTP 数据源没有鉴权。
- *    携带凭据的请求（鉴权请求、写入令牌的业务请求）不跟随重定向，3xx 按失败处理，凭据不会被转发到其他地址
+ * 與源的差異：
+ * 1. 不儲存 Cookie（源的 HttpClient 全域性共享 Cookie）；不使用系統代理，同源
+ *    為什麼不對齊？共享 Cookie 會把一個請求收到的 Cookie 帶到其他使用者的請求
+ * 2. 可選的響應體上限 max-response-bytes，預設 0 不限制（同源），只在部署方配置後生效；
+ *    配置後先把完整的最終響應體（解壓之後）讀進不超過上限的快取，再交給 RestTemplate 轉換
+ *    為什麼不對齊？預設同源，只是給部署方的可選資源保護
+ * 3. 源的 DELETE 也帶請求體、GET 也帶 Content-Type 請求頭（Spring 5 + HttpClient 4 的行為），這裡按已確認的行為不帶
+ * 4. 源的 RestTemplate 還有 CBOR 轉換器（Accept 多一個 application/cbor，能讀 CBOR 響應），宿主沒有 jackson-dataformat-cbor，
+ *    暫不引入，是否對齊待確認
+ * 5. 錯誤資訊不帶請求地址：IO 異常只取異常本身的資訊；4xx、5xx 按 Spring 5 的格式「狀態碼 狀態描述: "響應體"」；
+ *    壓縮空白並限長 {@link #MAX_ERROR_LENGTH}（源原樣帶上異常資訊、響應體）
+ *    為什麼不對齊？地址裡可能有權杖；4xx、5xx 的響應體可能是整頁 HTML，原樣放進提示沒法看。JDBC、指令碼的錯誤資訊同樣限長
+ * 6. HTTP 資料來源可選的第三方權限驗證（參考上游 AJ-Report PR !91 的權限驗證流程）：先發權限驗證請求，從 JSON 響應中取出權杖，
+ *    寫入業務請求的請求頭，見 {@link #withAuthToken}。源的 HTTP 資料來源沒有權限驗證。
+ *    攜帶憑據的請求（權限驗證請求、寫入權杖的業務請求）不跟隨重定向，3xx 按失敗處理，憑據不會被轉發到其他地址
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @Component
 public class AjHttpExecutor implements AjDataSourceExecutor {
 
     /**
-     * 允许的请求方式，同 AJ-Report 用的 Spring HttpMethod.valueOf
+     * 允許的請求方式，同 AJ-Report 用的 Spring HttpMethod.valueOf
      */
     public static final Set<String> ALLOWED_METHODS = Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList(
             "GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS", "TRACE")));
     /**
-     * 带请求体的请求方式
+     * 帶請求體的請求方式
      */
     private static final Set<String> BODY_METHODS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "POST", "PUT", "PATCH")));
 
     /**
-     * 默认请求头，同 AJ-Report 的 HttpClientConfig#getDefaultHeaders
+     * 預設請求頭，同 AJ-Report 的 HttpClientConfig#getDefaultHeaders
      */
     static final String DEFAULT_USER_AGENT = "Mozilla/5.0 (Windows NT 6.1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/31.0.1650.16 Safari/537.36";
     private static final String[][] DEFAULT_HEADERS = {
@@ -159,63 +159,63 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
             {HttpHeaders.CONNECTION, "Keep-Alive"}
     };
     /**
-     * 错误提示里响应内容、异常信息的最大长度
+     * 錯誤提示裡響應內容、異常資訊的最大長度
      */
     private static final int MAX_ERROR_LENGTH = 300;
     /**
-     * 动态参数占位符 ${参数名}：保存时还没有参数值，校验请求头 JSON 前先替换成固定文本
+     * 動態引數佔位符 ${引數名}：儲存時還沒有引數值，驗證請求頭 JSON 前先替換成固定文字
      */
     private static final Pattern CONFIG_PLACEHOLDER = Pattern.compile("\\$\\{[^}]*}");
     /**
-     * 参数占位符，同 AJ-Report 的 ParamsResolverHelper
+     * 引數佔位符，同 AJ-Report 的 ParamsResolverHelper
      */
     private static final String PLACEHOLDER_PREFIX = "${";
     /**
-     * 参数占位符解析器：${参数名}
+     * 引數佔位符解析器：${引數名}
      */
     private static final PropertyPlaceholderHelper PLACEHOLDER_HELPER = new PropertyPlaceholderHelper(PLACEHOLDER_PREFIX, "}");
     /**
-     * 请求头名称，同 RFC 7230 的 token：第三方鉴权的令牌请求头使用
+     * 請求頭名稱，同 RFC 7230 的 token：第三方權限驗證的權杖請求頭使用
      */
     private static final Pattern HEADER_NAME = Pattern.compile("[!#$%&'*+.^_`|~0-9A-Za-z-]+");
     /**
-     * 第三方鉴权的提示：业务请求地址须有固定的源
+     * 第三方權限驗證的提示：業務請求地址須有固定的源
      */
-    private static final String STATIC_ORIGIN_REQUIRED = "开启第三方鉴权时，请求地址须以固定的 http、https 协议和主机开头，协议、主机、端口不能使用 ${参数}";
+    private static final String STATIC_ORIGIN_REQUIRED = "開啟第三方權限驗證時，請求地址須以固定的 http、https 協議和主機開頭，協議、主機、埠不能使用 ${引數}";
     /**
-     * 第三方鉴权的提示：鉴权请求头不合法
+     * 第三方權限驗證的提示：權限驗證請求頭不合法
      */
-    private static final String AUTH_HEADER_INVALID = "鉴权请求头须是 JSON 对象，值为文本";
+    private static final String AUTH_HEADER_INVALID = "權限驗證請求頭須是 JSON 物件，值為文字";
     /**
-     * 第三方鉴权的提示：携带凭据的请求失败时，不显示响应内容、异常信息
+     * 第三方權限驗證的提示：攜帶憑據的請求失敗時，不顯示響應內容、異常資訊
      */
-    private static final String CREDENTIAL_DETAIL_HIDDEN = "已开启第三方鉴权，不显示详情";
+    private static final String CREDENTIAL_DETAIL_HIDDEN = "已開啟第三方權限驗證，不顯示詳情";
 
     /**
-     * AJ 报表配置，取超时、响应体上限等
+     * AJ 報表配置，取超時、響應體上限等
      */
     private final AjReportProperties properties;
     /**
-     * 连接池，销毁时关闭
+     * 連線池，銷燬時關閉
      */
     private final PoolingHttpClientConnectionManager connectionManager;
     /**
-     * HTTP 客户端
+     * HTTP 客戶端
      */
     private final CloseableHttpClient client;
     /**
-     * 发请求、转换响应体，底层是 {@link #client}
+     * 發請求、轉換響應體，底層是 {@link #client}
      */
     private final RestTemplate restTemplate;
     /**
-     * 发携带凭据的请求（第三方鉴权的鉴权请求、写入令牌的业务请求）：同 {@link #restTemplate}，但不跟随重定向，3xx 按错误处理
+     * 發攜帶憑據的請求（第三方權限驗證的權限驗證請求、寫入權杖的業務請求）：同 {@link #restTemplate}，但不跟隨重定向，3xx 按錯誤處理
      */
     private final RestTemplate noRedirectRestTemplate;
 
-    @SuppressWarnings("deprecation") // SSLConnectionSocketFactoryBuilder 在 httpclient5 5.4 起标记过时，用它兼容 5.2、5.3
+    @SuppressWarnings("deprecation") // SSLConnectionSocketFactoryBuilder 在 httpclient5 5.4 起標記過時，用它相容 5.2、5.3
     public AjHttpExecutor(AjReportProperties properties) {
         this.properties = properties;
-        // 1.1 连接池：总数、单路由上限，连接超时、读取超时
+        // 1.1 連線池：總數、單路由上限，連線超時、讀取超時
         AjReportProperties.Http http = properties.getHttp();
         Timeout connectTimeout = Timeout.ofMilliseconds(http.getConnectTimeoutMs());
         Timeout readTimeout = Timeout.ofMilliseconds(http.getReadTimeoutMs());
@@ -223,19 +223,19 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
                 .setMaxConnTotal(http.getMaxTotalConnect()).setMaxConnPerRoute(http.getMaxConnectPerRoute())
                 .setDefaultConnectionConfig(ConnectionConfig.custom()
                         .setConnectTimeout(connectTimeout).setSocketTimeout(readTimeout).build());
-        // 1.2 同源：信任所有 HTTPS 证书、不校验主机名（trust-all-ssl 默认开启，可关闭）
+        // 1.2 同源：信任所有 HTTPS 證書、不驗證主機名（trust-all-ssl 預設開啟，可關閉）
         if (http.isTrustAllSsl()) {
             try {
                 connectionManagerBuilder.setSSLSocketFactory(SSLConnectionSocketFactoryBuilder.create()
                         .setSslContext(SSLContexts.custom().loadTrustMaterial(TrustAllStrategy.INSTANCE).build())
                         .setHostnameVerifier(NoopHostnameVerifier.INSTANCE).build());
             } catch (GeneralSecurityException ex) {
-                throw new IllegalStateException("初始化信任所有证书的 SSL 上下文失败", ex);
+                throw new IllegalStateException("初始化信任所有證書的 SSL 上下文失敗", ex);
             }
         }
         this.connectionManager = connectionManagerBuilder.build();
-        // 2. 客户端：重试、重定向、长连接保持时间同 HttpClient 4；不存 Cookie、不缓存认证；不调用 useSystemProperties，不使用系统代理；
-        //    最外层限制响应体大小（重定向、解压之后的最终响应体）
+        // 2. 客戶端：重試、重定向、長連線保持時間同 HttpClient 4；不存 Cookie、不快取認證；不呼叫 useSystemProperties，不使用系統代理；
+        //    最外層限制響應體大小（重定向、解壓之後的最終響應體）
         RequestConfig requestConfig = RequestConfig.custom()
                 .setConnectionRequestTimeout(Timeout.ofMilliseconds(http.getConnectionRequestTimeoutMs()))
                 .setResponseTimeout(readTimeout)
@@ -251,16 +251,16 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
                 .setKeepAliveStrategy(new AjKeepAliveStrategy(http))
                 .setDefaultRequestConfig(requestConfig)
                 .build();
-        // 3. RestTemplate：同源 HttpClientConfig#createRestTemplate 的消息转换器里与本类有关的两个，顺序同源。
-        //    请求体是字符串，由 UTF-8 的 StringHttpMessageConverter 写；响应体按 Object 读，源的转换器里只有 Jackson 能读。
-        //    不用宿主 RestTemplate 的默认转换器：它还带 YAML 等转换器，会多读 application/yaml 等响应。
-        //    超时、连接池都由 client 提供，工厂不再设置；错误处理同源用默认的 DefaultResponseErrorHandler
+        // 3. RestTemplate：同源 HttpClientConfig#createRestTemplate 的訊息轉換器裡與本類有關的兩個，順序同源。
+        //    請求體是字串，由 UTF-8 的 StringHttpMessageConverter 寫；響應體按 Object 讀，源的轉換器裡只有 Jackson 能讀。
+        //    不用宿主 RestTemplate 的預設轉換器：它還帶 YAML 等轉換器，會多讀 application/yaml 等響應。
+        //    超時、連線池都由 client 提供，工廠不再設定；錯誤處理同源用預設的 DefaultResponseErrorHandler
         this.restTemplate = new RestTemplate(Arrays.asList(
                 new StringHttpMessageConverter(StandardCharsets.UTF_8), new MappingJackson2HttpMessageConverter()));
         this.restTemplate.setRequestFactory(new HttpComponentsClientHttpRequestFactory(client));
-        // 4. 携带凭据的请求：同一个客户端，按请求关闭重定向（HttpClient 5 跨主机重定向只去掉 Authorization 等标准请求头，
-        //    自定义的令牌请求头、鉴权请求的密钥仍会转发）；3xx 不当作成功响应，按错误处理。
-        //    请求体按 byte[] 写（见 execute）：RestTemplate 的 DEBUG 日志会原样打印 String 请求体，byte[] 只打印类型
+        // 4. 攜帶憑據的請求：同一個客戶端，按請求關閉重定向（HttpClient 5 跨主機重定向只去掉 Authorization 等標準請求頭，
+        //    自定義的權杖請求頭、權限驗證請求的金鑰仍會轉發）；3xx 不當作成功響應，按錯誤處理。
+        //    請求體按 byte[] 寫（見 execute）：RestTemplate 的 DEBUG 日誌會原樣列印 String 請求體，byte[] 只列印型別
         RequestConfig noRedirectConfig = RequestConfig.copy(requestConfig).setRedirectsEnabled(false).build();
         HttpComponentsClientHttpRequestFactory noRedirectFactory = new HttpComponentsClientHttpRequestFactory(client);
         noRedirectFactory.setHttpContextFactory((httpMethod, uri) -> {
@@ -287,11 +287,11 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 校验连接配置（HTTP、Elasticsearch SQL）：四个键都要有，请求方式受限，请求头必须是 JSON 对象
+     * 驗證連線配置（HTTP、Elasticsearch SQL）：四個鍵都要有，請求方式受限，請求頭必須是 JSON 物件
      */
     @Override
     public void validateConfig(AjDataSourceTypeEnum type, JSONObject config) {
-        // 1. 四个键都要有
+        // 1. 四個鍵都要有
         requireKey(config, CONFIG_KEY_API_URL);
         requireKey(config, CONFIG_KEY_METHOD);
         if (!config.containsKey(CONFIG_KEY_HEADER)) {
@@ -300,13 +300,13 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         if (!config.containsKey(CONFIG_KEY_BODY)) {
             throw exception(AJ_PARAM_REQUIRED, CONFIG_KEY_BODY);
         }
-        // 2. 请求方式
+        // 2. 請求方式
         if (!isAllowedMethod(config.getString(CONFIG_KEY_METHOD))) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "请求方式只支持 " + String.join("、", allowedMethods()));
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "請求方式只支援 " + String.join("、", allowedMethods()));
         }
-        // 3. 请求头必须是 JSON 对象：可以有 ${参数} 占位符，取数时才替换；保存时先替换成固定文本再解析
+        // 3. 請求頭必須是 JSON 物件：可以有 ${引數} 佔位符，取數時才替換；儲存時先替換成固定文字再解析
         parseConfigHeaders(CONFIG_PLACEHOLDER.matcher(StrUtil.nullToEmpty(config.getString(CONFIG_KEY_HEADER))).replaceAll("0"));
-        // 4. 第三方鉴权（可选）
+        // 4. 第三方權限驗證（可選）
         JSONObject auth = getAuthConfig(config);
         if (auth != null) {
             validateAuthConfig(type, config, auth);
@@ -314,7 +314,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 测试连接：按配置发一次请求，不替换参数、不解析响应；配置了第三方鉴权时，先按提交的鉴权配置取得令牌
+     * 測試連線：按配置發一次請求，不替換引數、不解析響應；配置了第三方權限驗證時，先按提交的權限驗證配置取得權杖
      */
     @Override
     public void testConnection(AjDataSourceTypeEnum type, JSONObject config) {
@@ -322,7 +322,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         String method = config.getString(CONFIG_KEY_METHOD);
         Map<String, String> headers = parseConfigHeaders(config.getString(CONFIG_KEY_HEADER));
         String body = config.getString(CONFIG_KEY_BODY);
-        // 第三方鉴权：写入令牌，按携带凭据发出业务请求（不跟随重定向，错误提示脱敏）
+        // 第三方權限驗證：寫入權杖，按攜帶憑據發出業務請求（不跟隨重定向，錯誤提示脫敏）
         JSONObject auth = type == AjDataSourceTypeEnum.HTTP ? getAuthConfig(config) : null;
         if (auth != null) {
             headers = withAuthToken(auth, url, url, headers);
@@ -333,7 +333,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
             }
             return;
         }
-        // HTTP 的请求头 Accept 允许文本时，同数据集取数按文本接收响应体（只测连接，不解析）
+        // HTTP 的請求頭 Accept 允許文字時，同資料集取數按文字接收響應體（只測連線，不解析）
         if (type == AjDataSourceTypeEnum.HTTP && acceptsText(headers)) {
             execute(url, method, headers, body, String.class);
             return;
@@ -342,8 +342,8 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 解析保存、测试连接时提交的请求头：JSON 对象，值转成字符串；空串表示没有请求头。
-     * 用宿主 JsonUtils（Jackson）解析，嵌套对象、数组、非 JSON 对象都抛出解析异常；取数时同源用 fastjson 解析，见 {@link #parseHeaders}
+     * 解析儲存、測試連線時提交的請求頭：JSON 物件，值轉成字串；空串表示沒有請求頭。
+     * 用宿主 JsonUtils（Jackson）解析，巢狀物件、陣列、非 JSON 物件都丟擲解析異常；取數時同源用 fastjson 解析，見 {@link #parseHeaders}
      */
     static Map<String, String> parseConfigHeaders(String header) {
         if (StrUtil.isBlank(header)) {
@@ -353,24 +353,24 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         return headers != null ? headers : Collections.emptyMap();
     }
 
-    // ========== 取数 ==========
+    // ========== 取數 ==========
 
     /**
      * 同源 executeHttp、executeElasticsearchSql（analysisHttpConfig）：
-     * 请求地址、请求头文本里的 ${参数} 先用查询参数替换，再把请求头解析成 JSON；请求体是替换后的 query，由 {@link #execute} 发出
+     * 請求地址、請求頭文字里的 ${引數} 先用查詢引數替換，再把請求頭解析成 JSON；請求體是替換後的 query，由 {@link #execute} 發出
      *
-     * @param dataSourceId 数据源编号：不为空、且为 HTTP 数据源时，按配置做第三方鉴权；HTTP 数据集没有数据源，为 null
-     * @param type         数据源类型：http（含 HTTP 数据集）、elasticsearch_sql，用于分页判断和结果解析
-     * @param config       请求配置：HTTP 类数据源的连接配置，或 HTTP 数据集的请求信息；取其中的地址、请求方式、请求头
-     * @param query        取数请求：请求体为 query
-     * @return 数据：分页时 Elasticsearch SQL 的 total 为 0
+     * @param dataSourceId 資料來源編號：不為空、且為 HTTP 資料來源時，按配置做第三方權限驗證；HTTP 資料集沒有資料來源，為 null
+     * @param type         資料來源型別：http（含 HTTP 資料集）、elasticsearch_sql，用於分頁判斷和結果解析
+     * @param config       請求配置：HTTP 類資料來源的連線配置，或 HTTP 資料集的請求資訊；取其中的地址、請求方式、請求頭
+     * @param query        取數請求：請求體為 query
+     * @return 資料：分頁時 Elasticsearch SQL 的 total 為 0
      */
     @Override
     public PageResult<JSONObject> query(Long dataSourceId, AjDataSourceTypeEnum type, JSONObject config, AjDataSourceQuery query) {
         AjHttpRequestConfig request = AjHttpRequestConfig.of(config);
         boolean elastic = type == AjDataSourceTypeEnum.ELASTIC_SEARCH_SQL;
         Map<String, Object> params = query.getParams();
-        // 1. 分页：同源 total，Elasticsearch SQL 的 total 为 0；HTTP 类型不支持（源在 default 分支抛错）。不解析 pageNo、pageSize 的值
+        // 1. 分頁：同源 total，Elasticsearch SQL 的 total 為 0；HTTP 型別不支援（源在 default 分支拋錯）。不解析 pageNo、pageSize 的值
         PageResult<JSONObject> result = PageResult.empty();
         if (query.containsPage()) {
             if (!elastic) {
@@ -378,18 +378,18 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
             }
             result.setTotal(0L);
         }
-        // 2. 参数替换：请求体、请求地址、请求头；同源，请求头先替换文本，再解析 JSON
+        // 2. 引數替換：請求體、請求地址、請求頭；同源，請求頭先替換文字，再解析 JSON
         String requestBody = resolveParams(params, query.getQuery());
         String url = resolveParams(params, StrUtil.trim(request.getApiUrl()));
         Map<String, String> headers = parseHeaders(resolveParams(params, request.getHeader()));
-        // 2.1 第三方鉴权：只有已保存的 HTTP 数据源（HTTP 数据集的请求信息没有数据源，不鉴权）。在参数替换之后写入令牌，参数无法覆盖
+        // 2.1 第三方權限驗證：只有已儲存的 HTTP 資料來源（HTTP 資料集的請求資訊沒有資料來源，不權限驗證）。在引數替換之後寫入權杖，引數無法覆蓋
         JSONObject auth = dataSourceId != null && type == AjDataSourceTypeEnum.HTTP ? getAuthConfig(config) : null;
         if (auth != null) {
             headers = withAuthToken(auth, request.getApiUrl(), url, headers);
         }
-        // 3. 发出请求，解析结果：同源 Elasticsearch SQL 按 JSONObject 接收；HTTP 按 Object 接收，再转成 JSON 文本解析。
-        //    请求头 Accept 允许文本时（如接口按 text/html、text/plain 返回 JSON），按文本接收响应体，须是完整的 JSON。
-        //    开启第三方鉴权时（只有 HTTP），按携带凭据发出，见 queryWithAuth
+        // 3. 發出請求，解析結果：同源 Elasticsearch SQL 按 JSONObject 接收；HTTP 按 Object 接收，再轉成 JSON 文字解析。
+        //    請求頭 Accept 允許文字時（如介面按 text/html、text/plain 返回 JSON），按文字接收響應體，須是完整的 JSON。
+        //    開啟第三方權限驗證時（只有 HTTP），按攜帶憑據發出，見 queryWithAuth
         String method = request.getMethod();
         if (elastic) {
             result.setList(parseElasticsearchResult(execute(url, method, headers, requestBody, JSONObject.class)));
@@ -404,18 +404,18 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 参数替换（HTTP、Elasticsearch SQL 的请求使用；SQL 数据集改为绑定值，见 AjSqlTemplate），
+     * 引數替換（HTTP、Elasticsearch SQL 的請求使用；SQL 資料集改為繫結值，見 AjSqlTemplate），
      * 同 AJ-Report 的 DataSetParamServiceImpl#transform、ParamsResolverHelper#resolveParams：
-     * 1. 空白文本原样返回；含 ${ 时用 Spring 的 PropertyPlaceholderHelper 替换，参数值按 {@code param.get(key) + ""} 取，
-     *    不存在的参数替换成字符串 "null"；参数值里的占位符会继续解析
-     * 2. 替换后仍含 ${（例如占位符没有闭合），报参数替换不完整
+     * 1. 空白文字原樣返回；含 ${ 時用 Spring 的 PropertyPlaceholderHelper 替換，引數值按 {@code param.get(key) + ""} 取，
+     *    不存在的引數替換成字串 "null"；引數值裡的佔位符會繼續解析
+     * 2. 替換後仍含 ${（例如佔位符沒有閉合），報引數替換不完整
      *
-     * 注意：与源一致，参数值不做任何转义、边界校验。匿名分享（{@code AjShareAccessController}，PermitAll）取数时
-     * 访问者传入的查询参数会进入请求地址、请求头和请求体，Elasticsearch SQL 的语句同样可以被参数改变结构
+     * 注意：與源一致，引數值不做任何轉義、邊界驗證。匿名分享（{@code AjShareAccessController}，PermitAll）取數時
+     * 訪問者傳入的查詢引數會進入請求地址、請求頭和請求體，Elasticsearch SQL 的語句同樣可以被引數改變結構
      *
-     * @param context     参数；可为 null（源为 null 时含占位符会空指针，这里按参数不存在处理）
-     * @param query       待替换的文本
-     * @return 替换后的文本
+     * @param context     引數；可為 null（源為 null 時含佔位符會空指標，這裡按引數不存在處理）
+     * @param query       待替換的文字
+     * @return 替換後的文字
      */
     static String resolveParams(Map<String, Object> context, String query) {
         if (StrUtil.isBlank(query)) {
@@ -425,7 +425,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
             try {
                 query = PLACEHOLDER_HELPER.replacePlaceholders(query,
                         key -> String.valueOf(context == null ? null : context.get(key)));
-            } catch (IllegalArgumentException ex) { // 占位符循环引用
+            } catch (IllegalArgumentException ex) { // 佔位符迴圈引用
                 throw exception(AJ_DATA_SET_PARAM_INCOMPLETE);
             }
         }
@@ -436,33 +436,33 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 解析取数时的请求头：JSON 对象，值转成字符串（null 为空串）；空白表示没有请求头
+     * 解析取數時的請求頭：JSON 物件，值轉成字串（null 為空串）；空白表示沒有請求頭
      */
     private static Map<String, String> parseHeaders(String header) {
         Map<String, String> headers = new HashMap<>();
         if (StrUtil.isBlank(header)) {
             return headers;
         }
-        // 同源用 fastjson 解析：请求头里的 JSON 写法（如单引号）与源一致
+        // 同源用 fastjson 解析：請求頭裡的 JSON 寫法（如單引號）與源一致
         try {
             JSONObject json = JSON.parseObject(header, JSONReader.Feature.AllowUnQuotedFieldNames);
             if (json != null) {
                 json.forEach((key, value) -> headers.put(key, value == null ? "" : String.valueOf(value)));
             }
         } catch (JSONException | ClassCastException ex) {
-            throw exception(AJ_DATA_SET_HTTP_CONFIG_INVALID, "请求头不是合法的 JSON 对象");
+            throw exception(AJ_DATA_SET_HTTP_CONFIG_INVALID, "請求頭不是合法的 JSON 物件");
         }
         return headers;
     }
 
     /**
-     * 按文本接收的响应体（请求头 Accept 允许文本时，见 {@link #acceptsText}）的解析：须是完整的 JSON，
-     * 之后同 {@link #parseHttpResult}：对象一行、对象数组每个元素一行，字符串、数字、布尔、null 与空响应体是一个空对象。
-     * 不是 JSON（如 text/html 的登录页）、被截断、后面还有多余内容的，按解析失败，不当作一个空对象；
-     * 同 fastjson 1.x API 的宽松解析，对象的键可以不带引号、可以用单引号
+     * 按文字接收的響應體（請求頭 Accept 允許文字時，見 {@link #acceptsText}）的解析：須是完整的 JSON，
+     * 之後同 {@link #parseHttpResult}：物件一行、物件陣列每個元素一行，字串、數字、布林、null 與空響應體是一個空物件。
+     * 不是 JSON（如 text/html 的登入頁）、被截斷、後面還有多餘內容的，按解析失敗，不當作一個空物件；
+     * 同 fastjson 1.x API 的寬鬆解析，物件的鍵可以不帶引號、可以用單引號
      *
-     * @param text 响应体，可为 null
-     * @return 数据行
+     * @param text 響應體，可為 null
+     * @return 資料行
      */
     static List<JSONObject> parseHttpText(String text) {
         String json = StrUtil.trim(text);
@@ -477,39 +477,39 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 同源 executeHttp 的结果解析：响应体（Object）先转成 JSON 文本，{} 开头结尾是单个对象；[] 开头结尾是对象数组；
-     * 其他（空响应体为 null、字符串、数字、布尔）是一个空对象。数组元素不是对象时源抛出未处理的异常，这里按解析失败
+     * 同源 executeHttp 的結果解析：響應體（Object）先轉成 JSON 文字，{} 開頭結尾是單個物件；[] 開頭結尾是物件陣列；
+     * 其他（空響應體為 null、字串、數字、布林）是一個空物件。陣列元素不是物件時源丟擲未處理的異常，這裡按解析失敗
      *
-     * @param text 响应体转成的 JSON 文本，可为 null
-     * @return 数据行
+     * @param text 響應體轉成的 JSON 文字，可為 null
+     * @return 資料行
      */
     static List<JSONObject> parseHttpResult(String text) {
         String json = StrUtil.trimToEmpty(text);
         try {
-            // 1.1 单个对象：作为一行；同 fastjson 1.x API 的宽松解析（按文本接收的响应体，键可以不带引号）
+            // 1.1 單個物件：作為一行；同 fastjson 1.x API 的寬鬆解析（按文字接收的響應體，鍵可以不帶引號）
             if (json.startsWith("{") && json.endsWith("}")) {
                 List<JSONObject> result = new ArrayList<>();
                 result.add(JSON.parseObject(json, JSONReader.Feature.AllowUnQuotedFieldNames));
                 return result;
             }
-            // 1.2 对象数组：每个元素一行
+            // 1.2 物件陣列：每個元素一行
             if (json.startsWith("[") && json.endsWith("]")) {
                 return JSON.parseArray(json, JSONObject.class, JSONReader.Feature.AllowUnQuotedFieldNames);
             }
         } catch (RuntimeException ex) {
             throw exception(AJ_DATA_SET_RESULT_PARSE_FAILED, StrUtil.maxLength(ex.getMessage(), 200));
         }
-        // 2. 其他：一个空对象，同源
+        // 2. 其他：一個空物件，同源
         List<JSONObject> result = new ArrayList<>();
         result.add(new JSONObject());
         return result;
     }
 
     /**
-     * 同源 executeElasticsearchSql 的结果解析：columns 的 name 作键，rows 的每个值取字符串
+     * 同源 executeElasticsearchSql 的結果解析：columns 的 name 作鍵，rows 的每個值取字串
      *
-     * @param body 响应体，null（空响应体）时没有数据（源返回 null，这里统一为空列表）
-     * @return 数据行
+     * @param body 響應體，null（空響應體）時沒有資料（源返回 null，這裡統一為空列表）
+     * @return 資料行
      */
     static List<JSONObject> parseElasticsearchResult(JSONObject body) {
         List<JSONObject> result = new ArrayList<>();
@@ -517,14 +517,14 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
             return result;
         }
         try {
-            // 按列名把每行的值拼成对象，列顺序即字段顺序
+            // 按列名把每行的值拼成物件，列順序即欄位順序
             JSONArray columns = body.getJSONArray("columns");
             JSONArray rows = body.getJSONArray("rows");
             for (int i = 0; i < rows.size(); i++) {
                 JSONArray row = rows.getJSONArray(i);
                 JSONObject jsonObject = new JSONObject();
                 for (int j = 0; j < row.size(); j++) {
-                    // 同源 fastjson 1 的 getString：非 null 取 toString（Fastjson2 的 getString 会把嵌套对象转成 JSON 文本）
+                    // 同源 fastjson 1 的 getString：非 null 取 toString（Fastjson2 的 getString 會把巢狀物件轉成 JSON 文字）
                     Object value = row.get(j);
                     jsonObject.put(columns.getJSONObject(j).getString("name"), value == null ? null : value.toString());
                 }
@@ -536,13 +536,13 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         return result;
     }
 
-    // ========== 第三方鉴权 ==========
+    // ========== 第三方權限驗證 ==========
 
     /**
-     * 获得第三方鉴权配置
+     * 獲得第三方權限驗證配置
      *
-     * @param config 连接配置
-     * @return 鉴权配置；没有配置（或为 null）时返回 null
+     * @param config 連線配置
+     * @return 權限驗證配置；沒有配置（或為 null）時返回 null
      */
     private static JSONObject getAuthConfig(JSONObject config) {
         Object auth = config.get(CONFIG_KEY_AUTH);
@@ -550,7 +550,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
             return null;
         }
         if (!(auth instanceof Map)) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "第三方鉴权必须是 JSON 对象");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "第三方權限驗證必須是 JSON 物件");
         }
         @SuppressWarnings("unchecked")
         Map<String, Object> map = (Map<String, Object>) auth;
@@ -558,61 +558,61 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 校验第三方鉴权配置，提示都是固定文本，不带配置内容：
-     * 1. 只有 HTTP 数据源支持；鉴权请求的地址、请求方式、令牌路径、目标请求头必填
-     * 2. 鉴权请求不替换参数，不能有 ${参数}：访问者的查询参数不能改变鉴权请求。先于下面的解析检查，提示明确
-     * 3. 请求方式；目标请求头名称合法、且不是 Host；请求头是 JSON 对象；鉴权地址是带主机的 http、https 地址
-     * 4. 业务请求地址有固定的源（协议、主机、端口），见 {@link #getStaticOrigin}：否则查询参数可以把带令牌的请求发往其他地址
+     * 驗證第三方權限驗證配置，提示都是固定文字，不帶配置內容：
+     * 1. 只有 HTTP 資料來源支援；權限驗證請求的地址、請求方式、權杖路徑、目標請求頭必填
+     * 2. 權限驗證請求不替換引數，不能有 ${引數}：訪問者的查詢引數不能改變權限驗證請求。先於下面的解析檢查，提示明確
+     * 3. 請求方式；目標請求頭名稱合法、且不是 Host；請求頭是 JSON 物件；權限驗證地址是帶主機的 http、https 地址
+     * 4. 業務請求地址有固定的源（協議、主機、埠），見 {@link #getStaticOrigin}：否則查詢引數可以把帶權杖的請求發往其他地址
      */
     private static void validateAuthConfig(AjDataSourceTypeEnum type, JSONObject config, JSONObject auth) {
         if (type != AjDataSourceTypeEnum.HTTP) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "只有 HTTP 数据源支持第三方鉴权");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "只有 HTTP 資料來源支援第三方權限驗證");
         }
-        // 1. 必填项
+        // 1. 必填項
         for (String key : new String[]{CONFIG_KEY_API_URL, CONFIG_KEY_METHOD, AUTH_KEY_TOKEN_PATH, AUTH_KEY_TOKEN_HEADER}) {
             if (StrUtil.isBlank(auth.getString(key))) {
                 throw exception(AJ_PARAM_REQUIRED, CONFIG_KEY_AUTH + "." + key);
             }
         }
-        // 2. 鉴权请求不能有 ${参数}
+        // 2. 權限驗證請求不能有 ${引數}
         for (String key : new String[]{CONFIG_KEY_API_URL, CONFIG_KEY_HEADER, CONFIG_KEY_BODY}) {
             if (StrUtil.contains(auth.getString(key), PLACEHOLDER_PREFIX)) {
-                throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "鉴权请求不支持 ${参数}");
+                throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "權限驗證請求不支援 ${引數}");
             }
         }
-        // 3.1 请求方式、目标请求头名称
+        // 3.1 請求方式、目標請求頭名稱
         if (!isAllowedMethod(auth.getString(CONFIG_KEY_METHOD))) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "鉴权请求方式只支持 " + String.join("、", allowedMethods()));
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "權限驗證請求方式只支援 " + String.join("、", allowedMethods()));
         }
         validateTokenHeader(auth);
-        // 3.2 请求头、鉴权地址
+        // 3.2 請求頭、權限驗證地址
         parseAuthHeaders(auth.getString(CONFIG_KEY_HEADER));
         if (getOrigin(auth.getString(CONFIG_KEY_API_URL)) == null) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "鉴权请求地址须是带主机的 http、https 地址");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "權限驗證請求地址須是帶主機的 http、https 地址");
         }
-        // 4. 业务请求地址有固定的源
+        // 4. 業務請求地址有固定的源
         if (getStaticOrigin(config.getString(CONFIG_KEY_API_URL)) == null) {
             throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, STATIC_ORIGIN_REQUIRED);
         }
     }
 
     /**
-     * 校验令牌请求头名称：合法的请求头名称，且不是 Host（不区分大小写，去掉首尾空白后比较）
+     * 驗證權杖請求頭名稱：合法的請求頭名稱，且不是 Host（不區分大小寫，去掉首尾空白後比較）
      *
-     * @return 去掉首尾空白的名称
+     * @return 去掉首尾空白的名稱
      */
     private static String validateTokenHeader(JSONObject auth) {
         String tokenHeader = StrUtil.trimToEmpty(auth.getString(AUTH_KEY_TOKEN_HEADER));
         if (!HEADER_NAME.matcher(tokenHeader).matches() || HttpHeaders.HOST.equalsIgnoreCase(tokenHeader)) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "令牌请求头名称不合法，且不能是 Host");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "權杖請求頭名稱不合法，且不能是 Host");
         }
         return tokenHeader;
     }
 
     /**
-     * 解析鉴权请求头：JSON 对象，值转成字符串（null 为空串），值不能是对象、数组；空白表示没有请求头。
+     * 解析權限驗證請求頭：JSON 物件，值轉成字串（null 為空串），值不能是物件、陣列；空白表示沒有請求頭。
      *
-     * 鉴权请求头里有账号、密钥：不用宿主 JsonUtils（解析失败时会把原文记入日志），解析失败只给固定提示，不打印、不回显原文和底层异常
+     * 權限驗證請求頭裡有帳號、金鑰：不用宿主 JsonUtils（解析失敗時會把原文記入日誌），解析失敗只給固定提示，不列印、不回顯原文和底層異常
      */
     private static Map<String, String> parseAuthHeaders(String header) {
         Map<String, String> headers = new LinkedHashMap<>();
@@ -621,7 +621,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         }
         Object json;
         try {
-            json = JSON.parse(header, JSONReader.Feature.AllowUnQuotedFieldNames); // 同 fastjson 1.x API 的宽松解析
+            json = JSON.parse(header, JSONReader.Feature.AllowUnQuotedFieldNames); // 同 fastjson 1.x API 的寬鬆解析
         } catch (RuntimeException ex) {
             throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, AUTH_HEADER_INVALID);
         }
@@ -639,10 +639,10 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 请求地址的源：小写的协议、主机，以及端口（没有时 http 为 80、https 为 443）
+     * 請求地址的源：小寫的協議、主機，以及埠（沒有時 http 為 80、https 為 443）
      *
-     * @param url 请求地址
-     * @return 源；不是带主机的 http、https 地址时（含解析不出主机、只有原始 authority 的地址）返回 null
+     * @param url 請求地址
+     * @return 源；不是帶主機的 http、https 地址時（含解析不出主機、只有原始 authority 的地址）返回 null
      */
     static String getOrigin(String url) {
         URI uri;
@@ -664,13 +664,13 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 开启第三方鉴权时，业务请求地址固定的源：协议、主机、端口所在的部分（:// 之后第一个 /、?、# 之前）不能有 ${参数}，
-     * 且这部分本身能解析出 http、https 协议和主机，见 {@link #getOrigin}
+     * 開啟第三方權限驗證時，業務請求地址固定的源：協議、主機、埠所在的部分（:// 之後第一個 /、?、# 之前）不能有 ${引數}，
+     * 且這部分本身能解析出 http、https 協議和主機，見 {@link #getOrigin}
      *
-     * 这部分固定时，参数替换只会改变路径、查询串；取数时还会比较替换之后的地址，见 {@link #withAuthToken}
+     * 這部分固定時，引數替換隻會改變路徑、查詢串；取數時還會比較替換之後的地址，見 {@link #withAuthToken}
      *
-     * @param apiUrl 请求地址，参数替换之前
-     * @return 源；不满足时返回 null
+     * @param apiUrl 請求地址，引數替換之前
+     * @return 源；不滿足時返回 null
      */
     static String getStaticOrigin(String apiUrl) {
         String url = StrUtil.trimToEmpty(apiUrl);
@@ -687,29 +687,29 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 第三方鉴权：先按配置的鉴权请求取得令牌，再写入业务请求的目标请求头，覆盖同名（不区分大小写、去掉首尾空白比较）的请求头
+     * 第三方權限驗證：先按配置的權限驗證請求取得權杖，再寫入業務請求的目標請求頭，覆蓋同名（不區分大小寫、去掉首尾空白比較）的請求頭
      *
-     * 鉴权请求不替换参数，令牌也不放入参数，访问者的查询参数不能改变鉴权请求、读取或覆盖令牌；令牌不缓存，每次取数都重新请求。
-     * 鉴权失败时抛出异常，不发业务请求。业务请求的目的地只由配置的地址决定：配置的地址有固定的源，参数替换后仍是同一个源；
-     * 去掉请求头 Host（参数替换后的请求头可能带有），由请求地址生成；业务请求由调用方按携带凭据发出（不跟随重定向）
+     * 權限驗證請求不替換引數，權杖也不放入引數，訪問者的查詢引數不能改變權限驗證請求、讀取或覆蓋權杖；權杖不快取，每次取數都重新請求。
+     * 權限驗證失敗時丟擲異常，不發業務請求。業務請求的目的地只由配置的地址決定：配置的地址有固定的源，引數替換後仍是同一個源；
+     * 去掉請求頭 Host（引數替換後的請求頭可能帶有），由請求地址生成；業務請求由呼叫方按攜帶憑據發出（不跟隨重定向）
      *
-     * @param auth    鉴权配置，见 {@link #getAuthConfig}
-     * @param apiUrl  业务请求地址，参数替换之前
-     * @param url     业务请求地址，参数替换之后
-     * @param headers 业务请求的请求头，参数替换之后
-     * @return 写入令牌后的请求头
+     * @param auth    權限驗證配置，見 {@link #getAuthConfig}
+     * @param apiUrl  業務請求地址，引數替換之前
+     * @param url     業務請求地址，引數替換之後
+     * @param headers 業務請求的請求頭，引數替換之後
+     * @return 寫入權杖後的請求頭
      */
     private Map<String, String> withAuthToken(JSONObject auth, String apiUrl, String url, Map<String, String> headers) {
-        // 1. 已保存的配置也再校验一次：业务请求地址有固定的源，参数替换后仍是同一个源，才发送令牌
+        // 1. 已儲存的配置也再驗證一次：業務請求地址有固定的源，引數替換後仍是同一個源，才傳送權杖
         String origin = getStaticOrigin(apiUrl);
         if (origin == null) {
             throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, STATIC_ORIGIN_REQUIRED);
         }
         if (!origin.equals(getOrigin(url))) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "参数替换后，请求地址的协议、主机、端口与配置的不一致");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "引數替換後，請求地址的協議、主機、埠與配置的不一致");
         }
         String tokenHeader = validateTokenHeader(auth);
-        // 2. 取得令牌，写入目标请求头；去掉 Host 请求头
+        // 2. 取得權杖，寫入目標請求頭；去掉 Host 請求頭
         String token = requestToken(auth);
         Map<String, String> result = new LinkedHashMap<>(headers);
         result.keySet().removeIf(name -> name != null
@@ -719,41 +719,41 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 发出鉴权请求，按令牌路径从 JSON 响应中读取令牌
+     * 發出權限驗證請求，按權杖路徑從 JSON 響應中讀取權杖
      *
-     * 失败时的提示、日志都不带鉴权响应的内容、鉴权配置：取数可能来自匿名分享，第三方的响应、凭据不能经错误提示外泄
+     * 失敗時的提示、日誌都不帶權限驗證響應的內容、權限驗證配置：取數可能來自匿名分享，第三方的響應、憑據不能經錯誤提示外洩
      *
-     * @param auth 鉴权配置
-     * @return 令牌
+     * @param auth 權限驗證配置
+     * @return 權杖
      */
     private String requestToken(JSONObject auth) {
-        // 1. 发出鉴权请求：同业务请求，只认 JSON 响应；不跟随重定向，3xx 按失败
+        // 1. 發出權限驗證請求：同業務請求，只認 JSON 響應；不跟隨重定向，3xx 按失敗
         Object response;
         try {
             response = execute(true, StrUtil.trim(auth.getString(CONFIG_KEY_API_URL)), auth.getString(CONFIG_KEY_METHOD),
                     parseAuthHeaders(auth.getString(CONFIG_KEY_HEADER)), auth.getString(CONFIG_KEY_BODY), Object.class);
         } catch (ServiceException ex) {
-            log.warn("[requestToken][鉴权请求失败，错误码({})]", ex.getCode());
-            throw exception(AJ_DATA_SOURCE_AUTH_FAILED, "鉴权请求失败，请检查鉴权配置");
+            log.warn("[requestToken][權限驗證請求失敗，錯誤碼({})]", ex.getCode());
+            throw exception(AJ_DATA_SOURCE_AUTH_FAILED, "權限驗證請求失敗，請檢查權限驗證配置");
         }
-        // 2. 按令牌路径读取：只接受非空白的字符串、数字
+        // 2. 按權杖路徑讀取：只接受非空白的字串、數字
         Object token = null;
         if (response instanceof Map || response instanceof List) {
             try {
                 token = BeanUtil.getProperty(response, StrUtil.trim(auth.getString(AUTH_KEY_TOKEN_PATH)));
-            } catch (RuntimeException ex) { // 路径与响应结构不符，例如说下标越界
-                log.debug("[requestToken][按令牌路径读取失败：{}]", ex.getClass().getSimpleName());
+            } catch (RuntimeException ex) { // 路徑與響應結構不符，例如說下標越界
+                log.debug("[requestToken][按權杖路徑讀取失敗：{}]", ex.getClass().getSimpleName());
             }
         }
         if (!(token instanceof CharSequence || token instanceof Number) || StrUtil.isBlank(token.toString())) {
-            throw exception(AJ_DATA_SOURCE_AUTH_FAILED, "鉴权响应中没有找到令牌，请检查令牌路径");
+            throw exception(AJ_DATA_SOURCE_AUTH_FAILED, "權限驗證響應中沒有找到權杖，請檢查權杖路徑");
         }
         return token.toString();
     }
 
     /**
-     * 开启第三方鉴权时发出业务请求、解析结果：同 {@link #query} 的 HTTP 分支，但按携带凭据发出（不跟随重定向，错误提示脱敏）；
-     * 解析失败的提示同样不带响应内容
+     * 開啟第三方權限驗證時發出業務請求、解析結果：同 {@link #query} 的 HTTP 分支，但按攜帶憑據發出（不跟隨重定向，錯誤提示脫敏）；
+     * 解析失敗的提示同樣不帶響應內容
      */
     private List<JSONObject> queryWithAuth(String url, String method, Map<String, String> headers, String body) {
         if (acceptsText(headers, false)) {
@@ -772,63 +772,63 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         }
     }
 
-    // ========== 发出请求 ==========
+    // ========== 發出請求 ==========
 
     /**
-     * 发出请求，同源 restTemplate.exchange(..., Object.class)：按响应 Content-Type 转换响应体
+     * 發出請求，同源 restTemplate.exchange(..., Object.class)：按響應 Content-Type 轉換響應體
      *
-     * @param url     参数替换之后的地址
-     * @param method  请求方式
-     * @param headers 参数替换之后的请求头，可为 null
-     * @param body    请求体，可为 null；只在 POST、PUT、PATCH 时发送
-     * @return 响应体：JSON 对象为 Map，数组为 List，字符串、数字、布尔原样；空响应体为 null
+     * @param url     引數替換之後的地址
+     * @param method  請求方式
+     * @param headers 引數替換之後的請求頭，可為 null
+     * @param body    請求體，可為 null；只在 POST、PUT、PATCH 時傳送
+     * @return 響應體：JSON 物件為 Map，陣列為 List，字串、數字、布林原樣；空響應體為 null
      */
     public Object execute(String url, String method, Map<String, String> headers, String body) {
         return execute(url, method, headers, body, Object.class);
     }
 
     /**
-     * 发出请求，按指定类型转换响应体；同源 Elasticsearch SQL 用 JSONObject 接收
+     * 發出請求，按指定型別轉換響應體；同源 Elasticsearch SQL 用 JSONObject 接收
      *
-     * @param url          参数替换之后的地址
-     * @param method       请求方式
-     * @param headers      参数替换之后的请求头，可为 null
-     * @param body         请求体，可为 null；只在 POST、PUT、PATCH 时发送
-     * @param responseType 响应体类型
-     * @return 响应体；空响应体为 null
+     * @param url          引數替換之後的地址
+     * @param method       請求方式
+     * @param headers      引數替換之後的請求頭，可為 null
+     * @param body         請求體，可為 null；只在 POST、PUT、PATCH 時傳送
+     * @param responseType 響應體型別
+     * @return 響應體；空響應體為 null
      */
     public <T> T execute(String url, String method, Map<String, String> headers, String body, Class<T> responseType) {
         return execute(false, url, method, headers, body, responseType);
     }
 
     /**
-     * 发出请求，按指定类型转换响应体
+     * 發出請求，按指定型別轉換響應體
      *
-     * @param credential   是否携带第三方鉴权的凭据（鉴权请求、写入令牌的业务请求）：用 {@link #noRedirectRestTemplate} 发出，不跟随重定向；
-     *                     失败的提示、日志只有状态码、异常类型等通用诊断，不带响应内容、异常信息
-     * @param url          参数替换之后的地址
-     * @param method       请求方式
-     * @param headers      参数替换之后的请求头，可为 null
-     * @param body         请求体，可为 null；只在 POST、PUT、PATCH 时发送
-     * @param responseType 响应体类型
-     * @return 响应体；空响应体为 null
+     * @param credential   是否攜帶第三方權限驗證的憑據（權限驗證請求、寫入權杖的業務請求）：用 {@link #noRedirectRestTemplate} 發出，不跟隨重定向；
+     *                     失敗的提示、日誌只有狀態碼、異常型別等通用診斷，不帶響應內容、異常資訊
+     * @param url          引數替換之後的地址
+     * @param method       請求方式
+     * @param headers      引數替換之後的請求頭，可為 null
+     * @param body         請求體，可為 null；只在 POST、PUT、PATCH 時傳送
+     * @param responseType 響應體型別
+     * @return 響應體；空響應體為 null
      */
     private <T> T execute(boolean credential, String url, String method, Map<String, String> headers, String body,
                           Class<T> responseType) {
-        // 1. 校验地址、请求方式
+        // 1. 驗證地址、請求方式
         URI uri = parseUri(url);
         String upperMethod = StrUtil.nullToEmpty(method).trim().toUpperCase(Locale.ROOT);
         if (!ALLOWED_METHODS.contains(upperMethod)) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "请求方式只支持 " + String.join("、", ALLOWED_METHODS));
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "請求方式只支援 " + String.join("、", ALLOWED_METHODS));
         }
 
-        // 2. 请求头、请求体：请求体只随 POST、PUT、PATCH 发送，null 按空串
+        // 2. 請求頭、請求體：請求體只隨 POST、PUT、PATCH 傳送，null 按空串
         boolean withBody = BODY_METHODS.contains(upperMethod);
         HttpHeaders requestHeaders = buildHeaders(headers, withBody);
         HttpEntity<?> request;
         if (credential && withBody) {
-            // 携带凭据：请求体按 byte[] 写，RestTemplate 的 DEBUG 日志不打印内容。编码、Content-Type 同 StringHttpMessageConverter：
-            // 按 Content-Type 的字符集编码，没有字符集时 UTF-8；没有 Content-Type 时为 text/plain;charset=UTF-8
+            // 攜帶憑據：請求體按 byte[] 寫，RestTemplate 的 DEBUG 日誌不列印內容。編碼、Content-Type 同 StringHttpMessageConverter：
+            // 按 Content-Type 的字符集編碼，沒有字符集時 UTF-8；沒有 Content-Type 時為 text/plain;charset=UTF-8
             MediaType contentType = requestHeaders.getContentType();
             if (contentType == null) {
                 contentType = new MediaType(MediaType.TEXT_PLAIN, StandardCharsets.UTF_8);
@@ -840,37 +840,37 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
             request = new HttpEntity<>(withBody ? StrUtil.nullToEmpty(body) : null, requestHeaders);
         }
 
-        // 3. 发出请求：按 Content-Type 转换响应体；失败都按连接失败返回，信息不带请求地址
+        // 3. 發出請求：按 Content-Type 轉換響應體；失敗都按連線失敗返回，資訊不帶請求地址
         RestTemplate template = credential ? noRedirectRestTemplate : restTemplate;
         try {
             return template.exchange(uri, HttpMethod.valueOf(upperMethod), request, responseType).getBody();
         } catch (RestClientResponseException ex) {
-            // 3.1 携带凭据：只有状态码；3xx 不跟随重定向，按失败
+            // 3.1 攜帶憑據：只有狀態碼；3xx 不跟隨重定向，按失敗
             int status = ex.getStatusCode().value();
             if (credential) {
-                log.warn("[execute][携带鉴权凭据的请求失败，状态码({})]", status);
+                log.warn("[execute][攜帶權限驗證憑據的請求失敗，狀態碼({})]", status);
                 throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, ex.getStatusCode().is3xxRedirection()
-                        ? "HTTP " + status + "，携带鉴权凭据的请求不跟随重定向" : "HTTP " + status + "，" + CREDENTIAL_DETAIL_HIDDEN);
+                        ? "HTTP " + status + "，攜帶權限驗證憑據的請求不跟隨重定向" : "HTTP " + status + "，" + CREDENTIAL_DETAIL_HIDDEN);
             }
-            // 3.2 4xx、5xx：同 Spring 5 的格式「状态码 状态描述: "响应体"」，Spring 6 的信息还带请求地址
+            // 3.2 4xx、5xx：同 Spring 5 的格式「狀態碼 狀態描述: "響應體"」，Spring 6 的資訊還帶請求地址
             String responseBody = ex.getResponseBodyAsString();
             throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, brief(status + " " + ex.getStatusText()
                     + ": " + (responseBody.isEmpty() ? "[no body]" : "\"" + responseBody + "\"")));
         } catch (ResourceAccessException ex) {
-            // 3.3 IO 异常（连接被拒、超时等）：只取异常本身的信息，RestTemplate 的信息带完整地址；携带凭据时只有异常类型
+            // 3.3 IO 異常（連線被拒、超時等）：只取異常本身的資訊，RestTemplate 的資訊帶完整地址；攜帶憑據時只有異常型別
             Throwable cause = ex.getCause() != null ? ex.getCause() : ex;
             if (credential) {
-                log.warn("[execute][携带鉴权凭据的请求失败：{}]", cause.getClass().getSimpleName());
-                throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, "请求失败（" + cause.getClass().getSimpleName() + "），"
+                log.warn("[execute][攜帶權限驗證憑據的請求失敗：{}]", cause.getClass().getSimpleName());
+                throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, "請求失敗（" + cause.getClass().getSimpleName() + "），"
                         + CREDENTIAL_DETAIL_HIDDEN);
             }
-            log.warn("[execute][HTTP 请求失败：{}]", cause.getMessage());
+            log.warn("[execute][HTTP 請求失敗：{}]", cause.getMessage());
             throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, brief(StrUtil.blankToDefault(cause.getMessage(), cause.getClass().getSimpleName())));
         } catch (RestClientException ex) {
-            // 3.4 响应体无法转换：Content-Type 不是 JSON、JSON 不合法等；附上最内层原因（Spring 5 的信息里有，Spring 6 不再拼接）。
-            //     携带凭据时不带原因
+            // 3.4 響應體無法轉換：Content-Type 不是 JSON、JSON 不合法等；附上最內層原因（Spring 5 的資訊裡有，Spring 6 不再拼接）。
+            //     攜帶憑據時不帶原因
             if (credential) {
-                throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, "响应无法按 JSON 转换，" + CREDENTIAL_DETAIL_HIDDEN);
+                throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, "響應無法按 JSON 轉換，" + CREDENTIAL_DETAIL_HIDDEN);
             }
             String message = ex.getMessage();
             Throwable root = ex.getMostSpecificCause();
@@ -882,11 +882,11 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 请求头 Accept（名称不区分大小写）是否允许文本：其中有 text 类型（如 text/html、text/plain、text/*）且 q 大于 0 的媒体类型。
-     * 允许时 HTTP 数据集取数、HTTP 数据源测试连接都按 String 接收响应体，不看响应的 Content-Type（参考上游 AJ-Report PR !118）；
-     * 不允许时同源，只认 JSON 响应。*&#47;* 等非 text 类型、q=0、Accept 不合法都按不允许
+     * 請求頭 Accept（名稱不區分大小寫）是否允許文字：其中有 text 型別（如 text/html、text/plain、text/*）且 q 大於 0 的媒體型別。
+     * 允許時 HTTP 資料集取數、HTTP 資料來源測試連線都按 String 接收響應體，不看響應的 Content-Type（參考上游 AJ-Report PR !118）；
+     * 不允許時同源，只認 JSON 響應。*&#47;* 等非 text 型別、q=0、Accept 不合法都按不允許
      *
-     * @param headers 参数替换之后的请求头，可为 null
+     * @param headers 引數替換之後的請求頭，可為 null
      */
     public static boolean acceptsText(Map<String, String> headers) {
         return acceptsText(headers, true);
@@ -895,9 +895,9 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     /**
      * 同 {@link #acceptsText(Map)}
      *
-     * @param headers     参数替换之后的请求头，可为 null
-     * @param logInvalid  Accept 不合法时是否在 DEBUG 日志里记录原值、异常信息；携带第三方鉴权凭据的请求不记录
-     *                    （令牌可以写入 Accept 等任意目标请求头）
+     * @param headers     引數替換之後的請求頭，可為 null
+     * @param logInvalid  Accept 不合法時是否在 DEBUG 日誌裡記錄原值、異常資訊；攜帶第三方權限驗證憑據的請求不記錄
+     *                    （權杖可以寫入 Accept 等任意目標請求頭）
      */
     private static boolean acceptsText(Map<String, String> headers, boolean logInvalid) {
         if (headers == null) {
@@ -913,7 +913,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
                         return true;
                     }
                 }
-            } catch (IllegalArgumentException ex) { // InvalidMediaTypeException：Accept 不合法，同没有设置
+            } catch (IllegalArgumentException ex) { // InvalidMediaTypeException：Accept 不合法，同沒有設定
                 if (logInvalid) {
                     log.debug("[acceptsText][Accept({}) 不合法：{}]", entry.getValue(), ex.getMessage());
                 }
@@ -923,8 +923,8 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 请求头：调用方的优先，名称为空的不发送，值为 null 的按空串；Content-Type 只随请求体发送，空白同没有设置；
-     * 再补上调用方没传的默认请求头。Accept 由 RestTemplate 按响应类型设置，调用方传了时以调用方为准
+     * 請求頭：呼叫方的優先，名稱為空的不傳送，值為 null 的按空串；Content-Type 只隨請求體傳送，空白同沒有設定；
+     * 再補上呼叫方沒傳的預設請求頭。Accept 由 RestTemplate 按響應型別設定，呼叫方傳了時以呼叫方為準
      */
     private static HttpHeaders buildHeaders(Map<String, String> headers, boolean withBody) {
         HttpHeaders requestHeaders = new HttpHeaders();
@@ -936,12 +936,12 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
                 String value = StrUtil.nullToEmpty(entry.getValue());
                 if (HttpHeaders.CONTENT_TYPE.equalsIgnoreCase(entry.getKey())) {
                     if (!withBody || StrUtil.isBlank(value)) {
-                        continue; // 没有设置时由 StringHttpMessageConverter 补 text/plain;charset=UTF-8
+                        continue; // 沒有設定時由 StringHttpMessageConverter 補 text/plain;charset=UTF-8
                     }
                     try {
                         MediaType.parseMediaType(value);
                     } catch (InvalidMediaTypeException ex) {
-                        throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "请求头 Content-Type 不合法");
+                        throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "請求頭 Content-Type 不合法");
                     }
                 }
                 requestHeaders.set(entry.getKey(), value);
@@ -956,16 +956,16 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 错误信息：压缩空白并限长
+     * 錯誤資訊：壓縮空白並限長
      */
     private static String brief(String message) {
         return StrUtil.maxLength(StrUtil.nullToEmpty(message).replaceAll("\\s+", " ").trim(), MAX_ERROR_LENGTH);
     }
 
     /**
-     * 响应体大小限制：配置了 max-response-bytes 时，把最终响应体（重定向、解压之后）完整读进不超过上限的缓存，
-     * 再交给 RestTemplate 转换；超过上限时抛出 AJ_HTTP_RESPONSE_TOO_LARGE，4xx、5xx 的响应体同样受限。
-     * 不能边转换边计数：Jackson 读完根节点就停，剩余内容在关闭响应时被读掉、不计数。上限按每次请求时的配置读取
+     * 響應體大小限制：配置了 max-response-bytes 時，把最終響應體（重定向、解壓之後）完整讀進不超過上限的快取，
+     * 再交給 RestTemplate 轉換；超過上限時丟擲 AJ_HTTP_RESPONSE_TOO_LARGE，4xx、5xx 的響應體同樣受限。
+     * 不能邊轉換邊計數：Jackson 讀完根節點就停，剩餘內容在關閉響應時被讀掉、不計數。上限按每次請求時的配置讀取
      */
     private ClassicHttpResponse limitResponse(ClassicHttpRequest request, ExecChain.Scope scope, ExecChain chain)
             throws IOException, HttpException {
@@ -978,29 +978,29 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         InputStream in = null;
         byte[] content;
         try {
-            // 1. Content-Length 已超过上限时不读
+            // 1. Content-Length 已超過上限時不讀
             if (entity.getContentLength() > maxBytes) {
                 throw exception(AJ_HTTP_RESPONSE_TOO_LARGE, maxBytes);
             }
-            // 2. 读到末尾，累计超过上限立即停止；读完后关闭，连接归还连接池
+            // 2. 讀到末尾，累計超過上限立即停止；讀完後關閉，連線歸還連線池
             in = entity.getContent();
             content = in != null ? readLimited(in, maxBytes) : new byte[0];
             if (in != null) {
                 in.close();
             }
         } catch (IOException | RuntimeException ex) {
-            // 3. 超限、读取失败：先关闭连接、不再复用，避免关闭流时把剩余内容读完
+            // 3. 超限、讀取失敗：先關閉連線、不再複用，避免關閉流時把剩餘內容讀完
             scope.execRuntime.discardEndpoint();
             IoUtil.close(in);
             throw ex;
         }
-        // 4. 换成缓存的响应体；Content-Type 等由 RestTemplate 从响应头读取
+        // 4. 換成快取的響應體；Content-Type 等由 RestTemplate 從響應頭讀取
         response.setEntity(new ByteArrayEntity(content, (ContentType) null));
         return response;
     }
 
     /**
-     * 读取全部内容，累计超过上限时抛出 AJ_HTTP_RESPONSE_TOO_LARGE
+     * 讀取全部內容，累計超過上限時丟擲 AJ_HTTP_RESPONSE_TOO_LARGE
      */
     private static byte[] readLimited(InputStream in, int maxBytes) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
@@ -1016,35 +1016,35 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 解析请求地址：只校验格式和主机，不限制协议、主机、端口
+     * 解析請求地址：只驗證格式和主機，不限制協議、主機、埠
      */
     private static URI parseUri(String url) {
         // 1. 必填
         if (StrUtil.isBlank(url)) {
             throw exception(AJ_PARAM_REQUIRED, "apiUrl");
         }
-        // 2. 先编码非法字符再解析，同 RestTemplate 对字符串地址的处理
+        // 2. 先編碼非法字元再解析，同 RestTemplate 對字串地址的處理
         URI uri;
         try {
             uri = new URI(encodeIllegalChars(url.trim()));
         } catch (URISyntaxException ex) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "请求地址格式不正确");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "請求地址格式不正確");
         }
-        // 3. 必须有主机：相对地址、file: 这类没有主机的地址不发送
+        // 3. 必須有主機：相對地址、file: 這類沒有主機的地址不傳送
         if (StrUtil.isBlank(uri.getHost())) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "请求地址缺少主机");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "請求地址缺少主機");
         }
         return uri;
     }
 
     /**
-     * 地址里 URI 不允许的字符（空格、中文、引号等）按 UTF-8 百分号编码；合法的 %XX 保持不变，其他 % 编码为 %25。
-     * 对齐 AJ-Report 的 RestTemplate：字符串地址里未编码的字符由它编码，参数替换进地址的值不需要调用方编码
+     * 地址裡 URI 不允許的字元（空格、中文、引號等）按 UTF-8 百分號編碼；合法的 %XX 保持不變，其他 % 編碼為 %25。
+     * 對齊 AJ-Report 的 RestTemplate：字串地址裡未編碼的字元由它編碼，引數替換進地址的值不需要呼叫方編碼
      */
     static String encodeIllegalChars(String url) {
-        StringBuilder builder = null; // 遇到第一个要编码的字符才创建，地址全部合法时原样返回
+        StringBuilder builder = null; // 遇到第一個要編碼的字元才建立，地址全部合法時原樣返回
         for (int i = 0; i < url.length(); i++) {
-            // 1. 合法字符、后跟两位十六进制数字的 % 原样保留
+            // 1. 合法字元、後跟兩位十六進位制數字的 % 原樣保留
             char ch = url.charAt(i);
             boolean keep = isUriChar(ch) || (ch == '%' && i + 2 < url.length()
                     && CharUtil.isHexChar(url.charAt(i + 1)) && CharUtil.isHexChar(url.charAt(i + 2)));
@@ -1054,7 +1054,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
                 }
                 continue;
             }
-            // 2. 其余字符按 UTF-8 编码成 %XX；代理对（如 emoji）作为一个字符一起编码
+            // 2. 其餘字元按 UTF-8 編碼成 %XX；代理對（如 emoji）作為一個字元一起編碼
             if (builder == null) {
                 builder = new StringBuilder(url.length() + 16).append(url, 0, i);
             }
@@ -1072,7 +1072,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * RFC 3986 的非保留字符与保留字符
+     * RFC 3986 的非保留字元與保留字元
      */
     private static boolean isUriChar(char ch) {
         return (ch >= 'a' && ch <= 'z') || (ch >= 'A' && ch <= 'Z') || (ch >= '0' && ch <= '9')
@@ -1084,33 +1084,33 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
         try {
             client.close();
         } catch (IOException ex) {
-            log.debug("[destroy][关闭 HTTP 客户端失败：{}]", ex.getMessage());
+            log.debug("[destroy][關閉 HTTP 客戶端失敗：{}]", ex.getMessage());
         }
         connectionManager.close();
     }
 
     /**
-     * @return 请求方式是否被允许
+     * @return 請求方式是否被允許
      */
     public static boolean isAllowedMethod(String method) {
         return method != null && ALLOWED_METHODS.contains(method.trim().toUpperCase(Locale.ROOT));
     }
 
     /**
-     * @return 允许的请求方式，用于提示
+     * @return 允許的請求方式，用於提示
      */
     public static List<String> allowedMethods() {
         return Collections.unmodifiableList(new ArrayList<>(ALLOWED_METHODS));
     }
 
     /**
-     * 长连接保持时间，同 AJ-Report 的 HttpClientConfig#connectionKeepAliveStrategy：
-     * 响应头 Keep-Alive 的 timeout（秒）> 目标主机的配置 keep-alive-target-host（主机名不区分大小写）> keep-alive-seconds
+     * 長連線保持時間，同 AJ-Report 的 HttpClientConfig#connectionKeepAliveStrategy：
+     * 響應頭 Keep-Alive 的 timeout（秒）> 目標主機的配置 keep-alive-target-host（主機名不區分大小寫）> keep-alive-seconds
      */
     static class AjKeepAliveStrategy implements ConnectionKeepAliveStrategy {
 
         /**
-         * HTTP 数据源配置
+         * HTTP 資料來源設定
          */
         private final AjReportProperties.Http http;
 
@@ -1120,7 +1120,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
 
         @Override
         public TimeValue getKeepAliveDuration(HttpResponse response, HttpContext context) {
-            // 1. 响应头 Keep-Alive 的 timeout
+            // 1. 響應頭 Keep-Alive 的 timeout
             Iterator<HeaderElement> iterator = MessageSupport.iterate(response, HeaderElements.KEEP_ALIVE);
             while (iterator.hasNext()) {
                 HeaderElement element = iterator.next();
@@ -1128,11 +1128,11 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
                     try {
                         return TimeValue.ofSeconds(Long.parseLong(element.getValue()));
                     } catch (NumberFormatException ex) {
-                        log.warn("[getKeepAliveDuration][响应头 Keep-Alive 的 timeout 不合法：{}]", element.getValue());
+                        log.warn("[getKeepAliveDuration][響應頭 Keep-Alive 的 timeout 不合法：{}]", element.getValue());
                     }
                 }
             }
-            // 2. 目标主机单独配置的保持时间
+            // 2. 目標主機單獨配置的保持時間
             RouteInfo route = context instanceof HttpClientContext ? ((HttpClientContext) context).getHttpRoute() : null;
             Map<String, Integer> targetHosts = http.getKeepAliveTargetHost();
             if (route != null && route.getTargetHost() != null && targetHosts != null) {
@@ -1143,14 +1143,14 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
                     }
                 }
             }
-            // 3. 默认保持时间
+            // 3. 預設保持時間
             return TimeValue.ofSeconds(http.getKeepAliveSeconds());
         }
 
     }
 
     /**
-     * 重试策略，同 HttpClient 4 的 DefaultHttpRequestRetryHandler(retryCount, requestSentRetryEnabled = true)
+     * 重試策略，同 HttpClient 4 的 DefaultHttpRequestRetryHandler(retryCount, requestSentRetryEnabled = true)
      */
     static class AjRetryStrategy implements HttpRequestRetryStrategy {
 
@@ -1158,7 +1158,7 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
                 InterruptedIOException.class, UnknownHostException.class, ConnectException.class, SSLException.class);
 
         /**
-         * 最大重试次数
+         * 最大重試次數
          */
         private final int retryTimes;
 
@@ -1192,8 +1192,8 @@ public class AjHttpExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 重定向判断，同 HttpClient 4.5 的 DefaultRedirectStrategy#isRedirected；
-     * 重定向后的请求方式由 HttpClient 5 处理：303 改为 GET（HEAD 不变），其他保持原方式
+     * 重定向判斷，同 HttpClient 4.5 的 DefaultRedirectStrategy#isRedirected；
+     * 重定向後的請求方式由 HttpClient 5 處理：303 改為 GET（HEAD 不變），其他保持原方式
      */
     static class AjRedirectStrategy extends DefaultRedirectStrategy {
 

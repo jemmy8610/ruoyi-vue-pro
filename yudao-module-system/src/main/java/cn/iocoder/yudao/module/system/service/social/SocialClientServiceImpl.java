@@ -116,7 +116,7 @@ public class SocialClientServiceImpl implements SocialClientService {
     private static final int WX_ERR_CODE_PAY_ORDER_NOT_EXIST = 10060001;
 
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
-    @Autowired(required = false) // 由於 justauth.enable 配置項，可以關閉 AuthRequestFactory 的功能，所以這裡只能不強制注入
+    @Autowired(required = false) // 由於 justauth.enable 設定項，可以關閉 AuthRequestFactory 的功能，所以這裡只能不強制注入
     private AuthRequestFactory authRequestFactory;
 
     @Resource
@@ -129,7 +129,7 @@ public class SocialClientServiceImpl implements SocialClientService {
      * 快取 WxMpService 物件
      *
      * key：使用微信公眾號的 appId + secret 拼接，即 {@link SocialClientDO} 的 clientId 和 clientSecret 屬性。
-     * 為什麼 key 使用這種格式？因為 {@link SocialClientDO} 在管理後臺可以變更，透過這個 key 儲存它的單例。
+     * 為什麼 key 使用這種格式？因為 {@link SocialClientDO} 在管理後台可以變更，透過這個 key 儲存它的單例。
      *
      * 為什麼要做 WxMpService 快取？因為 WxMpService 構建成本比較大，所以儘量保證它是單例。
      */
@@ -179,7 +179,7 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     @Override
     public String getAuthorizeUrl(Integer socialType, Integer userType, String redirectUri) {
-        // 獲得對應的 AuthRequest 實現：構造時即使用本次回撥地址，換取令牌時需傳入同一個
+        // 獲得對應的 AuthRequest 實現：構造時即使用本次回撥地址，換取權杖時需傳入同一個
         AuthRequest authRequest = buildAuthRequest(socialType, userType, redirectUri);
         // 生成跳轉地址
         return authRequest.authorize(AuthStateUtils.createState());
@@ -187,35 +187,35 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     @Override
     public AuthUser getAuthUser(Integer socialType, Integer userType, String code, String state, String redirectUri) {
-        // 構建請求：網頁授權傳入發起授權時的回撥地址，換取令牌時使用同一個
+        // 構建請求：網頁授權傳入發起授權時的回撥地址，換取權杖時使用同一個
         AuthRequest authRequest = buildAuthRequest(socialType, userType, redirectUri);
         AuthCallback authCallback = AuthCallback.builder().code(code).auth_code(code).state(state).build();
         // 執行請求
         AuthResponse<?> authResponse = authRequest.login(authCallback);
-        // 日誌不記錄授權碼和令牌
-        log.info("[getAuthUser][請求社交平臺 type({}) state({}) code({}) msg({})]", socialType, state,
+        // 日誌不記錄授權碼和權杖
+        log.info("[getAuthUser][請求社交平台 type({}) state({}) code({}) msg({})]", socialType, state,
                 authResponse.getCode(), authResponse.getMsg());
         if (!authResponse.ok()) {
             throw exception(SOCIAL_USER_AUTH_FAILURE, authResponse.getMsg());
         }
-        // 部分平臺獲取使用者資訊失敗時，仍然返回成功，但沒有使用者標識。例如說，釘釘新版登入缺少許可權時，介面返回 403，但 JustAuth 不校驗
+        // 部分平台取得使用者資訊失敗時，仍然返回成功，但沒有使用者標識。例如說，釘釘新版登入缺少許可權時，介面返回 403，但 JustAuth 不驗證
         AuthUser authUser = (AuthUser) authResponse.getData();
         if (authUser == null || StrUtil.isBlank(authUser.getUuid())) {
-            throw exception(SOCIAL_USER_AUTH_FAILURE, "未獲取到使用者標識");
+            throw exception(SOCIAL_USER_AUTH_FAILURE, "未取得到使用者標識");
         }
         return authUser;
     }
 
     @Override
     public List<Integer> getAvailableSocialTypeList(Integer userType) {
-        // 未開啟 JustAuth 時，沒有可用的社交平臺
+        // 未開啟 JustAuth 時，沒有可用的社交平台
         if (authRequestFactory == null) {
             return Collections.emptyList();
         }
-        // 1. 一次查詢該使用者型別的社交應用，按社交平臺型別分組
+        // 1. 一次查詢該使用者型別的社交應用，按社交平台型別分組
         Map<Integer, SocialClientDO> clientMap = convertMap(socialClientMapper.selectListByUserType(userType),
                 SocialClientDO::getSocialType);
-        // 2. 逐個平臺合併有效配置，配置完整時可發起授權
+        // 2. 逐個平台合併有效配置，配置完整時可發起授權
         List<Integer> socialTypes = new ArrayList<>();
         for (SocialTypeEnum socialType : SocialTypeEnum.values()) {
             SocialClientDO client = clientMap.get(socialType.getType());
@@ -228,12 +228,12 @@ public class SocialClientServiceImpl implements SocialClientService {
     }
 
     /**
-     * 合併社交平臺的有效授權配置
+     * 合併社交平台的有效授權配置
      *
-     * 以配置檔案中的全域性配置為基礎並複製一份，不修改共享的全域性配置；
+     * 以設定檔中的全域性配置為基礎並複製一份，不修改共享的全域性配置；
      * 社交應用啟用時，覆蓋 clientId、clientSecret，以及非空的 agentId；未啟用時使用全域性配置
      *
-     * @param socialType 社交平臺的型別
+     * @param socialType 社交平台的型別
      * @param client     該使用者型別的社交應用，可為 null
      * @return 授權配置；全域性未配置且沒有啟用的社交應用時返回 null
      */
@@ -264,9 +264,9 @@ public class SocialClientServiceImpl implements SocialClientService {
     }
 
     /**
-     * 判斷授權配置是否完整，可以用於發起授權；只校驗必填項，不請求社交平臺
+     * 判斷授權配置是否完整，可以用於發起授權；只驗證必填項，不請求社交平台
      *
-     * @param socialType 社交平臺的型別
+     * @param socialType 社交平台的型別
      * @param authConfig 合併後的授權配置，可為 null
      * @param client     該使用者型別的社交應用，可為 null
      * @return 是否完整
@@ -293,7 +293,7 @@ public class SocialClientServiceImpl implements SocialClientService {
     /**
      * 構建 AuthRequest 物件，支援多租戶配置
      *
-     * 先合併全域性配置和啟用的社交應用配置，再構造 AuthRequest：構造時即校驗憑據和回撥地址
+     * 先合併全域性配置和啟用的社交應用配置，再構造 AuthRequest：構造時即驗證憑據和回撥地址
      *
      * @param socialType  社交型別
      * @param userType    使用者型別
@@ -308,25 +308,25 @@ public class SocialClientServiceImpl implements SocialClientService {
         }
         SocialTypeEnum socialTypeEnum = SocialTypeEnum.valueOfType(socialType);
         if (socialTypeEnum == null) {
-            throw exception(SOCIAL_USER_AUTH_FAILURE, "社交平臺未開啟");
+            throw exception(SOCIAL_USER_AUTH_FAILURE, "社交平台未開啟");
         }
         SocialClientDO client = socialClientMapper.selectBySocialTypeAndUserType(socialType, userType);
         AuthConfig authConfig = buildAuthConfig(socialTypeEnum, client);
         if (!isAuthConfigComplete(socialTypeEnum, authConfig, client)) {
-            throw exception(SOCIAL_USER_AUTH_FAILURE, "社交平臺未配置");
+            throw exception(SOCIAL_USER_AUTH_FAILURE, "社交平台未配置");
         }
         // 2. 設定本次授權的回撥地址
         if (redirectUri != null) {
             authConfig.setRedirectUri(redirectUri);
         }
-        // 3. 構造 AuthRequest：構造時校驗憑據和回撥地址，例如回撥地址為空或不是 HTTP 地址，按授權失敗返回
+        // 3. 構造 AuthRequest：構造時驗證憑據和回撥地址，例如回撥地址為空或不是 HTTP 地址，按授權失敗返回
         try {
             if (SocialTypeEnum.ALIPAY_MINI_PROGRAM == socialTypeEnum && client != null
                     && CommonStatusEnum.isEnable(client.getStatus())) {
                 // 特殊：如果是支付寶的小程式，多了 publicKey 屬性，可見 AuthConfig 裡的 alipayPublicKey 欄位說明
                 return new AuthAlipayRequest(authConfig, client.getPublicKey());
             }
-            // 其它平臺：複製一份全域性配置，只把本次合併後的授權配置放入，再按原有方式構造；不修改共享的全域性配置
+            // 其它平台：複製一份全域性配置，只把本次合併後的授權配置放入，再按原有方式構造；不修改共享的全域性配置
             JustAuthProperties properties = BeanUtil.copyProperties(justAuthProperties, JustAuthProperties.class);
             properties.setType(Collections.singletonMap(socialTypeEnum.getSource(), authConfig));
             return new AuthRequestFactory(properties, authStateCache).get(socialTypeEnum.getSource());
@@ -352,13 +352,13 @@ public class SocialClientServiceImpl implements SocialClientService {
      */
     @VisibleForTesting
     WxMpService getWxMpService(Integer userType) {
-        // 1. 查詢 DB 的配置項，獲得對應的 WxMpService 物件
+        // 1. 查詢 DB 的設定項，獲得對應的 WxMpService 物件
         SocialClientDO client = socialClientMapper.selectBySocialTypeAndUserType(
                 SocialTypeEnum.WECHAT_MP.getType(), userType);
         if (client != null && CommonStatusEnum.isEnable(client.getStatus())) {
             return wxMpServiceCache.getUnchecked(client.getClientId() + ":" + client.getClientSecret());
         }
-        // 2. 不存在 DB 配置項，則使用 application-*.yaml 對應的 WxMpService 物件
+        // 2. 不存在 DB 設定項，則使用 application-*.yaml 對應的 WxMpService 物件
         return wxMpService;
     }
 
@@ -391,7 +391,7 @@ public class SocialClientServiceImpl implements SocialClientService {
         try {
             return service.getUserService().getPhoneNumber(phoneCode);
         } catch (WxErrorException e) {
-            log.error("[getPhoneNumber][userType({}) phoneCode({}) 獲得手機號失敗]", userType, phoneCode, e);
+            log.error("[getPhoneNumber][userType({}) phoneCode({}) 獲得手機號碼失敗]", userType, phoneCode, e);
             throw exception(SOCIAL_CLIENT_WEIXIN_MINI_APP_PHONE_CODE_ERROR);
         }
     }
@@ -424,7 +424,7 @@ public class SocialClientServiceImpl implements SocialClientService {
             WxMaSubscribeService subscribeService = service.getSubscribeService();
             return subscribeService.getTemplateList();
         } catch (WxErrorException e) {
-            log.error("[getSubscribeTemplate][userType({}) 獲得小程式訂閱訊息模版]", userType, e);
+            log.error("[getSubscribeTemplate][userType({}) 獲得小程式訂閱訊息範本]", userType, e);
             throw exception(SOCIAL_CLIENT_WEIXIN_MINI_APP_SUBSCRIBE_TEMPLATE_ERROR);
         }
     }
@@ -445,7 +445,7 @@ public class SocialClientServiceImpl implements SocialClientService {
      * 構建傳送訊息請求引數
      *
      * @param reqDTO     請求
-     * @param templateId 模版編號
+     * @param templateId 範本編號
      * @param openId     會員 openId
      * @return 微信小程式訂閱訊息請求引數
      */
@@ -541,13 +541,13 @@ public class SocialClientServiceImpl implements SocialClientService {
      */
     @VisibleForTesting
     WxMaService getWxMaService(Integer userType) {
-        // 1. 查詢 DB 的配置項，獲得對應的 WxMaService 物件
+        // 1. 查詢 DB 的設定項，獲得對應的 WxMaService 物件
         SocialClientDO client = socialClientMapper.selectBySocialTypeAndUserType(
                 SocialTypeEnum.WECHAT_MINI_PROGRAM.getType(), userType);
         if (client != null && CommonStatusEnum.isEnable(client.getStatus())) {
             return wxMaServiceCache.getUnchecked(client.getClientId() + ":" + client.getClientSecret());
         }
-        // 2. 不存在 DB 配置項，則使用 application-*.yaml 對應的 WxMaService 物件
+        // 2. 不存在 DB 設定項，則使用 application-*.yaml 對應的 WxMaService 物件
         return wxMaService;
     }
 
@@ -576,7 +576,7 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     @Override
     public Long createSocialClient(SocialClientSaveReqVO createReqVO) {
-        // 校驗重複
+        // 驗證重複
         validateSocialClientUnique(null, createReqVO.getUserType(), createReqVO.getSocialType());
 
         // 插入
@@ -587,9 +587,9 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     @Override
     public void updateSocialClient(SocialClientSaveReqVO updateReqVO) {
-        // 校驗存在
+        // 驗證存在
         validateSocialClientExists(updateReqVO.getId());
-        // 校驗重複
+        // 驗證重複
         validateSocialClientUnique(updateReqVO.getId(), updateReqVO.getUserType(), updateReqVO.getSocialType());
 
         // 更新
@@ -599,7 +599,7 @@ public class SocialClientServiceImpl implements SocialClientService {
 
     @Override
     public void deleteSocialClient(Long id) {
-        // 校驗存在
+        // 驗證存在
         validateSocialClientExists(id);
         // 刪除
         socialClientMapper.deleteById(id);
@@ -617,7 +617,7 @@ public class SocialClientServiceImpl implements SocialClientService {
     }
 
     /**
-     * 校驗社交應用是否重複，需要保證 userType + socialType 唯一
+     * 驗證社交應用是否重複，需要保證 userType + socialType 唯一
      * 原因是，不同端（userType）選擇某個社交登入（socialType）時，需要透過 {@link #buildAuthRequest(Integer, Integer)} 構建對應的請求
      *
      * @param id         編號

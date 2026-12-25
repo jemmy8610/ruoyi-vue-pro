@@ -7,12 +7,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 用户收件地址 DO
+ * 使用者收件地址 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("member_address")
-@KeySequence("member_address_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("member_address_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -20,34 +20,34 @@ import lombok.*;
 public class MemberAddressDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 收件人名称
+     * 收件人名稱
      */
     private String name;
     /**
-     * 手机号
+     * 手機號碼
      */
     private String mobile;
     /**
-     * 地区编号
+     * 地區編號
      */
     private Long areaId;
     /**
-     * 收件详细地址
+     * 收件詳細地址
      */
     private String detailAddress;
     /**
-     * 是否默认
+     * 是否預設
      *
-     * true - 默认收件地址
+     * true - 預設收件地址
      */
     private Boolean defaultStatus;
 

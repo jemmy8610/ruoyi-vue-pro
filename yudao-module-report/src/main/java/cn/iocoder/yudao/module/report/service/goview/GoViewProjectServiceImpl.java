@@ -17,9 +17,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.GO_VIEW_PROJECT_NOT_EXISTS;
 
 /**
- * GoView 项目 Service 实现类
+ * GoView 專案 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -40,7 +40,7 @@ public class GoViewProjectServiceImpl implements GoViewProjectService {
 
     @Override
     public void updateProject(GoViewProjectUpdateReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateProjectExists(updateReqVO.getId());
         // 更新
         GoViewProjectDO updateObj = BeanUtils.toBean(updateReqVO, GoViewProjectDO.class);
@@ -49,9 +49,9 @@ public class GoViewProjectServiceImpl implements GoViewProjectService {
 
     @Override
     public void deleteProject(Long id) {
-        // 校验存在
+        // 驗證存在
         validateProjectExists(id);
-        // 删除
+        // 刪除
         goViewProjectMapper.deleteById(id);
     }
 

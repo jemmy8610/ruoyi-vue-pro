@@ -43,46 +43,46 @@ public class JobServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateJob_cronExpressionValid() {
-        // 准备参数。Cron 表达式为 String 类型，默认随机字符串。
+        // 準備引數。Cron 表示式為 String 型別，預設隨機字串。
         JobSaveReqVO reqVO = randomPojo(JobSaveReqVO.class);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> jobService.createJob(reqVO), JOB_CRON_EXPRESSION_VALID);
     }
 
     @Test
     public void testCreateJob_jobHandlerExists() throws SchedulerException {
-        // 准备参数 指定 Cron 表达式
+        // 準備引數 指定 Cron 表示式
         JobSaveReqVO reqVO = randomPojo(JobSaveReqVO.class, o -> o.setCronExpression("0 0/1 * * * ? *"));
         try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
             springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(reqVO.getHandlerName())))
                     .thenReturn(jobLogCleanJob);
 
-            // 调用
+            // 呼叫
             jobService.createJob(reqVO);
-            // 调用，并断言异常
+            // 呼叫，並斷言異常
             assertServiceException(() -> jobService.createJob(reqVO), JOB_HANDLER_EXISTS);
         }
     }
 
     @Test
     public void testCreateJob_success() throws SchedulerException {
-        // 准备参数 指定 Cron 表达式
+        // 準備引數 指定 Cron 表示式
         JobSaveReqVO reqVO = randomPojo(JobSaveReqVO.class, o -> o.setCronExpression("0 0/1 * * * ? *"))
                 .setId(null);
         try (MockedStatic<SpringUtil> springUtilMockedStatic = mockStatic(SpringUtil.class)) {
             springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(reqVO.getHandlerName())))
                     .thenReturn(jobLogCleanJob);
 
-            // 调用
+            // 呼叫
             Long jobId = jobService.createJob(reqVO);
-            // 断言
+            // 斷言
             assertNotNull(jobId);
-            // 校验记录的属性是否正确
+            // 驗證記錄的屬性是否正確
             JobDO job = jobMapper.selectById(jobId);
             assertPojoEquals(reqVO, job, "id");
             assertEquals(JobStatusEnum.NORMAL.getStatus(), job.getStatus());
-            // 校验调用
+            // 驗證呼叫
             verify(schedulerManager).addJob(eq(job.getId()), eq(job.getHandlerName()), eq(job.getHandlerParam()),
                     eq(job.getCronExpression()), eq(reqVO.getRetryCount()), eq(reqVO.getRetryInterval()));
         }
@@ -90,35 +90,35 @@ public class JobServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateJob_jobNotExists(){
-        // 准备参数
+        // 準備引數
         JobSaveReqVO reqVO = randomPojo(JobSaveReqVO.class, o -> o.setCronExpression("0 0/1 * * * ? *"));
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> jobService.updateJob(reqVO), JOB_NOT_EXISTS);
     }
 
     @Test
     public void testUpdateJob_onlyNormalStatus(){
-        // mock 数据
+        // mock 資料
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.INIT.getStatus()));
         jobMapper.insert(job);
-        // 准备参数
+        // 準備引數
         JobSaveReqVO updateReqVO = randomPojo(JobSaveReqVO.class, o -> {
             o.setId(job.getId());
             o.setCronExpression("0 0/1 * * * ? *");
         });
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> jobService.updateJob(updateReqVO),
                 JOB_UPDATE_ONLY_NORMAL_STATUS);
     }
 
     @Test
     public void testUpdateJob_success() throws SchedulerException {
-        // mock 数据
+        // mock 資料
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.NORMAL.getStatus()));
         jobMapper.insert(job);
-        // 准备参数（请求里的处理器名字与原任务不同）
+        // 準備引數（請求裡的處理器名字與原任務不同）
         JobSaveReqVO updateReqVO = randomPojo(JobSaveReqVO.class, o -> {
             o.setId(job.getId());
             o.setCronExpression("0 0/1 * * * ? *");
@@ -128,13 +128,13 @@ public class JobServiceImplTest extends BaseDbUnitTest {
             springUtilMockedStatic.when(() -> SpringUtil.getBean(eq(job.getHandlerName())))
                     .thenReturn(jobLogCleanJob);
 
-            // 调用
+            // 呼叫
             jobService.updateJob(updateReqVO);
-            // 校验记录的属性是否正确：处理器名字沿用原值，与 Quartz Job 的 key 一致
+            // 驗證記錄的屬性是否正確：處理器名字沿用原值，與 Quartz Job 的 key 一致
             JobDO updateJob = jobMapper.selectById(updateReqVO.getId());
             assertPojoEquals(updateReqVO, updateJob, "handlerName");
             assertEquals(job.getHandlerName(), updateJob.getHandlerName());
-            // 校验调用
+            // 驗證呼叫
             verify(schedulerManager).updateJob(eq(job.getHandlerName()), eq(updateReqVO.getHandlerParam()),
                     eq(updateReqVO.getCronExpression()), eq(updateReqVO.getRetryCount()), eq(updateReqVO.getRetryInterval()));
         }
@@ -142,103 +142,103 @@ public class JobServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateJobStatus_changeStatusInvalid() {
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> jobService.updateJobStatus(1L, JobStatusEnum.INIT.getStatus()),
                 JOB_CHANGE_STATUS_INVALID);
     }
 
     @Test
     public void testUpdateJobStatus_changeStatusEquals() {
-        // mock 数据
+        // mock 資料
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.NORMAL.getStatus()));
         jobMapper.insert(job);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> jobService.updateJobStatus(job.getId(), job.getStatus()),
                 JOB_CHANGE_STATUS_EQUALS);
     }
 
     @Test
     public void testUpdateJobStatus_stopSuccess() throws SchedulerException {
-        // mock 数据
+        // mock 資料
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.NORMAL.getStatus()));
         jobMapper.insert(job);
 
-        // 调用
+        // 呼叫
         jobService.updateJobStatus(job.getId(), JobStatusEnum.STOP.getStatus());
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         JobDO dbJob = jobMapper.selectById(job.getId());
         assertEquals(JobStatusEnum.STOP.getStatus(), dbJob.getStatus());
-        // 校验调用
+        // 驗證呼叫
         verify(schedulerManager).pauseJob(eq(job.getHandlerName()));
     }
 
     @Test
     public void testUpdateJobStatus_normalSuccess() throws SchedulerException {
-        // mock 数据
+        // mock 資料
         JobDO job = randomPojo(JobDO.class, o -> o.setStatus(JobStatusEnum.STOP.getStatus()));
         jobMapper.insert(job);
 
-        // 调用
+        // 呼叫
         jobService.updateJobStatus(job.getId(), JobStatusEnum.NORMAL.getStatus());
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         JobDO dbJob = jobMapper.selectById(job.getId());
         assertEquals(JobStatusEnum.NORMAL.getStatus(), dbJob.getStatus());
-        // 校验调用
+        // 驗證呼叫
         verify(schedulerManager).resumeJob(eq(job.getHandlerName()));
     }
 
     @Test
     public void testTriggerJob_success() throws SchedulerException {
-        // mock 数据
+        // mock 資料
         JobDO job = randomPojo(JobDO.class);
         jobMapper.insert(job);
 
-        // 调用
+        // 呼叫
         jobService.triggerJob(job.getId());
-        // 校验调用
+        // 驗證呼叫
         verify(schedulerManager).triggerJob(eq(job.getId()),
                 eq(job.getHandlerName()), eq(job.getHandlerParam()));
     }
 
     @Test
     public void testDeleteJob_success() throws SchedulerException {
-        // mock 数据
+        // mock 資料
         JobDO job = randomPojo(JobDO.class);
         jobMapper.insert(job);
 
-        // 调用
+        // 呼叫
         jobService.deleteJob(job.getId());
-        // 校验不存在
+        // 驗證不存在
         assertNull(jobMapper.selectById(job.getId()));
-        // 校验调用
+        // 驗證呼叫
         verify(schedulerManager).deleteJob(eq(job.getHandlerName()));
     }
 
     @Test
     public void testGetJobPage() {
-        // mock 数据
+        // mock 資料
         JobDO dbJob = randomPojo(JobDO.class, o -> {
-            o.setName("定时任务测试");
-            o.setHandlerName("handlerName 单元测试");
+            o.setName("排程任務測試");
+            o.setHandlerName("handlerName 單元測試");
             o.setStatus(JobStatusEnum.INIT.getStatus());
         });
         jobMapper.insert(dbJob);
-        // 测试 name 不匹配
+        // 測試 name 不匹配
         jobMapper.insert(cloneIgnoreId(dbJob, o -> o.setName("土豆")));
-        // 测试 status 不匹配
+        // 測試 status 不匹配
         jobMapper.insert(cloneIgnoreId(dbJob, o -> o.setStatus(JobStatusEnum.NORMAL.getStatus())));
-        // 测试 handlerName 不匹配
+        // 測試 handlerName 不匹配
         jobMapper.insert(cloneIgnoreId(dbJob, o -> o.setHandlerName(randomString())));
-        // 准备参数
+        // 準備引數
         JobPageReqVO reqVo = new JobPageReqVO();
-        reqVo.setName("定时");
+        reqVo.setName("定時");
         reqVo.setStatus(JobStatusEnum.INIT.getStatus());
-        reqVo.setHandlerName("单元");
+        reqVo.setHandlerName("單元");
 
-        // 调用
+        // 呼叫
         PageResult<JobDO> pageResult = jobService.getJobPage(reqVo);
-        // 断言
+        // 斷言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbJob, pageResult.getList().get(0));
@@ -246,12 +246,12 @@ public class JobServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetJob() {
-        // mock 数据
+        // mock 資料
         JobDO dbJob = randomPojo(JobDO.class);
         jobMapper.insert(dbJob);
-        // 调用
+        // 呼叫
         JobDO job = jobService.getJob(dbJob.getId());
-        // 断言
+        // 斷言
         assertPojoEquals(dbJob, job);
     }
 

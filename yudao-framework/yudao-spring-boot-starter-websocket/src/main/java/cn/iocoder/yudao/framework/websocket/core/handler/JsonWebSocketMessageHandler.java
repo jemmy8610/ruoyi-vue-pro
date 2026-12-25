@@ -20,17 +20,17 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * JSON 格式 {@link WebSocketHandler} 实现类
+ * JSON 格式 {@link WebSocketHandler} 實現類
  *
- * 基于 {@link JsonWebSocketMessage#getType()} 消息类型，调度到对应的 {@link WebSocketMessageListener} 监听器。
+ * 基於 {@link JsonWebSocketMessage#getType()} 訊息型別，排程到對應的 {@link WebSocketMessageListener} 監聽器。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class JsonWebSocketMessageHandler extends TextWebSocketHandler {
 
     /**
-     * type 与 WebSocketMessageListener 的映射
+     * type 與 WebSocketMessageListener 的對映
      */
     private final Map<String, WebSocketMessageListener<Object>> listeners = new HashMap<>();
 
@@ -42,40 +42,40 @@ public class JsonWebSocketMessageHandler extends TextWebSocketHandler {
 
     @Override
     protected void handleTextMessage(WebSocketSession session, TextMessage message) throws Exception {
-        // 1.1 空消息，跳过
+        // 1.1 空訊息，跳過
         if (message.getPayloadLength() == 0) {
             return;
         }
-        // 1.2 ping 心跳消息，直接返回 pong 消息。
+        // 1.2 ping 心跳訊息，直接返回 pong 訊息。
         if (message.getPayloadLength() == 4 && "ping".equals(message.getPayload())) {
             session.sendMessage(new TextMessage("pong"));
             return;
         }
 
-        // 2.1 解析消息
+        // 2.1 解析訊息
         try {
             JsonWebSocketMessage jsonMessage = JsonUtils.parseObject(message.getPayload(), JsonWebSocketMessage.class);
             if (jsonMessage == null) {
-                log.error("[handleTextMessage][session({}) message({}) 解析为空]", session.getId(), message.getPayload());
+                log.error("[handleTextMessage][session({}) message({}) 解析為空]", session.getId(), message.getPayload());
                 return;
             }
             if (StrUtil.isEmpty(jsonMessage.getType())) {
-                log.error("[handleTextMessage][session({}) message({}) 类型为空]", session.getId(), message.getPayload());
+                log.error("[handleTextMessage][session({}) message({}) 型別為空]", session.getId(), message.getPayload());
                 return;
             }
-            // 2.2 获得对应的 WebSocketMessageListener
+            // 2.2 獲得對應的 WebSocketMessageListener
             WebSocketMessageListener<Object> messageListener = listeners.get(jsonMessage.getType());
             if (messageListener == null) {
-                log.error("[handleTextMessage][session({}) message({}) 监听器为空]", session.getId(), message.getPayload());
+                log.error("[handleTextMessage][session({}) message({}) 監聽器為空]", session.getId(), message.getPayload());
                 return;
             }
-            // 2.3 处理消息
+            // 2.3 處理訊息
             Type type = TypeUtil.getTypeArgument(messageListener.getClass(), 0);
             Object messageObj = JsonUtils.parseObject(jsonMessage.getContent(), type);
             Long tenantId = WebSocketFrameworkUtils.getTenantId(session);
             TenantUtils.execute(tenantId, () -> messageListener.onMessage(session, messageObj));
         } catch (Throwable ex) {
-            log.error("[handleTextMessage][session({}) message({}) 处理异常]", session.getId(), message.getPayload(), ex);
+            log.error("[handleTextMessage][session({}) message({}) 處理異常]", session.getId(), message.getPayload(), ex);
         }
     }
 

@@ -6,9 +6,9 @@ import cn.iocoder.yudao.framework.sse.core.message.SseMessage;
 import cn.iocoder.yudao.framework.sse.core.sender.SseMessageSender;
 
 /**
- * 基于 Redis 的 {@link SseMessageSender} 实现类
+ * 基於 Redis 的 {@link SseMessageSender} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class RedisSseMessageSender extends SseMessageSender {
 

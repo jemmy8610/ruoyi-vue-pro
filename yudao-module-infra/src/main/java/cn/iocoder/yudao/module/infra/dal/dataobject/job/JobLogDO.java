@@ -11,12 +11,12 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * 定时任务的执行日志
+ * 排程任務的執行日誌
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("infra_job_log")
-@KeySequence("infra_job_log_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_job_log_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -25,57 +25,57 @@ import java.time.LocalDateTime;
 public class JobLogDO extends BaseDO {
 
     /**
-     * 日志编号
+     * 日誌編號
      */
     private Long id;
     /**
-     * 任务编号
+     * 任務編號
      *
-     * 关联 {@link JobDO#getId()}
+     * 關聯 {@link JobDO#getId()}
      */
     private Long jobId;
     /**
-     * 处理器的名字
+     * 處理器的名字
      *
-     * 冗余字段 {@link JobDO#getHandlerName()}
+     * 冗餘欄位 {@link JobDO#getHandlerName()}
      */
     private String handlerName;
     /**
-     * 处理器的参数
+     * 處理器的引數
      *
-     * 冗余字段 {@link JobDO#getHandlerParam()}
+     * 冗餘欄位 {@link JobDO#getHandlerParam()}
      */
     private String handlerParam;
     /**
-     * 第几次执行
+     * 第幾次執行
      *
-     * 用于区分是不是重试执行。如果是重试执行，则 index 大于 1
+     * 用於區分是不是重試執行。如果是重試執行，則 index 大於 1
      */
     private Integer executeIndex;
 
     /**
-     * 开始执行时间
+     * 開始執行時間
      */
     private LocalDateTime beginTime;
     /**
-     * 结束执行时间
+     * 結束執行時間
      */
     private LocalDateTime endTime;
     /**
-     * 执行时长，单位：毫秒
+     * 執行時長，單位：毫秒
      */
     private Integer duration;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link JobLogStatusEnum}
+     * 列舉 {@link JobLogStatusEnum}
      */
     private Integer status;
     /**
-     * 结果数据
+     * 結果資料
      *
-     * 成功时，使用 {@link JobHandler#execute(String)} 的结果
-     * 失败时，使用 {@link JobHandler#execute(String)} 的异常堆栈
+     * 成功時，使用 {@link JobHandler#execute(String)} 的結果
+     * 失敗時，使用 {@link JobHandler#execute(String)} 的異常堆疊
      */
     private String result;
 

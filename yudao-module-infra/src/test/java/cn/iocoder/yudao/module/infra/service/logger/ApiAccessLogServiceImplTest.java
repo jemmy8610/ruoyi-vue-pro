@@ -42,21 +42,21 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
             o.setResultCode(GlobalErrorCodeConstants.SUCCESS.getCode());
         });
         apiAccessLogMapper.insert(apiAccessLogDO);
-        // 测试 userId 不匹配
+        // 測試 userId 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setUserId(3344L)));
-        // 测试 userType 不匹配
+        // 測試 userType 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setUserType(UserTypeEnum.MEMBER.getValue())));
-        // 测试 applicationName 不匹配
+        // 測試 applicationName 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setApplicationName("test")));
-        // 测试 requestUrl 不匹配
+        // 測試 requestUrl 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setRequestUrl("bar")));
-        // 测试 beginTime 不匹配：构造一个早期时间 2021-02-06 00:00:00
+        // 測試 beginTime 不匹配：構造一個早期時間 2021-02-06 00:00:00
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setBeginTime(buildTime(2021, 2, 6))));
-        // 测试 duration 不匹配
+        // 測試 duration 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setDuration(100)));
-        // 测试 resultCode 不匹配
+        // 測試 resultCode 不匹配
         apiAccessLogMapper.insert(cloneIgnoreId(apiAccessLogDO, o -> o.setResultCode(2)));
-        // 准备参数
+        // 準備引數
         ApiAccessLogPageReqVO reqVO = new ApiAccessLogPageReqVO();
         reqVO.setUserId(2233L);
         reqVO.setUserType(UserTypeEnum.ADMIN.getValue());
@@ -66,9 +66,9 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
         reqVO.setDuration(1000);
         reqVO.setResultCode(GlobalErrorCodeConstants.SUCCESS.getCode());
 
-        // 调用
+        // 呼叫
         PageResult<ApiAccessLogDO> pageResult = apiAccessLogService.getApiAccessLogPage(reqVO);
-        // 断言，只查到了一条符合条件的
+        // 斷言，只查到了一條符合條件的
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(apiAccessLogDO, pageResult.getList().get(0));
@@ -76,18 +76,18 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCleanApiAccessLog() {
-        // mock 数据
+        // mock 資料
         ApiAccessLogDO log01 = randomPojo(ApiAccessLogDO.class, o -> o.setCreateTime(addTime(Duration.ofDays(-3))));
         apiAccessLogMapper.insert(log01);
         ApiAccessLogDO log02 = randomPojo(ApiAccessLogDO.class, o -> o.setCreateTime(addTime(Duration.ofDays(-1)).withNano(0)));
         apiAccessLogMapper.insert(log02);
-        // 准备参数
+        // 準備引數
         Integer exceedDay = 2;
         Integer deleteLimit = 1;
 
-        // 调用
+        // 呼叫
         Integer count = apiAccessLogService.cleanApiAccessLog(exceedDay, deleteLimit);
-        // 断言
+        // 斷言
         assertEquals(1, count);
         List<ApiAccessLogDO> logs = apiAccessLogMapper.selectList();
         assertEquals(1, logs.size());
@@ -96,12 +96,12 @@ public class ApiAccessLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateApiAccessLog() {
-        // 准备参数
+        // 準備引數
         ApiAccessLogCreateReqDTO createDTO = randomPojo(ApiAccessLogCreateReqDTO.class);
 
-        // 调用
+        // 呼叫
         apiAccessLogService.createApiAccessLog(createDTO);
-        // 断言
+        // 斷言
         ApiAccessLogDO apiAccessLogDO = apiAccessLogMapper.selectOne(null);
         assertPojoEquals(createDTO, apiAccessLogDO);
     }

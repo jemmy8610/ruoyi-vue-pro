@@ -12,96 +12,96 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 代码生成 Service 接口
+ * 程式碼產生 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface CodegenService {
 
     /**
-     * 基于数据库的表结构，创建代码生成器的表定义
+     * 基於資料庫的表結構，建立程式碼產生器的表定義
      *
      * @param author 作者
-     * @param reqVO  表信息
-     * @return 创建的表定义的编号数组
+     * @param reqVO  表資訊
+     * @return 建立的表定義的編號陣列
      */
     List<Long> createCodegenList(String author, CodegenCreateListReqVO reqVO);
 
     /**
-     * 更新数据库的表和字段定义
+     * 更新資料庫的表和欄位定義
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateCodegen(CodegenUpdateReqVO updateReqVO);
 
     /**
-     * 基于数据库的表结构，同步数据库的表和字段定义
+     * 基於資料庫的表結構，同步資料庫的表和欄位定義
      *
-     * @param tableId 表编号
+     * @param tableId 表編號
      */
     void syncCodegenFromDB(Long tableId);
 
     /**
-     * 删除数据库的表和字段定义
+     * 刪除資料庫的表和欄位定義
      *
-     * @param tableId 数据编号
+     * @param tableId 資料編號
      */
     void deleteCodegen(Long tableId);
 
     /**
-     * 批量删除数据库的表和字段定义
+     * 批次刪除資料庫的表和欄位定義
      *
-     * @param tableIds 数据编号列表
+     * @param tableIds 資料編號列表
      */
     void deleteCodegenList(List<Long> tableIds);
 
     /**
-     * 获得表定义列表
+     * 獲得表定義列表
      *
-     * @param dataSourceConfigId 数据源配置的编号
-     * @return 表定义列表
+     * @param dataSourceConfigId 資料來源設定的編號
+     * @return 表定義列表
      */
     List<CodegenTableDO> getCodegenTableList(Long dataSourceConfigId);
 
     /**
-     * 获得表定义分页
+     * 獲得表定義分頁
      *
-     * @param pageReqVO 分页条件
-     * @return 表定义分页
+     * @param pageReqVO 分頁條件
+     * @return 表定義分頁
      */
     PageResult<CodegenTableDO> getCodegenTablePage(CodegenTablePageReqVO pageReqVO);
 
     /**
-     * 获得表定义
+     * 獲得表定義
      *
-     * @param id 表编号
-     * @return 表定义
+     * @param id 表編號
+     * @return 表定義
      */
     CodegenTableDO getCodegenTable(Long id);
 
     /**
-     * 获得指定表的字段定义数组
+     * 獲得指定表的欄位定義陣列
      *
-     * @param tableId 表编号
-     * @return 字段定义数组
+     * @param tableId 表編號
+     * @return 欄位定義陣列
      */
     List<CodegenColumnDO> getCodegenColumnListByTableId(Long tableId);
 
     /**
-     * 执行指定表的代码生成
+     * 執行指定表的程式碼產生
      *
-     * @param tableId 表编号
-     * @return 生成结果。key 为文件路径，value 为对应的代码内容
+     * @param tableId 表編號
+     * @return 生成結果。key 為檔案路徑，value 為對應的程式碼內容
      */
     Map<String, String> generateCodes(Long tableId);
 
     /**
-     * 获得数据库自带的表定义列表
+     * 獲得資料庫自帶的表定義列表
      *
-     * @param dataSourceConfigId 数据源的配置编号
-     * @param name               表名称
+     * @param dataSourceConfigId 資料來源的配置編號
+     * @param name               表名稱
      * @param comment            表描述
-     * @return 表定义列表
+     * @return 表定義列表
      */
     List<DatabaseTableRespVO> getDatabaseTableList(Long dataSourceConfigId, String name, String comment);
 

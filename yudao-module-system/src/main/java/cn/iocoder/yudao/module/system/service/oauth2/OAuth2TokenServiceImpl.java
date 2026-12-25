@@ -79,54 +79,54 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessTokenDO createAccessToken(Long userId, Integer userType, String clientId, List<String> scopes) {
         OAuth2ClientDO clientDO = oauth2ClientService.validateOAuth2ClientFromCache(clientId);
-        // 建立重新整理令牌
+        // 建立重新整理權杖
         OAuth2RefreshTokenDO refreshTokenDO = createOAuth2RefreshToken(userId, userType, clientDO, scopes);
-        // 建立訪問令牌
+        // 建立訪問權杖
         return createOAuth2AccessToken(refreshTokenDO, clientDO);
     }
 
     @Override
     @Transactional(noRollbackFor = ServiceException.class)
     public OAuth2AccessTokenDO refreshAccessToken(String refreshToken, String clientId) {
-        // 查詢訪問令牌
+        // 查詢訪問權杖
         OAuth2RefreshTokenDO refreshTokenDO = oauth2RefreshTokenMapper.selectByRefreshToken(refreshToken);
         if (refreshTokenDO == null) {
-            throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "無效的重新整理令牌");
+            throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "無效的重新整理權杖");
         }
 
-        // 校驗 Client 匹配
+        // 驗證 Client 匹配
         OAuth2ClientDO clientDO = oauth2ClientService.validateOAuth2ClientFromCache(clientId);
         if (ObjUtil.notEqual(clientId, refreshTokenDO.getClientId())) {
-            throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "重新整理令牌的客戶端編號不正確");
+            throw exception0(GlobalErrorCodeConstants.BAD_REQUEST.getCode(), "重新整理權杖的客戶端編號不正確");
         }
 
-        // 已過期的情況下，刪除重新整理令牌及其訪問令牌
+        // 已過期的情況下，刪除重新整理權杖及其訪問權杖
         if (DateUtils.isExpired(refreshTokenDO.getExpiresTime())) {
             removeAccessTokenListByRefreshToken(refreshToken, null);
             oauth2RefreshTokenMapper.deleteById(refreshTokenDO.getId());
-            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "重新整理令牌已過期");
+            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "重新整理權杖已過期");
         }
 
-        // 建立訪問令牌
-        // 注意：不刪除該重新整理令牌下的舊訪問令牌，由其有效期自然結束，退出登入時再一併刪除
-        // 原因是：多個標籤頁共享同一個重新整理令牌，若重新整理時刪除，會使其它標籤頁的訪問令牌失效，導致互相重新整理甚至被踢下線
+        // 建立訪問權杖
+        // 注意：不刪除該重新整理權杖下的舊訪問權杖，由其有效期自然結束，退出登入時再一併刪除
+        // 原因是：多個頁籤共享同一個重新整理權杖，若重新整理時刪除，會使其它頁籤的訪問權杖失效，導致互相重新整理甚至被踢下線
         // 相關 issue：https://github.com/YunaiV/ruoyi-vue-pro/issues/1332
         return createOAuth2AccessToken(refreshTokenDO, clientDO);
     }
 
     @Override
     public OAuth2AccessTokenDO getAccessToken(String accessToken) {
-        // 優先從 Redis 中獲取
+        // 優先從 Redis 中取得
         OAuth2AccessTokenDO accessTokenDO = oauth2AccessTokenRedisDAO.get(accessToken);
         if (accessTokenDO != null) {
             return accessTokenDO;
         }
 
-        // 獲取不到，從 MySQL 中獲取訪問令牌
+        // 取得不到，從 MySQL 中取得訪問權杖
         accessTokenDO = oauth2AccessTokenMapper.selectByAccessToken(accessToken);
         if (accessTokenDO == null) {
-            // 特殊：從 MySQL 中獲取重新整理令牌。原因：解決部分場景不方便重新整理訪問令牌場景
-            // 例如說，積木報表只允許傳遞 token，不允許傳遞 refresh_token，導致無法重新整理訪問令牌
+            // 特殊：從 MySQL 中取得重新整理權杖。原因：解決部分場景不方便重新整理訪問權杖場景
+            // 例如說，積木報表只允許傳遞 token，不允許傳遞 refresh_token，導致無法重新整理訪問權杖
             // 再例如說，前端 WebSocket 的 token 直接跟在 url 上，無法傳遞 refresh_token
             OAuth2RefreshTokenDO refreshTokenDO = oauth2RefreshTokenMapper.selectByRefreshToken(accessToken);
             if (refreshTokenDO != null && !DateUtils.isExpired(refreshTokenDO.getExpiresTime())) {
@@ -145,10 +145,10 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     public OAuth2AccessTokenDO checkAccessToken(String accessToken) {
         OAuth2AccessTokenDO accessTokenDO = getAccessToken(accessToken);
         if (accessTokenDO == null) {
-            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "訪問令牌不存在");
+            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "訪問權杖不存在");
         }
         if (DateUtils.isExpired(accessTokenDO.getExpiresTime())) {
-            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "訪問令牌已過期");
+            throw exception0(GlobalErrorCodeConstants.UNAUTHORIZED.getCode(), "訪問權杖已過期");
         }
         return accessTokenDO;
     }
@@ -156,15 +156,15 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public OAuth2AccessTokenDO removeAccessToken(String accessToken) {
-        // 刪除訪問令牌
+        // 刪除訪問權杖
         OAuth2AccessTokenDO accessTokenDO = oauth2AccessTokenMapper.selectByAccessToken(accessToken);
         if (accessTokenDO == null) {
             return null;
         }
-        // 刪除同一重新整理令牌下的所有訪問令牌。原因是：重新整理時保留了舊訪問令牌，多個標籤頁可能各持有一個，需一併刪除
+        // 刪除同一重新整理權杖下的所有訪問權杖。原因是：重新整理時保留了舊訪問權杖，多個頁籤可能各持有一個，需一併刪除
         // 相關 issue：https://github.com/YunaiV/ruoyi-vue-pro/issues/1332
         removeAccessTokenListByRefreshToken(accessTokenDO.getRefreshToken(), accessTokenDO);
-        // 刪除重新整理令牌
+        // 刪除重新整理權杖
         oauth2RefreshTokenMapper.deleteByRefreshToken(accessTokenDO.getRefreshToken());
         oauth2AccessTokenRedisDAO.delete(accessTokenDO.getRefreshToken());
         return accessTokenDO;
@@ -177,10 +177,10 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
             return;
         }
         accessTokens.forEach(accessToken -> {
-            // 刪除訪問令牌
+            // 刪除訪問權杖
             oauth2AccessTokenMapper.deleteById(accessToken.getId());
             oauth2AccessTokenRedisDAO.delete(accessToken.getAccessToken());
-            // 刪除重新整理令牌
+            // 刪除重新整理權杖
             oauth2RefreshTokenMapper.deleteByRefreshToken(accessToken.getRefreshToken());
             oauth2AccessTokenRedisDAO.delete(accessToken.getRefreshToken());
         });
@@ -192,11 +192,11 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
         if (CollUtil.isEmpty(userIds)) {
             return;
         }
-        // 1. 刪除後臺使用者憑證
+        // 1. 刪除後台使用者憑證
         Integer userType = UserTypeEnum.ADMIN.getValue();
         Set<String> tokens = new HashSet<>();
         for (List<Long> batchIds : CollUtil.split(new LinkedHashSet<>(userIds), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)) {
-            // 1.1 分別查詢憑證，覆蓋沒有關聯訪問令牌的重新整理令牌
+            // 1.1 分別查詢憑證，覆蓋沒有關聯訪問權杖的重新整理權杖
             List<OAuth2CodeDO> codes = oauth2CodeMapper.selectListByUserIdsAndUserType(batchIds, userType);
             List<OAuth2RefreshTokenDO> refreshTokens = oauth2RefreshTokenMapper.selectListByUserIdsAndUserType(batchIds, userType);
             List<OAuth2AccessTokenDO> accessTokens = oauth2AccessTokenMapper.selectListByUserIdsAndUserType(batchIds, userType);
@@ -206,7 +206,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
             deleteAccessTokens(accessTokens);
             CollUtil.split(convertList(refreshTokens, OAuth2RefreshTokenDO::getId), REMOVE_ADMIN_USER_TOKENS_BATCH_SIZE)
                     .forEach(oauth2RefreshTokenMapper::deleteByIds);
-            // 1.3 收集對應的 Redis key。重新整理令牌也可能作為訪問令牌被快取
+            // 1.3 收集對應的 Redis key。重新整理權杖也可能作為訪問權杖被快取
             tokens.addAll(convertSet(accessTokens, OAuth2AccessTokenDO::getAccessToken));
             tokens.addAll(convertSet(accessTokens, OAuth2AccessTokenDO::getRefreshToken));
             tokens.addAll(convertSet(refreshTokens, OAuth2RefreshTokenDO::getRefreshToken));
@@ -220,18 +220,18 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
 
             @Override
             public void afterCompletion(int status) {
-                // 即使其他提交回撥失敗，也要清理令牌快取
+                // 即使其他提交回撥失敗，也要清理權杖快取
                 if (status != STATUS_COMMITTED) {
                     return;
                 }
                 try {
                     oauth2AccessTokenRedisDAO.deleteList(tokens);
                 } catch (RuntimeException ex) {
-                    log.warn("[removeAdminUserTokens][清理 {} 個帳號的令牌快取失敗，重試一次]", userIds.size(), ex);
+                    log.warn("[removeAdminUserTokens][清理 {} 個帳號的權杖快取失敗，重試一次]", userIds.size(), ex);
                     try {
                         oauth2AccessTokenRedisDAO.deleteList(tokens);
                     } catch (RuntimeException retryEx) {
-                        log.error("[removeAdminUserTokens][帳號變更已提交，清理 {} 個帳號的令牌快取失敗]", userIds.size(), retryEx);
+                        log.error("[removeAdminUserTokens][帳號變更已提交，清理 {} 個帳號的權杖快取失敗]", userIds.size(), retryEx);
                         // DONE @AI：也沒必要丟擲吧？打好 error log 就好；額
                     }
                 }
@@ -246,13 +246,13 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 基於重新整理令牌簽發訪問令牌，寫入資料庫後同步寫入 Redis
+     * 基於重新整理權杖簽發訪問權杖，寫入資料庫後同步寫入 Redis
      *
-     * 使用者、授權範圍、租戶都繼承自重新整理令牌；重新整理令牌沒有租戶編號時，才回退到當前租戶上下文
+     * 使用者、授權範圍、租戶都繼承自重新整理權杖；重新整理權杖沒有租戶編號時，才回退到目前租戶上下文
      *
-     * @param refreshTokenDO 重新整理令牌
-     * @param clientDO 客戶端，決定訪問令牌的有效期
-     * @return 訪問令牌
+     * @param refreshTokenDO 重新整理權杖
+     * @param clientDO 客戶端，決定訪問權杖的有效期
+     * @return 訪問權杖
      */
     private OAuth2AccessTokenDO createOAuth2AccessToken(OAuth2RefreshTokenDO refreshTokenDO, OAuth2ClientDO clientDO) {
         OAuth2AccessTokenDO accessTokenDO = new OAuth2AccessTokenDO().setAccessToken(generateAccessToken())
@@ -261,7 +261,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
                 .setClientId(clientDO.getClientId()).setScopes(refreshTokenDO.getScopes())
                 .setRefreshToken(refreshTokenDO.getRefreshToken())
                 .setExpiresTime(LocalDateTime.now().plusSeconds(clientDO.getAccessTokenValiditySeconds()));
-        // 優先從 refreshToken 獲取租戶編號，避免 ThreadLocal 被汙染時導致 tenantId 為 null
+        // 優先從 refreshToken 取得租戶編號，避免 ThreadLocal 被汙染時導致 tenantId 為 null
         // 可能關聯的 issue：https://t.zsxq.com/JIi5G
         Long tenantId = refreshTokenDO.getTenantId();
         if (tenantId == null) {
@@ -275,7 +275,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 簽發重新整理令牌並寫入資料庫，有效期取自客戶端配置；重新整理令牌不寫 Redis
+     * 簽發重新整理權杖並寫入資料庫，有效期取自客戶端配置；重新整理權杖不寫 Redis
      */
     private OAuth2RefreshTokenDO createOAuth2RefreshToken(Long userId, Integer userType, OAuth2ClientDO clientDO, List<String> scopes) {
         OAuth2RefreshTokenDO refreshToken = new OAuth2RefreshTokenDO().setRefreshToken(generateRefreshToken())
@@ -287,10 +287,10 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 刪除重新整理令牌下的所有訪問令牌
+     * 刪除重新整理權杖下的所有訪問權杖
      *
-     * @param refreshToken 重新整理令牌
-     * @param accessTokenDO 登出時提供的訪問令牌
+     * @param refreshToken 重新整理權杖
+     * @param accessTokenDO 登出時提供的訪問權杖
      */
     private void removeAccessTokenListByRefreshToken(String refreshToken, OAuth2AccessTokenDO accessTokenDO) {
         List<OAuth2AccessTokenDO> accessTokenDOs = new ArrayList<>(oauth2AccessTokenMapper.selectListByRefreshToken(refreshToken));
@@ -305,19 +305,19 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 按主鍵升序逐條刪除訪問令牌，只刪資料庫記錄，Redis 由呼叫方清理
+     * 按主鍵升序逐條刪除訪問權杖，只刪資料庫記錄，Redis 由呼叫方清理
      *
      * 統一的刪除順序讓撤權、登出、過期重新整理併發時按相同順序加鎖，避免死鎖
      */
     private void deleteAccessTokens(List<OAuth2AccessTokenDO> accessTokens) {
-        // 撤權、登出和過期重新整理都先按主鍵順序刪除訪問令牌，再刪除重新整理令牌
+        // 撤權、登出和過期重新整理都先按主鍵順序刪除訪問權杖，再刪除重新整理權杖
         accessTokens.stream().map(OAuth2AccessTokenDO::getId).sorted().forEach(oauth2AccessTokenMapper::deleteById);
     }
 
     /**
-     * 把未過期的重新整理令牌當作訪問令牌使用，相容只能傳一個 token 的場景（見 {@link #getAccessToken(String)}）
+     * 把未過期的重新整理權杖當作訪問權杖使用，相容只能傳一個 token 的場景（見 {@link #getAccessToken(String)}）
      *
-     * 訪問令牌值就是重新整理令牌值；使用者資訊在重新整理令牌所屬租戶下載入，不依賴當前請求的租戶上下文
+     * 訪問權杖值就是重新整理權杖值；使用者資訊在重新整理權杖所屬租戶下載入，不依賴目前請求的租戶上下文
      */
     private OAuth2AccessTokenDO convertToAccessToken(OAuth2RefreshTokenDO refreshTokenDO) {
         OAuth2AccessTokenDO accessTokenDO = BeanUtils.toBean(refreshTokenDO, OAuth2AccessTokenDO.class)
@@ -328,7 +328,7 @@ public class OAuth2TokenServiceImpl implements OAuth2TokenService {
     }
 
     /**
-     * 載入使用者資訊，方便 {@link cn.iocoder.yudao.framework.security.core.LoginUser} 獲取到暱稱、部門等資訊
+     * 載入使用者資訊，方便 {@link cn.iocoder.yudao.framework.security.core.LoginUser} 取得到暱稱、部門等資訊
      *
      * @param userId 使用者編號
      * @param userType 使用者型別

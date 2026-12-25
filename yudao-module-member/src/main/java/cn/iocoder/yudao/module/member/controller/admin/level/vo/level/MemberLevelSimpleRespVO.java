@@ -4,18 +4,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 import lombok.ToString;
 
-@Schema(description = "管理后台 - 会员等级 Response VO")
+@Schema(description = "管理後台 - 會員等級 Response VO")
 @Data
 @ToString(callSuper = true)
 public class MemberLevelSimpleRespVO {
 
-    @Schema(description = "编号", example = "6103")
+    @Schema(description = "編號", example = "6103")
     private Long id;
 
-    @Schema(description = "等级名称", example = "芋艿")
+    @Schema(description = "等級名稱", example = "芋艿")
     private String name;
 
-    @Schema(description = "等级图标", example = "https://www.iocoder.cn/yudao.jpg")
+    @Schema(description = "等級圖示", example = "https://www.iocoder.cn/yudao.jpg")
     private String icon;
 
 }

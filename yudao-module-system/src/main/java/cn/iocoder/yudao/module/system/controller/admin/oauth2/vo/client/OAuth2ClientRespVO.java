@@ -6,7 +6,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理後臺 - OAuth2 客戶端 Response VO")
+@Schema(description = "管理後台 - OAuth2 客戶端 Response VO")
 @Data
 public class OAuth2ClientRespVO {
 
@@ -31,10 +31,10 @@ public class OAuth2ClientRespVO {
     @Schema(description = "狀態，參見 CommonStatusEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer status;
 
-    @Schema(description = "訪問令牌的有效期", requiredMode = Schema.RequiredMode.REQUIRED, example = "8640")
+    @Schema(description = "訪問權杖的有效期", requiredMode = Schema.RequiredMode.REQUIRED, example = "8640")
     private Integer accessTokenValiditySeconds;
 
-    @Schema(description = "重新整理令牌的有效期", requiredMode = Schema.RequiredMode.REQUIRED, example = "8640000")
+    @Schema(description = "重新整理權杖的有效期", requiredMode = Schema.RequiredMode.REQUIRED, example = "8640000")
     private Integer refreshTokenValiditySeconds;
 
     @Schema(description = "可重定向的 URI 地址", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn")

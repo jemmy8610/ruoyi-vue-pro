@@ -132,12 +132,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link AjDocumentServiceImpl} 的单元测试：H2 + Mock 数据集 Service
+ * {@link AjDocumentServiceImpl} 的單元測試：H2 + Mock 資料集 Service
  *
- * 工作簿 JSON 是手写的；展开后的断言值按 AJ-Report 源的展开算法推出，算法本身的细节见 AjExcelSheetExpanderTest。
- * 匿名 Excel 分享的跨层链路见 @Nested 分组 {@link ShareChainIntegrationTest}（真实分享、Excel、数据集服务与 JDBC，按 OVERRIDE 独立装配）
+ * 工作簿 JSON 是手寫的；展開後的斷言值按 AJ-Report 源的展開演算法推出，演算法本身的細節見 AjExcelSheetExpanderTest。
+ * 匿名 Excel 分享的跨層鏈路見 @Nested 分組 {@link ShareChainIntegrationTest}（真實分享、Excel、資料集服務與 JDBC，按 OVERRIDE 獨立裝配）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @Import({AjDocumentServiceImpl.class, AjDocumentExcelHandler.class, AjDocumentWordHandler.class, AjDocumentPdfHandler.class, AjReportServiceImpl.class, AjDocumentController.class, AjDocumentExcelTest.TestConfig.class})
@@ -155,7 +155,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * {@link ShareChainIntegrationTest} 的配置：按 @TestPropertySource 绑定 AjReportProperties（租户、分享令牌密钥）
+     * {@link ShareChainIntegrationTest} 的配置：按 @TestPropertySource 繫結 AjReportProperties（租戶、分享權杖金鑰）
      */
     @TestConfiguration
     @EnableConfigurationProperties(AjReportProperties.class)
@@ -166,26 +166,26 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     private static final String SET_PARAM = "{\"sales\":{\"year\":\"2024\"}}";
 
     /**
-     * 销售报表：标题合并 4 列；表头；一行占位符（部门、姓名、金额、备注）；合计行（合并 2 列、金额公式）；全表边框
+     * 銷售報表：標題合併 4 列；表頭；一行佔位符（部門、姓名、金額、備註）；合計行（合併 2 列、金額公式）；全表邊框
      */
-    private static final String SALES_JSON = "[{\"name\":\"销售报表\",\"index\":\"1\",\"status\":1,\"data\":[[null]],\"config\":{"
+    private static final String SALES_JSON = "[{\"name\":\"銷售報表\",\"index\":\"1\",\"status\":1,\"data\":[[null]],\"config\":{"
             + "\"merge\":{\"0_0\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":4}},"
             + "\"columnlen\":{\"0\":90,\"1\":100,\"2\":110,\"3\":160},"
             + "\"borderInfo\":[{\"rangeType\":\"range\",\"borderType\":\"border-all\",\"style\":\"1\",\"color\":\"#000000\","
             + "\"range\":[{\"row\":[1,5],\"column\":[0,3]}]}]},\"celldata\":["
-            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"销售报表\",\"m\":\"销售报表\",\"bl\":1,\"fs\":16,\"ht\":0,\"bg\":\"#d9e1f2\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":4}}},"
+            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"銷售報表\",\"m\":\"銷售報表\",\"bl\":1,\"fs\":16,\"ht\":0,\"bg\":\"#d9e1f2\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":4}}},"
             + "{\"r\":0,\"c\":1,\"v\":{\"mc\":{\"r\":0,\"c\":0}}},{\"r\":0,\"c\":2,\"v\":{\"mc\":{\"r\":0,\"c\":0}}},{\"r\":0,\"c\":3,\"v\":{\"mc\":{\"r\":0,\"c\":0}}},"
-            + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"部门\",\"m\":\"部门\",\"bl\":1,\"ht\":0,\"bg\":\"#f2f2f2\"}},"
+            + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"部門\",\"m\":\"部門\",\"bl\":1,\"ht\":0,\"bg\":\"#f2f2f2\"}},"
             + "{\"r\":1,\"c\":1,\"v\":{\"v\":\"姓名\",\"m\":\"姓名\",\"bl\":1,\"ht\":0,\"bg\":\"#f2f2f2\"}},"
-            + "{\"r\":1,\"c\":2,\"v\":{\"v\":\"销售额\",\"m\":\"销售额\",\"bl\":1,\"ht\":0,\"bg\":\"#f2f2f2\"}},"
-            + "{\"r\":1,\"c\":3,\"v\":{\"v\":\"备注\",\"m\":\"备注\",\"bl\":1,\"ht\":0,\"bg\":\"#f2f2f2\"}},"
+            + "{\"r\":1,\"c\":2,\"v\":{\"v\":\"銷售額\",\"m\":\"銷售額\",\"bl\":1,\"ht\":0,\"bg\":\"#f2f2f2\"}},"
+            + "{\"r\":1,\"c\":3,\"v\":{\"v\":\"備註\",\"m\":\"備註\",\"bl\":1,\"ht\":0,\"bg\":\"#f2f2f2\"}},"
             + "{\"r\":2,\"c\":0,\"v\":{\"v\":\"#{sales.dept}\",\"m\":\"#{sales.dept}\"}},"
             + "{\"r\":2,\"c\":1,\"v\":{\"v\":\"#{sales.name}\",\"m\":\"#{sales.name}\"}},"
             + "{\"r\":2,\"c\":2,\"v\":{\"v\":\"#{sales.amount}\",\"m\":\"#{sales.amount}\",\"ht\":2,\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"}}},"
             + "{\"r\":2,\"c\":3,\"v\":{\"v\":\"#{sales.note}\",\"m\":\"#{sales.note}\"}},"
-            + "{\"r\":3,\"c\":0,\"v\":{\"v\":\"合计\",\"m\":\"合计\",\"bl\":1,\"ht\":0,\"mc\":{\"r\":3,\"c\":0,\"rs\":1,\"cs\":2}}},"
+            + "{\"r\":3,\"c\":0,\"v\":{\"v\":\"合計\",\"m\":\"合計\",\"bl\":1,\"ht\":0,\"mc\":{\"r\":3,\"c\":0,\"rs\":1,\"cs\":2}}},"
             + "{\"r\":3,\"c\":2,\"v\":{\"v\":0,\"f\":\"=SUM(C3:C5)\",\"bl\":1,\"ht\":2,\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"}}},"
-            + "{\"r\":3,\"c\":3,\"v\":{\"v\":\"以上为统计数据\",\"m\":\"以上为统计数据\"}}"
+            + "{\"r\":3,\"c\":3,\"v\":{\"v\":\"以上為統計資料\",\"m\":\"以上為統計資料\"}}"
             + "]}]";
 
     @Resource
@@ -221,7 +221,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @BeforeEach
     public void setUp() {
-        // 原来的后台用例隐含「有设计权限」：这里显式授予，没有设计权限的用例再改成 false
+        // 原來的後台用例隱含「有設計許可權」：這裡顯式授予，沒有設計許可權的用例再改成 false
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(true);
     }
 
@@ -235,13 +235,13 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     // ========== 工具 ==========
 
     private AjReportDO insertReport(String code, String type) {
-        AjReportDO report = AjReportDO.builder().name("销售报表").code(code).groupName("演示").type(type).build();
+        AjReportDO report = AjReportDO.builder().name("銷售報表").code(code).groupName("演示").type(type).build();
         reportMapper.insert(report);
         return report;
     }
 
     /**
-     * 保存请求：报表编号、版本号取当前同编码的报表（同设计器刚打开时详情返回的；从未保存过内容的报表版本号是 0），报表不存在时为空
+     * 儲存請求：報表編號、版本號取目前同編碼的報表（同設計器剛開啟時詳情返回的；從未儲存過內容的報表版本號是 0），報表不存在時為空
      */
     private AjDocumentDesignReqVO saveReq(String code, List<String> setCodes, String setParam, String content) {
         AjReportDO report = reportMapper.selectMetaByCode(code);
@@ -256,8 +256,8 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 测试里的模板按内部模型的工作表数组书写（便于对照既有断言），保存、落库前写成 Univer 工作簿快照（上游跟进 AF.24）：
-     * 经写出器写出，公式放回 f，工作表带设计器新建工作簿的默认样式；不是工作表数组的内容（各种非法内容的用例）原样返回
+     * 測試裡的範本按內部模型的工作表陣列書寫（便於對照既有斷言），儲存、落庫前寫成 Univer 工作簿快照（上游跟進 AF.24）：
+     * 經寫出器寫出，公式放回 f，工作表帶設計器新建工作簿的預設樣式；不是工作表陣列的內容（各種非法內容的用例）原樣返回
      */
     static String snapshot(String content) {
         List<JSONObject> sheets;
@@ -276,7 +276,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         } catch (RuntimeException ex) {
             return content;
         }
-        // 写出器只有预览这一种写法（公式格只带值，公式文本在 custom.ajFormula）：把公式放回 f，就是设计器保存的模板的形状
+        // 寫出器只有預覽這一種寫法（公式格只帶值，公式文字在 custom.ajFormula）：把公式放回 f，就是設計器儲存的範本的形狀
         JSONObject snapshot = withDesignerDefaults(AjUniverSnapshotWriter.writePreview(sheets));
         for (Object sheet : snapshot.getJSONObject("sheets").values()) {
             JSONObject cellData = ((JSONObject) sheet).getJSONObject("cellData");
@@ -300,8 +300,8 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 工作表带上设计器新建工作簿的默认样式（垂直居中、水平靠左，同前端运行时的 createEmptySnapshot）：
-     * 没有默认样式的工作表，读取器会把数值、逻辑值的常规对齐写成显式对齐，按工作表数组写的期望值里没有这些
+     * 工作表帶上設計器新建工作簿的預設樣式（垂直居中、水平靠左，同前端執行時的 createEmptySnapshot）：
+     * 沒有預設樣式的工作表，讀取器會把數值、邏輯值的常規對齊寫成顯式對齊，按工作表陣列寫的期望值裡沒有這些
      */
     private static JSONObject withDesignerDefaults(JSONObject snapshot) {
         for (Object sheet : snapshot.getJSONObject("sheets").values()) {
@@ -312,8 +312,8 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 预览、详情返回的快照读回内部模型的工作表数组，沿用按工作表数组写的断言。
-     * 预览快照的公式格只带重算后的值，公式文本在 custom.ajFormula，这里放回 f，便于断言公式随展开的改写
+     * 預覽、詳情返回的快照讀回內部模型的工作表陣列，沿用按工作表陣列寫的斷言。
+     * 預覽快照的公式格只帶重算後的值，公式文字在 custom.ajFormula，這裡放回 f，便於斷言公式隨展開的改寫
      */
     static JSONArray sheets(String content) {
         JSONObject snapshot = AjUniverSnapshotUtil.parse(content);
@@ -327,7 +327,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
                     JSONObject cell = (JSONObject) item;
                     JSONObject custom = cell.getJSONObject("custom");
                     if (custom != null && custom.get(AjUniverSnapshotUtil.KEY_PREVIEW_FORMULA) != null) {
-                        assertFalse(cell.containsKey("f"), "预览快照不带公式");
+                        assertFalse(cell.containsKey("f"), "預覽快照不帶公式");
                         cell.put("f", custom.get(AjUniverSnapshotUtil.KEY_PREVIEW_FORMULA));
                     }
                 }
@@ -337,7 +337,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 期望的展开结果（工作表数组）写成预览快照的 JSON 文本，与预览返回的内容整体比较
+     * 期望的展開結果（工作表陣列）寫成預覽快照的 JSON 文字，與預覽返回的內容整體比較
      */
     static String previewSnapshot(JSONArray expected) {
         List<JSONObject> sheets = new ArrayList<>();
@@ -352,7 +352,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 模拟设计器：带上详情或上次保存返回的版本号
+     * 模擬設計器：帶上詳情或上次儲存返回的版本號
      */
     private AjDocumentDesignReqVO saveReq(String code, List<String> setCodes, String setParam, String content, Integer version) {
         AjDocumentDesignReqVO reqVO = saveReq(code, setCodes, setParam, content);
@@ -361,7 +361,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 按报表编码统计报表行数，绕过逻辑删除过滤
+     * 按報表編碼統計報表行數，繞過邏輯刪除過濾
      */
     private int countRows(String reportCode, boolean deleted) {
         return new JdbcTemplate(dataSource).queryForObject("select count(*) from \"report_aj_report\""
@@ -369,7 +369,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 按报表编码统计已保存过内容的未删除报表行数：内容与报表在同一行，没保存过内容的行不算
+     * 按報表編碼統計已儲存過內容的未刪除報表行數：內容與報表在同一行，沒儲存過內容的行不算
      */
     private int countContentRows(String reportCode) {
         return new JdbcTemplate(dataSource).queryForObject("select count(*) from \"report_aj_report\""
@@ -377,14 +377,14 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 报表当前的版本号
+     * 報表目前的版本號
      */
     private Integer version(String code) {
         return reportMapper.selectMetaByCode(code).getVersion();
     }
 
     /**
-     * 带内容读出 Excel 报表行
+     * 帶內容讀出 Excel 報表行
      */
     private AjReportDO selectReport(String code) {
         return reportMapper.selectWithContentByCode(code, Collections.singletonList("excel"));
@@ -402,9 +402,9 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     private void mockSales() {
         when(dataSetService.getDataSetDataPage(eq("sales"), any())).thenReturn(new PageResult<>(Arrays.asList(
-                row("dept", "研发部", "name", "张三", "amount", "1234.5", "note", "良好"),
-                row("dept", "研发部", "name", "李四", "amount", "2000", "note", null),
-                row("dept", "市场部", "name", "王五", "amount", "876.25", "note", "超额完成目标")), 0L));
+                row("dept", "研發部", "name", "張三", "amount", "1234.5", "note", "良好"),
+                row("dept", "研發部", "name", "李四", "amount", "2000", "note", null),
+                row("dept", "市場部", "name", "王五", "amount", "876.25", "note", "超額完成目標")), 0L));
     }
 
     private static JSONObject row(Object... keyValues) {
@@ -427,12 +427,12 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     private static String value(Map<String, JSONObject> cells, int r, int c) {
         JSONObject cell = cells.get(r + "," + c);
-        assertNotNull(cell, "(" + r + "," + c + ") 应该有单元格：" + cells.keySet());
+        assertNotNull(cell, "(" + r + "," + c + ") 應該有單元格：" + cells.keySet());
         return cell.getJSONObject("v").getString("v");
     }
 
     /**
-     * 报表编号：匿名分享按校验令牌时确认的编号取内容
+     * 報表編號：匿名分享按驗證權杖時確認的編號取內容
      */
     private Long id(String code) {
         return reportMapper.selectMetaByCode(code).getId();
@@ -453,20 +453,20 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testGetExcel_notSavedYet_returnsBasicInfoOnly() {
-        // mock 数据：只登记报表，没有保存 Excel 内容；另有一个大屏报表
+        // mock 資料：只登記報表，沒有儲存 Excel 內容；另有一個大屏報表
         AjReportDO report = insertReport(REPORT_CODE, "excel");
         insertReport("screen_demo", "screen");
 
-        // 调用，并断言：未保存内容时只有报表编号、编码、名称、类型和版本号（版本号现在有值）
+        // 呼叫，並斷言：未儲存內容時只有報表編號、編碼、名稱、型別和版本號（版本號現在有值）
         AjDocumentDesignRespVO unsaved = documentService.getDocumentDesign(REPORT_CODE);
         assertNotNull(unsaved);
         assertEquals(report.getId(), unsaved.getReportId());
         assertEquals(REPORT_CODE, unsaved.getReportCode());
-        assertEquals("销售报表", unsaved.getReportName());
+        assertEquals("銷售報表", unsaved.getReportName());
         assertEquals("excel", unsaved.getReportType());
         assertEquals(0, unsaved.getVersion());
         assertNull(unsaved.getContent());
-        // 编码为空、编码不存在、不是数据报表（大屏）都返回 null
+        // 編碼為空、編碼不存在、不是資料報表（大屏）都返回 null
         assertNull(documentService.getDocumentDesign(null));
         assertNull(documentService.getDocumentDesign("no_such_code"));
         assertNull(documentService.getDocumentDesign("screen_demo"));
@@ -474,12 +474,12 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testGetExcel_noDesignPermissionAndReportClosed_notExists() {
-        // mock 数据：已关闭的 Excel 报表；当前用户没有设计权限
-        reportMapper.insert(AjReportDO.builder().name("销售报表").code(REPORT_CODE).type("excel")
+        // mock 資料：已關閉的 Excel 報表；目前使用者沒有設計許可權
+        reportMapper.insert(AjReportDO.builder().name("銷售報表").code(REPORT_CODE).type("excel")
                 .status(CommonStatusEnum.DISABLE.getStatus()).build());
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(false);
 
-        // 调用，并断言：没有设计权限且报表已关闭，按报表不存在处理；有设计权限的人仍能读
+        // 呼叫，並斷言：沒有設計許可權且報表已關閉，按報表不存在處理；有設計許可權的人仍能讀
         assertServiceException(() -> documentService.getDocumentDesign(REPORT_CODE), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentController.getDocumentDesign(REPORT_CODE), AJ_REPORT_NOT_EXISTS);
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(true);
@@ -488,12 +488,12 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testGetExcel_outOfViewScope_noAccess() {
-        // mock 数据：只指定用户 999 可见的 Excel 报表；当前登录用户 101 不在范围内
-        reportMapper.insert(AjReportDO.builder().name("销售报表").code(REPORT_CODE).type("excel")
+        // mock 資料：只指定使用者 999 可見的 Excel 報表；目前登入使用者 101 不在範圍內
+        reportMapper.insert(AjReportDO.builder().name("銷售報表").code(REPORT_CODE).type("excel")
                 .viewScope(AjReportViewScopeEnum.ASSIGN.getScope()).viewUserIds(Collections.singletonList(999L)).build());
         mockLogin(101L);
 
-        // 调用，并断言：指定范围外的登录用户得到无权限；指定的用户可以读
+        // 呼叫，並斷言：指定範圍外的登入使用者得到無許可權；指定的使用者可以讀
         assertServiceException(() -> documentService.getDocumentDesign(REPORT_CODE), AJ_REPORT_NO_ACCESS);
         mockLogin(999L);
         assertNotNull(documentService.getDocumentDesign(REPORT_CODE));
@@ -501,18 +501,18 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testImportExcel_doesNotNeedAnyReport() throws IOException {
-        // mock 数据：库里没有任何报表；login 也没有
+        // mock 資料：庫裡沒有任何報表；login 也沒有
         assertEquals(0L, reportMapper.selectCount());
         java.io.ByteArrayOutputStream xlsx = new java.io.ByteArrayOutputStream();
         try (XSSFWorkbook workbook = new XSSFWorkbook()) {
-            workbook.createSheet("导入").createRow(0).createCell(0).setCellValue("你好");
+            workbook.createSheet("匯入").createRow(0).createCell(0).setCellValue("你好");
             workbook.write(xlsx);
         }
 
-        // 调用，并断言：只把文件转成快照返回，不读、不校验、不写任何报表
-        AjDocumentImportRespVO imported = documentService.importDocument("excel", xlsx.toByteArray(), "导入.xlsx");
+        // 呼叫，並斷言：只把檔案轉成快照返回，不讀、不驗證、不寫任何報表
+        AjDocumentImportRespVO imported = documentService.importDocument("excel", xlsx.toByteArray(), "匯入.xlsx");
         assertTrue(imported.getContent().contains("你好"));
-        assertTrue(imported.getWarnings().isEmpty()); // xlsx 导入没有降级提示，固定为空数组
+        assertTrue(imported.getWarnings().isEmpty()); // xlsx 匯入沒有降級提示，固定為空陣列
         assertNull(imported.getFileName());
         assertNull(imported.getPageCount());
         assertEquals(0L, reportMapper.selectCount());
@@ -522,54 +522,54 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testGetExcelController_notSavedYet_basicInfoThenSavedContent() {
-        // mock 数据：新建的 Excel 报表还没有内容；另有一个大屏报表
+        // mock 資料：新建的 Excel 報表還沒有內容；另有一個大屏報表
         insertReport(REPORT_CODE, "excel");
         insertReport("screen_demo", "screen");
 
-        // 调用：/report/aj/document/get-design 读未保存内容的 Excel 报表
+        // 呼叫：/report/aj/document/get-design 讀未儲存內容的 Excel 報表
         AjDocumentDesignRespVO unsaved = documentController.getDocumentDesign(REPORT_CODE).getData();
-        // 断言：报表编号、编码、名称、类型和报表当前的版本号照常返回；内容、数据集、查询参数为空
+        // 斷言：報表編號、編碼、名稱、型別和報表目前的版本號照常返回；內容、資料集、查詢引數為空
         Long reportId = reportMapper.selectMetaByCode(REPORT_CODE).getId();
         assertEquals(reportId, unsaved.getReportId());
         assertEquals(REPORT_CODE, unsaved.getReportCode());
-        assertEquals("销售报表", unsaved.getReportName());
+        assertEquals("銷售報表", unsaved.getReportName());
         assertEquals("excel", unsaved.getReportType());
         assertEquals(0, unsaved.getVersion());
         assertNull(unsaved.getContent());
         assertNull(unsaved.getSetCodes());
         assertNull(unsaved.getSetParam());
         assertEquals(0, unsaved.getVersion());
-        // 断言：报表不存在、不是数据报表、编码为空时仍返回 null
+        // 斷言：報表不存在、不是資料報表、編碼為空時仍返回 null
         assertNull(documentController.getDocumentDesign("no_such_code").getData());
         assertNull(documentController.getDocumentDesign("screen_demo").getData());
         assertNull(documentController.getDocumentDesign("").getData());
 
-        // 调用：设计器按返回的报表编号、版本号首次保存，再读取
+        // 呼叫：設計器按返回的報表編號、版本號首次儲存，再讀取
         AjDocumentDesignReqVO firstSave = saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, unsaved.getVersion());
         firstSave.setReportId(unsaved.getReportId());
         assertEquals(1, documentService.designDocument(firstSave));
         AjDocumentDesignRespVO saved = documentController.getDocumentDesign(REPORT_CODE).getData();
-        // 断言：已有内容时返回保存的内容与版本号，另带报表编号
+        // 斷言：已有內容時返回儲存的內容與版本號，另帶報表編號
         assertEquals(reportId, saved.getReportId());
         assertEquals(reportId, saved.getId());
         assertEquals(snapshot(SALES_JSON), saved.getContent());
         assertEquals(codes("sales"), saved.getSetCodes());
         assertEquals(1, saved.getVersion());
-        assertEquals("销售报表", saved.getReportName());
+        assertEquals("銷售報表", saved.getReportName());
 
-        // 调用：报表删除后（Excel 内容在同一行，一起删除）；断言：返回 null
+        // 呼叫：報表刪除後（Excel 內容在同一行，一起刪除）；斷言：返回 null
         reportMapper.delete(AjReportDO::getCode, REPORT_CODE);
         assertNull(documentController.getDocumentDesign(REPORT_CODE).getData());
     }
 
     @Test
     public void testGetExcelController_outOfViewScope_rejected() {
-        // mock 数据：只指定用户 999 可见的 Excel 报表；当前登录用户 101 不在范围内
-        reportMapper.insert(AjReportDO.builder().name("销售报表").code(REPORT_CODE).type("excel")
+        // mock 資料：只指定使用者 999 可見的 Excel 報表；目前登入使用者 101 不在範圍內
+        reportMapper.insert(AjReportDO.builder().name("銷售報表").code(REPORT_CODE).type("excel")
                 .viewScope(AjReportViewScopeEnum.ASSIGN.getScope()).viewUserIds(Collections.singletonList(999L)).build());
         mockLogin(101L);
 
-        // 调用，并断言异常：详情先校验可见范围；指定的用户可以读
+        // 呼叫，並斷言異常：詳情先驗證可見範圍；指定的使用者可以讀
         assertServiceException(() -> documentController.getDocumentDesign(REPORT_CODE), AJ_REPORT_NO_ACCESS);
         mockLogin(999L);
         assertNotNull(documentController.getDocumentDesign(REPORT_CODE).getData());
@@ -577,11 +577,11 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_firstSaveThenUpdate_sameRow() {
-        // mock 数据：登记报表，还没保存过内容，版本号为 0
+        // mock 資料：登記報表，還沒儲存過內容，版本號為 0
         AjReportDO report = insertReport(REPORT_CODE, "excel");
         assertNull(selectReport(REPORT_CODE).getContent());
 
-        // 首次保存：带报表当前的版本号，返回新版本号，内容写在报表行上
+        // 首次儲存：帶報表目前的版本號，返回新版本號，內容寫在報表行上
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, 0)));
         AjReportDO inserted = selectReport(REPORT_CODE);
         Long id = inserted.getId();
@@ -593,8 +593,8 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         assertEquals(1, inserted.getVersion());
         assertFalse(inserted.getDeleted());
 
-        // 更新：同一接口、同一编码，带上版本号更新同一行，版本号递增，创建时间不变
-        String newJson = "[{\"name\":\"新\",\"celldata\":[{\"r\":0,\"c\":0,\"v\":{\"v\":\"新内容\"}}]}]";
+        // 更新：同一介面、同一編碼，帶上版本號更新同一行，版本號遞增，建立時間不變
+        String newJson = "[{\"name\":\"新\",\"celldata\":[{\"r\":0,\"c\":0,\"v\":{\"v\":\"新內容\"}}]}]";
         assertEquals(2, documentService.designDocument(saveReq(REPORT_CODE, codes("sales", "other"), "{}", newJson, 1)));
         assertEquals(1L, reportMapper.selectCount());
         AjReportDO updated = reportMapper.selectWithContentByCode(REPORT_CODE, Collections.singletonList("excel"));
@@ -605,7 +605,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         assertEquals(2, updated.getVersion());
         assertEquals(inserted.getCreateTime(), updated.getCreateTime());
 
-        // get 返回保存的内容和版本号，另带报表编号、编码、名称、类型
+        // get 返回儲存的內容和版本號，另帶報表編號、編碼、名稱、型別
         AjDocumentDesignRespVO resp = documentService.getDocumentDesign(REPORT_CODE);
         assertEquals(id, resp.getId());
         assertEquals(2, resp.getVersion());
@@ -615,18 +615,18 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_staleVersion_conflictAndNotOverwritten() {
-        // mock 数据：已保存一份 Excel（版本 1）
+        // mock 資料：已儲存一份 Excel（版本 1）
         saveSales();
-        // 两个设计器都打开了版本 1；A 先保存成功
-        assertEquals(2, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON.replace("销售报表", "A"), 1)));
+        // 兩個設計器都開啟了版本 1；A 先儲存成功
+        assertEquals(2, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON.replace("銷售報表", "A"), 1)));
 
-        // B 带着旧版本保存：冲突，内容保持 A 的
+        // B 帶著舊版本儲存：衝突，內容保持 A 的
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM,
-                SALES_JSON.replace("销售报表", "B"), 1)), AJ_DATA_VERSION_CONFLICT);
+                SALES_JSON.replace("銷售報表", "B"), 1)), AJ_DATA_VERSION_CONFLICT);
         AjReportDO excel = selectReport(REPORT_CODE);
         assertTrue(excel.getContent().contains("\"A\""));
         assertEquals(2, excel.getVersion());
-        // 不存在的版本号同样冲突；带上最新版本可以继续保存
+        // 不存在的版本號同樣衝突；帶上最新版本可以繼續儲存
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, 9)),
                 AJ_DATA_VERSION_CONFLICT);
         assertEquals(3, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, 2)));
@@ -634,31 +634,31 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_versionRequired_rejected() {
-        // mock 数据：登记报表，还没有 Excel 内容
+        // mock 資料：登記報表，還沒有 Excel 內容
         insertReport(REPORT_CODE, "excel");
 
-        // 调用，并断言异常：从未保存过内容的报表也必须带版本号（用它当前的 0），不带版本号拒绝，不落库
+        // 呼叫，並斷言異常：從未儲存過內容的報表也必須帶版本號（用它目前的 0），不帶版本號拒絕，不落庫
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, null)),
                 AJ_REPORT_VERSION_REQUIRED);
         assertNull(selectReport(REPORT_CODE).getContent());
         assertEquals(0, version(REPORT_CODE));
 
-        // 调用：带上当前版本号保存成功；之后不带版本号同样拒绝，内容不变
+        // 呼叫：帶上目前版本號儲存成功；之後不帶版本號同樣拒絕，內容不變
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, 0)));
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM,
-                SALES_JSON.replace("销售报表", "B"), null)), AJ_REPORT_VERSION_REQUIRED);
+                SALES_JSON.replace("銷售報表", "B"), null)), AJ_REPORT_VERSION_REQUIRED);
         assertEquals(snapshot(SALES_JSON), selectReport(REPORT_CODE).getContent());
         assertEquals(1, version(REPORT_CODE));
     }
 
     @Test
     public void testSaveExcel_firstSaveRace_secondWithOldVersionConflicts() {
-        // mock 数据：登记报表，还没有 Excel 内容
+        // mock 資料：登記報表，還沒有 Excel 內容
         insertReport(REPORT_CODE, "excel");
-        // 两个设计器打开时都没有内容（版本号都是 0）；A 先首次保存
+        // 兩個設計器開啟時都沒有內容（版本號都是 0）；A 先首次儲存
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, 0)));
 
-        // B 也带着版本 0 保存：冲突，不覆盖 A
+        // B 也帶著版本 0 儲存：衝突，不覆蓋 A
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("other"), "{}", SALES_JSON, 0)),
                 AJ_DATA_VERSION_CONFLICT);
         assertEquals(1, countContentRows(REPORT_CODE));
@@ -667,51 +667,51 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_updateReportBasicInfo_staleDesignerConflicts() {
-        // mock 数据：报表已保存内容（版本 1）；设计器 A 打开了版本 1
+        // mock 資料：報表已儲存內容（版本 1）；設計器 A 開啟了版本 1
         saveSales();
         AjReportDO report = reportMapper.selectMetaByCode(REPORT_CODE);
         AjDocumentDesignRespVO opened = documentController.getDocumentDesign(REPORT_CODE).getData();
         assertEquals(1, opened.getVersion());
 
-        // 调用：另一个人修改了报表的基本信息，版本号加一
+        // 呼叫：另一個人修改了報表的基本資訊，版本號加一
         AjReportSaveReqVO updateReqVO = new AjReportSaveReqVO();
         updateReqVO.setId(report.getId());
         updateReqVO.setCode(REPORT_CODE);
         updateReqVO.setType("excel");
-        updateReqVO.setName("销售报表（改名）");
+        updateReqVO.setName("銷售報表（改名）");
         updateReqVO.setVersion(1);
         reportService.updateReport(updateReqVO, Collections.singletonList("excel"));
         assertEquals(2, version(REPORT_CODE));
 
-        // 断言：旧设计页面 A 带着版本 1 保存，冲突，内容没被覆盖，名称保持新的
+        // 斷言：舊設計頁面 A 帶著版本 1 儲存，衝突，內容沒被覆蓋，名稱保持新的
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM,
-                SALES_JSON.replace("销售报表", "A"), opened.getVersion())), AJ_DATA_VERSION_CONFLICT);
+                SALES_JSON.replace("銷售報表", "A"), opened.getVersion())), AJ_DATA_VERSION_CONFLICT);
         assertEquals(snapshot(SALES_JSON), selectReport(REPORT_CODE).getContent());
-        assertEquals("销售报表（改名）", selectReport(REPORT_CODE).getName());
-        // 断言：重新打开拿到新版本后可以保存
+        assertEquals("銷售報表（改名）", selectReport(REPORT_CODE).getName());
+        // 斷言：重新開啟拿到新版本後可以儲存
         assertEquals(3, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM,
-                SALES_JSON.replace("销售报表", "A"), version(REPORT_CODE))));
+                SALES_JSON.replace("銷售報表", "A"), version(REPORT_CODE))));
     }
 
     @Test
     public void testSaveExcel_logicalDeletedThenRecreated() {
-        // mock 数据：保存两次，版本号到 2
+        // mock 資料：儲存兩次，版本號到 2
         saveSales();
         assertEquals(2, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, 1)));
         AjReportDO oldReport = reportMapper.selectMetaByCode(REPORT_CODE);
         AjDocumentDesignReqVO stale = saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON, 2);
 
-        // 逻辑删除报表（内容在同一行，一起删）：读不到旧内容，行仍在
+        // 邏輯刪除報表（內容在同一行，一起刪）：讀不到舊內容，行仍在
         reportService.deleteReport(oldReport.getId(), Collections.singletonList("excel"));
         assertNull(documentService.getDocumentDesign(REPORT_CODE));
         assertEquals(1, countRows(REPORT_CODE, true));
         assertEquals(0, countRows(REPORT_CODE, false));
 
-        // 删除前打开的设计器带着旧版本保存：报表不存在，不会“复活”旧内容
+        // 刪除前開啟的設計器帶著舊版本儲存：報表不存在，不會“復活”舊內容
         assertServiceException(() -> documentService.designDocument(stale), AJ_REPORT_NOT_EXISTS);
         assertEquals(0, countRows(REPORT_CODE, false));
 
-        // 同编码重建后首次保存：新的一行、版本号从 0 开始，没有唯一索引的冲突
+        // 同編碼重建後首次儲存：新的一行、版本號從 0 開始，沒有唯一索引的衝突
         insertReport(REPORT_CODE, "excel");
         String newJson = "[{\"name\":\"重建\",\"celldata\":[]}]";
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, codes("other"), "{}", newJson)));
@@ -725,30 +725,30 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_reportRecreated_staleDesignerRejected() {
-        // mock 数据：旧报表已保存（版本 1）；旧设计器 A 打开了已保存的内容
+        // mock 資料：舊報表已儲存（版本 1）；舊設計器 A 開啟了已儲存的內容
         AjReportDO oldReport = insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON));
         AjDocumentDesignRespVO stale = documentController.getDocumentDesign(REPORT_CODE).getData();
         assertEquals(oldReport.getId(), stale.getReportId());
-        // 删除报表后同编码重建
+        // 刪除報表後同編碼重建
         reportService.deleteReport(oldReport.getId(), Collections.singletonList("excel"));
         AjReportDO newReport = insertReport(REPORT_CODE, "excel");
 
-        // 调用，并断言：旧设计器 B（打开时还没有内容）带旧报表编号保存，拒绝，不在新报表上建内容
+        // 呼叫，並斷言：舊設計器 B（開啟時還沒有內容）帶舊報表編號儲存，拒絕，不在新報表上建內容
         AjDocumentDesignReqVO staleFirst = saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON);
         staleFirst.setReportId(oldReport.getId());
         assertServiceException(() -> documentService.designDocument(staleFirst), AJ_REPORT_NOT_EXISTS);
         assertEquals(0, countContentRows(REPORT_CODE));
-        // 调用：新设计器首次保存，版本号从 0 到 1，与旧设计器 A 手上的版本号相同
+        // 呼叫：新設計器首次儲存，版本號從 0 到 1，與舊設計器 A 手上的版本號相同
         String newJson = "[{\"name\":\"重建\",\"celldata\":[]}]";
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, codes("other"), "{}", newJson)));
-        // 调用，并断言：旧设计器 A 带旧报表编号、同样的版本号保存（含晚到的请求），拒绝（只靠版本号区分不了），新内容不被覆盖
+        // 呼叫，並斷言：舊設計器 A 帶舊報表編號、同樣的版本號儲存（含晚到的請求），拒絕（只靠版本號區分不了），新內容不被覆蓋
         assertEquals(1, stale.getVersion());
         AjDocumentDesignReqVO staleUpdate = saveReq(REPORT_CODE, stale.getSetCodes(), stale.getSetParam(), SALES_JSON, stale.getVersion());
         staleUpdate.setReportId(stale.getReportId());
         assertServiceException(() -> documentService.designDocument(staleUpdate), AJ_REPORT_NOT_EXISTS);
         assertEquals(snapshot(newJson), documentService.getDocumentDesign(REPORT_CODE).getContent());
-        // 调用，并断言：其它报表的编号、没带编号（升级前打开的页面）同样拒绝
+        // 呼叫，並斷言：其它報表的編號、沒帶編號（升級前開啟的頁面）同樣拒絕
         AjReportDO other = insertReport("excel_other", "excel");
         AjDocumentDesignReqVO otherId = saveReq(REPORT_CODE, codes("other"), "{}", newJson, 1);
         otherId.setReportId(other.getId());
@@ -757,7 +757,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         noId.setReportId(null);
         assertServiceException(() -> documentService.designDocument(noId), AJ_REPORT_NOT_EXISTS);
         assertEquals(1, documentService.getDocumentDesign(REPORT_CODE).getVersion());
-        // 调用，并断言：新设计器带新报表编号继续保存，版本号照常递增
+        // 呼叫，並斷言：新設計器帶新報表編號繼續儲存，版本號照常遞增
         AjDocumentDesignReqVO fresh = saveReq(REPORT_CODE, codes("other"), "{}", newJson, 1);
         assertEquals(newReport.getId(), fresh.getReportId());
         assertEquals(2, documentService.designDocument(fresh));
@@ -765,11 +765,11 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_reportLogicalDeleted_rejected() {
-        // mock 数据：报表已被逻辑删除
+        // mock 資料：報表已被邏輯刪除
         insertReport(REPORT_CODE, "excel");
         reportMapper.delete(AjReportDO::getCode, REPORT_CODE);
 
-        // 调用，并断言异常：报表已删除，不落库
+        // 呼叫，並斷言異常：報表已刪除，不落庫
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", SALES_JSON, 0)),
                 AJ_REPORT_NOT_EXISTS);
         assertEquals(0, countContentRows(REPORT_CODE));
@@ -777,12 +777,12 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_nullFieldsOnUpdate_keepStoredValues() {
-        // mock 数据：已保存 sales 数据集和 setParam
+        // mock 資料：已儲存 sales 資料集和 setParam
         saveSales();
-        // 调用：更新时 setCodes、setParam 传 null，只改内容
-        documentService.designDocument(saveReq(REPORT_CODE, null, null, SALES_JSON.replace("销售报表", "改名"), 1));
+        // 呼叫：更新時 setCodes、setParam 傳 null，只改內容
+        documentService.designDocument(saveReq(REPORT_CODE, null, null, SALES_JSON.replace("銷售報表", "改名"), 1));
 
-        // 断言：保留库里原有的 setCodes、setParam，内容已更新
+        // 斷言：保留庫裡原有的 setCodes、setParam，內容已更新
         AjReportDO excel = selectReport(REPORT_CODE);
         assertEquals(codes("sales"), excel.getSetCodes());
         assertEquals(SET_PARAM, excel.getSetParam());
@@ -791,7 +791,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_reportNotExists_rejected() {
-        // 调用，并断言异常：报表不存在，不落库
+        // 呼叫，並斷言異常：報表不存在，不落庫
         assertServiceException(() -> documentService.designDocument(saveReq("missing", codes("a"), "{}", SALES_JSON, 0)),
                 AJ_REPORT_NOT_EXISTS);
         assertEquals(0L, reportMapper.selectCount());
@@ -799,10 +799,10 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_reportTypeNotExcel_rejected() {
-        // mock 数据：类型为 screen 的报表
+        // mock 資料：型別為 screen 的報表
         insertReport("screen_1", "screen");
 
-        // 调用，并断言异常：大屏不是数据报表，按报表不存在拒绝，不落库
+        // 呼叫，並斷言異常：大屏不是資料報表，按報表不存在拒絕，不落庫
         assertServiceException(() -> documentService.designDocument(saveReq("screen_1", codes("a"), "{}", SALES_JSON)),
                 AJ_REPORT_NOT_EXISTS);
         assertEquals(0, countContentRows("screen_1"));
@@ -810,65 +810,65 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_outOfViewScope_rejected() {
-        // mock 数据：只指定用户 999 可见的 Excel 报表；当前登录用户 101 不在范围内，也不是创建人、管理员
-        reportMapper.insert(AjReportDO.builder().name("销售报表").code(REPORT_CODE).type("excel")
+        // mock 資料：只指定使用者 999 可見的 Excel 報表；目前登入使用者 101 不在範圍內，也不是建立人、管理員
+        reportMapper.insert(AjReportDO.builder().name("銷售報表").code(REPORT_CODE).type("excel")
                 .viewScope(AjReportViewScopeEnum.ASSIGN.getScope()).viewUserIds(Collections.singletonList(999L)).build());
         mockLogin(101L);
 
-        // 调用，并断言异常：范围外拒绝，不落库
+        // 呼叫，並斷言異常：範圍外拒絕，不落庫
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON)),
                 AJ_REPORT_NO_ACCESS);
         assertEquals(0, countContentRows(REPORT_CODE));
-        // 调用：指定的用户可以保存
+        // 呼叫：指定的使用者可以儲存
         mockLogin(999L);
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, SALES_JSON)));
     }
 
     @Test
     public void testSaveExcel_tooLong_rejectedNotTruncated() {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, "excel");
 
-        // set_codes ≤ 255、报表编码 ≤ 50：由 VO 校验
+        // set_codes ≤ 255、報表編碼 ≤ 50：由 VO 驗證
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         String setCodes255 = String.join("", Collections.nCopies(255, "a"));
         assertTrue(validator.validate(saveReq(REPORT_CODE, codes(setCodes255), "{}", SALES_JSON)).isEmpty());
         assertFalse(validator.validate(saveReq(REPORT_CODE, codes(setCodes255 + "a"), "{}", SALES_JSON)).isEmpty());
-        // 这两个编码库里没有报表：报表编号必填，补一个编号，只看编码长度
+        // 這兩個編碼庫裡沒有報表：報表編號必填，補一個編號，只看編碼長度
         AjDocumentDesignReqVO code50 = saveReq(String.join("", Collections.nCopies(50, "c")), codes("a"), "{}", SALES_JSON);
         code50.setReportId(1L);
         assertTrue(validator.validate(code50).isEmpty());
         AjDocumentDesignReqVO code51 = saveReq(String.join("", Collections.nCopies(51, "c")), codes("a"), "{}", SALES_JSON);
         code51.setReportId(1L);
         assertEquals(1, validator.validate(code51).size());
-        // 报表编号、内容必填：由 VO 校验
+        // 報表編號、內容必填：由 VO 驗證
         AjDocumentDesignReqVO noId = saveReq(REPORT_CODE, codes("a"), "{}", SALES_JSON);
         noId.setReportId(null);
         assertEquals(1, validator.validate(noId).size());
         assertEquals(1, validator.validate(saveReq(REPORT_CODE, codes("a"), "{}", " ")).size());
         assertDoesNotThrow(() -> documentService.designDocument(saveReq(REPORT_CODE, codes(setCodes255), "{}", SALES_JSON)));
-        // 按逗号拼接后总长度 ≤ 255
+        // 按逗號拼接後總長度 ≤ 255
         String code127 = String.join("", Collections.nCopies(127, "b"));
         assertTrue(validator.validate(saveReq(REPORT_CODE, codes(code127, code127), "{}", SALES_JSON)).isEmpty());
         assertFalse(validator.validate(saveReq(REPORT_CODE, codes(code127, code127 + "b"), "{}", SALES_JSON)).isEmpty());
-        // set_param ≤ 1024：只由保存设计的 VO 按列长度校验（预览、导出的 VO 是 8192），处理类不重复校验
+        // set_param ≤ 1024：只由儲存設計的 VO 按列長度驗證（預覽、匯出的 VO 是 8192），處理類不重複驗證
         String setParam1024 = "{\"a\":{\"k\":\"" + String.join("", Collections.nCopies(1024 - 14, "v")) + "\"}}";
         assertEquals(1024, setParam1024.length());
         assertTrue(validator.validate(saveReq(REPORT_CODE, codes("a"), setParam1024, SALES_JSON)).isEmpty());
         assertEquals(1, validator.validate(saveReq(REPORT_CODE, codes("a"), setParam1024 + " ", SALES_JSON)).size());
         assertDoesNotThrow(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), setParam1024, SALES_JSON, 1)));
-        // 等于上限的保存成功，内容原样入库
+        // 等於上限的儲存成功，內容原樣入庫
         assertEquals(setParam1024, selectReport(REPORT_CODE).getSetParam());
     }
 
     @Test
     public void testSaveExcel_contentOverColumnLimit_rejectedWithClearErrorCode() throws IOException {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, "excel");
         int limit = (Integer) ReflectionTestUtils.getField(AjDocumentExcelHandler.class, "CONTENT_MAX_BYTES");
-        assertEquals(16_777_215, limit, "content 列为 mediumtext（上游跟进 UP-08）");
+        assertEquals(16_777_215, limit, "content 列為 mediumtext（上游跟進 UP-08）");
 
-        // 恰好到上限（ASCII）可以保存：内容是最小的快照，工作表名称补到上限
+        // 恰好到上限（ASCII）可以儲存：內容是最小的快照，工作表名稱補到上限
         String prefix = "{\"custom\":{\"ajFormat\":{\"type\":\"univer\",\"version\":1}},\"sheetOrder\":[\"a\"],\"sheets\":{\"a\":{\"name\":\"";
         String suffix = "\"}}}";
         String atLimit = prefix + StrUtil.repeat('x', limit - prefix.length() - suffix.length()) + suffix;
@@ -876,17 +876,17 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         assertDoesNotThrow(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", atLimit)));
         assertEquals(snapshot(atLimit), selectReport(REPORT_CODE).getContent());
 
-        // 超过 1 字节：明确的错误码
+        // 超過 1 位元組：明確的錯誤碼
         String over = prefix + StrUtil.repeat('x', limit - prefix.length() - suffix.length() + 1) + suffix;
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", over, 1)),
                 AJ_EXCEL_JSON_TOO_LARGE, limit + 1, limit);
-        // 字符数不到上限，但 UTF-8 字节数超限（中文 3 字节）：按字节判断
+        // 字元數不到上限，但 UTF-8 位元組數超限（中文 3 位元組）：按位元組判斷
         String chinese = prefix + StrUtil.repeat('中', limit / 3 + 1) + suffix;
         assertTrue(chinese.length() < limit);
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", chinese, 1)),
                 AJ_EXCEL_JSON_TOO_LARGE, chinese.getBytes(StandardCharsets.UTF_8).length, limit);
 
-        // 导入：文件不大（相同的文本在 xlsx 里只存一份），转出的快照超过上限时，导入就报同一个错误，不等到保存
+        // 匯入：檔案不大（相同的文字在 xlsx 裡只存一份），轉出的快照超過上限時，匯入就報同一個錯誤，不等到儲存
         java.io.ByteArrayOutputStream xlsx = new java.io.ByteArrayOutputStream();
         try (org.apache.poi.xssf.usermodel.XSSFWorkbook workbook = new org.apache.poi.xssf.usermodel.XSSFWorkbook()) {
             org.apache.poi.xssf.usermodel.XSSFSheet sheet = workbook.createSheet("大");
@@ -899,13 +899,13 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         assertTrue(xlsx.size() < limit / 10);
         ServiceException imported = assertThrows(ServiceException.class, () -> documentService.importDocument("excel", xlsx.toByteArray(), null));
         assertEquals(AJ_EXCEL_JSON_TOO_LARGE.getCode(), imported.getCode());
-        // 已保存的内容没有被截断或覆盖
+        // 已儲存的內容沒有被截斷或覆蓋
         assertEquals(snapshot(atLimit), selectReport(REPORT_CODE).getContent());
     }
 
     @Test
     public void testSaveExcel_largeStyledTemplate_overOldTextLimit_savedAndPreviewed() {
-        // mock 数据：登记报表；600 行 × 5 列带样式的单元格，内容超过原 text 列的 65535 字节（上游跟进 UP-08）
+        // mock 資料：登記報表；600 行 × 5 列帶樣式的單元格，內容超過原 text 列的 65535 位元組（上游跟進 UP-08）
         insertReport(REPORT_CODE, "excel");
         StringBuilder cells = new StringBuilder();
         for (int r = 0; r < 600; r++) {
@@ -913,48 +913,48 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
                 if (cells.length() > 0) {
                     cells.append(',');
                 }
-                cells.append("{\"r\":").append(r).append(",\"c\":").append(c).append(",\"v\":{\"v\":\"单元格").append(r).append('-').append(c)
-                        .append("\",\"m\":\"单元格").append(r).append('-').append(c)
+                cells.append("{\"r\":").append(r).append(",\"c\":").append(c).append(",\"v\":{\"v\":\"單元格").append(r).append('-').append(c)
+                        .append("\",\"m\":\"單元格").append(r).append('-').append(c)
                         .append("\",\"bg\":\"#d9e1f2\",\"fc\":\"#1f4e79\",\"bl\":1,\"fs\":11,\"ht\":0,\"vt\":0,\"ct\":{\"fa\":\"@\",\"t\":\"s\"}}}");
             }
         }
-        String content = "[{\"name\":\"大样式\",\"config\":{\"columnlen\":{\"0\":120}},\"celldata\":[" + cells + "]}]";
+        String content = "[{\"name\":\"大樣式\",\"config\":{\"columnlen\":{\"0\":120}},\"celldata\":[" + cells + "]}]";
         assertTrue(content.getBytes(StandardCharsets.UTF_8).length > 65535);
 
-        // 调用：保存、读回、预览
+        // 呼叫：儲存、讀回、預覽
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, codes(), "{}", content)));
-        assertEquals(snapshot(content), selectReport(REPORT_CODE).getContent(), "完整回显，不截断");
+        assertEquals(snapshot(content), selectReport(REPORT_CODE).getContent(), "完整回顯，不截斷");
         Map<String, JSONObject> preview = cells(documentService.previewDocument(previewReq(REPORT_CODE, null)));
 
-        // 断言：全部单元格及样式都在
+        // 斷言：全部單元格及樣式都在
         assertEquals(3000, preview.size());
-        assertEquals("单元格599-4", value(preview, 599, 4));
+        assertEquals("單元格599-4", value(preview, 599, 4));
         assertEquals("#d9e1f2", preview.get("599,4").getJSONObject("v").getString("bg"));
     }
 
     @Test
     public void testSaveExcel_setCodesValidatedAndRoundTripExact() {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, "excel");
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
-        // 请求 VO 仍拒绝这些不规范的编码（与设计器、数据集编码的约束一致；库里已改存 JSON 数组，不再因逗号切分丢数据）。
-        // 空白（含只有全角空格）、首尾半角空白、首尾全角空格 / NBSP / BOM 等 Hutool 空白字符、含逗号、null
+        // 請求 VO 仍拒絕這些不規範的編碼（與設計器、資料集編碼的約束一致；庫裡已改存 JSON 陣列，不再因逗號切分丟資料）。
+        // 空白（含只有全形空格）、首尾半形空白、首尾全形空格 / NBSP / BOM 等 Hutool 空白字元、含逗號、null
         for (String bad : new String[]{"", " ", "\u3000", " a", "a ", "\u3000a", "a\u3000", "a\u00a0", "\ufeffa", "a,b", null}) {
             assertFalse(validator.validate(saveReq(REPORT_CODE, codes("ok", bad), "{}", SALES_JSON)).isEmpty(), bad);
         }
         assertTrue(validator.validate(saveReq(REPORT_CODE, codes(), "{}", SALES_JSON)).isEmpty());
 
-        // 编码中间的全角空格、NBSP 原样保存、原样读出；库里是 JSON 字符串数组
+        // 編碼中間的全形空格、NBSP 原樣儲存、原樣讀出；庫裡是 JSON 字串陣列
         List<String> setCodes = codes("sa\u3000les", "de\u00a0pt", "a");
         assertTrue(validator.validate(saveReq(REPORT_CODE, setCodes, "{}", SALES_JSON)).isEmpty());
         Integer version = documentService.designDocument(saveReq(REPORT_CODE, setCodes, "{}", SALES_JSON));
         assertEquals(setCodes, selectReport(REPORT_CODE).getSetCodes());
         assertEquals(setCodes, JSON.parseArray(selectRawSetCodes(), String.class));
 
-        // 不传（null）：更新时不改动已保存的编码
+        // 不傳（null）：更新時不改動已儲存的編碼
         version = documentService.designDocument(saveReq(REPORT_CODE, null, "{}", SALES_JSON, version));
         assertEquals(setCodes, selectReport(REPORT_CODE).getSetCodes());
-        // 空数组：清空，库里存空数组，读出空列表
+        // 空陣列：清空，庫裡存空陣列，讀出空列表
         documentService.designDocument(saveReq(REPORT_CODE, codes(), "{}", SALES_JSON, version));
         assertEquals(Collections.emptyList(), JSON.parseArray(selectRawSetCodes(), String.class));
         assertEquals(Collections.emptyList(), selectReport(REPORT_CODE).getSetCodes());
@@ -967,16 +967,16 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_resaveKeepsDisabledDataSetBinding() {
-        // mock 数据：登记报表，保存时已经带着停用的数据集
-        // 设计器重保存时带回已登记但停用（不可选）的数据集编码和它的查询参数：保存不查数据集、不按状态校验，原样登记
+        // mock 資料：登記報表，儲存時已經帶著停用的資料集
+        // 設計器重儲存時帶回已登記但停用（不可選）的資料集編碼和它的查詢引數：儲存不查資料集、不按狀態驗證，原樣登記
         insertReport(REPORT_CODE, "excel");
         String setParam = "{\"stopped\":{\"yr\":\"2024\"}}";
         Integer version = documentService.designDocument(saveReq(REPORT_CODE, codes("sales", "stopped"), setParam, SALES_JSON));
 
-        // 调用：重保存，带回原版本号
+        // 呼叫：重儲存，帶回原版本號
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales", "stopped"), setParam, SALES_JSON, version));
 
-        // 断言：数据集编码和参数原样登记，保存过程没有查询数据集
+        // 斷言：資料集編碼和引數原樣登記，儲存過程沒有查詢資料集
         AjDocumentDesignRespVO excel = documentService.getDocumentDesign(REPORT_CODE);
         assertEquals(codes("sales", "stopped"), excel.getSetCodes());
         assertEquals(setParam, excel.getSetParam());
@@ -985,26 +985,26 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveExcel_invalidContent_rejected() {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, "excel");
 
-        // 调用，并断言异常：内容缺失、不是带格式版本标记的 Univer 工作簿快照、setParam 不是对象都被拒绝，不落库
-        assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", null)), AJ_PARAM_REQUIRED, "报表内容");
-        assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", "  ")), AJ_PARAM_REQUIRED, "报表内容");
+        // 呼叫，並斷言異常：內容缺失、不是帶格式版本標記的 Univer 工作簿快照、setParam 不是物件都被拒絕，不落庫
+        assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", null)), AJ_PARAM_REQUIRED, "報表內容");
+        assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", "  ")), AJ_PARAM_REQUIRED, "報表內容");
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", "{\"not\":\"snapshot\"}")), AJ_EXCEL_JSON_INVALID);
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", "{broken")), AJ_EXCEL_JSON_INVALID);
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}", "\"text\"")), AJ_EXCEL_JSON_INVALID);
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "{}",
                 "{\"custom\":{\"ajFormat\":{\"type\":\"univer\",\"version\":99}},\"sheetOrder\":[\"a\"],\"sheets\":{\"a\":{}}}")), AJ_EXCEL_JSON_INVALID);
-        // 改造前的工作表数组不是快照，同其他不是快照的内容一样拒绝，没有单独的分支（上游跟进 AF.24）
+        // 改造前的工作表陣列不是快照，同其他不是快照的內容一樣拒絕，沒有單獨的分支（上游跟進 AF.24）
         AjDocumentDesignReqVO legacy = saveReq(REPORT_CODE, codes("a"), "{}", "{}");
         legacy.setContent(SALES_JSON);
         assertServiceException(() -> documentService.designDocument(legacy), AJ_EXCEL_JSON_INVALID);
         legacy.setContent("[1,2]");
         assertServiceException(() -> documentService.designDocument(legacy), AJ_EXCEL_JSON_INVALID);
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("a"), "[1]", SALES_JSON)),
-                AJ_EXCEL_SET_PARAM_INVALID, "不是 JSON 对象");
-        assertFalse(Validation.buildDefaultValidatorFactory().getValidator() // 报表编码必填由 VO 校验
+                AJ_EXCEL_SET_PARAM_INVALID, "不是 JSON 物件");
+        assertFalse(Validation.buildDefaultValidatorFactory().getValidator() // 報表編碼必填由 VO 驗證
                 .validate(saveReq(null, codes("a"), "{}", SALES_JSON)).isEmpty());
         assertEquals(0, countContentRows(REPORT_CODE));
     }
@@ -1013,75 +1013,75 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewExcel_expandsDataSetIntoTheSavedWorkbook() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
 
-        // 调用：请求不带 setParam
+        // 呼叫：請求不帶 setParam
         AjDocumentDesignRespVO preview = documentService.previewDocument(previewReq(REPORT_CODE, null));
 
-        // 断言：报表信息、参数来源，以及传给数据集 Service 的查询参数
-        assertEquals("销售报表", preview.getReportName());
+        // 斷言：報表資訊、引數來源，以及傳給資料集 Service 的查詢引數
+        assertEquals("銷售報表", preview.getReportName());
         assertEquals(REPORT_CODE, preview.getReportCode());
         assertEquals(codes("sales"), preview.getSetCodes());
-        assertEquals(SET_PARAM, preview.getSetParam(), "请求没带参数时用库里保存的 setParam");
-        // 查询参数按数据集编码取出传给数据集 Service
+        assertEquals(SET_PARAM, preview.getSetParam(), "請求沒帶引數時用庫裡儲存的 setParam");
+        // 查詢引數按資料集編碼取出傳給資料集 Service
         verify(dataSetService, times(1)).getDataSetDataPage("sales", Collections.singletonMap("year", "2024"));
 
-        // 断言：占位符行按数据展开，其余单元格、合并信息按位置下移
+        // 斷言：佔位符行按資料展開，其餘單元格、合併資訊按位置下移
         Map<String, JSONObject> cells = cells(preview);
-        // 第 0 行标题（合并）、第 1 行表头保持原位
-        assertEquals("销售报表", value(cells, 0, 0));
-        assertEquals("部门", value(cells, 1, 0));
-        assertEquals("备注", value(cells, 1, 3));
-        // 占位符那一行按数据展开 3 行：2、3、4
-        assertEquals("研发部", value(cells, 2, 0));
-        assertEquals("研发部", value(cells, 3, 0));
-        assertEquals("市场部", value(cells, 4, 0));
-        assertEquals("张三", value(cells, 2, 1));
+        // 第 0 行標題（合併）、第 1 行表頭保持原位
+        assertEquals("銷售報表", value(cells, 0, 0));
+        assertEquals("部門", value(cells, 1, 0));
+        assertEquals("備註", value(cells, 1, 3));
+        // 佔位符那一行按資料展開 3 行：2、3、4
+        assertEquals("研發部", value(cells, 2, 0));
+        assertEquals("研發部", value(cells, 3, 0));
+        assertEquals("市場部", value(cells, 4, 0));
+        assertEquals("張三", value(cells, 2, 1));
         assertEquals("李四", value(cells, 3, 1));
         assertEquals("王五", value(cells, 4, 1));
         assertEquals("1234.5", value(cells, 2, 2));
         assertEquals("2000", value(cells, 3, 2));
         assertEquals("876.25", value(cells, 4, 2));
         assertEquals("良好", value(cells, 2, 3));
-        assertEquals("", value(cells, 3, 3)); // null 字段展开为空串
-        assertEquals("超额完成目标", value(cells, 4, 3));
-        // 合计行每列各自下移 2 行：3 -> 5
-        assertEquals("合计", value(cells, 5, 0));
-        assertEquals("以上为统计数据", value(cells, 5, 3));
+        assertEquals("", value(cells, 3, 3)); // null 欄位展開為空串
+        assertEquals("超額完成目標", value(cells, 4, 3));
+        // 合計行每列各自下移 2 行：3 -> 5
+        assertEquals("合計", value(cells, 5, 0));
+        assertEquals("以上為統計資料", value(cells, 5, 3));
         assertEquals("=SUM(C3:C5)", cells.get("5,2").getJSONObject("v").getString("f"));
-        // 合计公式按展开后的数据重算，替换设计器保存的旧结果 0：1234.5 + 2000 + 876.25
+        // 合計公式按展開後的資料重算，替換設計器儲存的舊結果 0：1234.5 + 2000 + 876.25
         assertEquals("4,110.75", cells.get("5,2").getJSONObject("v").getString("m"));
         assertEquals(4110.75, cells.get("5,2").getJSONObject("v").getDoubleValue("v"), 0.0001);
-        // 单元格总数：标题 1 + 表头 4 + 数据 3 × 4 + 合计行 3 = 20（被合并覆盖的单元格不输出）
+        // 單元格總數：標題 1 + 表頭 4 + 資料 3 × 4 + 合計行 3 = 20（被合併覆蓋的單元格不輸出）
         assertEquals(20, cells.size());
-        // 合并信息：标题 0_0（跨 4 列），合计行下移后是 5_0（跨 2 列）
+        // 合併資訊：標題 0_0（跨 4 列），合計行下移後是 5_0（跨 2 列）
         JSONObject merge = sheets(preview.getContent()).getJSONObject(0).getJSONObject("config").getJSONObject("merge");
         assertEquals(new HashSet<>(Arrays.asList("0_0", "5_0")), merge.keySet());
         assertEquals(4, merge.getJSONObject("0_0").getIntValue("cs"));
         assertEquals(5, merge.getJSONObject("5_0").getIntValue("r"));
         assertEquals(2, merge.getJSONObject("5_0").getIntValue("cs"));
         assertEquals(5, cells.get("5,0").getJSONObject("v").getJSONObject("mc").getIntValue("r"));
-        // 可直接渲染：没有 $ref、二维 data 已去掉
+        // 可直接渲染：沒有 $ref、二維 data 已去掉
         assertFalse(preview.getContent().contains("$ref"));
         assertFalse(sheets(preview.getContent()).getJSONObject(0).containsKey("data"));
-        // 预览不改库里保存的内容
+        // 預覽不改庫裡儲存的內容
         assertEquals(snapshot(SALES_JSON), selectReport(REPORT_CODE).getContent());
     }
 
     @Test
     public void testPreviewExcel_requestSetParamOverridesSavedOne() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
 
-        // 调用：请求带 setParam
+        // 呼叫：請求帶 setParam
         AjDocumentDesignRespVO preview = documentService.previewDocument(previewReq(REPORT_CODE, "{\"sales\":{\"year\":\"2025\",\"dept\":\"R&D\"}}"));
 
-        // 断言：数据集收到的是请求里的参数，返回的 setParam 也是请求的
+        // 斷言：資料集收到的是請求裡的引數，返回的 setParam 也是請求的
         Map<String, Object> expected = new HashMap<>();
         expected.put("year", "2025");
         expected.put("dept", "R&D");
@@ -1091,68 +1091,68 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewExcel_lenientSetParam() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
 
-        // 调用：同迁移前 fastjson 1.x API 的宽松解析，查询参数的键不带引号、单引号也可以
+        // 呼叫：同遷移前 fastjson 1.x API 的寬鬆解析，查詢引數的鍵不帶引號、單引號也可以
         documentService.previewDocument(previewReq(REPORT_CODE, "{sales:{month:'11'}}"));
 
-        // 断言：数据集收到解析后的参数
+        // 斷言：資料集收到解析後的引數
         verify(dataSetService).getDataSetDataPage("sales", Collections.singletonMap("month", "11"));
-        // 调用，并断言异常：宽松写法不放宽结构校验
+        // 呼叫，並斷言異常：寬鬆寫法不放寬結構驗證
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, "{sales:'x'}")),
-                AJ_EXCEL_SET_PARAM_INVALID, "数据集 sales 的参数不是 JSON 对象");
+                AJ_EXCEL_SET_PARAM_INVALID, "資料集 sales 的引數不是 JSON 物件");
     }
 
     @Test
     public void testPreviewExcel_requestBodyCannotChangeWorkbookOrDataSets() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
-        // 准备参数
-        // 请求体里带上别的数据集编码、别的工作簿、报表类型：请求 VO 只有 reportCode、setParam、exportType，其他按未知字段忽略
+        // 準備引數
+        // 請求體裡帶上別的資料集編碼、別的工作簿、報表型別：請求 VO 只有 reportCode、setParam、exportType，其他按未知欄位忽略
         AjDocumentPreviewReqVO reqVO = JsonUtils.parseObject("{\"reportCode\":\"" + REPORT_CODE + "\",\"setCodes\":[\"evil\"],"
                 + "\"content\":\"[{\\\"celldata\\\":[{\\\"r\\\":0,\\\"c\\\":0,\\\"v\\\":{\\\"v\\\":\\\"#{evil.secret}\\\"}}]}]\","
-                + "\"reportName\":\"伪造\",\"reportType\":\"word\",\"type\":\"word\"}", AjDocumentPreviewReqVO.class);
+                + "\"reportName\":\"偽造\",\"reportType\":\"word\",\"type\":\"word\"}", AjDocumentPreviewReqVO.class);
 
-        // 调用
+        // 呼叫
         AjDocumentDesignRespVO preview = documentService.previewDocument(reqVO);
 
-        // 断言：伪造的数据集没有被查询，数据集编码、报表名称、类型、内容都以库里为准
+        // 斷言：偽造的資料集沒有被查詢，資料集編碼、報表名稱、型別、內容都以庫裡為準
         verify(dataSetService, never()).getDataSetDataPage(eq("evil"), any());
         assertEquals(codes("sales"), preview.getSetCodes());
-        assertEquals("销售报表", preview.getReportName());
+        assertEquals("銷售報表", preview.getReportName());
         assertEquals("excel", preview.getReportType());
-        assertEquals("销售报表", value(cells(preview), 0, 0));
+        assertEquals("銷售報表", value(cells(preview), 0, 0));
     }
 
     @Test
     public void testPreviewExcel_invalidQueryParam_rejected() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
 
-        // 调用，并断言异常：查询参数不是合法 JSON 或数据集参数不是对象
+        // 呼叫，並斷言異常：查詢引數不是合法 JSON 或資料集引數不是物件
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, "not json")),
                 AJ_EXCEL_SET_PARAM_INVALID, "不是合法的 JSON");
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, "{\"sales\":\"x\"}")),
-                AJ_EXCEL_SET_PARAM_INVALID, "数据集 sales 的参数不是 JSON 对象");
-        // 查询参数 ≤ 8192：由 VO 校验
+                AJ_EXCEL_SET_PARAM_INVALID, "資料集 sales 的引數不是 JSON 物件");
+        // 查詢引數 ≤ 8192：由 VO 驗證
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertTrue(validator.validate(previewReq(REPORT_CODE, String.join("", Collections.nCopies(8192, "a")))).isEmpty());
         assertFalse(validator.validate(previewReq(REPORT_CODE, String.join("", Collections.nCopies(8193, "a")))).isEmpty());
-        // 断言：参数非法时没有取数
+        // 斷言：引數非法時沒有取數
         verifyNoInteractions(dataSetService);
     }
 
     @Test
     public void testPreviewExcel_noContentOrNoReport_rejected() {
-        // mock 数据：登记报表，还没有 Excel 内容
+        // mock 資料：登記報表，還沒有 Excel 內容
         insertReport(REPORT_CODE, "excel");
 
-        // 调用，并断言异常：没有内容、报表不存在、报表不是数据报表（大屏、打印模板按不存在处理）
+        // 呼叫，並斷言異常：沒有內容、報表不存在、報表不是資料報表（大屏、列印範本按不存在處理）
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_EXCEL_CONTENT_NOT_EXISTS);
         assertServiceException(() -> documentService.previewDocument(previewReq("missing", null)), AJ_REPORT_NOT_EXISTS);
         insertReport("screen_1", "screen");
@@ -1165,74 +1165,74 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testExportExcel_xlsxReadBackWithPoi() throws IOException {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
-        // 准备参数：导出 xlsx
+        // 準備引數：匯出 xlsx
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("excel");
 
-        // 调用
+        // 呼叫
         AjDocumentExportBO file = documentService.exportDocument(reqVO);
 
-        // 断言：文件名、类型，以及用 POI 读回的 xlsx 内容、数值格式、公式、合并区域和列宽
+        // 斷言：檔名、型別，以及用 POI 讀回的 xlsx 內容、數值格式、公式、合併區域和列寬
         assertEquals(REPORT_CODE + ".xlsx", file.getFileName());
         assertEquals("application/octet-stream", file.getContentType());
         writeSample(file);
         try (XSSFWorkbook wb = readXlsx(file)) {
             assertEquals(1, wb.getNumberOfSheets());
             Sheet sheet = wb.getSheetAt(0);
-            assertEquals("销售报表", sheet.getSheetName());
-            // 行列数：0..5 共 6 行，4 列
+            assertEquals("銷售報表", sheet.getSheetName());
+            // 行列數：0..5 共 6 行，4 列
             assertEquals(5, sheet.getLastRowNum());
             assertEquals(4, sheet.getRow(1).getLastCellNum());
             // 中文
-            assertEquals("销售报表", sheet.getRow(0).getCell(0).getStringCellValue());
-            assertEquals("张三", sheet.getRow(2).getCell(1).getStringCellValue());
-            assertEquals("超额完成目标", sheet.getRow(4).getCell(3).getStringCellValue());
-            assertEquals("合计", sheet.getRow(5).getCell(0).getStringCellValue());
-            // 数字：数据集展开出来的数字文本，在“数值”格式的列里写成数值
+            assertEquals("銷售報表", sheet.getRow(0).getCell(0).getStringCellValue());
+            assertEquals("張三", sheet.getRow(2).getCell(1).getStringCellValue());
+            assertEquals("超額完成目標", sheet.getRow(4).getCell(3).getStringCellValue());
+            assertEquals("合計", sheet.getRow(5).getCell(0).getStringCellValue());
+            // 數字：資料集展開出來的數字文字，在“數值”格式的列裡寫成數值
             Cell amount = sheet.getRow(2).getCell(2);
             assertEquals(CellType.NUMERIC, amount.getCellType());
             assertEquals(1234.5, amount.getNumericCellValue(), 0.0001);
             assertEquals("#,##0.00", amount.getCellStyle().getDataFormatString());
             assertEquals(876.25, sheet.getRow(4).getCell(2).getNumericCellValue(), 0.0001);
-            // 公式：POI 能计算 = 1234.5 + 2000 + 876.25
+            // 公式：POI 能計算 = 1234.5 + 2000 + 876.25
             Cell formula = sheet.getRow(5).getCell(2);
             assertEquals(CellType.FORMULA, formula.getCellType());
             assertEquals("SUM(C3:C5)", formula.getCellFormula());
             assertEquals(4110.75, wb.getCreationHelper().createFormulaEvaluator().evaluate(formula).getNumberValue(), 0.0001);
-            // 合并区域：标题 A1:D1、合计 A6:B6
+            // 合併區域：標題 A1:D1、合計 A6:B6
             List<String> merged = sheet.getMergedRegions().stream().map(CellRangeAddress::formatAsString).sorted().collect(Collectors.toList());
             assertEquals(Arrays.asList("A1:D1", "A6:B6"), merged);
-            // 列宽
+            // 列寬
             assertEquals(160 * 32, sheet.getColumnWidth(3));
         }
     }
 
     /**
-     * 纯表格大表：表头、两列占位符、页脚；隐藏表头（有内容）、数据与页脚之间的空白行、页脚之后的空白行（行号按 10001 行数据展开后的位置）
+     * 純表格大表：表頭、兩列佔位符、頁尾；隱藏表頭（有內容）、資料與頁尾之間的空白行、頁尾之後的空白行（行號按 10001 行資料展開後的位置）
      */
     private static final String BIG_JSON = "[{\"name\":\"大表\",\"config\":{\"rowhidden\":{\"0\":0,\"10003\":0,\"20000\":0}},\"celldata\":["
             + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"姓名\",\"m\":\"姓名\"}},"
             + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"#{big.name}\",\"m\":\"#{big.name}\"}},"
             + "{\"r\":1,\"c\":1,\"v\":{\"v\":\"#{big.amount}\",\"m\":\"#{big.amount}\"}},"
-            + "{\"r\":5,\"c\":0,\"v\":{\"v\":\"页脚\",\"m\":\"页脚\"}}"
+            + "{\"r\":5,\"c\":0,\"v\":{\"v\":\"頁尾\",\"m\":\"頁尾\"}}"
             + "]}]";
 
     @Test
     public void testExportExcel_bigTable_streamingKeepsHiddenRows() throws IOException {
-        // mock 数据：纯表格大表；同一模板另存一份带公式的（不能流式写出）
+        // mock 資料：純表格大表；同一範本另存一份帶公式的（不能流式寫出）
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("big"), "{}", BIG_JSON));
         insertReport("excel_big_formula", "excel");
         documentService.designDocument(saveReq("excel_big_formula", codes("big"), "{}",
                 BIG_JSON.replace("{\"r\":5,\"c\":0,", "{\"r\":5,\"c\":1,\"v\":{\"v\":0,\"f\":\"=SUM(B2:B2)\"}},{\"r\":5,\"c\":0,")));
-        // mock 方法：10001 行，两列共 20002 个单元格（大表回归：跨过多次刷盘）
+        // mock 方法：10001 行，兩列共 20002 個單元格（大表迴歸：跨過多次刷盤）
         List<JSONObject> rows = new ArrayList<>();
         for (int i = 0; i < 10001; i++) {
-            rows.add(row("name", "名称" + i, "amount", i));
+            rows.add(row("name", "名稱" + i, "amount", i));
         }
         when(dataSetService.getDataSetDataPage(eq("big"), any())).thenReturn(new PageResult<>(rows, 0L));
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
@@ -1240,14 +1240,14 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         AjDocumentPreviewReqVO formulaReqVO = previewReq("excel_big_formula", null);
         formulaReqVO.setExportType("excel");
 
-        // 调用
+        // 呼叫
         try (XSSFWorkbook streamed = readXlsx(documentService.exportDocument(reqVO));
              XSSFWorkbook inMemory = readXlsx(documentService.exportDocument(formulaReqVO))) {
             for (XSSFWorkbook wb : Arrays.asList(streamed, inMemory)) {
-                // 断言：数据在第 2..10002 行，页脚下移到 10005；隐藏行（有内容的表头、空白夹行、页脚之后的空白行）都在，不隐藏的空白行不建
+                // 斷言：資料在第 2..10002 行，頁尾下移到 10005；隱藏行（有內容的表頭、空白夾行、頁尾之後的空白行）都在，不隱藏的空白行不建
                 Sheet sheet = wb.getSheetAt(0);
-                assertEquals("名称10000", sheet.getRow(10001).getCell(0).getStringCellValue());
-                assertEquals("页脚", sheet.getRow(10005).getCell(0).getStringCellValue());
+                assertEquals("名稱10000", sheet.getRow(10001).getCell(0).getStringCellValue());
+                assertEquals("頁尾", sheet.getRow(10005).getCell(0).getStringCellValue());
                 assertTrue(sheet.getRow(0).getZeroHeight());
                 assertTrue(sheet.getRow(10003).getZeroHeight());
                 assertEquals(0, sheet.getRow(10003).getPhysicalNumberOfCells());
@@ -1256,7 +1256,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
                 assertNull(sheet.getRow(10004));
                 assertNull(sheet.getRow(10006));
             }
-            // 断言：纯表格走流式写出（字符串内联）；带公式的仍在内存里写出（共享字符串），公式与缓存值保留
+            // 斷言：純表格走流式寫出（字串內聯）；帶公式的仍在記憶體裡寫出（共享字串），公式與快取值保留
             assertEquals(STCellType.INLINE_STR, ((XSSFCell) streamed.getSheetAt(0).getRow(1).getCell(0)).getCTCell().getT());
             assertEquals(STCellType.S, ((XSSFCell) inMemory.getSheetAt(0).getRow(1).getCell(0)).getCTCell().getT());
             Cell formula = inMemory.getSheetAt(0).getRow(10005).getCell(1);
@@ -1267,10 +1267,10 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testExportExcel_smallPureTable_streamingByDefault() throws IOException {
-        // mock 数据：纯表格小表（表头合并、边框、数值格式）；同一模板另存一份带公式的（不能流式写出）
+        // mock 資料：純表格小表（表頭合併、邊框、數值格式）；同一範本另存一份帶公式的（不能流式寫出）
         String json = "[{\"name\":\"小表\",\"config\":{\"borderInfo\":[{\"rangeType\":\"range\",\"borderType\":\"border-all\","
                 + "\"style\":1,\"range\":[{\"row\":[0,4],\"column\":[0,1]}]}]},\"celldata\":["
-                + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"标题\",\"m\":\"标题\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}}},"
+                + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"標題\",\"m\":\"標題\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}}},"
                 + "{\"r\":0,\"c\":1,\"v\":{\"mc\":{\"r\":0,\"c\":0}}},"
                 + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"#{big.name}\",\"m\":\"#{big.name}\"}},"
                 + "{\"r\":1,\"c\":1,\"v\":{\"v\":\"#{big.amount}\",\"m\":\"#{big.amount}\",\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"}}}"
@@ -1280,7 +1280,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         insertReport("excel_small_formula", "excel");
         documentService.designDocument(saveReq("excel_small_formula", codes("big"), "{}",
                 json.substring(0, json.length() - "]}]".length()) + ",{\"r\":2,\"c\":1,\"v\":{\"v\":0,\"f\":\"=SUM(B2:B2)\"}}]}]"));
-        // mock 方法：只有 3 行，远少于原来 20000 个单元格的阈值
+        // mock 方法：只有 3 行，遠少於原來 20000 個單元格的閾值
         when(dataSetService.getDataSetDataPage(eq("big"), any())).thenReturn(new PageResult<>(Arrays.asList(
                 row("name", "甲", "amount", 1), row("name", "乙", "amount", 2), row("name", "丙", "amount", 3)), 0L));
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
@@ -1288,14 +1288,14 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         AjDocumentPreviewReqVO formulaReqVO = previewReq("excel_small_formula", null);
         formulaReqVO.setExportType("excel");
 
-        // 调用
+        // 呼叫
         try (XSSFWorkbook streamed = readXlsx(documentService.exportDocument(reqVO));
              XSSFWorkbook inMemory = readXlsx(documentService.exportDocument(formulaReqVO))) {
-            // 断言：小表同样流式写出（字符串内联）；带公式的仍在内存里写出（共享字符串），公式随展开延伸
+            // 斷言：小表同樣流式寫出（字串內聯）；帶公式的仍在記憶體裡寫出（共享字串），公式隨展開延伸
             assertEquals(STCellType.INLINE_STR, ((XSSFCell) streamed.getSheetAt(0).getRow(1).getCell(0)).getCTCell().getT());
             assertEquals(STCellType.S, ((XSSFCell) inMemory.getSheetAt(0).getRow(1).getCell(0)).getCTCell().getT());
             assertEquals("SUM(B2:B4)", inMemory.getSheetAt(0).getRow(4).getCell(1).getCellFormula());
-            // 断言：两种写出的值、数值格式、合并、边框一致
+            // 斷言：兩種寫出的值、數值格式、合併、邊框一致
             for (XSSFWorkbook wb : Arrays.asList(streamed, inMemory)) {
                 Sheet sheet = wb.getSheetAt(0);
                 assertEquals("丙", sheet.getRow(3).getCell(0).getStringCellValue());
@@ -1310,87 +1310,87 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testExportExcel_pdf_chineseTextAndNumbers() throws IOException {
-        // mock 数据：使用本机可用的中文字体，保存销售报表工作簿
+        // mock 資料：使用本機可用的中文字型，儲存銷售報表工作簿
         AjPdfSystemFontFinder finder = requireSystemFont();
         excelHandler.setFontFinder(finder);
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
-        // 准备参数：导出 PDF
+        // 準備引數：匯出 PDF
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("pdf");
 
-        // 调用
+        // 呼叫
         AjDocumentExportBO file = documentService.exportDocument(reqVO);
 
-        // 断言：文件名，PDF 文本含中文、千分位数字和算出的合计
+        // 斷言：檔名，PDF 文字含中文、千分位數字和算出的合計
         assertEquals(REPORT_CODE + ".pdf", file.getFileName());
         writeSample(file);
         try (PDDocument document = Loader.loadPDF(file.getContent())) {
             assertTrue(document.getNumberOfPages() >= 1);
             String text = new PDFTextStripper().getText(document);
-            assertTrue(text.contains("销售报表"), text);
-            assertTrue(text.contains("张三") && text.contains("李四") && text.contains("王五"), text);
-            assertTrue(text.contains("超额完成目标"), text);
+            assertTrue(text.contains("銷售報表"), text);
+            assertTrue(text.contains("張三") && text.contains("李四") && text.contains("王五"), text);
+            assertTrue(text.contains("超額完成目標"), text);
             assertTrue(text.contains("1,234.50"), text);
-            assertTrue(text.contains("4,110.75"), text); // 合计公式在 PDF 里是算出来的
-            assertTrue(text.contains("以上为统计数据"), text);
+            assertTrue(text.contains("4,110.75"), text); // 合計公式在 PDF 裡是算出來的
+            assertTrue(text.contains("以上為統計資料"), text);
         }
     }
 
     @Test
     public void testExportExcel_pdfWithoutAnyChineseFont_throwsFontNotFound() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
-        // 配置的字体路径不存在，系统探测也返回空
+        // 配置的字型路徑不存在，系統探測也返回空
         properties.getExcel().setPdfFontPath("/no/such/font.ttf");
         excelHandler.setFontFinder(Collections::emptyList);
-        // 准备参数：导出 PDF
+        // 準備引數：匯出 PDF
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("pdf");
 
-        // 调用，并断言异常：PDF 找不到中文字体
+        // 呼叫，並斷言異常：PDF 找不到中文字型
         assertServiceException(() -> documentService.exportDocument(reqVO), AJ_EXCEL_PDF_FONT_NOT_FOUND);
-        // xlsx 不受影响
+        // xlsx 不受影響
         reqVO.setExportType("excel");
         assertEquals(REPORT_CODE + ".xlsx", documentService.exportDocument(reqVO).getFileName());
     }
 
     @Test
     public void testExportExcel_unsupportedExportType_rejected() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
 
-        // 调用，并断言异常：导出类型为空或不支持
+        // 呼叫，並斷言異常：匯出型別為空或不支援
         reqVO.setExportType(null);
         assertServiceException(() -> documentService.exportDocument(reqVO), AJ_EXCEL_EXPORT_TYPE_UNSUPPORTED, (Object) null);
         reqVO.setExportType("gaea_template_pdf"); // 源 AJ-Report 的取值不再接受
         assertServiceException(() -> documentService.exportDocument(reqVO), AJ_EXCEL_EXPORT_TYPE_UNSUPPORTED, "gaea_template_pdf");
-        verifyNoInteractions(dataSetService); // 类型不对时不取数
+        verifyNoInteractions(dataSetService); // 型別不對時不取數
     }
 
     @Test
     public void testExportExcel_readOnly_noVersionOrCountChange() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
-        // 准备：记录导出前的 Excel 和报表
+        // 準備：記錄匯出前的 Excel 和報表
         AjReportDO before = selectReport(REPORT_CODE);
         AjReportDO reportBefore = reportMapper.selectMetaByCode(REPORT_CODE);
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("excel");
 
-        // 调用：后台导出、匿名导出、预览各一次
+        // 呼叫：後台匯出、匿名匯出、預覽各一次
         documentService.exportDocument(reqVO);
         documentService.exportDocumentForShare(id(REPORT_CODE), "excel", null, "excel");
         documentService.previewDocument(previewReq(REPORT_CODE, null));
 
-        // 断言
-        // 导出、预览只读：报表版本号和更新时间不变，设计器拿着原版本号仍能保存；当前实现不累加报表下载次数
+        // 斷言
+        // 匯出、預覽只讀：報表版本號和更新時間不變，設計器拿著原版本號仍能儲存；目前實現不累加報表下載次數
         AjReportDO after = selectReport(REPORT_CODE);
         assertEquals(before.getVersion(), after.getVersion());
         assertEquals(before.getUpdateTime(), after.getUpdateTime());
@@ -1402,33 +1402,33 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testExportExcel_ignoresRowDatasFromRequest() throws IOException {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
-        // 准备参数
-        // 旧前端（同源）导出时还提交 rowDatas、content：请求 VO 没有这两个字段，按未知字段忽略；工作簿只取库里保存的
+        // 準備引數
+        // 舊前端（同源）匯出時還提交 rowDatas、content：請求 VO 沒有這兩個欄位，按未知欄位忽略；工作簿只取庫裡儲存的
         AjDocumentPreviewReqVO reqVO = JsonUtils.parseObject("{\"reportCode\":\"" + REPORT_CODE + "\",\"exportType\":\"excel\","
-                + "\"rowDatas\":\"{\\\"0\\\":[{\\\"v\\\":\\\"伪造\\\"}]}\",\"content\":\"[{\\\"name\\\":\\\"伪造\\\"}]\"}", AjDocumentPreviewReqVO.class);
+                + "\"rowDatas\":\"{\\\"0\\\":[{\\\"v\\\":\\\"偽造\\\"}]}\",\"content\":\"[{\\\"name\\\":\\\"偽造\\\"}]\"}", AjDocumentPreviewReqVO.class);
 
-        // 调用，并断言：导出的工作簿取库里保存的，忽略请求里的伪造内容
+        // 呼叫，並斷言：匯出的工作簿取庫裡儲存的，忽略請求裡的偽造內容
         try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(reqVO))) {
-            assertEquals("销售报表", wb.getSheetName(0));
-            assertEquals("张三", wb.getSheetAt(0).getRow(2).getCell(1).getStringCellValue());
+            assertEquals("銷售報表", wb.getSheetName(0));
+            assertEquals("張三", wb.getSheetAt(0).getRow(2).getCell(1).getStringCellValue());
         }
     }
 
     @Test
     public void testExportExcel_adminAndShareSameFiles() throws IOException {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
-        // 准备参数：后台、匿名使用同一个查询参数
+        // 準備引數：後台、匿名使用同一個查詢引數
         String setParam = "{\"sales\":{\"year\":\"2030\"}}";
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, setParam);
 
-        // xlsx：后台与匿名都按保存的模板和请求的查询参数在服务端生成，单元格内容、样式格式、合并区域一致
+        // xlsx：後台與匿名都按儲存的範本和請求的查詢引數在服務端生成，單元格內容、樣式格式、合併區域一致
         reqVO.setExportType("excel");
         try (XSSFWorkbook admin = readXlsx(documentService.exportDocument(reqVO));
              XSSFWorkbook share = readXlsx(documentService.exportDocumentForShare(id(REPORT_CODE), "excel", setParam, "excel"))) {
@@ -1438,63 +1438,63 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             assertEquals(admin.getSheetAt(0).getMergedRegions(), share.getSheetAt(0).getMergedRegions());
         }
 
-        // PDF：两边的文本一致
+        // PDF：兩邊的文字一致
         excelHandler.setFontFinder(requireSystemFont());
         reqVO.setExportType("pdf");
         try (PDDocument admin = Loader.loadPDF(documentService.exportDocument(reqVO).getContent());
              PDDocument share = Loader.loadPDF(documentService.exportDocumentForShare(id(REPORT_CODE), "excel", setParam, "pdf").getContent())) {
             String adminText = new PDFTextStripper().getText(admin);
-            assertTrue(adminText.contains("销售报表"), adminText);
+            assertTrue(adminText.contains("銷售報表"), adminText);
             assertEquals(adminText, new PDFTextStripper().getText(share));
         }
-        // 断言：后台、匿名各导出 xlsx、PDF，共取数 4 次，参数相同
+        // 斷言：後台、匿名各匯出 xlsx、PDF，共取數 4 次，引數相同
         verify(dataSetService, times(4)).getDataSetDataPage("sales", Collections.singletonMap("year", "2030"));
     }
 
     @Test
     public void testExportExcel_word_adminAndShareSameDocx() throws IOException {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
-        // 准备参数：后台、匿名使用同一个查询参数，导出 Word
+        // 準備引數：後台、匿名使用同一個查詢引數，匯出 Word
         String setParam = "{\"sales\":{\"year\":\"2030\"}}";
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, setParam);
         reqVO.setExportType("word");
 
-        // 调用
+        // 呼叫
         AjDocumentExportBO admin = documentService.exportDocument(reqVO);
         AjDocumentExportBO share = documentService.exportDocumentForShare(id(REPORT_CODE), "excel", setParam, "word");
 
-        // 断言：文件名、Content-Type
+        // 斷言：檔名、Content-Type
         assertEquals(REPORT_CODE + ".docx", admin.getFileName());
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", admin.getContentType());
         writeSample(admin);
         try (XWPFDocument adminDoc = new XWPFDocument(new ByteArrayInputStream(admin.getContent()));
              XWPFDocument shareDoc = new XWPFDocument(new ByteArrayInputStream(share.getContent()))) {
-            // 第一个工作表写成一张可编辑的表格：标题跨 4 列，展开后的数据、千分位数字、算出的合计
+            // 第一個工作表寫成一張可編輯的表格：標題跨 4 列，展開後的資料、千分位數字、算出的合計
             assertEquals(1, adminDoc.getTables().size());
             XWPFTable table = adminDoc.getTables().get(0);
             assertEquals(BigInteger.valueOf(4), table.getRow(0).getCell(0).getCTTc().getTcPr().getGridSpan().getVal());
-            assertEquals("销售报表", table.getRow(0).getCell(0).getText());
+            assertEquals("銷售報表", table.getRow(0).getCell(0).getText());
             String text = table.getText();
-            assertTrue(text.contains("张三") && text.contains("李四") && text.contains("王五"), text);
+            assertTrue(text.contains("張三") && text.contains("李四") && text.contains("王五"), text);
             assertTrue(text.contains("1,234.50"), text);
-            assertTrue(text.contains("4,110.75"), text); // 合计公式在 Word 里是算出来的
-            assertTrue(text.contains("以上为统计数据"), text);
-            // 后台与匿名的内容一致
+            assertTrue(text.contains("4,110.75"), text); // 合計公式在 Word 裡是算出來的
+            assertTrue(text.contains("以上為統計資料"), text);
+            // 後台與匿名的內容一致
             assertEquals(text, shareDoc.getTables().get(0).getText());
         }
-        // 断言：后台、匿名各取数一次，参数相同
+        // 斷言：後台、匿名各取數一次，引數相同
         verify(dataSetService, times(2)).getDataSetDataPage("sales", Collections.singletonMap("year", "2030"));
     }
 
     /**
-     * 公式模板：A2 是金额占位符（向下展开），C1 合计、C2 计数是带设计器旧结果的公式，不在展开的列上，范围是模板里的 A2:A20，
-     * 展开后随 A 列扩展的行数延伸（上游跟进 UP-30）
+     * 公式範本：A2 是金額佔位符（向下展開），C1 合計、C2 計數是帶設計器舊結果的公式，不在展開的列上，範圍是範本裡的 A2:A20，
+     * 展開後隨 A 列擴充套件的行數延伸（上游跟進 UP-30）
      */
     private static final String FORMULA_JSON = "[{\"name\":\"公式\",\"celldata\":["
-            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"金额\",\"m\":\"金额\"}},"
+            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"金額\",\"m\":\"金額\"}},"
             + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"#{sales.amount}\",\"m\":\"#{sales.amount}\",\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"}}},"
             + "{\"r\":0,\"c\":2,\"v\":{\"v\":0,\"m\":\"0.00\",\"f\":\"=SUM(A2:A20)\",\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"}}},"
             + "{\"r\":1,\"c\":2,\"v\":{\"v\":\"#VALUE!\",\"m\":\"#VALUE!\",\"f\":\"=COUNT(A2:A20)\",\"ct\":{\"fa\":\"General\",\"t\":\"e\"}}}"
@@ -1502,7 +1502,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewAndExport_formulaSameResult_rowCountChanges() throws IOException {
-        // mock 数据：保存公式模板，登记数据集 sales（匿名分享可用）
+        // mock 資料：儲存公式範本，登記資料集 sales（匿名分享可用）
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, FORMULA_JSON));
         // mock 方法：2024 年 3 行，2025 年 1 行
@@ -1514,21 +1514,21 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         AjPdfSystemFontFinder finder = requireSystemFont();
         excelHandler.setFontFinder(finder);
 
-        // 同一个显式查询参数下，后台、匿名预览与 xlsx、PDF 显示同一个结果；行数变化后结果跟着变，区间随展开延伸
+        // 同一個顯式查詢引數下，後台、匿名預覽與 xlsx、PDF 顯示同一個結果；行數變化後結果跟著變，區間隨展開延伸
         String[][] cases = {{"2024", "4,110.75", "3", "=SUM(A2:A22)"}, {"2025", "100.00", "1", "=SUM(A2:A20)"}};
         for (String[] item : cases) {
             String setParam = "{\"sales\":{\"year\":\"" + item[0] + "\"}}";
-            // 调用：后台、匿名预览
+            // 呼叫：後台、匿名預覽
             Map<String, JSONObject> admin = cells(documentService.previewDocument(previewReq(REPORT_CODE, setParam)));
             Map<String, JSONObject> share = cells(documentService.previewDocumentForShare(id(REPORT_CODE), "excel", setParam));
-            // 断言：预览按展开后的数据重算，替换旧结果；公式保留；后台与匿名一致
+            // 斷言：預覽按展開後的資料重算，替換舊結果；公式保留；後台與匿名一致
             assertEquals(item[1], admin.get("0,2").getJSONObject("v").getString("m"), item[0]);
             assertEquals(item[2], admin.get("1,2").getJSONObject("v").getString("m"), item[0]);
             assertEquals("n", admin.get("1,2").getJSONObject("v").getJSONObject("ct").getString("t"));
             assertEquals(item[3], admin.get("0,2").getJSONObject("v").getString("f"));
             assertEquals(admin.toString(), share.toString());
 
-            // 调用：同一个查询参数导出 xlsx；断言：缓存值显示与预览一致
+            // 呼叫：同一個查詢引數匯出 xlsx；斷言：快取值顯示與預覽一致
             AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, setParam);
             reqVO.setExportType("excel");
             try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(reqVO))) {
@@ -1537,7 +1537,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
                 assertEquals(item[1], formatter.formatCellValue(wb.getSheetAt(0).getRow(0).getCell(2)));
                 assertEquals(item[2], formatter.formatCellValue(wb.getSheetAt(0).getRow(1).getCell(2)));
             }
-            // 调用：同一个查询参数导出 PDF（后台、匿名）；断言：文本含预览的结果
+            // 呼叫：同一個查詢引數匯出 PDF（後台、匿名）；斷言：文字含預覽的結果
             reqVO.setExportType("pdf");
             try (PDDocument pdf = Loader.loadPDF(documentService.exportDocument(reqVO).getContent());
                  PDDocument sharePdf = Loader.loadPDF(documentService.exportDocumentForShare(id(REPORT_CODE), "excel", setParam,
@@ -1550,87 +1550,87 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 没有 v.v 的两段富文本合并在 A1:B1（被覆盖的 B1 带隐藏值、背景色和格式），C1 用 LEN 引用 A1
+     * 沒有 v.v 的兩段富文字合併在 A1:B1（被覆蓋的 B1 帶隱藏值、背景色和格式），C1 用 LEN 引用 A1
      */
-    private static final String RICH_TEXT_FORMULA_JSON = "[{\"name\":\"富文本\",\"config\":{\"merge\":{\"0_0\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}}},"
+    private static final String RICH_TEXT_FORMULA_JSON = "[{\"name\":\"富文字\",\"config\":{\"merge\":{\"0_0\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}}},"
             + "\"celldata\":["
-            + "{\"r\":0,\"c\":0,\"v\":{\"ct\":{\"fa\":\"General\",\"t\":\"inlineStr\",\"s\":[{\"v\":\"富文本\",\"bl\":1},"
+            + "{\"r\":0,\"c\":0,\"v\":{\"ct\":{\"fa\":\"General\",\"t\":\"inlineStr\",\"s\":[{\"v\":\"富文字\",\"bl\":1},"
             + "{\"v\":\"第二段\",\"fc\":\"#ff0000\"}]},\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}}},"
-            + "{\"r\":0,\"c\":1,\"v\":{\"v\":\"隐藏\",\"m\":\"隐藏\",\"bg\":\"#00ff00\",\"ct\":{\"fa\":\"General\",\"t\":\"g\"},"
+            + "{\"r\":0,\"c\":1,\"v\":{\"v\":\"隱藏\",\"m\":\"隱藏\",\"bg\":\"#00ff00\",\"ct\":{\"fa\":\"General\",\"t\":\"g\"},"
             + "\"mc\":{\"r\":0,\"c\":0}}},"
             + "{\"r\":0,\"c\":2,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=LEN(A1)\",\"ct\":{\"fa\":\"General\",\"t\":\"n\"}}}"
             + "]}]";
 
     @Test
     public void testPreviewAndExport_richTextWithoutValue_formulaUsesFullText() throws IOException {
-        // mock 数据：保存富文本、LEN 公式的工作簿
+        // mock 資料：儲存富文字、LEN 公式的工作簿
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{}", RICH_TEXT_FORMULA_JSON));
         AjPdfSystemFontFinder finder = requireSystemFont();
         excelHandler.setFontFinder(finder);
 
-        // 调用：后台、匿名预览
+        // 呼叫：後台、匿名預覽
         AjDocumentDesignRespVO adminResp = documentService.previewDocument(previewReq(REPORT_CODE, null));
         Map<String, JSONObject> admin = cells(adminResp);
         Map<String, JSONObject> share = cells(documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null));
-        // 断言：LEN 按两段拼成的 6 个字计算；富文本单元格不补 v.v，两段原样；后台与匿名一致
+        // 斷言：LEN 按兩段拼成的 6 個字計算；富文字單元格不補 v.v，兩段原樣；後台與匿名一致
         assertEquals("6", admin.get("0,2").getJSONObject("v").getString("m"));
         JSONObject a1 = admin.get("0,0").getJSONObject("v");
         assertFalse(a1.containsKey("v"), a1.toJSONString());
-        assertEquals(JSON.parseArray("[{\"v\":\"富文本\",\"bl\":1},{\"v\":\"第二段\",\"fc\":\"#ff0000\"}]"),
+        assertEquals(JSON.parseArray("[{\"v\":\"富文字\",\"bl\":1},{\"v\":\"第二段\",\"fc\":\"#ff0000\"}]"),
                 a1.getJSONObject("ct").getJSONArray("s"));
-        // 断言：被覆盖的 B1 原样输出，合并定义完整
-        assertEquals("隐藏", admin.get("0,1").getJSONObject("v").getString("v"));
+        // 斷言：被覆蓋的 B1 原樣輸出，合併定義完整
+        assertEquals("隱藏", admin.get("0,1").getJSONObject("v").getString("v"));
         assertEquals(JSON.parseObject("{\"0_0\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}}"),
                 sheets(adminResp.getContent()).getJSONObject(0).getJSONObject("config").getJSONObject("merge"));
         assertEquals(admin.toString(), share.toString());
 
-        // 调用：导出 xlsx；断言：完整文字、公式缓存值、合并
+        // 呼叫：匯出 xlsx；斷言：完整文字、公式快取值、合併
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("excel");
         try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(reqVO))) {
             Sheet sheet = wb.getSheetAt(0);
-            assertEquals("富文本第二段", sheet.getRow(0).getCell(0).getStringCellValue());
+            assertEquals("富文字第二段", sheet.getRow(0).getCell(0).getStringCellValue());
             assertEquals(6, sheet.getRow(0).getCell(2).getNumericCellValue());
             assertEquals("A1:B1", sheet.getMergedRegion(0).formatAsString());
         }
-        // 调用：导出 PDF（后台、匿名）；断言：完整文字，不含被覆盖格子的隐藏值
+        // 呼叫：匯出 PDF（後台、匿名）；斷言：完整文字，不含被覆蓋格子的隱藏值
         reqVO.setExportType("pdf");
         try (PDDocument pdf = Loader.loadPDF(documentService.exportDocument(reqVO).getContent());
              PDDocument sharePdf = Loader.loadPDF(documentService.exportDocumentForShare(id(REPORT_CODE), "excel", null,
                      "pdf").getContent())) {
             String text = new PDFTextStripper().getText(pdf);
-            assertTrue(text.contains("富文本第二段"), text);
+            assertTrue(text.contains("富文字第二段"), text);
             assertTrue(text.contains("6"), text);
-            assertFalse(text.contains("隐藏"), text);
+            assertFalse(text.contains("隱藏"), text);
             assertEquals(text, new PDFTextStripper().getText(sharePdf));
         }
     }
 
     /**
-     * 单元格换行（上游 ICC9BM、ICCAAJ）：A 列未设 tb、B 列 tb 为 1（溢出，作者有意不换行），按数据集展开
+     * 單元格換行（上游 ICC9BM、ICCAAJ）：A 列未設 tb、B 列 tb 為 1（溢位，作者有意不換行），按資料集展開
      */
-    private static final String LINE_BREAK_JSON = "[{\"name\":\"换行\",\"celldata\":["
-            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"说明\",\"m\":\"说明\"}},"
+    private static final String LINE_BREAK_JSON = "[{\"name\":\"換行\",\"celldata\":["
+            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"說明\",\"m\":\"說明\"}},"
             + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"#{sales.note}\",\"m\":\"#{sales.note}\"}},"
             + "{\"r\":1,\"c\":1,\"v\":{\"v\":\"#{sales.note}\",\"m\":\"#{sales.note}\",\"tb\":\"1\"}}"
             + "]}]";
 
     @Test
     public void testPreviewAndExport_lineBreaks_crlfLoneCrAndNoWrap() throws IOException {
-        // mock 数据：保存模板；sales 返回 CRLF、单独 CR、单行三种备注
+        // mock 資料：儲存範本；sales 返回 CRLF、單獨 CR、單行三種備註
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{}", LINE_BREAK_JSON));
         when(dataSetService.getDataSetDataPage(eq("sales"), any())).thenReturn(new PageResult<>(Arrays.asList(
-                row("note", "上行\r\n下行"), row("note", "左段\r右段"), row("note", "单行")), 0L));
+                row("note", "上行\r\n下行"), row("note", "左段\r右段"), row("note", "單行")), 0L));
         AjPdfSystemFontFinder finder = requireSystemFont();
         excelHandler.setFontFinder(finder);
 
-        // 调用：后台、匿名预览
+        // 呼叫：後台、匿名預覽
         AjDocumentDesignRespVO adminResp = documentService.previewDocument(previewReq(REPORT_CODE, null));
         Map<String, JSONObject> admin = cells(adminResp);
-        // 断言：A 列带换行的转成一段富文本（换行统一为 \r\n）；单行的、B 列（tb 为 1）不转。
-        // 快照里富文本是单元格的 p 文档，文字就在各段里，单元格不再另带值（上游跟进 AF.24）
+        // 斷言：A 列帶換行的轉成一段富文字（換行統一為 \r\n）；單行的、B 列（tb 為 1）不轉。
+        // 快照裡富文字是單元格的 p 文件，文字就在各段裡，單元格不再另帶值（上游跟進 AF.24）
         JSONObject a2 = admin.get("1,0").getJSONObject("v");
         assertEquals("上行\r\n下行", a2.getJSONObject("ct").getJSONArray("s").getJSONObject(0).getString("v"));
         assertEquals("inlineStr", a2.getJSONObject("ct").getString("t"));
@@ -1638,17 +1638,17 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         JSONObject a3 = admin.get("2,0").getJSONObject("v");
         assertEquals("左段\r\n右段", a3.getJSONObject("ct").getJSONArray("s").getJSONObject(0).getString("v"));
         assertEquals("g", admin.get("3,0").getJSONObject("v").getJSONObject("ct").getString("t"));
-        assertEquals("单行", admin.get("3,0").getJSONObject("v").getString("v"));
+        assertEquals("單行", admin.get("3,0").getJSONObject("v").getString("v"));
         assertEquals("g", admin.get("1,1").getJSONObject("v").getJSONObject("ct").getString("t"));
         assertEquals("上行\r\n下行", admin.get("1,1").getJSONObject("v").getString("v"));
-        // 断言：带换行的两行撑高到两行文字的高度，单行的不变；后台与匿名一致；预览不改库里保存的模板
+        // 斷言：帶換行的兩行撐高到兩行文字的高度，單行的不變；後台與匿名一致；預覽不改庫裡儲存的範本
         JSONObject rowLen = sheets(adminResp.getContent()).getJSONObject(0).getJSONObject("config").getJSONObject("rowlen");
         assertEquals(new HashSet<>(Arrays.asList("1", "2")), rowLen.keySet());
         assertTrue(rowLen.getIntValue("1") > 19 && rowLen.getIntValue("1") == rowLen.getIntValue("2"), rowLen.toJSONString());
         assertEquals(adminResp.getContent(), documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null).getContent());
         assertEquals(snapshot(LINE_BREAK_JSON), selectReport(REPORT_CODE).getContent());
 
-        // 调用：导出 xlsx；断言：值原样，A 列自动换行，B 列（tb 为 1）不换行
+        // 呼叫：匯出 xlsx；斷言：值原樣，A 列自動換行，B 列（tb 為 1）不換行
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("excel");
         try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(reqVO))) {
@@ -1660,7 +1660,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             assertFalse(sheet.getRow(3).getCell(0).getCellStyle().getWrapText());
             assertFalse(sheet.getRow(1).getCell(1).getCellStyle().getWrapText());
         }
-        // 调用：导出 PDF；断言：CRLF、单独 CR 都分成两行
+        // 呼叫：匯出 PDF；斷言：CRLF、單獨 CR 都分成兩行
         reqVO.setExportType("pdf");
         try (PDDocument pdf = Loader.loadPDF(documentService.exportDocument(reqVO).getContent())) {
             List<org.apache.pdfbox.text.TextPosition> glyphs = glyphs(pdf);
@@ -1670,29 +1670,29 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 200 行的模板（上游跟进 UP-27）：A1:C1 标题合并；A2 姓名占位符每行合并 2 行（A2:A3）、B2 金额占位符；
-     * D 列是不扩展的固定区（D2、D151）；B198 是公式，对金额求和、对姓名计数；
-     * 最后两行 A199:B200 是「合计」合并（被覆盖格没有值），模板的末行就是它的末行
+     * 200 行的範本（上游跟進 UP-27）：A1:C1 標題合併；A2 姓名佔位符每行合併 2 行（A2:A3）、B2 金額佔位符；
+     * D 列是不擴充套件的固定區（D2、D151）；B198 是公式，對金額求和、對姓名計數；
+     * 最後兩行 A199:B200 是「合計」合併（被覆蓋格沒有值），範本的末行就是它的末行
      */
-    private static final String TALL_TEMPLATE_JSON = "[{\"name\":\"扩行\",\"row\":200,\"column\":10,\"config\":{\"merge\":{"
+    private static final String TALL_TEMPLATE_JSON = "[{\"name\":\"擴行\",\"row\":200,\"column\":10,\"config\":{\"merge\":{"
             + "\"0_0\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":3},\"1_0\":{\"r\":1,\"c\":0,\"rs\":2,\"cs\":1},"
             + "\"198_0\":{\"r\":198,\"c\":0,\"rs\":2,\"cs\":2}}},\"celldata\":["
-            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"标题\",\"m\":\"标题\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":3}}},"
+            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"標題\",\"m\":\"標題\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":3}}},"
             + "{\"r\":0,\"c\":1,\"v\":{\"mc\":{\"r\":0,\"c\":0}}},{\"r\":0,\"c\":2,\"v\":{\"mc\":{\"r\":0,\"c\":0}}},"
             + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"#{sales.name}\",\"m\":\"#{sales.name}\",\"mc\":{\"r\":1,\"c\":0,\"rs\":2,\"cs\":1}}},"
             + "{\"r\":1,\"c\":1,\"v\":{\"v\":\"#{sales.amount}\",\"m\":\"#{sales.amount}\"}},"
-            + "{\"r\":1,\"c\":3,\"v\":{\"v\":\"固定区\",\"m\":\"固定区\"}},"
+            + "{\"r\":1,\"c\":3,\"v\":{\"v\":\"固定區\",\"m\":\"固定區\"}},"
             + "{\"r\":2,\"c\":0,\"v\":{\"mc\":{\"r\":1,\"c\":0}}},"
             + "{\"r\":150,\"c\":3,\"v\":{\"v\":\"固定151\",\"m\":\"固定151\"}},"
             + "{\"r\":197,\"c\":1,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=SUM(B2:B2)+COUNTA(A2:A3)\",\"ct\":{\"fa\":\"General\",\"t\":\"n\"}}},"
-            + "{\"r\":198,\"c\":0,\"v\":{\"v\":\"合计\",\"m\":\"合计\",\"mc\":{\"r\":198,\"c\":0,\"rs\":2,\"cs\":2}}},"
+            + "{\"r\":198,\"c\":0,\"v\":{\"v\":\"合計\",\"m\":\"合計\",\"mc\":{\"r\":198,\"c\":0,\"rs\":2,\"cs\":2}}},"
             + "{\"r\":198,\"c\":1,\"v\":{\"mc\":{\"r\":198,\"c\":0}}},{\"r\":199,\"c\":0,\"v\":{\"mc\":{\"r\":198,\"c\":0}}},"
             + "{\"r\":199,\"c\":1,\"v\":{\"mc\":{\"r\":198,\"c\":0}}}"
             + "]}]";
 
     @Test
     public void testPreviewAndExport_expandBeyondTemplateRows_rowCountCoversMerges() throws IOException {
-        // mock 数据：保存 200 行的模板；sales 返回 150 行，A 列每行占 2 行，展开后超过模板的行数
+        // mock 資料：儲存 200 行的範本；sales 返回 150 行，A 列每行佔 2 行，展開後超過範本的行數
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{}", TALL_TEMPLATE_JSON));
         List<JSONObject> rows = new ArrayList<>();
@@ -1701,28 +1701,28 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         }
         when(dataSetService.getDataSetDataPage(eq("sales"), any())).thenReturn(new PageResult<>(rows, 0L));
 
-        // 调用：后台、匿名预览
+        // 呼叫：後台、匿名預覽
         AjDocumentDesignRespVO adminResp = documentService.previewDocument(previewReq(REPORT_CODE, null));
         AjDocumentDesignRespVO shareResp = documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null);
         JSONObject sheet = sheets(adminResp.getContent()).getJSONObject(0);
         Map<String, JSONObject> cells = cells(adminResp);
-        // 断言：A 列按源的规则扩展 2 * 150 - 1 = 299 行，末行数据合并在 A300:A301，合计下移到 A498:B499
+        // 斷言：A 列按源的規則擴充套件 2 * 150 - 1 = 299 行，末行資料合併在 A300:A301，合計下移到 A498:B499
         assertEquals("姓名150", value(cells, 299, 0));
         assertEquals("150", value(cells, 150, 1));
-        assertEquals("合计", value(cells, 497, 0));
+        assertEquals("合計", value(cells, 497, 0));
         JSONObject merge = sheet.getJSONObject("config").getJSONObject("merge");
         assertEquals(JSON.parseObject("{\"r\":299,\"c\":0,\"rs\":2,\"cs\":1}"), merge.getJSONObject("299_0"));
         assertEquals(JSON.parseObject("{\"r\":497,\"c\":0,\"rs\":2,\"cs\":2}"), merge.getJSONObject("497_0"));
         assertEquals(JSON.parseObject("{\"r\":0,\"c\":0,\"rs\":1,\"cs\":3}"), merge.getJSONObject("0_0"));
-        // 断言：不扩展的固定区原位不动
-        assertEquals("固定区", value(cells, 1, 3));
+        // 斷言：不擴充套件的固定區原位不動
+        assertEquals("固定區", value(cells, 1, 3));
         assertEquals("固定151", value(cells, 150, 3));
-        // 断言：B198 的公式随 B 列下移 149 行到 B347（超过模板的 200 行），区间延伸到展开后的末行（A 列跨过第 200 行到 A301），
-        // 按展开后的数据重算：1 + … + 150 = 11325，姓名 150 个
+        // 斷言：B198 的公式隨 B 列下移 149 行到 B347（超過範本的 200 行），區間延伸到展開後的末行（A 列跨過第 200 行到 A301），
+        // 按展開後的資料重算：1 + … + 150 = 11325，姓名 150 個
         JSONObject formula = cells.get("346,1").getJSONObject("v");
         assertEquals("=SUM(B2:B151)+COUNTA(A2:A301)", formula.getString("f"));
         assertEquals("11475", formula.getString("m"));
-        // 断言：工作表行数扩到合计合并的末行（第 499 行），所有单元格、合并都落在行数之内；列数不变
+        // 斷言：工作表行數擴到合計合併的末行（第 499 行），所有單元格、合併都落在行數之內；列數不變
         assertEquals(499, sheet.getIntValue("row"));
         assertEquals(10, sheet.getIntValue("column"));
         for (JSONObject cell : cells.values()) {
@@ -1732,10 +1732,10 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             JSONObject mc = (JSONObject) item;
             assertTrue(mc.getIntValue("r") + mc.getIntValue("rs") <= 499, mc.toJSONString());
         }
-        // 断言：后台、匿名一致
+        // 斷言：後台、匿名一致
         assertEquals(adminResp.getContent(), shareResp.getContent());
 
-        // 调用：导出 xlsx；断言：单元格、合并区域与预览的位置一致，公式与预览的公式、显示结果一致
+        // 呼叫：匯出 xlsx；斷言：單元格、合併區域與預覽的位置一致，公式與預覽的公式、顯示結果一致
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("excel");
         try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(reqVO))) {
@@ -1759,12 +1759,12 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             assertTrue(regions.contains("A300:A301"), regions.toString());
             assertTrue(regions.contains("A498:B499"), regions.toString());
             assertEquals(merge.size(), regions.size());
-            assertEquals("合计", xlsx.getRow(497).getCell(0).getStringCellValue());
+            assertEquals("合計", xlsx.getRow(497).getCell(0).getStringCellValue());
         }
     }
 
     /**
-     * 各工作表的单元格：坐标=值|数字格式
+     * 各工作表的單元格：座標=值|數字格式
      */
     private static List<String> cellTexts(XSSFWorkbook wb) {
         List<String> cells = new ArrayList<>();
@@ -1782,45 +1782,45 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewExcel_manyCells_adminAndShareNotLimited() {
-        // mock 数据：保存只有一个占位符的工作簿
-        // 一个数据集返回 500001 行（原匿名分享单元格数上限 + 1）：管理后台、匿名分享都同源，不限制单元格数
+        // mock 資料：儲存只有一個佔位符的工作簿
+        // 一個資料集返回 500001 行（原匿名分享單元格數上限 + 1）：管理後台、匿名分享都同源，不限制單元格數
         insertReport(REPORT_CODE, "excel");
         String json = "[{\"name\":\"s\",\"celldata\":[{\"r\":0,\"c\":0,\"v\":{\"v\":\"#{sales.name}\"}}]}]";
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{}", json));
         int rows = 500_001;
-        // mock 方法：数据集返回 500001 行
+        // mock 方法：資料集返回 500001 行
         when(dataSetService.getDataSetDataPage(eq("sales"), any())).thenReturn(
-                new PageResult<>(Collections.nCopies(rows, row("name", "张三")), 0L));
+                new PageResult<>(Collections.nCopies(rows, row("name", "張三")), 0L));
 
-        // 调用：管理端预览
+        // 呼叫：管理端預覽
         AjDocumentDesignRespVO admin = documentService.previewDocument(previewReq(REPORT_CODE, null));
 
-        // 断言：不限制单元格数
+        // 斷言：不限制單元格數
         assertEquals(rows, sheets(admin.getContent()).getJSONObject(0).getJSONArray("celldata").size());
-        // 调用，并断言：匿名分享预览同样不限制
+        // 呼叫，並斷言：匿名分享預覽同樣不限制
         AjDocumentDesignRespVO share = documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null);
         assertEquals(rows, sheets(share.getContent()).getJSONObject(0).getJSONArray("celldata").size());
     }
 
     /**
-     * 同源 preview：空白单元格、合并单元格按源的实际输出，管理后台、匿名分享相同（源固定为 0 的 total 字段已去掉）。
-     * 夹具与期望值见 AjExcelSheetExpanderTest#testExpand_blankAndMergeCells_sameAsSourceJar（期望值由源 jar 展开得到）；
-     * 唯一差异：无值但有样式的单元格、无值的合并起始格按静态输出（AjExcelSheetExpander 类注释的差异 3），期望值在源 jar 输出上补这几个单元格
+     * 同源 preview：空白單元格、合併單元格按源的實際輸出，管理後台、匿名分享相同（源固定為 0 的 total 欄位已去掉）。
+     * 夾具與期望值見 AjExcelSheetExpanderTest#testExpand_blankAndMergeCells_sameAsSourceJar（期望值由源 jar 展開得到）；
+     * 唯一差異：無值但有樣式的單元格、無值的合併起始格按靜態輸出（AjExcelSheetExpander 類註解的差異 3），期望值在源 jar 輸出上補這幾個單元格
      */
     @Test
     public void testPreviewExcel_totalZeroAndBlankCells_sameAsSource() {
-        // 1. 有数据：带空白、合并边界的夹具
-        // mock 数据：保存带空白、合并边界的工作簿
+        // 1. 有資料：帶空白、合併邊界的夾具
+        // mock 資料：儲存帶空白、合併邊界的工作簿
         insertReport(REPORT_CODE, "excel");
-        documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{\"sales\":{\"region\":\"华南\"}}",
+        documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{\"sales\":{\"region\":\"華南\"}}",
                 resource("preview-blank-cells.json")));
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         when(dataSetService.getDataSetDataPage(eq("sales"), any())).thenReturn(new PageResult<>(Arrays.asList(
-                row("name", "张三", "note", "  "), row("name", "\u00a0", "note", null), row("name", "王五", "note", "超额")), 0L));
-        // 调用，并断言：管理预览、匿名预览都与源 jar 展开的期望一致
+                row("name", "張三", "note", "  "), row("name", "\u00a0", "note", null), row("name", "王五", "note", "超額")), 0L));
+        // 呼叫，並斷言：管理預覽、匿名預覽都與源 jar 展開的期望一致
         JSONArray expected = JSON.parseArray(resource("preview-blank-cells-source-expanded.json"));
-        // 源 jar 输出之外的单元格：(1,0)、(1,1) 只有样式，(2,0) 是无值的合并起始格（同时登记 2_0），
-        // (6,1) 只有样式，所在列被第 5 行的动态单元格扩展 2 行后下移到 (8,1)；按 celldata 的处理顺序插入
+        // 源 jar 輸出之外的單元格：(1,0)、(1,1) 只有樣式，(2,0) 是無值的合併起始格（同時登記 2_0），
+        // (6,1) 只有樣式，所在列被第 5 行的動態單元格擴充套件 2 行後下移到 (8,1)；按 celldata 的處理順序插入
         JSONObject sheet0 = expected.getJSONObject(0);
         JSONArray cells0 = sheet0.getJSONArray("celldata");
         cells0.add(1, JSON.parseObject("{\"r\":1,\"c\":0,\"v\":{\"bg\":\"#ffe599\",\"bl\":1}}"));
@@ -1831,19 +1831,19 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         for (boolean share : new boolean[]{false, true}) {
             AjDocumentDesignRespVO preview = share ? documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null)
                     : documentService.previewDocument(previewReq(REPORT_CODE, null));
-            String message = share ? "匿名预览" : "管理预览";
-            // 按 JSON 对象比较，不受键顺序影响
+            String message = share ? "匿名預覽" : "管理預覽";
+            // 按 JSON 物件比較，不受鍵順序影響
             assertEquals(com.alibaba.fastjson2.JSON.parseObject(previewSnapshot(expected)),
                     com.alibaba.fastjson2.JSON.parseObject(preview.getContent()), message);
         }
 
-        // 2. 静态：没有占位符，不取数
-        // mock 数据：保存没有占位符的静态工作簿
+        // 2. 靜態：沒有佔位符，不取數
+        // mock 資料：儲存沒有佔位符的靜態工作簿
         insertReport("excel_static", "excel");
         documentService.designDocument(saveReq("excel_static", codes(), "{}", "[{\"name\":\"s\",\"celldata\":["
-                + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"静态\"}},{\"r\":0,\"c\":1,\"v\":{\"bg\":\"#ff0000\"}}]}]"));
+                + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"靜態\"}},{\"r\":0,\"c\":1,\"v\":{\"bg\":\"#ff0000\"}}]}]"));
         clearInvocations(dataSetService);
-        // 调用，并断言：管理预览、匿名预览的单元格原样输出（只有背景色的 (0,1) 也输出），没有取数
+        // 呼叫，並斷言：管理預覽、匿名預覽的單元格原樣輸出（只有背景色的 (0,1) 也輸出），沒有取數
         for (boolean share : new boolean[]{false, true}) {
             AjDocumentDesignRespVO preview = share ? documentService.previewDocumentForShare(id("excel_static"), "excel", null)
                     : documentService.previewDocument(previewReq("excel_static", null));
@@ -1861,10 +1861,10 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         }
     }
 
-    // ========== 登录入口的查看权限（validateReportViewable） ==========
+    // ========== 登入入口的檢視許可權（validateReportViewable） ==========
 
     /**
-     * 直接改报表行的状态、可见范围，不动版本号、内容（模拟别处已有的数据）
+     * 直接改報表行的狀態、可見範圍，不動版本號、內容（模擬別處已有的資料）
      */
     private void updateReportRow(AjReportDO updateObj) {
         reportMapper.update(updateObj, new LambdaUpdateWrapper<AjReportDO>().eq(AjReportDO::getCode, REPORT_CODE));
@@ -1872,155 +1872,155 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewAndExport_noDesignPermission_onlyRegisteredDataSetsAndDeclaredParams() throws IOException {
-        // mock 数据：库里只登记了 sales，工作簿还引用 hidden；当前登录用户没有设计权限
+        // mock 資料：庫裡只登記了 sales，工作簿還引用 hidden；目前登入使用者沒有設計許可權
         insertReport(REPORT_CODE, "excel");
         String json = "[{\"name\":\"s\",\"celldata\":["
                 + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"#{sales.name}\"}},"
                 + "{\"r\":0,\"c\":1,\"v\":{\"v\":\"#{hidden.secret}\"}}]}]";
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, json));
-        // mock 方法：记录每次取数是否处于「只接受声明的参数」
+        // mock 方法：記錄每次取數是否處於「只接受宣告的引數」
         List<Boolean> declaredOnly = new ArrayList<>();
         when(dataSetService.getDataSetDataPage(eq("sales"), any())).thenAnswer(invocation -> {
             declaredOnly.add(AjShareSecurityUtils.isDeclaredParamsOnly());
-            return new PageResult<>(Collections.singletonList(row("name", "张三")), 0L);
+            return new PageResult<>(Collections.singletonList(row("name", "張三")), 0L);
         });
         when(dataSetService.getDataSetDataPage(eq("hidden"), any())).thenReturn(
-                new PageResult<>(Collections.singletonList(row("secret", "机密")), 0L));
+                new PageResult<>(Collections.singletonList(row("secret", "機密")), 0L));
 
-        // 调用：有设计权限时，后台预览展开登记与未登记的数据集，取数不限制参数
+        // 呼叫：有設計許可權時，後台預覽展開登記與未登記的資料集，取數不限制引數
         AjDocumentDesignRespVO design = documentService.previewDocument(previewReq(REPORT_CODE, null));
-        assertEquals("张三", value(cells(design), 0, 0));
-        assertEquals("机密", value(cells(design), 0, 1));
+        assertEquals("張三", value(cells(design), 0, 0));
+        assertEquals("機密", value(cells(design), 0, 1));
         assertEquals(Collections.singletonList(false), declaredOnly);
         verify(dataSetService).getDataSetDataPage(eq("hidden"), any());
         clearInvocations(dataSetService);
         declaredOnly.clear();
 
-        // 调用：没有设计权限时，预览、导出都只展开登记的 sales，取数只接受声明的参数，hidden 不取数、占位符保持原样
+        // 呼叫：沒有設計許可權時，預覽、匯出都只展開登記的 sales，取數只接受宣告的引數，hidden 不取數、佔位符保持原樣
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(false);
         AjDocumentDesignRespVO viewer = documentService.previewDocument(previewReq(REPORT_CODE, "{\"sales\":{\"year\":\"2026\"},\"hidden\":{\"x\":\"1\"}}"));
-        assertEquals("张三", value(cells(viewer), 0, 0));
-        assertEquals("#{hidden.secret}", value(cells(viewer), 0, 1), "未登记的数据集不展开");
+        assertEquals("張三", value(cells(viewer), 0, 0));
+        assertEquals("#{hidden.secret}", value(cells(viewer), 0, 1), "未登記的資料集不展開");
         AjDocumentPreviewReqVO exportReq = previewReq(REPORT_CODE, null);
         exportReq.setExportType("excel");
         try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(exportReq))) {
-            assertEquals("张三", wb.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
+            assertEquals("張三", wb.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
             assertEquals("#{hidden.secret}", wb.getSheetAt(0).getRow(0).getCell(1).getStringCellValue());
         }
         verify(dataSetService, never()).getDataSetDataPage(eq("hidden"), any());
         assertEquals(Arrays.asList(true, true), declaredOnly);
-        // 匿名分享取数同样不展开 hidden
+        // 匿名分享取數同樣不展開 hidden
         assertEquals("#{hidden.secret}", value(cells(documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null)), 0, 1));
     }
 
     @Test
     public void testPreviewAndExport_noDesignPermissionAndReportClosed_rejected() {
-        // mock 数据：已保存的 Excel 报表被关闭（状态为停用）
+        // mock 資料：已儲存的 Excel 報表被關閉（狀態為停用）
         saveSales();
         updateReportRow(new AjReportDO().setStatus(CommonStatusEnum.DISABLE.getStatus()));
         mockSales();
         AjDocumentPreviewReqVO exportReq = previewReq(REPORT_CODE, null);
         exportReq.setExportType("excel");
 
-        // 调用，并断言异常：没有设计权限的登录用户看不到关闭的报表，按报表不存在拒绝，不取数
+        // 呼叫，並斷言異常：沒有設計許可權的登入使用者看不到關閉的報表，按報表不存在拒絕，不取數
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(false);
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentService.exportDocument(exportReq), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentController.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         verifyNoInteractions(dataSetService);
 
-        // 调用：有设计权限的人仍能预览、导出关闭的报表
+        // 呼叫：有設計許可權的人仍能預覽、匯出關閉的報表
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(true);
-        assertEquals("张三", value(cells(documentService.previewDocument(previewReq(REPORT_CODE, null))), 2, 1));
+        assertEquals("張三", value(cells(documentService.previewDocument(previewReq(REPORT_CODE, null))), 2, 1));
         assertEquals(REPORT_CODE + ".xlsx", documentService.exportDocument(exportReq).getFileName());
     }
 
     @Test
     public void testPreviewAndExport_outOfViewScope_loginRejected_shareNotAffected() {
-        // mock 数据：已保存的 Excel 报表，可见范围指定为只有用户 999
+        // mock 資料：已儲存的 Excel 報表，可見範圍指定為只有使用者 999
         saveSales();
         updateReportRow(new AjReportDO().setViewScope(AjReportViewScopeEnum.ASSIGN.getScope()).setViewUserIds(Collections.singletonList(999L)));
         AjDocumentPreviewReqVO exportReq = previewReq(REPORT_CODE, null);
         exportReq.setExportType("excel");
 
-        // 调用，并断言异常：范围外的登录用户（有设计权限也一样）预览、导出都被拒绝，不取数
+        // 呼叫，並斷言異常：範圍外的登入使用者（有設計許可權也一樣）預覽、匯出都被拒絕，不取數
         mockLogin(101L);
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NO_ACCESS);
         assertServiceException(() -> documentService.exportDocument(exportReq), AJ_REPORT_NO_ACCESS);
-        // 没有登录用户同样不通过
+        // 沒有登入使用者同樣不透過
         SecurityContextHolder.clearContext();
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NO_ACCESS);
         verifyNoInteractions(dataSetService);
 
-        // 调用：匿名分享（ForShare）不看可见范围，不受影响
+        // 呼叫：匿名分享（ForShare）不看可見範圍，不受影響
         mockSales();
         mockLogin(101L);
-        assertEquals("张三", value(cells(documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null)), 2, 1));
+        assertEquals("張三", value(cells(documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null)), 2, 1));
         assertEquals(REPORT_CODE + ".xlsx", documentService.exportDocumentForShare(id(REPORT_CODE), "excel", null, "excel").getFileName());
 
-        // 调用：指定的用户、管理员可以预览、导出
+        // 呼叫：指定的使用者、管理員可以預覽、匯出
         mockLogin(999L);
-        assertEquals("张三", value(cells(documentService.previewDocument(previewReq(REPORT_CODE, null))), 2, 1));
+        assertEquals("張三", value(cells(documentService.previewDocument(previewReq(REPORT_CODE, null))), 2, 1));
         mockLogin(101L);
         when(permissionApi.getEnabledUserRoleCodeList(101L)).thenReturn(Collections.singleton("tenant_admin"));
         assertEquals(REPORT_CODE + ".xlsx", documentService.exportDocument(exportReq).getFileName());
     }
 
-    // ========== 匿名分享的三个内部方法 ==========
+    // ========== 匿名分享的三個內部方法 ==========
 
     @Test
     public void testPreviewExcelForShare_onlyUsesSavedDataSets() {
-        // mock 数据：库里只登记了 sales
-        // 库里 set_codes 只登记了 sales，但工作簿里还引用了 hidden：匿名预览不能取 hidden
+        // mock 資料：庫裡只登記了 sales
+        // 庫裡 set_codes 只登記了 sales，但工作簿裡還引用了 hidden：匿名預覽不能取 hidden
         insertReport(REPORT_CODE, "excel");
         String json = "[{\"name\":\"s\",\"celldata\":["
                 + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"#{sales.name}\"}},"
                 + "{\"r\":0,\"c\":1,\"v\":{\"v\":\"#{hidden.secret}\"}}]}]";
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, json));
-        // mock 方法：sales、hidden 数据集各返回数据
+        // mock 方法：sales、hidden 資料集各返回資料
         mockSales();
-        when(dataSetService.getDataSetDataPage(eq("hidden"), any())).thenReturn(new PageResult<>(Collections.singletonList(row("secret", "机密")), 0L));
+        when(dataSetService.getDataSetDataPage(eq("hidden"), any())).thenReturn(new PageResult<>(Collections.singletonList(row("secret", "機密")), 0L));
 
-        // 调用：匿名预览
+        // 呼叫：匿名預覽
         AjDocumentDesignRespVO share = documentService.previewDocumentForShare(id(REPORT_CODE), "excel", "{\"sales\":{\"year\":\"2026\"},\"hidden\":{\"x\":\"1\"}}");
 
-        // 断言：只展开登记的 sales，hidden 不取数、占位符保持原样
+        // 斷言：只展開登記的 sales，hidden 不取數、佔位符保持原樣
         Map<String, JSONObject> cells = cells(share);
-        assertEquals("张三", value(cells, 0, 0));
+        assertEquals("張三", value(cells, 0, 0));
         assertEquals("王五", value(cells, 2, 0));
-        assertEquals("#{hidden.secret}", value(cells, 0, 1), "未登记的数据集不展开");
+        assertEquals("#{hidden.secret}", value(cells, 0, 1), "未登記的資料集不展開");
         verify(dataSetService, never()).getDataSetDataPage(eq("hidden"), any());
         verify(dataSetService).getDataSetDataPage("sales", Collections.singletonMap("year", "2026"));
 
-        // 同一份内容，有设计权限的后台预览会展开 hidden（不做 set_codes 限制，同源；没有设计权限的见下面的 viewable 用例）
+        // 同一份內容，有設計許可權的後台預覽會展開 hidden（不做 set_codes 限制，同源；沒有設計許可權的見下面的 viewable 用例）
         AjDocumentDesignRespVO admin = documentService.previewDocument(previewReq(REPORT_CODE, null));
-        assertEquals("机密", value(cells(admin), 0, 1));
+        assertEquals("機密", value(cells(admin), 0, 1));
     }
 
     @Test
     public void testPreviewExcelForShare_setCodesKeepFullWidthSpaceNbspAndComma() {
-        // mock 数据：登记报表并保存工作簿
-        // set_codes 现在是 JSON 字符串数组：编码里的全角空格（U+3000）、NBSP（U+00A0）、逗号、首尾空白都原样保留，
-        // 与占位符里的编码精确匹配；去掉这些字符的同名编码没有登记，不展开
+        // mock 資料：登記報表並儲存工作簿
+        // set_codes 現在是 JSON 字串陣列：編碼裡的全形空格（U+3000）、NBSP（U+00A0）、逗號、首尾空白都原樣保留，
+        // 與佔位符裡的編碼精確匹配；去掉這些字元的同名編碼沒有登記，不展開
         insertReport(REPORT_CODE, "excel");
         String json = "[{\"name\":\"s\",\"celldata\":["
                 + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"#{sa\u3000les.name}\"}},"
                 + "{\"r\":0,\"c\":1,\"v\":{\"v\":\"#{de\u00a0pt.name}\"}},"
                 + "{\"r\":0,\"c\":2,\"v\":{\"v\":\"#{sales.name}\"}}]}]";
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, json));
-        // 直接写库：带逗号、首尾空白的编码（VO 不接受，但库里的 JSON 数组能无损存取）
+        // 直接寫庫：帶逗號、首尾空白的編碼（VO 不接受，但庫裡的 JSON 陣列能無損存取）
         JdbcTemplate jdbcTemplate = new JdbcTemplate(dataSource);
         String updateSql = "update \"report_aj_report\" set \"set_codes\" = ? where \"code\" = ?";
         List<String> stored = codes("sa\u3000les", "de\u00a0pt", " a,b ", "\u3000");
         jdbcTemplate.update(updateSql, JSON.toJSONString(stored), REPORT_CODE);
         assertEquals(stored, selectReport(REPORT_CODE).getSetCodes());
-        // mock 方法：两个数据集各返回 1 行
-        when(dataSetService.getDataSetDataPage(eq("sa\u3000les"), any())).thenReturn(new PageResult<>(Collections.singletonList(row("name", "全角")), 0L));
+        // mock 方法：兩個資料集各返回 1 行
+        when(dataSetService.getDataSetDataPage(eq("sa\u3000les"), any())).thenReturn(new PageResult<>(Collections.singletonList(row("name", "全形")), 0L));
         when(dataSetService.getDataSetDataPage(eq("de\u00a0pt"), any())).thenReturn(new PageResult<>(Collections.singletonList(row("name", "NBSP")), 0L));
 
-        // 调用，并断言：编码精确匹配，两个登记的编码展开，去掉空白字符的 sales 不展开
+        // 呼叫，並斷言：編碼精確匹配，兩個登記的編碼展開，去掉空白字元的 sales 不展開
         Map<String, JSONObject> cells = cells(documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null));
-        assertEquals("全角", value(cells, 0, 0));
+        assertEquals("全形", value(cells, 0, 0));
         assertEquals("NBSP", value(cells, 0, 1));
         assertEquals("#{sales.name}", value(cells, 0, 2));
         verify(dataSetService, never()).getDataSetDataPage(eq("sales"), any());
@@ -2029,19 +2029,19 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewExcelForShare_blankParamUsesSavedParam_andNoContentRejected() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
 
-        // 调用：匿名预览，不带 setParam
+        // 呼叫：匿名預覽，不帶 setParam
         AjDocumentDesignRespVO share = documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null);
 
-        // 断言：沿用保存的 setParam，并按它取数
+        // 斷言：沿用儲存的 setParam，並按它取數
         assertEquals(SET_PARAM, share.getSetParam());
         verify(dataSetService).getDataSetDataPage("sales", Collections.singletonMap("year", "2024"));
-        // 调用，并断言异常
-        // 没有保存内容；报表类型不对（按编号加精确类型取不到）、编号不存在按链接失效
+        // 呼叫，並斷言異常
+        // 沒有儲存內容；報表型別不對（按編號加精確型別取不到）、編號不存在按連結失效
         Long emptyId = insertReport("empty_one", "excel").getId();
         assertServiceException(() -> documentService.previewDocumentForShare(emptyId, "excel", null), AJ_EXCEL_CONTENT_NOT_EXISTS);
         Long screenId = insertReport("screen_1", "screen").getId();
@@ -2051,38 +2051,38 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testShareExcel_byReportId_recreatedReportContentNeverRead() {
-        // mock 数据：旧报表保存了销售报表；校验令牌时拿到的是旧报表的编号
+        // mock 資料：舊報表儲存了銷售報表；驗證權杖時拿到的是舊報表的編號
         saveSales();
         mockSales();
         Long oldId = id(REPORT_CODE);
         assertNotNull(documentService.getDocumentForShare(oldId, "excel"));
 
-        // 调用：旧报表被删除，同编码、同类型重建并保存了另一份内容
+        // 呼叫：舊報表被刪除，同編碼、同型別重建並儲存了另一份內容
         reportService.deleteReport(oldId, Collections.singletonList("excel"));
         Long newId = insertReport(REPORT_CODE, "excel").getId();
         assertNotEquals(oldId, newId);
         documentService.designDocument(saveReq(REPORT_CODE, codes(), "{}",
-                "[{\"name\":\"新\",\"celldata\":[{\"r\":0,\"c\":0,\"v\":{\"v\":\"新报表内容\"}}]}]"));
+                "[{\"name\":\"新\",\"celldata\":[{\"r\":0,\"c\":0,\"v\":{\"v\":\"新報表內容\"}}]}]"));
         clearInvocations(dataSetService);
 
-        // 断言：旧编号取不到内容，按链接失效处理，不会读到同编码新报表的内容，也不取数
+        // 斷言：舊編號取不到內容，按連結失效處理，不會讀到同編碼新報表的內容，也不取數
         assertServiceException(() -> documentService.previewDocumentForShare(oldId, "excel", null), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> documentService.exportDocumentForShare(oldId, "excel", null, "excel"), AJ_SHARE_LINK_INVALID);
         assertNull(documentService.getDocumentForShare(oldId, "excel"));
         verifyNoInteractions(dataSetService);
-        // 新编号才读得到新内容；类型不符的取法同样取不到
-        assertEquals("新报表内容", value(cells(documentService.previewDocumentForShare(newId, "excel", null)), 0, 0));
+        // 新編號才讀得到新內容；型別不符的取法同樣取不到
+        assertEquals("新報表內容", value(cells(documentService.previewDocumentForShare(newId, "excel", null)), 0, 0));
         assertNotNull(documentService.getDocumentForShare(newId, "excel"));
         assertNull(documentService.getDocumentForShare(newId, "word"));
     }
 
     @Test
     public void testPreviewExcel_loginTypeMismatch_contentNotLoaded() {
-        // mock 数据：同编码的报表是大屏，已有内容；登录预览、导出、打印按数据报表的接口打开
+        // mock 資料：同編碼的報表是大屏，已有內容；登入預覽、匯出、列印按資料報表的介面開啟
         reportMapper.insert(AjReportDO.builder().name("大屏").code(REPORT_CODE).type("screen").content("{}").build());
         Long screenId = id(REPORT_CODE);
 
-        // 调用，并断言：元数据校验就按报表不存在拒绝（大屏不是数据报表），没有按该编号去读内容，也没有取数
+        // 呼叫，並斷言：後設資料驗證就按報表不存在拒絕（大屏不是資料報表），沒有按該編號去讀內容，也沒有取數
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentService.exportDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentService.printDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
@@ -2093,30 +2093,30 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewExcel_login_contentReadByIdAfterMetaChecked() {
-        // mock 数据：保存销售报表
+        // mock 資料：儲存銷售報表
         saveSales();
         mockSales();
         Long id = id(REPORT_CODE);
 
-        // 调用：登录预览；断言：元数据校验之后，内容按已校验那一行的编号和类型读取
+        // 呼叫：登入預覽；斷言：後設資料驗證之後，內容按已驗證那一行的編號和型別讀取
         AjDocumentDesignRespVO preview = documentService.previewDocument(previewReq(REPORT_CODE, null));
         assertEquals(id, preview.getId());
         verify(reportService).getReportWithContent(id, "excel");
     }
 
-    // ========== 统一入口：按库里报表的类型分派 ==========
+    // ========== 統一入口：按庫裡報表的型別分派 ==========
 
     @Test
     public void testDesignDocument_contentValidatedByStoredType() {
-        // mock 数据：已保存内容的 Excel 报表
+        // mock 資料：已儲存內容的 Excel 報表
         saveSales();
         AjReportDO before = selectReport(REPORT_CODE);
 
-        // 调用，并断言异常：请求不带类型，内容按库里报表的类型（Excel）校验，Word 文档快照存不进来
+        // 呼叫，並斷言異常：請求不帶型別，內容按庫裡報表的型別（Excel）驗證，Word 文件快照存不進來
         String wordSnapshot = "{\"id\":\"doc\",\"body\":{\"dataStream\":\"你好\\r\\n\"},\"documentStyle\":{}}";
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), SET_PARAM, wordSnapshot)),
                 AJ_EXCEL_JSON_INVALID);
-        // 断言：库里的内容、版本号不变
+        // 斷言：庫裡的內容、版本號不變
         AjReportDO after = selectReport(REPORT_CODE);
         assertEquals(before.getContent(), after.getContent());
         assertEquals(before.getVersion(), after.getVersion());
@@ -2124,16 +2124,16 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewDocument_dispatchByStoredType() {
-        // mock 数据：Excel、Word、PDF 报表各一张，都还没有保存内容
+        // mock 資料：Excel、Word、PDF 報表各一張，都還沒有儲存內容
         insertReport(REPORT_CODE, "excel");
         insertReport("word_1", "word");
         insertReport("pdf_1", "pdf");
 
-        // 调用，并断言异常：同一个入口，按库里报表的类型交给各自的处理类（错误码是各类型自己的）
+        // 呼叫，並斷言異常：同一個入口，按庫裡報表的型別交給各自的處理類（錯誤碼是各型別自己的）
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_EXCEL_CONTENT_NOT_EXISTS);
         assertServiceException(() -> documentService.previewDocument(previewReq("word_1", null)), AJ_WORD_CONTENT_NOT_EXISTS);
         assertServiceException(() -> documentService.previewDocument(previewReq("pdf_1", null)), AJ_PDF_CONTENT_NOT_EXISTS);
-        // 断言：设计详情带真实的报表类型，页面据此判断是不是本设计器的报表
+        // 斷言：設計詳情帶真實的報表型別，頁面據此判斷是不是本設計器的報表
         assertEquals("excel", documentService.getDocumentDesign(REPORT_CODE).getReportType());
         assertEquals("word", documentService.getDocumentDesign("word_1").getReportType());
         assertEquals("pdf", documentService.getDocumentDesign("pdf_1").getReportType());
@@ -2141,10 +2141,10 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPrintDocument_excelNotSupported() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
 
-        // 调用，并断言异常：Excel 报表不支持打印，登录入口、匿名分享都拒绝，不取数
+        // 呼叫，並斷言異常：Excel 報表不支援列印，登入入口、匿名分享都拒絕，不取數
         assertServiceException(() -> documentService.printDocument(previewReq(REPORT_CODE, null)), AJ_DOCUMENT_PRINT_UNSUPPORTED);
         assertServiceException(() -> documentService.printDocumentForShare(id(REPORT_CODE), "excel", null),
                 AJ_DOCUMENT_PRINT_UNSUPPORTED);
@@ -2153,29 +2153,29 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testImportDocument_typeNotDocument_rejected() {
-        // 调用，并断言异常：导入没有目标报表，类型由请求指定，只能是 Excel、Word、PDF
+        // 呼叫，並斷言異常：匯入沒有目標報表，型別由請求指定，只能是 Excel、Word、PDF
         byte[] file = new byte[]{1};
         assertServiceException(() -> documentService.importDocument("screen", file, "a.xlsx"), AJ_REPORT_TYPE_NOT_SUPPORTED, "screen");
         assertServiceException(() -> documentService.importDocument("print", file, "a.xlsx"), AJ_REPORT_TYPE_NOT_SUPPORTED, "print");
         assertServiceException(() -> documentService.importDocument(null, file, "a.xlsx"), AJ_REPORT_TYPE_NOT_SUPPORTED, (Object) null);
-        // 调用，并断言异常：类型是 Excel 时交给 Excel 的处理类，文件为空按参数必填拒绝
-        assertServiceException(() -> documentService.importDocument("excel", new byte[0], "a.xlsx"), AJ_PARAM_REQUIRED, "Excel 文件");
+        // 呼叫，並斷言異常：型別是 Excel 時交給 Excel 的處理類，檔案為空按引數必填拒絕
+        assertServiceException(() -> documentService.importDocument("excel", new byte[0], "a.xlsx"), AJ_PARAM_REQUIRED, "Excel 檔案");
     }
 
     @Test
     public void testShareDocument_onlyPublicFields() {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
         mockSales();
         Long id = id(REPORT_CODE);
 
-        // 调用：匿名分享的详情、预览
+        // 呼叫：匿名分享的詳情、預覽
         AjDocumentDesignRespVO detail = documentService.getDocumentForShare(id, "excel");
         AjDocumentDesignRespVO preview = documentService.previewDocumentForShare(id, "excel", null);
 
-        // 断言：Excel 的详情带工作簿模板、查询参数、数据集编码；预览是展开后的工作簿；都不含编号、版本号、审计字段
+        // 斷言：Excel 的詳情帶工作簿範本、查詢引數、資料集編碼；預覽是展開後的工作簿；都不含編號、版本號、審計欄位
         assertEquals(REPORT_CODE, detail.getReportCode());
-        assertEquals("销售报表", detail.getReportName());
+        assertEquals("銷售報表", detail.getReportName());
         assertEquals("excel", detail.getReportType());
         assertEquals(codes("sales"), detail.getSetCodes());
         assertEquals(SET_PARAM, detail.getSetParam());
@@ -2183,7 +2183,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         assertEquals(REPORT_CODE, preview.getReportCode());
         assertEquals(codes("sales"), preview.getSetCodes());
         assertEquals(SET_PARAM, preview.getSetParam());
-        assertEquals("张三", value(cells(preview), 2, 1));
+        assertEquals("張三", value(cells(preview), 2, 1));
         for (AjDocumentDesignRespVO respVO : Arrays.asList(detail, preview)) {
             assertNull(respVO.getId());
             assertNull(respVO.getReportId());
@@ -2191,7 +2191,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             assertNull(respVO.getCreateTime());
             assertNull(respVO.getUpdateTime());
         }
-        // 对照：登录预览带报表编号、版本号
+        // 對照：登入預覽帶報表編號、版本號
         AjDocumentDesignRespVO admin = documentService.previewDocument(previewReq(REPORT_CODE, null));
         assertEquals(id, admin.getReportId());
         assertEquals(1, admin.getVersion());
@@ -2199,50 +2199,50 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testExportExcelForShare_xlsxAndPdf() throws IOException {
-        // mock 数据：保存销售报表工作簿
+        // mock 資料：儲存銷售報表工作簿
         saveSales();
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
 
-        // 调用：匿名导出 xlsx
+        // 呼叫：匿名匯出 xlsx
         AjDocumentExportBO xlsx = documentService.exportDocumentForShare(id(REPORT_CODE), "excel", "{\"sales\":{\"year\":\"2030\"}}", "excel");
 
-        // 断言：文件名、取数参数、xlsx 内容
+        // 斷言：檔名、取數引數、xlsx 內容
         assertEquals(REPORT_CODE + ".xlsx", xlsx.getFileName());
         verify(dataSetService).getDataSetDataPage("sales", Collections.singletonMap("year", "2030"));
         try (XSSFWorkbook wb = readXlsx(xlsx)) {
             assertEquals("王五", wb.getSheetAt(0).getRow(4).getCell(1).getStringCellValue());
         }
-        // 调用，并断言异常：不支持的导出类型
+        // 呼叫，並斷言異常：不支援的匯出型別
         assertServiceException(() -> documentService.exportDocumentForShare(id(REPORT_CODE), "excel", null, "other"),
                 AJ_EXCEL_EXPORT_TYPE_UNSUPPORTED, "other");
 
-        // mock 方法：使用本机可用的中文字体
+        // mock 方法：使用本機可用的中文字型
         AjPdfSystemFontFinder finder = requireSystemFont();
         excelHandler.setFontFinder(finder);
-        // 调用，并断言：匿名导出 PDF
+        // 呼叫，並斷言：匿名匯出 PDF
         AjDocumentExportBO pdf = documentService.exportDocumentForShare(id(REPORT_CODE), "excel", null, "pdf");
         assertEquals(REPORT_CODE + ".pdf", pdf.getFileName());
         try (PDDocument document = Loader.loadPDF(pdf.getContent())) {
-            assertTrue(new PDFTextStripper().getText(document).contains("销售报表"));
+            assertTrue(new PDFTextStripper().getText(document).contains("銷售報表"));
         }
     }
 
     @Test
     public void testExportExcelForShare_onlyUsesSavedDataSets() throws IOException {
-        // mock 数据：库里只登记了 sales，工作簿还引用 hidden
+        // mock 資料：庫裡只登記了 sales，工作簿還引用 hidden
         insertReport(REPORT_CODE, "excel");
         String json = "[{\"name\":\"s\",\"celldata\":["
                 + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"#{sales.name}\"}},"
                 + "{\"r\":0,\"c\":1,\"v\":{\"v\":\"#{hidden.secret}\"}}]}]";
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{}", json));
-        // mock 方法：数据集返回 3 行
+        // mock 方法：資料集返回 3 行
         mockSales();
 
-        // 调用：匿名导出 xlsx
+        // 呼叫：匿名匯出 xlsx
         AjDocumentExportBO xlsx = documentService.exportDocumentForShare(id(REPORT_CODE), "excel", null, "excel");
 
-        // 断言：hidden 不取数，占位符原样写入单元格
+        // 斷言：hidden 不取數，佔位符原樣寫入單元格
         verify(dataSetService, never()).getDataSetDataPage(eq("hidden"), any());
         try (XSSFWorkbook wb = readXlsx(xlsx)) {
             assertEquals("#{hidden.secret}", wb.getSheetAt(0).getRow(0).getCell(1).getStringCellValue());
@@ -2252,8 +2252,8 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     // ========== PDF 版面（同源 ReportExcelServiceImpl.convertExcelToPdf） ==========
 
     /**
-     * 存档的 AJ-Report 同源模板 vx_excel（Sheet1）：表头 A1:G1 粗体黄底、I1:J1 合并的“销售明细表”标题，
-     * 第二行占位符；全表没有 ht、fs、vt
+     * 存檔的 AJ-Report 同源範本 vx_excel（Sheet1）：表頭 A1:G1 粗體黃底、I1:J1 合併的“銷售明細表”標題，
+     * 第二行佔位符；全表沒有 ht、fs、vt
      */
     private static final String SALES_DETAIL_TEMPLATE = "/ajreport/excel/vx_excel-sales-detail.json";
 
@@ -2264,31 +2264,31 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             assertNotNull(in, SALES_DETAIL_TEMPLATE);
             json = new String(IoUtil.readBytes(in), StandardCharsets.UTF_8).trim();
         }
-        documentService.designDocument(saveReq("vx_excel", codes("sales_detail"), "{\"sales_detail\":{\"region\":\"华东\"}}", json));
+        documentService.designDocument(saveReq("vx_excel", codes("sales_detail"), "{\"sales_detail\":{\"region\":\"華東\"}}", json));
         when(dataSetService.getDataSetDataPage(eq("sales_detail"), any())).thenReturn(new PageResult<>(Arrays.asList(
-                row("order_no", "SO202611020003", "region", "华南", "province", "广东", "product", "显示器",
+                row("order_no", "SO202611020003", "region", "華南", "province", "廣東", "product", "顯示器",
                         "quantity", "5", "amount", "7495.00", "order_date", "2026-11-02"),
-                row("order_no", "SO202611040008", "region", "华南", "province", "广东", "product", "笔记本电脑",
+                row("order_no", "SO202611040008", "region", "華南", "province", "廣東", "product", "膝上型電腦",
                         "quantity", "6", "amount", "41994.00", "order_date", "2026-11-04"),
-                row("order_no", "SO202611070014", "region", "华南", "province", "福建", "product", "笔记本电脑",
+                row("order_no", "SO202611070014", "region", "華南", "province", "福建", "product", "膝上型電腦",
                         "quantity", "1", "amount", "6999.00", "order_date", "2026-11-07")), 0L));
     }
 
     /**
-     * 同源：A4 纵向、36pt 页边距；列数取第一行的物理列数（9 列，J1 只是合并的覆盖格），各列等宽；
-     * 不还原合并，“销售明细表”只占 I 列一格；没有 ht 时居中，没有 fs 时 10pt；
-     * 订单号在等宽列里折成两行，下单日期一行。xlsx 仍保留 I1:J1 合并
+     * 同源：A4 縱向、36pt 頁邊距；列數取第一行的物理列數（9 列，J1 只是合併的覆蓋格），各列等寬；
+     * 不還原合併，“銷售明細表”只佔 I 列一格；沒有 ht 時居中，沒有 fs 時 10pt；
+     * 訂單號在等寬列裡折成兩行，下單日期一行。xlsx 仍保留 I1:J1 合併
      */
     @Test
     public void testExportExcel_pdfLayout_sameAsSource() throws IOException {
-        // mock 数据：使用本机中文字体，保存销售明细模板和 3 行数据
+        // mock 資料：使用本機中文字型，儲存銷售明細範本和 3 行資料
         AjPdfSystemFontFinder finder = requireSystemFont();
         excelHandler.setFontFinder(finder);
         saveSalesDetail();
-        // 准备参数
-        AjDocumentPreviewReqVO reqVO = previewReq("vx_excel", "{\"sales_detail\":{\"region\":\"华南\"}}");
+        // 準備引數
+        AjDocumentPreviewReqVO reqVO = previewReq("vx_excel", "{\"sales_detail\":{\"region\":\"華南\"}}");
 
-        // xlsx：真实合并、列数不变
+        // xlsx：真實合併、列數不變
         reqVO.setExportType("excel");
         AjDocumentExportBO xlsx = documentService.exportDocument(reqVO);
         writeSample(xlsx);
@@ -2311,22 +2311,22 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             assertEquals(org.apache.pdfbox.pdmodel.common.PDRectangle.A4.getHeight(), box.getHeight(), 0.01);
             List<org.apache.pdfbox.text.TextPosition> glyphs = glyphs(document);
             float columnWidth = (box.getWidth() - 72) / 9;
-            // 1. 标题只在 I 列（第 9 列）一格内居中
-            assertCentered(glyphs, "销售明细表", columnWidth, 8);
-            // 2. 表头、明细居中
-            assertCentered(glyphs, "订单号", columnWidth, 0);
-            assertCentered(glyphs, "下单日期", columnWidth, 6);
-            assertCentered(glyphs, "华南", columnWidth, 1);
-            assertCentered(glyphs, "笔记本电脑", columnWidth, 3);
+            // 1. 標題只在 I 列（第 9 列）一格內居中
+            assertCentered(glyphs, "銷售明細表", columnWidth, 8);
+            // 2. 表頭、明細居中
+            assertCentered(glyphs, "訂單號", columnWidth, 0);
+            assertCentered(glyphs, "下單日期", columnWidth, 6);
+            assertCentered(glyphs, "華南", columnWidth, 1);
+            assertCentered(glyphs, "膝上型電腦", columnWidth, 3);
             assertCentered(glyphs, "41994.00", columnWidth, 5);
             assertCentered(glyphs, "2026-11-02", columnWidth, 6);
-            // 3. 字号 10pt；订单号两行、日期一行
-            assertEquals(10f, find(glyphs, "订单号").get(0).getFontSizeInPt(), 0.01);
+            // 3. 字號 10pt；訂單號兩行、日期一行
+            assertEquals(10f, find(glyphs, "訂單號").get(0).getFontSizeInPt(), 0.01);
             assertEquals(10f, find(glyphs, "2026-11-02").get(0).getFontSizeInPt(), 0.01);
             assertEquals(2, baselines(find(glyphs, "SO202611020003")).size());
             assertEquals(1, baselines(find(glyphs, "2026-11-02")).size());
-            // 4. 行高同源 iText：表头一行 14pt，明细两行 24pt；垂直居中，首行基线 = 行顶 + (行高 - 文本高) / 2 + 字号
-            assertEquals(36 + 12, baselines(find(glyphs, "订单号")).first(), 0.5);
+            // 4. 行高同源 iText：表頭一行 14pt，明細兩行 24pt；垂直居中，首行基線 = 行頂 + (行高 - 文字高) / 2 + 字號
+            assertEquals(36 + 12, baselines(find(glyphs, "訂單號")).first(), 0.5);
             assertEquals(Arrays.asList(36 + 14 + 12f, 36 + 14 + 22f), new ArrayList<>(baselines(find(glyphs, "SO202611020003"))));
             assertEquals(36 + 14 + 17, baselines(find(glyphs, "2026-11-02")).first(), 0.5);
             assertEquals(36 + 14 + 24 * 2 + 17, baselines(find(glyphs, "2026-11-07")).first(), 0.5);
@@ -2334,7 +2334,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * @return 按内容流顺序的全部字形
+     * @return 按內容流順序的全部字形
      */
     private static List<org.apache.pdfbox.text.TextPosition> glyphs(PDDocument document) throws IOException {
         List<org.apache.pdfbox.text.TextPosition> glyphs = new ArrayList<>();
@@ -2351,7 +2351,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * @return 连续组成 text 的字形（换行后的多行也按顺序相连）
+     * @return 連續組成 text 的字形（換行後的多行也按順序相連）
      */
     private static List<org.apache.pdfbox.text.TextPosition> find(List<org.apache.pdfbox.text.TextPosition> glyphs, String text) {
         for (int i = 0; i < glyphs.size(); i++) {
@@ -2365,11 +2365,11 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
                 return glyphs.subList(i, j);
             }
         }
-        throw new AssertionError("PDF 里找不到文本：" + text);
+        throw new AssertionError("PDF 裡找不到文字：" + text);
     }
 
     /**
-     * @return 各行基线（自页面顶部，四舍五入到 0.5pt），从上到下
+     * @return 各行基線（自頁面頂部，四捨五入到 0.5pt），從上到下
      */
     private static TreeSet<Float> baselines(List<org.apache.pdfbox.text.TextPosition> glyphs) {
         TreeSet<Float> baselines = new TreeSet<>();
@@ -2378,7 +2378,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 断言文本在第 column 列（0 开始，等宽列）内，且水平居中
+     * 斷言文字在第 column 列（0 開始，等寬列）內，且水平居中
      */
     private static void assertCentered(List<org.apache.pdfbox.text.TextPosition> glyphs, String text, float columnWidth,
                                        int column) {
@@ -2390,28 +2390,28 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             minX = Math.min(minX, g.getXDirAdj());
             maxX = Math.max(maxX, g.getXDirAdj() + g.getWidthDirAdj());
         }
-        String message = text + " 应在第 " + (column + 1) + " 列 [" + left + ", " + (left + columnWidth) + "] 内居中，实际 ["
+        String message = text + " 應在第 " + (column + 1) + " 列 [" + left + ", " + (left + columnWidth) + "] 內居中，實際 ["
                 + minX + ", " + maxX + "]";
         assertTrue(minX >= left && maxX <= left + columnWidth, message);
         assertEquals(left + columnWidth / 2, (minX + maxX) / 2, 1f, message);
     }
 
-    // ========== 查询参数缺省（同源 ReportExcelServiceImpl） ==========
+    // ========== 查詢引數預設（同源 ReportExcelServiceImpl） ==========
 
     /**
-     * 源的 preview：请求 setParam 为 null、空白时用库里保存的，非空（含 {}）时用请求的；
-     * 源的 getContextData：setParam 为空时 contextData 为 null，非空时为该数据集的参数（没有则为空 Map）
+     * 源的 preview：請求 setParam 為 null、空白時用庫裡儲存的，非空（含 {}）時用請求的；
+     * 源的 getContextData：setParam 為空時 contextData 為 null，非空時為該資料集的引數（沒有則為空 Map）
      */
     @Test
     public void testPreviewExcel_setParamDefaults_sameAsSource() {
-        // mock 数据
-        saveSales(); // 库里保存的 SET_PARAM：{"sales":{"year":"2024"}}
+        // mock 資料
+        saveSales(); // 庫裡儲存的 SET_PARAM：{"sales":{"year":"2024"}}
         // mock 方法
         mockSales();
         Map<String, Object> saved = Collections.singletonMap("year", "2024");
 
-        // 调用，并断言
-        // 管理后台、匿名分享的预览规则相同
+        // 呼叫，並斷言
+        // 管理後台、匿名分享的預覽規則相同
         for (boolean share : new boolean[]{false, true}) {
             assertPreviewSetParam(share, null, SET_PARAM, saved);
             assertPreviewSetParam(share, "", SET_PARAM, saved);
@@ -2427,23 +2427,23 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         clearInvocations(dataSetService);
         AjDocumentDesignRespVO preview = share ? documentService.previewDocumentForShare(id(REPORT_CODE), "excel", requestSetParam)
                 : documentService.previewDocument(previewReq(REPORT_CODE, requestSetParam));
-        String message = (share ? "匿名" : "管理") + "预览，请求 setParam=" + requestSetParam;
+        String message = (share ? "匿名" : "管理") + "預覽，請求 setParam=" + requestSetParam;
         assertEquals(expectedSetParam, preview.getSetParam(), message);
         verify(dataSetService, description(message)).getDataSetDataPage("sales", expectedContext);
     }
 
     /**
-     * 源的 exportExcel：只用请求的 setParam，不回退库里保存的；为空时数据集不带请求参数（contextData 为 null）
+     * 源的 exportExcel：只用請求的 setParam，不回退庫裡儲存的；為空時資料集不帶請求引數（contextData 為 null）
      */
     @Test
     public void testExportExcel_setParamDefaults_sameAsSource() throws IOException {
-        // mock 数据
-        saveSales(); // 库里保存的 SET_PARAM：{"sales":{"year":"2024"}}，导出不使用
+        // mock 資料
+        saveSales(); // 庫裡儲存的 SET_PARAM：{"sales":{"year":"2024"}}，匯出不使用
         // mock 方法
         mockSales();
 
-        // 调用，并断言
-        // 管理后台、匿名分享的导出规则相同
+        // 呼叫，並斷言
+        // 管理後台、匿名分享的匯出規則相同
         for (boolean share : new boolean[]{false, true}) {
             assertExportSetParam(share, null, null);
             assertExportSetParam(share, "", null);
@@ -2464,7 +2464,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             reqVO.setExportType("excel");
             file = documentService.exportDocument(reqVO);
         }
-        String message = (share ? "匿名" : "管理") + "导出，请求 setParam=" + requestSetParam;
+        String message = (share ? "匿名" : "管理") + "匯出，請求 setParam=" + requestSetParam;
         if (expectedContext == null) {
             verify(dataSetService, description(message)).getDataSetDataPage(eq("sales"), isNull());
         } else {
@@ -2476,13 +2476,13 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         }
     }
 
-    // ========== 上游跟进：数值与公式扩行、查看设置、图片 ==========
+    // ========== 上游跟進：數值與公式擴行、檢視設定、圖片 ==========
 
     /**
-     * 合计模板：A2 是金额占位符（没有设置格式），A3 按模板位置写 SUM(A2:A2)；B3 引用 A3 的两倍
+     * 合計範本：A2 是金額佔位符（沒有設定格式），A3 按範本位置寫 SUM(A2:A2)；B3 引用 A3 的兩倍
      */
-    private static final String SUM_JSON = "[{\"name\":\"合计\",\"celldata\":["
-            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"金额\",\"m\":\"金额\"}},"
+    private static final String SUM_JSON = "[{\"name\":\"合計\",\"celldata\":["
+            + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"金額\",\"m\":\"金額\"}},"
             + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"#{sales.amount}\",\"m\":\"#{sales.amount}\",\"ct\":{\"fa\":\"General\",\"t\":\"g\"}}},"
             + "{\"r\":2,\"c\":0,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=SUM(A2:A2)\",\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"}}},"
             + "{\"r\":2,\"c\":1,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=A3*2\",\"ct\":{\"fa\":\"General\",\"t\":\"n\"}}}"
@@ -2490,7 +2490,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewAndExport_numericFieldsAndSumFollowExpandedRows() throws IOException {
-        // mock 数据：保存合计模板；数据集按 JDBC 的数值类型返回 3 行（上游跟进 UP-30）
+        // mock 資料：儲存合計範本；資料集按 JDBC 的數值型別返回 3 行（上游跟進 UP-30）
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{}", SUM_JSON));
         when(dataSetService.getDataSetDataPage(eq("sales"), any())).thenReturn(new PageResult<>(Arrays.asList(
@@ -2498,10 +2498,10 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         AjPdfSystemFontFinder finder = requireSystemFont();
         excelHandler.setFontFinder(finder);
 
-        // 调用：预览
+        // 呼叫：預覽
         Map<String, JSONObject> preview = cells(documentService.previewDocument(previewReq(REPORT_CODE, null)));
-        // 断言：展开的金额是数值；合计下移到 A5，区间延伸为 A2:A4，结果按数值求和；
-        // B 列没有扩展，B3 留在原位（同 AJ 按列扩展），它引用的 A3 改写为合计的新位置 A5
+        // 斷言：展開的金額是數值；合計下移到 A5，區間延伸為 A2:A4，結果按數值求和；
+        // B 列沒有擴充套件，B3 留在原位（同 AJ 按列擴充套件），它引用的 A3 改寫為合計的新位置 A5
         assertEquals(1234.5, ((Number) preview.get("1,0").getJSONObject("v").get("v")).doubleValue());
         assertEquals("n", preview.get("1,0").getJSONObject("v").getJSONObject("ct").getString("t"));
         assertEquals("=SUM(A2:A4)", preview.get("4,0").getJSONObject("v").getString("f"));
@@ -2510,7 +2510,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         assertEquals("8221.5", preview.get("2,1").getJSONObject("v").getString("m"));
         assertFalse(preview.containsKey("4,1"));
 
-        // 调用：导出 xlsx；断言：金额是数值单元格，合计的公式与缓存值同预览
+        // 呼叫：匯出 xlsx；斷言：金額是數值單元格，合計的公式與快取值同預覽
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("excel");
         try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(reqVO))) {
@@ -2520,7 +2520,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             assertEquals("SUM(A2:A4)", sheet.getRow(4).getCell(0).getCellFormula());
             assertEquals(4110.75, sheet.getRow(4).getCell(0).getNumericCellValue(), 0.0001);
         }
-        // 调用：导出 PDF；断言：文本含同一个合计
+        // 呼叫：匯出 PDF；斷言：文字含同一個合計
         reqVO.setExportType("pdf");
         try (PDDocument pdf = Loader.loadPDF(documentService.exportDocument(reqVO).getContent())) {
             String text = new PDFTextStripper().getText(pdf);
@@ -2531,7 +2531,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewAndExport_largeIntegersAreNumbersInSum_highPrecisionStaysText() throws IOException {
-        // mock 数据：保存合计模板；数据集返回 DECIMAL(20) 的 ±10^19（超出 long、Excel 能准确表示）与 20 位有效数字的数（上游跟进 UP-30）
+        // mock 資料：儲存合計範本；資料集返回 DECIMAL(20) 的 ±10^19（超出 long、Excel 能準確表示）與 20 位有效數字的數（上游跟進 UP-30）
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{}", SUM_JSON));
         when(dataSetService.getDataSetDataPage(eq("sales"), any())).thenReturn(new PageResult<>(Arrays.asList(
@@ -2540,16 +2540,16 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
                 row("amount", new java.math.BigDecimal("10000000000000000000")),
                 row("amount", new java.math.BigDecimal("10000000000000000001"))), 0L));
 
-        // 调用：预览
+        // 呼叫：預覽
         Map<String, JSONObject> preview = cells(documentService.previewDocument(previewReq(REPORT_CODE, null)));
-        // 断言：±10^19 是数值，没有溢出成负数；20 位有效数字的保持原值文本；合计区间 A2:A5，只合计数值
+        // 斷言：±10^19 是數值，沒有溢位成負數；20 位有效數字的保持原值文字；合計區間 A2:A5，只合計數值
         assertEquals(1e19, ((Number) preview.get("1,0").getJSONObject("v").get("v")).doubleValue());
         assertEquals(-1e19, ((Number) preview.get("2,0").getJSONObject("v").get("v")).doubleValue());
         assertEquals("10000000000000000001", preview.get("4,0").getJSONObject("v").get("v"));
         assertEquals("=SUM(A2:A5)", preview.get("5,0").getJSONObject("v").getString("f"));
         assertEquals("10,000,000,000,000,000,000.00", preview.get("5,0").getJSONObject("v").getString("m"));
 
-        // 调用：导出 xlsx；断言：±10^19 是数值单元格，SUM 计入它们；20 位有效数字是文本单元格，SUM 不计入
+        // 呼叫：匯出 xlsx；斷言：±10^19 是數值單元格，SUM 計入它們；20 位有效數字是文字單元格，SUM 不計入
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("excel");
         try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(reqVO))) {
@@ -2567,11 +2567,11 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
     }
 
     /**
-     * 带查看设置的模板：年份参数用字典下拉，类型参数用固定选项
+     * 帶檢視設定的範本：年份引數用字典下拉，型別引數用固定選項
      */
-    private static final String VIEW_CONFIG_JSON = "[{\"name\":\"设置\",\"ajViewConfig\":{\"hideHeaders\":true,\"params\":{\"sales\":{"
+    private static final String VIEW_CONFIG_JSON = "[{\"name\":\"設定\",\"ajViewConfig\":{\"hideHeaders\":true,\"params\":{\"sales\":{"
             + "\"year\":{\"label\":\"年份\",\"type\":\"select\",\"dictType\":\"report_year\"},"
-            + "\"kind\":{\"label\":\"类型\",\"type\":\"select\",\"multiple\":true,\"options\":[{\"label\":\"甲\",\"value\":\"a\"}]}}}},"
+            + "\"kind\":{\"label\":\"型別\",\"type\":\"select\",\"multiple\":true,\"options\":[{\"label\":\"甲\",\"value\":\"a\"}]}}}},"
             + "\"celldata\":[{\"r\":0,\"c\":0,\"v\":{\"v\":\"#{sales.amount}\"}}]}]";
 
     private static JSONObject viewParams(String content) {
@@ -2580,49 +2580,49 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewExcel_viewConfigDictOptions_fromHostDict_adminAndShare() {
-        // mock 数据：保存带查看设置的模板（上游跟进 UP-F01）
+        // mock 資料：儲存帶檢視設定的範本（上游跟進 UP-F01）
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{\"sales\":{\"year\":\"2024\",\"kind\":\"a\"}}", VIEW_CONFIG_JSON));
         mockSales();
-        // mock 方法：字典有开启、停用各一条
+        // mock 方法：字典有開啟、停用各一條
         DictDataRespDTO enabled = new DictDataRespDTO().setLabel("2024 年").setValue("2024").setStatus(CommonStatusEnum.ENABLE.getStatus());
         DictDataRespDTO disabled = new DictDataRespDTO().setLabel("2023 年").setValue("2023").setStatus(CommonStatusEnum.DISABLE.getStatus());
         when(dictDataApi.getDictDataList(eq("report_year"))).thenReturn(Arrays.asList(enabled, disabled));
 
-        // 调用：后台、匿名预览
+        // 呼叫：後台、匿名預覽
         AjDocumentDesignRespVO admin = documentService.previewDocument(previewReq(REPORT_CODE, null));
         AjDocumentDesignRespVO share = documentService.previewDocumentForShare(id(REPORT_CODE), "excel", null);
 
-        // 断言：字典参数填入开启的字典数据，固定选项不变，其他设置原样返回；后台、匿名一致
+        // 斷言：字典引數填入開啟的字典資料，固定選項不變，其他設定原樣返回；後台、匿名一致
         JSONObject params = viewParams(admin.getContent());
         assertEquals("[{\"label\":\"2024 年\",\"value\":\"2024\"}]", params.getJSONObject("year").getJSONArray("options").toJSONString());
         assertEquals("[{\"label\":\"甲\",\"value\":\"a\"}]", params.getJSONObject("kind").getJSONArray("options").toJSONString());
         assertTrue(sheets(admin.getContent()).getJSONObject(0).getJSONObject("ajViewConfig").getBooleanValue("hideHeaders"));
         assertEquals(params, viewParams(share.getContent()));
         assertEquals("{\"sales\":{\"year\":\"2024\",\"kind\":\"a\"}}", admin.getSetParam());
-        // 断言：保存的模板不变（字典选项只在返回给查看器的内容里）
+        // 斷言：儲存的範本不變（字典選項只在返回給檢視器的內容裡）
         assertEquals(snapshot(VIEW_CONFIG_JSON), selectReport(REPORT_CODE).getContent());
     }
 
     @Test
     public void testPreviewExcel_viewConfigDictReadFailed_previewStillWorks() {
-        // mock 数据：保存带查看设置的模板；字典读取失败
+        // mock 資料：儲存帶檢視設定的範本；字典讀取失敗
         insertReport(REPORT_CODE, "excel");
         documentService.designDocument(saveReq(REPORT_CODE, codes("sales"), "{}", VIEW_CONFIG_JSON));
         mockSales();
-        when(dictDataApi.getDictDataList(eq("report_year"))).thenThrow(new IllegalStateException("字典服务不可用"));
+        when(dictDataApi.getDictDataList(eq("report_year"))).thenThrow(new IllegalStateException("字典服務不可用"));
 
-        // 调用
+        // 呼叫
         AjDocumentDesignRespVO preview = documentService.previewDocument(previewReq(REPORT_CODE, null));
 
-        // 断言：预览照常展开，字典参数不填选项（查看器按文本框显示）
+        // 斷言：預覽照常展開，字典引數不填選項（檢視器按文字框顯示）
         assertEquals("1234.5", value(cells(preview), 0, 0));
         assertFalse(viewParams(preview.getContent()).getJSONObject("year").containsKey("options"));
     }
 
     @Test
     public void testExportExcel_insertedImageInXlsx_pdfUnchanged() throws IOException {
-        // mock 数据：保存销售报表并插入一张嵌入的图片（上游跟进 UP-06），另一张是外部地址（不读取）
+        // mock 資料：儲存銷售報表並插入一張嵌入的圖片（上游跟進 UP-06），另一張是外部地址（不讀取）
         insertReport(REPORT_CODE, "excel");
         java.awt.image.BufferedImage image = new java.awt.image.BufferedImage(8, 8, java.awt.image.BufferedImage.TYPE_INT_RGB);
         java.io.ByteArrayOutputStream png = new java.io.ByteArrayOutputStream();
@@ -2636,43 +2636,43 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         AjDocumentPreviewReqVO reqVO = previewReq(REPORT_CODE, null);
         reqVO.setExportType("excel");
 
-        // 调用：导出 xlsx
+        // 呼叫：匯出 xlsx
         try (XSSFWorkbook wb = readXlsx(documentService.exportDocument(reqVO))) {
-            // 断言：嵌入的图片写在第 7 行（top 120 = 6 × 20），外部地址不是宿主文件，跳过；单元格内容照常
+            // 斷言：嵌入的圖片寫在第 7 行（top 120 = 6 × 20），外部地址不是宿主檔案，跳過；單元格內容照常
             List<org.apache.poi.xssf.usermodel.XSSFShape> shapes = wb.getSheetAt(0).getDrawingPatriarch().getShapes();
             assertEquals(1, shapes.size());
             assertEquals(6, ((org.apache.poi.xssf.usermodel.XSSFPicture) shapes.get(0)).getClientAnchor().getRow1());
-            assertEquals("张三", wb.getSheetAt(0).getRow(2).getCell(1).getStringCellValue());
+            assertEquals("張三", wb.getSheetAt(0).getRow(2).getCell(1).getStringCellValue());
         }
-        // 调用、断言：PDF 照常导出（不画图片，版面同已验收的 PDF）
+        // 呼叫、斷言：PDF 照常匯出（不畫圖片，版面同已驗收的 PDF）
         AjPdfSystemFontFinder finder = requireSystemFont();
         excelHandler.setFontFinder(finder);
         reqVO.setExportType("pdf");
         try (PDDocument pdf = Loader.loadPDF(documentService.exportDocument(reqVO).getContent())) {
-            assertTrue(new PDFTextStripper().getText(pdf).contains("张三"));
+            assertTrue(new PDFTextStripper().getText(pdf).contains("張三"));
         }
     }
 
-    // ========== PDF 字体、样例 ==========
+    // ========== PDF 字型、樣例 ==========
 
     private static AjPdfSystemFontFinder requireSystemFont() {
         List<File> candidates = AjPdfSystemFontFinder.defaultFinder().find();
         for (File candidate : candidates) {
             try (PDDocument document = new PDDocument();
                  AjPdfFont font = AjPdfFontLoader.load(document, candidate.getPath(), Collections::emptyList)) {
-                log.info("[requireSystemFont][测试使用系统字体：{}]", font.getDescription());
+                log.info("[requireSystemFont][測試使用系統字型：{}]", font.getDescription());
                 return () -> Collections.singletonList(candidate);
             } catch (ServiceException | IOException ex) {
-                log.info("[requireSystemFont][候选字体({}) 不可用：{}]", candidate, ex.getMessage());
+                log.info("[requireSystemFont][候選字型({}) 不可用：{}]", candidate, ex.getMessage());
             }
         }
-        log.warn("[requireSystemFont][本机找不到可用的中文字体（候选 {} 个），跳过 PDF 内容测试]", candidates.size());
-        Assumptions.assumeTrue(false, "本机找不到可用的中文字体，跳过 PDF 内容测试");
+        log.warn("[requireSystemFont][本機找不到可用的中文字型（候選 {} 個），跳過 PDF 內容測試]", candidates.size());
+        Assumptions.assumeTrue(false, "本機找不到可用的中文字型，跳過 PDF 內容測試");
         return null;
     }
 
     /**
-     * 指定了系统属性 ajexcel.sample.dir 时，把导出的样例文件存到该目录，便于人工查看
+     * 指定了系統屬性 ajexcel.sample.dir 時，把匯出的樣例檔案存到該目錄，便於人工檢視
      */
     private static void writeSample(AjDocumentExportBO file) throws IOException {
         String dir = System.getProperty("ajexcel.sample.dir");
@@ -2684,17 +2684,17 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         Files.write(path.resolve("sample-" + file.getFileName()), file.getContent());
     }
 
-    // ========== 匿名 Excel 分享的跨层链路 ==========
+    // ========== 匿名 Excel 分享的跨層鏈路 ==========
 
-    // DONE @AI：融合到 AjDocumentServiceImpl Test 里。不要单独；（原 AjShareExcelChainIntegrationTest，并入为本类的 @Nested ShareChainIntegrationTest）
+    // DONE @AI：融合到 AjDocumentServiceImpl Test 裡。不要單獨；（原 AjShareExcelChainIntegrationTest，併入為本類的 @Nested ShareChainIntegrationTest）
     /**
-     * 匿名 Excel 分享的跨层集成测试：{@link AjShareAccessController} → {@link AjShareAccessServiceImpl}（令牌）→
-     * {@link AjDocumentServiceImpl}（展开）→ {@link AjDataSetServiceImpl}（JS 参数校验、参数替换）→ 真实 {@link AjJdbcManager}
+     * 匿名 Excel 分享的跨層整合測試：{@link AjShareAccessController} → {@link AjShareAccessServiceImpl}（權杖）→
+     * {@link AjDocumentServiceImpl}（展開）→ {@link AjDataSetServiceImpl}（JS 引數驗證、引數替換）→ 真實 {@link AjJdbcManager}
      *
-     * 外部数据源是独立的 H2 内存库（只验证参数链路，MySQL 行为见 AjDataSetServiceImplTest.MysqlIntegrationTest）；
-     * 只有数据源配置解析、Redis、大屏服务、权限用 Mock。不经过 Spring MVC 与安全过滤器（匿名入口的注解见 AjShareAccessControllerTest）。
-     * 外层用例的数据集 Service 是 Mock，这一组要装配真实的分享、Excel、数据集服务和脚本、JDBC 执行器，
-     * 按 OVERRIDE 独立装配 Spring 上下文，外层的 Mock 不变
+     * 外部資料來源是獨立的 H2 記憶體庫（只驗證引數鏈路，MySQL 行為見 AjDataSetServiceImplTest.MysqlIntegrationTest）；
+     * 只有資料來源設定解析、Redis、大屏服務、許可權用 Mock。不經過 Spring MVC 與安全過濾器（匿名入口的註解見 AjShareAccessControllerTest）。
+     * 外層用例的資料集 Service 是 Mock，這一組要裝配真實的分享、Excel、資料集服務和指令碼、JDBC 執行器，
+     * 按 OVERRIDE 獨立裝配 Spring 上下文，外層的 Mock 不變
      */
     @Nested
     @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
@@ -2709,7 +2709,7 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         private static final String EXT_URL = "jdbc:h2:mem:aj_share_chain;MODE=MySQL;DATABASE_TO_UPPER=false;DB_CLOSE_DELAY=-1";
         private static final String SOURCE_CODE = "ext_h2";
         /**
-         * 工作簿：两列，分别展开 #{setCode.name}、#{setCode.amount}
+         * 工作簿：兩列，分別展開 #{setCode.name}、#{setCode.amount}
          */
         private static final String SHEET_TEMPLATE = "[{\"name\":\"s\",\"celldata\":["
                 + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"#{%1$s.name}\"}},{\"r\":0,\"c\":1,\"v\":{\"v\":\"#{%1$s.amount}\"}}]}]";
@@ -2751,20 +2751,20 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
                  Statement statement = connection.createStatement()) {
                 statement.execute("DROP TABLE IF EXISTS biz_sales");
                 statement.execute("CREATE TABLE biz_sales (yr varchar(4), name varchar(20), amount int)");
-                statement.execute("INSERT INTO biz_sales VALUES ('2024', '张三', 300), ('2024', '李四', 200), ('2024', '王五', 100),"
-                        + " ('2025', '赵六', 999)");
+                statement.execute("INSERT INTO biz_sales VALUES ('2024', '張三', 300), ('2024', '李四', 200), ('2024', '王五', 100),"
+                        + " ('2025', '趙六', 999)");
             }
-            AjDataSourceDO source = new AjDataSourceDO().setCode(SOURCE_CODE).setName("外部库").setType("mysql")
+            AjDataSourceDO source = new AjDataSourceDO().setCode(SOURCE_CODE).setName("外部庫").setType("mysql")
                     .setConfig("{\"driverName\":\"org.h2.Driver\",\"jdbcUrl\":\"" + EXT_URL + "\",\"username\":\"sa\",\"password\":\"\"}");
             source.setId(7001L);
             when(dataSourceService.getRequiredDataSourceByCode(SOURCE_CODE)).thenReturn(source);
-            // 取数交给真实的 AjJdbcManager
+            // 取數交給真實的 AjJdbcManager
             AjDataSourceQueryTestUtils.routeQuery(dataSourceService, jdbcManager);
-            // 设计阶段创建数据集（含 JS 校验需要脚本权限），由权限 mock 放行；全程不登录，与匿名访问一致
+            // 設計階段建立資料集（含 JS 驗證需要指令碼許可權），由許可權 mock 放行；全程不登入，與匿名訪問一致
             when(securityFrameworkService.hasPermission(anyString())).thenReturn(true);
             lenient().when(stringRedisTemplate.opsForValue()).thenReturn(mock(org.springframework.data.redis.core.ValueOperations.class));
 
-            // sales：参数 yr 带 JS 校验（4 位数字）；sales_raw：同一语句不带校验，参数作为绑定值
+            // sales：引數 yr 帶 JS 驗證（4 位數字）；sales_raw：同一語句不帶驗證，引數作為繫結值
             createDataSet("sales", YEAR_RULE);
             createDataSet("sales_raw", null);
             createExcelShare("xls_chain", "sales", "share_chain", "abcd");
@@ -2782,22 +2782,22 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
         @Test
         public void testPreview_requestParamReachesSql() {
-            // 准备参数：校验口令，取得访问令牌
+            // 準備引數：驗證口令，取得訪問權杖
             String token = verify("share_chain", "abcd");
 
-            // 调用：请求参数覆盖保存的 setParam
+            // 呼叫：請求引數覆蓋儲存的 setParam
             AjShareDocumentRespVO preview = controller.previewDocument(token, excelReq("{\"sales\":{\"yr\":\"2025\"}}", null)).getData();
 
-            // 断言：请求参数 yr=2025 进入了 SQL，只查到 2025 年的行
+            // 斷言：請求引數 yr=2025 進入了 SQL，只查到 2025 年的行
             List<String> names = column(preview, 0);
-            assertEquals(Collections.singletonList("赵六"), names);
+            assertEquals(Collections.singletonList("趙六"), names);
             assertEquals(Collections.singletonList("999"), column(preview, 1));
             assertEquals("{\"sales\":{\"yr\":\"2025\"}}", preview.getSetParam());
         }
 
         @Test
         public void testPreview_loginUserOnThread_isAnonymous() {
-            // mock 数据：数据集按登录用户编号取数，匿名时为 NULL（coalesce 得 0），带着后台身份时为用户编号
+            // mock 資料：資料集按登入使用者編號取數，匿名時為 NULL（coalesce 得 0），帶著後台身份時為使用者編號
             AjDataSetSaveReqVO.Param param = new AjDataSetSaveReqVO.Param();
             param.setName("yr").setDescription("年份").setType("string").setSampleValue("2024").setRequired(true);
             AjDataSetSaveReqVO reqVO = new AjDataSetSaveReqVO();
@@ -2808,18 +2808,18 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             dataSetService.createDataSet(reqVO);
             createExcelShare("xls_login", "sales_login", "share_login", null);
             String token = verify("share_login", null);
-            // mock 数据：当前线程带着管理后台登录用户（分享接口 PermitAll，带着后台令牌访问时宿主仍会解析出登录用户）
+            // mock 資料：目前執行緒帶著管理後台登入使用者（分享介面 PermitAll，帶著後台權杖訪問時宿主仍會解析出登入使用者）
             SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(101L).setUserType(UserTypeEnum.ADMIN.getValue()),
                     new MockHttpServletRequest());
             try {
-                // 调用：匿名分享预览
+                // 呼叫：匿名分享預覽
                 AjShareDocumentRespVO preview = controller.previewDocument(token, excelReq("{\"sales_login\":{\"yr\":\"2025\"}}", null)).getData();
 
-                // 断言：按匿名取数，登录用户变量为 NULL，不查询后台用户、角色；匿名分享的执行范围随调用结束
+                // 斷言：按匿名取數，登入使用者變數為 NULL，不查詢後台使用者、角色；匿名分享的執行範圍隨呼叫結束
                 assertEquals(Collections.singletonList("0"), column(preview, 0));
                 verifyNoInteractions(adminUserApi, permissionApi);
                 assertFalse(AjShareSecurityUtils.isShareExecution());
-                // 断言：对照，同一线程的后台取数仍带着登录身份，说明上面不是因为线程里没有登录用户
+                // 斷言：對照，同一執行緒的後台取數仍帶著登入身份，說明上面不是因為執行緒裡沒有登入使用者
                 Map<String, Object> contextData = new HashMap<>();
                 contextData.put("yr", "2025");
                 assertEquals(101L, dataSetService.getDataSetDataPage("sales_login", contextData).getList().get(0).getLongValue("name"));
@@ -2830,36 +2830,36 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
         @Test
         public void testPreview_blankParamUsesSavedParam() {
-            // 准备参数：校验口令，取得访问令牌
+            // 準備引數：驗證口令，取得訪問權杖
             String token = verify("share_chain", "abcd");
 
-            // 调用：不传 setParam
+            // 呼叫：不傳 setParam
             AjShareDocumentRespVO preview = controller.previewDocument(token, null).getData();
 
-            // 断言
-            assertEquals(java.util.Arrays.asList("张三", "李四", "王五"), column(preview, 0)); // 保存的 setParam：yr=2024
+            // 斷言
+            assertEquals(java.util.Arrays.asList("張三", "李四", "王五"), column(preview, 0)); // 儲存的 setParam：yr=2024
         }
 
         @Test
         public void testPreview_injectionRejectedByJsVerification() {
-            // 准备参数：校验口令，取得访问令牌
+            // 準備引數：驗證口令，取得訪問權杖
             String token = verify("share_chain", "abcd");
 
-            // 调用，并断言异常：含注入的参数被 JS 校验拒绝
+            // 呼叫，並斷言異常：含注入的引數被 JS 驗證拒絕
             assertServiceException(() -> controller.previewDocument(token,
                     excelReq("{\"sales\":{\"yr\":\"2024' or '1'='1\"}}", null)), AJ_DATA_SET_PARAM_VERIFY_FAILED);
         }
 
         @Test
         public void testPreview_withoutVerification_paramIsBound() {
-            // 准备参数：数据集没有 JS 校验
-            // 与源的差异：参数作为绑定值，不能改变语句结构（源是文本替换，匿名分享的数据集只能靠 JS 校验约束参数）
+            // 準備引數：資料集沒有 JS 驗證
+            // 與源的差異：引數作為繫結值，不能改變語句結構（源是文字替換，匿名分享的資料集只能靠 JS 驗證約束引數）
             String token = verify("share_raw", null);
 
-            // 调用，并断言：正常参数照常查到 2025 年的 1 行
-            assertEquals(Collections.singletonList("赵六"), column(controller.previewDocument(token,
+            // 呼叫，並斷言：正常引數照常查到 2025 年的 1 行
+            assertEquals(Collections.singletonList("趙六"), column(controller.previewDocument(token,
                     excelReq("{\"sales_raw\":{\"yr\":\"2025\"}}", null)).getData(), 0));
-            // 调用，并断言：含引号、恒真条件的参数只是一个年份值，查不到行，也不会触发 wall 过滤器
+            // 呼叫，並斷言：含引號、恆真條件的引數只是一個年份值，查不到行，也不會觸發 wall 過濾器
             assertTrue(column(controller.previewDocument(token,
                     excelReq("{\"sales_raw\":{\"yr\":\"2024' or yr='2025\"}}", null)).getData(), 0).isEmpty());
             assertTrue(column(controller.previewDocument(token,
@@ -2868,34 +2868,34 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
         @Test
         public void testExport_xlsxContainsQueriedRows() throws Exception {
-            // 准备参数：校验口令，取得访问令牌，构造响应对象
+            // 準備引數：驗證口令，取得訪問權杖，構造響應物件
             String token = verify("share_chain", "abcd");
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            // 调用：导出 xlsx
+            // 呼叫：匯出 xlsx
             controller.exportDocument(token, excelReq("{\"sales\":{\"yr\":\"2024\"}}", "excel"), response);
 
-            // 断言：响应头是附件，xlsx 里是查到的行
+            // 斷言：響應頭是附件，xlsx 裡是查到的行
             assertTrue(response.getHeader("Content-Disposition").startsWith("attachment;filename="));
             byte[] content = response.getContentAsByteArray();
             assertEquals(content.length, response.getContentLength());
             try (Workbook workbook = WorkbookFactory.create(new ByteArrayInputStream(content))) {
                 Sheet sheet = workbook.getSheetAt(0);
-                assertEquals("张三", sheet.getRow(0).getCell(0).getStringCellValue());
+                assertEquals("張三", sheet.getRow(0).getCell(0).getStringCellValue());
                 assertEquals("王五", sheet.getRow(2).getCell(0).getStringCellValue());
-                // JDBC 的整数列写成数值单元格（上游跟进 UP-30）
+                // JDBC 的整數列寫成數值單元格（上游跟進 UP-30）
                 assertEquals(CellType.NUMERIC, sheet.getRow(0).getCell(1).getCellType());
                 assertEquals(300, sheet.getRow(0).getCell(1).getNumericCellValue(), 0.0001);
             }
-            // 调用，并断言异常
-            // 注入参数在导出链路同样被 JS 校验拦截
+            // 呼叫，並斷言異常
+            // 注入引數在匯出鏈路同樣被 JS 驗證攔截
             assertServiceException(() -> controller.exportDocument(token,
                     excelReq("{\"sales\":{\"yr\":\"x\"}}", "excel"), new MockHttpServletResponse()), AJ_DATA_SET_PARAM_VERIFY_FAILED);
         }
 
         @Test
         public void testPreview_dottedColumnLabelFromJdbc() {
-            // mock 数据：SQL 的列标签本身带点号（上游跟进 UP-05），另一列是普通别名；模板按 #{数据集.带点号的列名} 引用
+            // mock 資料：SQL 的列標籤本身帶點號（上游跟進 UP-05），另一列是普通別名；範本按 #{資料集.帶點號的列名} 引用
             AjDataSetSaveReqVO.Param param = new AjDataSetSaveReqVO.Param();
             param.setName("yr").setDescription("年份").setType("string").setSampleValue("2024").setRequired(true);
             AjDataSetSaveReqVO reqVO = new AjDataSetSaveReqVO();
@@ -2910,12 +2910,12 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
                     new LambdaUpdateWrapper<AjReportDO>().eq(AjReportDO::getCode, "xls_dot"));
             String token = verify("share_dot", null);
 
-            // 调用
+            // 呼叫
             AjShareDocumentRespVO preview = controller.previewDocument(token, excelReq("{\"sales_dot\":{\"yr\":\"2024\"}}", null)).getData();
 
-            // 断言：带点号的列标签取到值，普通别名照常；整数列是数值（预览 JSON 解析后的 Java 类型不固定，按值断言；
-            // 导出 xlsx 的单元格类型见 testExport_xlsxContainsQueriedRows）
-            assertEquals(java.util.Arrays.asList("张三", "李四", "王五"), column(preview, 0));
+            // 斷言：帶點號的列標籤取到值，普通別名照常；整數列是數值（預覽 JSON 解析後的 Java 型別不固定，按值斷言；
+            // 匯出 xlsx 的單元格型別見 testExport_xlsxContainsQueriedRows）
+            assertEquals(java.util.Arrays.asList("張三", "李四", "王五"), column(preview, 0));
             assertEquals(java.util.Arrays.asList("300", "200", "100"), column(preview, 1));
             JSONObject amount = sheets(preview.getContent()).getJSONObject(0).getJSONArray("celldata").stream()
                     .map(o -> (JSONObject) o).filter(cell -> cell.getIntValue("r") == 0 && cell.getIntValue("c") == 1)
@@ -2926,13 +2926,13 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
 
         @Test
         public void testAccess_tokenRequired() {
-            // 调用，并断言异常：缺少令牌或令牌非法，预览与导出都被拒绝
+            // 呼叫，並斷言異常：缺少權杖或權杖非法，預覽與匯出都被拒絕
             assertServiceException(() -> controller.previewDocument(null, excelReq("{}", null)), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.previewDocument("bad-token", excelReq("{}", null)), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.exportDocument("bad-token", excelReq("{}", "excel"),
                     new MockHttpServletResponse()), AJ_SHARE_LINK_INVALID);
-            // 调用，并断言
-            // 令牌对应的报表以分享记录为准；获取的详情是匿名公开字段（AjShareDocumentRespVO 没有编号、版本号、审计字段），Excel 带工作簿模板
+            // 呼叫，並斷言
+            // 權杖對應的報表以分享記錄為準；取得的詳情是匿名公開欄位（AjShareDocumentRespVO 沒有編號、版本號、審計欄位），Excel 帶工作簿範本
             AjShareDocumentRespVO excel = controller.getDocument(verify("share_chain", "abcd")).getData();
             assertEquals("xls_chain", excel.getReportCode());
         }
@@ -2965,9 +2965,9 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
         }
 
         private void createExcelShare(String reportCode, String setCode, String shareCode, String password) {
-            // 内容、数据集登记、默认查询参数都在报表这一行上
-            AjReportDO report = new AjReportDO().setName("名称-" + reportCode).setCode(reportCode).setType("excel")
-                    .setGroupName("分组").setDescription("描述").setAuthor("作者").setDownloadCount(0L)
+            // 內容、資料集登記、預設查詢引數都在報表這一行上
+            AjReportDO report = new AjReportDO().setName("名稱-" + reportCode).setCode(reportCode).setType("excel")
+                    .setGroupName("分組").setDescription("描述").setAuthor("作者").setDownloadCount(0L)
                     .setSetCodes(Collections.singletonList(setCode))
                     .setSetParam("{\"" + setCode + "\":{\"yr\":\"2024\"}}")
                     .setContent(snapshot(String.format(SHEET_TEMPLATE, setCode)));
@@ -2975,12 +2975,12 @@ public class AjDocumentExcelTest extends BaseDbUnitTest {
             reportMapper.insert(report);
             AjShareDO share = new AjShareDO().setCode(shareCode).setValidDays(7).setExpireTime(LocalDateTime.now().plusDays(1))
                     .setTokenSeed("seed-" + shareCode).setUrl("/report/aj/share-link/" + shareCode).setPassword(password)
-                    .setReportCode(reportCode).setReportType("excel").setReportName("名称-" + reportCode);
+                    .setReportCode(reportCode).setReportType("excel").setReportName("名稱-" + reportCode);
             shareMapper.insert(share);
         }
 
         /**
-         * 预览结果第 c 列从第 0 行起的值
+         * 預覽結果第 c 列從第 0 行起的值
          */
         private List<String> column(AjShareDocumentRespVO preview, int c) {
             JSONArray sheets = sheets(preview.getContent());

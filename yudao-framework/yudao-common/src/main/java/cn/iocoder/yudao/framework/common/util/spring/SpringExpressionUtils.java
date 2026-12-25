@@ -22,18 +22,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Spring EL 表达式的工具类
+ * Spring EL 表示式的工具類
  *
  * @author mashu
  */
 public class SpringExpressionUtils {
 
     /**
-     * Spring EL 表达式解析器
+     * Spring EL 表示式解析器
      */
     private static final ExpressionParser EXPRESSION_PARSER = new SpelExpressionParser();
     /**
-     * 参数名发现器
+     * 引數名發現器
      */
     private static final ParameterNameDiscoverer PARAMETER_NAME_DISCOVERER = new DefaultParameterNameDiscoverer();
 
@@ -41,11 +41,11 @@ public class SpringExpressionUtils {
     }
 
     /**
-     * 从切面中，单个解析 EL 表达式的结果
+     * 從切面中，單個解析 EL 表示式的結果
      *
-     * @param joinPoint        切面点
-     * @param expressionString EL 表达式数组
-     * @return 执行界面
+     * @param joinPoint        切面點
+     * @param expressionString EL 表示式陣列
+     * @return 執行介面
      */
     public static Object parseExpression(JoinPoint joinPoint, String expressionString) {
         Map<String, Object> result = parseExpressions(joinPoint, Collections.singletonList(expressionString));
@@ -53,27 +53,27 @@ public class SpringExpressionUtils {
     }
 
     /**
-     * 从切面中，批量解析 EL 表达式的结果
+     * 從切面中，批次解析 EL 表示式的結果
      *
-     * @param joinPoint         切面点
-     * @param expressionStrings EL 表达式数组
-     * @return 结果，key 为表达式，value 为对应值
+     * @param joinPoint         切面點
+     * @param expressionStrings EL 表示式陣列
+     * @return 結果，key 為表示式，value 為對應值
      */
     public static Map<String, Object> parseExpressions(JoinPoint joinPoint, List<String> expressionStrings) {
-        // 如果为空，则不进行解析
+        // 如果為空，則不進行解析
         if (CollUtil.isEmpty(expressionStrings)) {
             return MapUtil.newHashMap();
         }
 
-        // 第一步，构建解析的上下文 EvaluationContext
-        // 通过 joinPoint 获取被注解方法
+        // 第一步，構建解析的上下文 EvaluationContext
+        // 透過 joinPoint 取得被註解方法
         MethodSignature methodSignature = (MethodSignature) joinPoint.getSignature();
         Method method = methodSignature.getMethod();
-        // 使用 spring 的 ParameterNameDiscoverer 获取方法形参名数组
+        // 使用 spring 的 ParameterNameDiscoverer 取得方法形參名陣列
         String[] paramNames = PARAMETER_NAME_DISCOVERER.getParameterNames(method);
-        // Spring 的表达式上下文对象
+        // Spring 的表示式上下文物件
         EvaluationContext context = new StandardEvaluationContext();
-        // 给上下文赋值
+        // 給上下文賦值
         if (ArrayUtil.isNotEmpty(paramNames)) {
             Object[] args = joinPoint.getArgs();
             for (int i = 0; i < paramNames.length; i++) {
@@ -81,7 +81,7 @@ public class SpringExpressionUtils {
             }
         }
 
-        // 第二步，逐个参数解析
+        // 第二步，逐個引數解析
         Map<String, Object> result = MapUtil.newHashMap(expressionStrings.size(), true);
         expressionStrings.forEach(key -> {
             Object value = EXPRESSION_PARSER.parseExpression(key).getValue(context);
@@ -91,21 +91,21 @@ public class SpringExpressionUtils {
     }
 
     /**
-     * 从 Bean 工厂，解析 EL 表达式的结果
+     * 從 Bean 工廠，解析 EL 表示式的結果
      *
-     * @param expressionString EL 表达式
-     * @return 执行界面
+     * @param expressionString EL 表示式
+     * @return 執行介面
      */
     public static Object parseExpression(String expressionString) {
         return parseExpression(expressionString, null);
     }
 
     /**
-     * 从 Bean 工厂，解析 EL 表达式的结果
+     * 從 Bean 工廠，解析 EL 表示式的結果
      *
-     * @param expressionString EL 表达式
-     * @param variables        变量
-     * @return 执行界面
+     * @param expressionString EL 表示式
+     * @param variables        變數
+     * @return 執行介面
      */
     public static Object parseExpression(String expressionString, Map<String, Object> variables) {
         if (StrUtil.isBlank(expressionString)) {

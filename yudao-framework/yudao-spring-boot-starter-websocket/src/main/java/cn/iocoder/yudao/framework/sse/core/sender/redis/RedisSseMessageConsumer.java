@@ -4,9 +4,9 @@ import cn.iocoder.yudao.framework.mq.redis.core.pubsub.AbstractRedisChannelMessa
 import lombok.RequiredArgsConstructor;
 
 /**
- * {@link RedisSseMessage} 广播消息的消费者，投递到本节点的 SSE 连接
+ * {@link RedisSseMessage} 廣播訊息的消費者，投遞到本節點的 SSE 連線
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @RequiredArgsConstructor
 public class RedisSseMessageConsumer extends AbstractRedisChannelMessageListener<RedisSseMessage> {

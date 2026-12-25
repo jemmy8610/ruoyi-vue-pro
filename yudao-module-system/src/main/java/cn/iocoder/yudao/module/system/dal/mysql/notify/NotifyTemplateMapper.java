@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 站內信模版 Mapper
+ * 站內信範本 Mapper
  *
  * @author 芋道原始碼
  */

@@ -10,61 +10,61 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_DOCUMENT_PRINT_UNSUPPORTED;
 
 /**
- * AJ 数据报表的处理类接口：一种报表类型（Excel、Word、PDF）一个实现，只做该类型自己的内容校验、取数填数、导入导出。
- * 只被 AjDocumentService 调用：报表的加载、类型与访问权限校验、保存时的编号与版本号核对都在那里，
- * 它按库里报表的类型找到对应的处理类
+ * AJ 資料報表的處理類介面：一種報表型別（Excel、Word、PDF）一個實現，只做該型別自己的內容驗證、取數填數、匯入匯出。
+ * 只被 AjDocumentService 呼叫：報表的載入、型別與訪問許可權驗證、儲存時的編號與版本號核對都在那裡，
+ * 它按庫裡報表的型別找到對應的處理類
  *
- * 取数的两个参数，各实现的含义相同：
- * restricted 受限访问：没有设计权限的登录用户、匿名分享为是。只取 set_codes 登记过的数据集，取数只接受数据集声明的参数
- * share 匿名分享：按匿名取数，不采用调用方线程里的登录身份；返回、输出的内容只含可以公开的部分
+ * 取數的兩個引數，各實現的含義相同：
+ * restricted 受限訪問：沒有設計許可權的登入使用者、匿名分享為是。只取 set_codes 登記過的資料集，取數只接受資料集宣告的引數
+ * share 匿名分享：按匿名取數，不採用呼叫方執行緒裡的登入身份；返回、輸出的內容只含可以公開的部分
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AjDocumentHandler {
 
     /**
-     * 处理的报表类型，见 AjReportTypeEnum
+     * 處理的報表型別，見 AjReportTypeEnum
      */
     String getType();
 
     /**
-     * 校验要保存的设计：内容非空、不超长、格式正确，查询参数是 JSON 对象；查询参数的长度由请求 VO 校验，这里不重复
+     * 驗證要儲存的設計：內容非空、不超長、格式正確，查詢引數是 JSON 物件；查詢引數的長度由請求 VO 驗證，這裡不重複
      */
     void validateDesign(AjDocumentDesignReqVO reqVO);
 
     /**
-     * 预览：把数据集数据填进库里保存的内容
+     * 預覽：把資料集資料填進庫裡儲存的內容
      *
-     * @param report   报表，含内容；调用方已校验存在、类型、访问权限
-     * @param setParam 请求的查询参数，可为空
+     * @param report   報表，含內容；呼叫方已驗證存在、型別、訪問許可權
+     * @param setParam 請求的查詢引數，可為空
      */
     AjDocumentDesignRespVO preview(AjReportDO report, String setParam, boolean restricted, boolean share);
 
     /**
-     * 导出文件：内容同预览
+     * 匯出檔案：內容同預覽
      *
-     * @param exportType 导出的文件格式，见 AjExcelExportTypeEnum；只导出本格式的类型可不传
+     * @param exportType 匯出的檔案格式，見 AjExcelExportTypeEnum；只匯出本格式的型別可不傳
      */
     AjDocumentExportBO export(AjReportDO report, String setParam, String exportType, boolean restricted, boolean share);
 
     /**
-     * 打印：返回浏览器里直接打开的 PDF。默认不支持
+     * 列印：返回瀏覽器裡直接開啟的 PDF。預設不支援
      */
     default AjDocumentExportBO print(AjReportDO report, String setParam, boolean restricted, boolean share) {
         throw exception(AJ_DOCUMENT_PRINT_UNSUPPORTED);
     }
 
     /**
-     * 导入文件：转成本类型的快照返回；只做转换，不写库、不指定目标报表
+     * 匯入檔案：轉成本型別的快照返回；只做轉換，不寫庫、不指定目標報表
      *
-     * @param fileName 文件名，可为空
+     * @param fileName 檔名，可為空
      */
     AjDocumentImportRespVO importFile(byte[] content, String fileName);
 
     /**
-     * 匿名分享的详情：默认只有报表名称、类型，不给模板原文、查询参数、数据集编码
+     * 匿名分享的詳情：預設只有報表名稱、型別，不給範本原文、查詢引數、資料集編碼
      *
-     * @param report 报表，含内容
+     * @param report 報表，含內容
      */
     default AjDocumentDesignRespVO getShareDetail(AjReportDO report) {
         return new AjDocumentDesignRespVO().setReportName(report.getName()).setReportType(report.getType());

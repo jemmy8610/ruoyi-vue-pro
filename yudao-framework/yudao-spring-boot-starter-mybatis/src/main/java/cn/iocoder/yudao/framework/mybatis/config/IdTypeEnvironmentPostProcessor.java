@@ -16,9 +16,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 当 IdType 为 {@link IdType#NONE} 时，根据 PRIMARY 数据源所使用的数据库，自动设置
+ * 當 IdType 為 {@link IdType#NONE} 時，根據 PRIMARY 資料來源所使用的資料庫，自動設定
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class IdTypeEnvironmentPostProcessor implements EnvironmentPostProcessor {
@@ -34,27 +34,27 @@ public class IdTypeEnvironmentPostProcessor implements EnvironmentPostProcessor 
 
     @Override
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
-        // 如果获取不到 DbType，则不进行处理
+        // 如果取得不到 DbType，則不進行處理
         DbType dbType = getDbType(environment);
         if (dbType == null) {
             return;
         }
 
-        // 设置 Quartz JobStore 对应的 Driver
-        // TODO 芋艿：暂时没有找到特别合适的地方，先放在这里
+        // 設定 Quartz JobStore 對應的 Driver
+        // TODO 芋艿：暫時沒有找到特別合適的地方，先放在這裡
         setJobStoreDriverIfPresent(environment, dbType);
 
-        // 如果非 NONE，则不进行处理
+        // 如果非 NONE，則不進行處理
         IdType idType = getIdType(environment);
         if (idType != IdType.NONE) {
             return;
         }
-        // 情况一，用户输入 ID，适合 Oracle、PostgreSQL、Kingbase、DB2、H2、神通数据库
+        // 情況一，使用者輸入 ID，適合 Oracle、PostgreSQL、Kingbase、DB2、H2、神通資料庫
         if (INPUT_ID_TYPES.contains(dbType)) {
             setIdType(environment, IdType.INPUT);
             return;
         }
-        // 情况二，自增 ID，适合 MySQL、DM 达梦等直接自增的数据库
+        // 情況二，自增 ID，適合 MySQL、DM 達夢等直接自增的資料庫
         setIdType(environment, IdType.AUTO);
     }
 
@@ -63,7 +63,7 @@ public class IdTypeEnvironmentPostProcessor implements EnvironmentPostProcessor 
         try {
             return StrUtil.isNotBlank(value) ? IdType.valueOf(value) : IdType.NONE;
         } catch (IllegalArgumentException ex) {
-            log.error("[getIdType][无法解析 id-type 配置值({})]", value, ex);
+            log.error("[getIdType][無法解析 id-type 配置值({})]", value, ex);
             return IdType.NONE;
         }
     }
@@ -72,7 +72,7 @@ public class IdTypeEnvironmentPostProcessor implements EnvironmentPostProcessor 
         Map<String, Object> map = new HashMap<>();
         map.put(ID_TYPE_KEY, idType);
         environment.getPropertySources().addFirst(new MapPropertySource("mybatisPlusIdType", map));
-        log.info("[setIdType][修改 MyBatis Plus 的 idType 为({})]", idType);
+        log.info("[setIdType][修改 MyBatis Plus 的 idType 為({})]", idType);
     }
 
     public void setJobStoreDriverIfPresent(ConfigurableEnvironment environment, DbType dbType) {
@@ -80,7 +80,7 @@ public class IdTypeEnvironmentPostProcessor implements EnvironmentPostProcessor 
         if (StrUtil.isNotEmpty(driverClass)) {
             return;
         }
-        // 根据 dbType 类型，获取对应的 driverClass
+        // 根據 dbType 型別，取得對應的 driverClass
         switch (dbType) {
             case POSTGRE_SQL:
                 driverClass = "org.quartz.impl.jdbcjobstore.PostgreSQLDelegate";
@@ -98,7 +98,7 @@ public class IdTypeEnvironmentPostProcessor implements EnvironmentPostProcessor 
                 driverClass = "org.quartz.impl.jdbcjobstore.StdJDBCDelegate";
                 break;
         }
-        // 设置 driverClass 变量
+        // 設定 driverClass 變數
         if (StrUtil.isNotEmpty(driverClass)) {
             environment.getSystemProperties().put(QUARTZ_JOB_STORE_DRIVER_KEY, driverClass);
         }

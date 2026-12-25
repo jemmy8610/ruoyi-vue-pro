@@ -1,10 +1,10 @@
 <template>
-  <!-- 搜索框入口 -->
+  <!-- 搜尋框入口 -->
   <view @click="visible = true">
     <wd-search :placeholder="placeholder" hide-cancel disabled />
   </view>
 
-  <!-- 搜索弹窗 -->
+  <!-- 搜尋彈窗 -->
   <wd-popup v-model="visible" position="top" @close="visible = false">
     <view class="yd-search-form-container" :style="{ paddingTop: `${getNavbarHeight()}px` }">
       <view class="yd-search-form-item">
@@ -13,7 +13,7 @@
         </view>
         <wd-input
           v-model="formData.name"
-          placeholder="请输入名字"
+          placeholder="請輸入名字"
           clearable
         />
       </view>
@@ -23,13 +23,13 @@
         </view>
         <wd-input
           v-model="formData.birthday"
-          placeholder="请输入出生日期"
+          placeholder="請輸入出生日期"
           clearable
         />
       </view>
       <yd-search-picker
         v-model="formData.sex"
-        label="性别"
+        label="性別"
         :columns="getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
         all-option
       />
@@ -39,13 +39,13 @@
         :columns="getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)"
         all-option
       />
-      <yd-search-date-range v-model="formData.createTime" label="创建时间" />
+      <yd-search-date-range v-model="formData.createTime" label="建立時間" />
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" plain @click="handleReset">
-          重置
+          重設
         </wd-button>
         <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
+          搜尋
         </wd-button>
       </view>
     </view>
@@ -64,16 +64,16 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false) // 搜尋彈窗顯示狀態
 const formData = reactive({
   name: undefined as string | undefined,
   birthday: undefined as string | undefined,
   sex: undefined as number | undefined,
   enabled: undefined as boolean | undefined,
   createTime: [undefined, undefined] as [number | undefined, number | undefined],
-}) // 搜索表单数据
+}) // 搜尋表單資料
 
-/** 搜索条件 placeholder 拼接 */
+/** 搜尋條件 placeholder 拼接 */
 const placeholder = computed(() => {
   const conditions: string[] = []
   if (formData.name) {
@@ -83,18 +83,18 @@ const placeholder = computed(() => {
     conditions.push(`出生日期:${formData.birthday}`)
   }
   if (formData.sex !== undefined) {
-    conditions.push(`性别:${getDictLabel(DICT_TYPE.SYSTEM_USER_SEX, formData.sex)}`)
+    conditions.push(`性別:${getDictLabel(DICT_TYPE.SYSTEM_USER_SEX, formData.sex)}`)
   }
   if (formData.enabled !== undefined) {
     conditions.push(`是否有效:${getDictLabel(DICT_TYPE.INFRA_BOOLEAN_STRING, formData.enabled)}`)
   }
   if (formData.createTime?.[0] && formData.createTime?.[1]) {
-    conditions.push(`创建时间:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
+    conditions.push(`建立時間:${formatDate(formData.createTime[0])}~${formatDate(formData.createTime[1])}`)
   }
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索学生'
+  return conditions.length > 0 ? conditions.join(' | ') : '搜尋學生'
 })
 
-/** 搜索按钮操作 */
+/** 搜尋按鈕操作 */
 function handleSearch() {
   visible.value = false
   emit('search', {
@@ -103,7 +103,7 @@ function handleSearch() {
   })
 }
 
-/** 重置按钮操作 */
+/** 重設按鈕操作 */
 function handleReset() {
   formData.name = undefined
   formData.birthday = undefined

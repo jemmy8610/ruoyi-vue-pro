@@ -27,7 +27,7 @@ public class UserImportExcelVO {
     @ExcelProperty("部門編號")
     private Long deptId;
 
-    @ExcelProperty("使用者郵箱")
+    @ExcelProperty("使用者信箱")
     private String email;
 
     @ExcelProperty("手機號碼")

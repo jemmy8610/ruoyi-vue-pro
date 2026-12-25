@@ -7,7 +7,7 @@ import lombok.Data;
 import java.util.List;
 import java.util.Map;
 
-@Schema(description = "管理後臺 - 使用者匯入 Response VO")
+@Schema(description = "管理後台 - 使用者匯入 Response VO")
 @Data
 @Builder
 public class UserImportRespVO {

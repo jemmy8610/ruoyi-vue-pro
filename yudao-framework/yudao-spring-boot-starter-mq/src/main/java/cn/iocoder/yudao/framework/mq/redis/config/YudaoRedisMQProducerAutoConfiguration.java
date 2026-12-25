@@ -11,9 +11,9 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import java.util.List;
 
 /**
- * Redis 消息队列 Producer 配置类
+ * Redis 訊息佇列 Producer 配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @AutoConfiguration(after = YudaoRedisAutoConfiguration.class)
@@ -23,7 +23,7 @@ public class YudaoRedisMQProducerAutoConfiguration {
     public RedisMQTemplate redisMQTemplate(StringRedisTemplate redisTemplate,
                                            List<RedisMessageInterceptor> interceptors) {
         RedisMQTemplate redisMQTemplate = new RedisMQTemplate(redisTemplate);
-        // 添加拦截器
+        // 新增攔截器
         interceptors.forEach(redisMQTemplate::addInterceptor);
         return redisMQTemplate;
     }

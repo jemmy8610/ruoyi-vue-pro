@@ -3,9 +3,9 @@ package cn.iocoder.yudao.framework.excel.core.annotations;
 import java.lang.annotation.*;
 
 /**
- * 给 Excel 列添加下拉选择数据
+ * 給 Excel 列新增下拉選擇資料
  *
- * 其中 {@link #dictType()} 和 {@link #functionName()} 二选一
+ * 其中 {@link #dictType()} 和 {@link #functionName()} 二選一
  *
  * @author HUIHUI
  */
@@ -15,12 +15,12 @@ import java.lang.annotation.*;
 public @interface ExcelColumnSelect {
 
     /**
-     * @return 字典类型
+     * @return 字典型別
      */
     String dictType() default "";
 
     /**
-     * @return 获取下拉数据源的方法名称
+     * @return 取得下拉資料來源的方法名稱
      */
     String functionName() default "";
 

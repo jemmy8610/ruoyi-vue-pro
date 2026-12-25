@@ -22,7 +22,7 @@ import java.util.Objects;
 import static cn.iocoder.yudao.framework.redis.config.YudaoRedisAutoConfiguration.buildRedisSerializer;
 
 /**
- * Cache 配置类，基于 Redis 实现
+ * Cache 配置類，基於 Redis 實現
  */
 @AutoConfiguration
 @EnableConfigurationProperties({CacheProperties.class, YudaoCacheProperties.class})
@@ -32,15 +32,15 @@ public class YudaoCacheAutoConfiguration {
     /**
      * RedisCacheConfiguration Bean
      * <p>
-     * 参考 org.springframework.boot.autoconfigure.cache.RedisCacheConfiguration 的 createConfiguration 方法
+     * 參考 org.springframework.boot.autoconfigure.cache.RedisCacheConfiguration 的 createConfiguration 方法
      */
     @Bean
     @Primary
     public RedisCacheConfiguration redisCacheConfiguration(CacheProperties cacheProperties) {
         RedisCacheConfiguration config = RedisCacheConfiguration.defaultCacheConfig();
-        // 设置使用 : 单冒号，而不是双 :: 冒号，避免 Redis Desktop Manager 多余空格
-        // 详细可见 https://blog.csdn.net/chuixue24/article/details/103928965 博客
-        // 再次修复单冒号，而不是双 :: 冒号问题，Issues 详情：https://gitee.com/zhijiantianya/yudao-cloud/issues/I86VY2
+        // 設定使用 : 單冒號，而不是雙 :: 冒號，避免 Redis Desktop Manager 多餘空格
+        // 詳細可見 https://blog.csdn.net/chuixue24/article/details/103928965 部落格
+        // 再次修復單冒號，而不是雙 :: 冒號問題，Issues 詳情：https://gitee.com/zhijiantianya/yudao-cloud/issues/I86VY2
         config = config.computePrefixWith(cacheName -> {
             String keyPrefix = cacheProperties.getRedis().getKeyPrefix();
             if (StringUtils.hasText(keyPrefix)) {
@@ -49,11 +49,11 @@ public class YudaoCacheAutoConfiguration {
             }
             return cacheName + StrUtil.COLON;
         });
-        // 设置使用 JSON 序列化方式
+        // 設定使用 JSON 序列化方式
         config = config.serializeValuesWith(
                 RedisSerializationContext.SerializationPair.fromSerializer(buildRedisSerializer()));
 
-        // 设置 CacheProperties.Redis 的属性
+        // 設定 CacheProperties.Redis 的屬性
         CacheProperties.Redis redisProperties = cacheProperties.getRedis();
         if (redisProperties.getTimeToLive() != null) {
             config = config.entryTtl(redisProperties.getTimeToLive());
@@ -71,14 +71,14 @@ public class YudaoCacheAutoConfiguration {
     public RedisCacheManager redisCacheManager(RedisTemplate<String, Object> redisTemplate,
                                                RedisCacheConfiguration redisCacheConfiguration,
                                                YudaoCacheProperties yudaoCacheProperties) {
-        // 创建 RedisCacheWriter 对象
+        // 建立 RedisCacheWriter 物件
         RedisConnectionFactory connectionFactory = Objects.requireNonNull(redisTemplate.getConnectionFactory());
         RedisCacheWriter cacheWriter = RedisCacheWriter.nonLockingRedisCacheWriter(connectionFactory,
                 BatchStrategies.scan(yudaoCacheProperties.getRedisScanBatchSize()));
-        // 创建 TimeoutRedisCacheManager 对象
+        // 建立 TimeoutRedisCacheManager 物件
         TimeoutRedisCacheManager cacheManager = new TimeoutRedisCacheManager(cacheWriter, redisCacheConfiguration);
-        // 开启事务感知：@Transactional 方法内的 @CacheEvict / @CachePut 自动延迟到 afterCommit，
-        //             避免事务未提交就清缓存被并发读穿写脏值；无事务时立即生效，行为不变
+        // 開啟事務感知：@Transactional 方法內的 @CacheEvict / @CachePut 自動延遲到 afterCommit，
+        //             避免事務未提交就清快取被併發讀穿寫髒值；無事務時立即生效，行為不變
         cacheManager.setTransactionAware(true);
         return cacheManager;
     }

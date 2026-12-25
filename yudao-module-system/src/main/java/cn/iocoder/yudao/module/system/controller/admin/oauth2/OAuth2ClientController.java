@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - OAuth2 客戶端")
+@Tag(name = "管理後台 - OAuth2 客戶端")
 @RestController
 @RequestMapping("/system/oauth2-client")
 @Validated

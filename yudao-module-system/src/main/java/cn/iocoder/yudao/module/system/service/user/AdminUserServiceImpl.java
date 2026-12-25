@@ -58,7 +58,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.system.enums.LogRecordConstants.*;
 
 /**
- * 後臺使用者 Service 實現類
+ * 後台使用者 Service 實現類
  *
  * @author 芋道原始碼
  */
@@ -103,14 +103,14 @@ public class AdminUserServiceImpl implements AdminUserService {
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_CREATE_SUB_TYPE, bizNo = "{{#user.id}}",
             success = SYSTEM_USER_CREATE_SUCCESS)
     public Long createUser(UserSaveReqVO createReqVO) {
-        // 1.1 校驗賬戶額度
+        // 1.1 驗證帳戶額度
         tenantService.handleTenantInfo(tenant -> {
             long count = userMapper.selectCount();
             if (count >= tenant.getAccountCount()) {
                 throw exception(USER_COUNT_MAX, tenant.getAccountCount());
             }
         });
-        // 1.2 校驗正確性
+        // 1.2 驗證正確性
         validateUserForCreateOrUpdate(null, createReqVO.getUsername(),
                 createReqVO.getMobile(), createReqVO.getEmail(), createReqVO.getDeptId(), createReqVO.getPostIds());
         // 2.1 插入使用者
@@ -131,18 +131,18 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     public AdminUserDO registerUser(AuthRegisterReqVO registerReqVO) {
-        // 1.1 校驗是否開啟註冊
+        // 1.1 驗證是否開啟註冊
         if (ObjUtil.notEqual(configApi.getConfigValueByKey(USER_REGISTER_ENABLED_KEY), "true")) {
             throw exception(USER_REGISTER_DISABLED);
         }
-        // 1.2 校驗賬戶額度
+        // 1.2 驗證帳戶額度
         tenantService.handleTenantInfo(tenant -> {
             long count = userMapper.selectCount();
             if (count >= tenant.getAccountCount()) {
                 throw exception(USER_COUNT_MAX, tenant.getAccountCount());
             }
         });
-        // 1.3 校驗正確性
+        // 1.3 驗證正確性
         validateUserForCreateOrUpdate(null, registerReqVO.getUsername(), null, null, null, null);
 
         // 2. 插入使用者
@@ -159,7 +159,7 @@ public class AdminUserServiceImpl implements AdminUserService {
             success = SYSTEM_USER_UPDATE_SUCCESS)
     public void updateUser(UserSaveReqVO updateReqVO) {
         updateReqVO.setPassword(null); // 特殊：此處不更新密碼
-        // 1. 校驗正確性
+        // 1. 驗證正確性
         AdminUserDO oldUser = validateUserForCreateOrUpdate(updateReqVO.getId(), updateReqVO.getUsername(),
                 updateReqVO.getMobile(), updateReqVO.getEmail(), updateReqVO.getDeptId(), updateReqVO.getPostIds());
 
@@ -205,7 +205,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     public void updateUserProfile(Long id, UserProfileUpdateReqVO reqVO) {
-        // 1. 校驗正確性
+        // 1. 驗證正確性
         AdminUserDO oldUser = validateUserExists(id);
         validateEmailUnique(id, reqVO.getEmail());
         validateMobileUnique(id, reqVO.getMobile());
@@ -237,7 +237,7 @@ public class AdminUserServiceImpl implements AdminUserService {
 
     @Override
     public void updateUserPassword(Long id, UserProfileUpdatePasswordReqVO reqVO) {
-        // 校驗舊密碼密碼
+        // 驗證舊密碼密碼
         validateOldPassword(id, reqVO.getOldPassword());
         // 執行更新
         AdminUserDO updateObj = new AdminUserDO().setId(id);
@@ -249,7 +249,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE, bizNo = "{{#id}}",
             success = SYSTEM_USER_UPDATE_PASSWORD_SUCCESS)
     public void updateUserPassword(Long id, String password) {
-        // 1. 校驗使用者存在
+        // 1. 驗證使用者存在
         AdminUserDO user = validateUserExists(id);
 
         // 2. 更新密碼
@@ -263,11 +263,11 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     @Override
-    // MySQL 預設的 REPEATABLE_READ 會沿用首次查詢的快照，可能漏掉帳號校驗後、狀態更新前提交的令牌。
-    // READ_COMMITTED 讓撤權查詢讀取當時已提交的令牌，將這些令牌一併作廢。
+    // MySQL 預設的 REPEATABLE_READ 會沿用首次查詢的快照，可能漏掉帳號驗證後、狀態更新前提交的權杖。
+    // READ_COMMITTED 讓撤權查詢讀取當時已提交的權杖，將這些權杖一併作廢。
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void updateUserStatus(Long id, Integer status) {
-        // 1.1 校驗使用者存在
+        // 1.1 驗證使用者存在
         validateUserExists(id);
         // 1.2 管理員不能禁用
         if (CommonStatusEnum.isDisable(status)) {
@@ -287,13 +287,13 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     @Override
-    // MySQL 預設的 REPEATABLE_READ 會沿用首次查詢的快照，可能漏掉帳號校驗後、狀態更新前提交的令牌。
-    // READ_COMMITTED 讓撤權查詢讀取當時已提交的令牌，將這些令牌一併作廢。
+    // MySQL 預設的 REPEATABLE_READ 會沿用首次查詢的快照，可能漏掉帳號驗證後、狀態更新前提交的權杖。
+    // READ_COMMITTED 讓撤權查詢讀取當時已提交的權杖，將這些權杖一併作廢。
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     @LogRecord(type = SYSTEM_USER_TYPE, subType = SYSTEM_USER_DELETE_SUB_TYPE, bizNo = "{{#id}}",
             success = SYSTEM_USER_DELETE_SUCCESS)
     public void deleteUser(Long id) {
-        // 1.1 校驗使用者存在
+        // 1.1 驗證使用者存在
         AdminUserDO user = validateUserExists(id);
         // 1.2 管理員不能刪除
         validateUserNotAdmin(id, USER_ADMIN_NOT_ALLOW_DELETE);
@@ -312,11 +312,11 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     @Override
-    // MySQL 預設的 REPEATABLE_READ 會沿用首次查詢的快照，可能漏掉帳號校驗後、狀態更新前提交的令牌。
-    // READ_COMMITTED 讓撤權查詢讀取當時已提交的令牌，將這些令牌一併作廢。
+    // MySQL 預設的 REPEATABLE_READ 會沿用首次查詢的快照，可能漏掉帳號驗證後、狀態更新前提交的權杖。
+    // READ_COMMITTED 讓撤權查詢讀取當時已提交的權杖，將這些權杖一併作廢。
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public void deleteUserList(List<Long> ids) {
-        // 1. 校驗不能刪除管理員
+        // 1. 驗證不能刪除管理員
         ids.forEach(id -> validateUserNotAdmin(id, USER_ADMIN_NOT_ALLOW_DELETE));
 
         // 2. 刪除使用者並記錄實際受影響的帳號，避免帳號資料許可權變化時誤撤權
@@ -336,7 +336,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 校驗使用者不是管理員（超級管理員或租戶管理員），用於禁止禁用、刪除管理員
+     * 驗證使用者不是管理員（超級管理員或租戶管理員），用於禁止禁用、刪除管理員
      *
      * @param id 使用者編號
      * @param errorCode 是管理員時丟擲的錯誤碼，由呼叫方按禁用或刪除場景傳入
@@ -437,7 +437,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         // 獲得崗位資訊
         List<AdminUserDO> users = userMapper.selectByIds(ids);
         Map<Long, AdminUserDO> userMap = CollectionUtils.convertMap(users, AdminUserDO::getId);
-        // 校驗
+        // 驗證
         ids.forEach(id -> {
             AdminUserDO user = userMap.get(id);
             if (user == null) {
@@ -470,7 +470,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 建立、修改使用者前的統一校驗：使用者存在，使用者名稱、手機號、郵箱唯一，部門和崗位處於開啟狀態
+     * 建立、修改使用者前的統一驗證：使用者存在，使用者名稱、手機號碼、信箱唯一，部門和崗位處於開啟狀態
      *
      * 唯一性要跨部門判斷，所以整體關閉資料許可權執行
      *
@@ -479,19 +479,19 @@ public class AdminUserServiceImpl implements AdminUserService {
      */
     private AdminUserDO validateUserForCreateOrUpdate(Long id, String username, String mobile, String email,
                                                Long deptId, Set<Long> postIds) {
-        // 關閉資料許可權，避免因為沒有資料許可權，查詢不到資料，進而導致唯一校驗不正確
+        // 關閉資料許可權，避免因為沒有資料許可權，查詢不到資料，進而導致唯一驗證不正確
         return DataPermissionUtils.executeIgnore(() -> {
-            // 校驗使用者存在
+            // 驗證使用者存在
             AdminUserDO user = validateUserExists(id);
-            // 校驗使用者名稱唯一
+            // 驗證使用者名稱唯一
             validateUsernameUnique(id, username);
-            // 校驗手機號唯一
+            // 驗證手機號碼唯一
             validateMobileUnique(id, mobile);
-            // 校驗郵箱唯一
+            // 驗證信箱唯一
             validateEmailUnique(id, email);
-            // 校驗部門處於開啟狀態
+            // 驗證部門處於開啟狀態
             deptService.validateDeptList(CollectionUtils.singleton(deptId));
-            // 校驗崗位處於開啟狀態
+            // 驗證崗位處於開啟狀態
             postService.validatePostList(postIds);
             return user;
         });
@@ -564,7 +564,7 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     /**
-     * 校驗舊密碼
+     * 驗證舊密碼
      * @param id          使用者 id
      * @param oldPassword 舊密碼
      */
@@ -580,11 +580,11 @@ public class AdminUserServiceImpl implements AdminUserService {
     }
 
     @Override
-    // MySQL 預設的 REPEATABLE_READ 會沿用首次查詢的快照，可能漏掉帳號校驗後、狀態更新前提交的令牌。
-    // READ_COMMITTED 讓撤權查詢讀取當時已提交的令牌，將這些令牌一併作廢。
+    // MySQL 預設的 REPEATABLE_READ 會沿用首次查詢的快照，可能漏掉帳號驗證後、狀態更新前提交的權杖。
+    // READ_COMMITTED 讓撤權查詢讀取當時已提交的權杖，將這些權杖一併作廢。
     @Transactional(rollbackFor = Exception.class, isolation = Isolation.READ_COMMITTED)
     public UserImportRespVO importUserList(List<UserImportExcelVO> importUsers, boolean isUpdateSupport) {
-        // 1.1 引數校驗
+        // 1.1 引數驗證
         if (CollUtil.isEmpty(importUsers)) {
             throw exception(USER_IMPORT_LIST_IS_EMPTY);
         }
@@ -601,7 +601,7 @@ public class AdminUserServiceImpl implements AdminUserService {
         Set<Long> disabledUserIds = new LinkedHashSet<>();
         importUsers.forEach(importUser -> {
             int currentIndex = index.getAndIncrement();
-            // 2.1.1 校驗欄位是否符合要求
+            // 2.1.1 驗證欄位是否符合要求
             try {
                 ValidationUtils.validate(BeanUtils.toBean(importUser, UserSaveReqVO.class).setPassword(initPassword));
             } catch (ConstraintViolationException ex) {
@@ -609,7 +609,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                 respVO.getFailureUsernames().put(key, ex.getMessage());
                 return;
             }
-            // 2.1.2 校驗，判斷是否有不符合的原因
+            // 2.1.2 驗證，判斷是否有不符合的原因
             try {
                 validateUserForCreateOrUpdate(null, null, importUser.getMobile(), importUser.getEmail(),
                         importUser.getDeptId(), null);
@@ -631,7 +631,7 @@ public class AdminUserServiceImpl implements AdminUserService {
                 respVO.getFailureUsernames().put(importUser.getUsername(), USER_USERNAME_EXISTS.getMsg());
                 return;
             }
-            // 2.2.3 校驗管理員不能禁用
+            // 2.2.3 驗證管理員不能禁用
             if (CommonStatusEnum.isDisable(importUser.getStatus())) {
                 try {
                     validateUserNotAdmin(existUser.getId(), USER_ADMIN_NOT_ALLOW_DISABLE);
@@ -649,7 +649,7 @@ public class AdminUserServiceImpl implements AdminUserService {
             }
             respVO.getUpdateUsernames().add(importUser.getUsername());
         });
-        // 3. 匯入後被禁用的使用者，移除其令牌
+        // 3. 匯入後被禁用的使用者，移除其權杖
         oauth2TokenService.removeAdminUserTokens(disabledUserIds);
         return respVO;
     }

@@ -11,9 +11,9 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 记录发送内容的 {@link SseEmitter}，用于单元测试
+ * 記錄傳送內容的 {@link SseEmitter}，用於單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class RecordingSseEmitter extends SseEmitter {
 
@@ -25,7 +25,7 @@ public class RecordingSseEmitter extends SseEmitter {
     public volatile IOException failure;
     public volatile long sendDelayMillis;
     /**
-     * 不为空时，send 会等待其放行后再记录，用于模拟发送中的帧
+     * 不為空時，send 會等待其放行後再記錄，用於模擬傳送中的幀
      */
     public volatile CountDownLatch sendBlocker;
 

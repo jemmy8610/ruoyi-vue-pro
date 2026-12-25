@@ -9,15 +9,15 @@ import lombok.NoArgsConstructor;
 
 import jakarta.validation.constraints.NotEmpty;
 
-@Schema(description = "管理後臺 - 簡訊驗證碼的登入 Request VO")
+@Schema(description = "管理後台 - 簡訊驗證碼的登入 Request VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class AuthSmsLoginReqVO {
 
-    @Schema(description = "手機號", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudaoyuanma")
-    @NotEmpty(message = "手機號不能為空")
+    @Schema(description = "手機號碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudaoyuanma")
+    @NotEmpty(message = "手機號碼不能為空")
     @Mobile
     private String mobile;
 

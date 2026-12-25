@@ -15,37 +15,37 @@ import java.util.List;
 public class SecurityProperties {
 
     /**
-     * HTTP 请求时，访问令牌的请求 Header
+     * HTTP 請求時，訪問權杖的請求 Header
      */
-    @NotEmpty(message = "Token Header 不能为空")
+    @NotEmpty(message = "Token Header 不能為空")
     private String tokenHeader = "Authorization";
     /**
-     * HTTP 请求时，访问令牌的请求参数
+     * HTTP 請求時，訪問權杖的請求引數
      *
-     * 初始目的：解决 WebSocket 无法通过 header 传参，只能通过 token 参数拼接
+     * 初始目的：解決 WebSocket 無法透過 header 傳參，只能透過 token 引數拼接
      */
-    @NotEmpty(message = "Token Parameter 不能为空")
+    @NotEmpty(message = "Token Parameter 不能為空")
     private String tokenParameter = "token";
 
     /**
-     * mock 模式的开关
+     * mock 模式的開關
      */
-    @NotNull(message = "mock 模式的开关不能为空")
+    @NotNull(message = "mock 模式的開關不能為空")
     private Boolean mockEnable = false;
     /**
-     * mock 模式的密钥
-     * 一定要配置密钥，保证安全性
+     * mock 模式的金鑰
+     * 一定要配置金鑰，保證安全性
      */
-    @NotEmpty(message = "mock 模式的密钥不能为空") // 这里设置了一个默认值，因为实际上只有 mockEnable 为 true 时才需要配置。
+    @NotEmpty(message = "mock 模式的金鑰不能為空") // 這裡設定了一個預設值，因為實際上只有 mockEnable 為 true 時才需要配置。
     private String mockSecret = "test";
 
     /**
-     * 免登录的 URL 列表
+     * 免登入的 URL 列表
      */
     private List<String> permitAllUrls = Collections.emptyList();
 
     /**
-     * PasswordEncoder 加密复杂度，越高开销越大
+     * PasswordEncoder 加密複雜度，越高開銷越大
      */
     private Integer passwordEncoderLength = 4;
 }

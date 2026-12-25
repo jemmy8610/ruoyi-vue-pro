@@ -16,9 +16,9 @@ import java.io.IOException;
 import java.io.InputStreamReader;
 
 /**
- * 解密请求 {@link HttpServletRequestWrapper} 实现类
+ * 解密請求 {@link HttpServletRequestWrapper} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ApiDecryptRequestWrapper extends HttpServletRequestWrapper {
 
@@ -28,7 +28,7 @@ public class ApiDecryptRequestWrapper extends HttpServletRequestWrapper {
                                     SymmetricDecryptor symmetricDecryptor,
                                     AsymmetricDecryptor asymmetricDecryptor) throws IOException {
         super(request);
-        // 读取 body，允许 HEX、BASE64 传输
+        // 讀取 body，允許 HEX、BASE64 傳輸
         String requestBody = StrUtil.utf8Str(
                 IoUtil.readBytes(request.getInputStream(), false));
 

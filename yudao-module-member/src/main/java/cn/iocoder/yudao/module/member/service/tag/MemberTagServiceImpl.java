@@ -24,9 +24,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
 /**
- * 会员标签 Service 实现类
+ * 會員標籤 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -40,7 +40,7 @@ public class MemberTagServiceImpl implements MemberTagService {
 
     @Override
     public Long createTag(MemberTagCreateReqVO createReqVO) {
-        // 校验名称唯一
+        // 驗證名稱唯一
         validateTagNameUnique(null, createReqVO.getName());
         // 插入
         MemberTagDO tag = MemberTagConvert.INSTANCE.convert(createReqVO);
@@ -51,9 +51,9 @@ public class MemberTagServiceImpl implements MemberTagService {
 
     @Override
     public void updateTag(MemberTagUpdateReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateTagExists(updateReqVO.getId());
-        // 校验名称唯一
+        // 驗證名稱唯一
         validateTagNameUnique(updateReqVO.getId(), updateReqVO.getName());
         // 更新
         MemberTagDO updateObj = MemberTagConvert.INSTANCE.convert(updateReqVO);
@@ -62,18 +62,18 @@ public class MemberTagServiceImpl implements MemberTagService {
 
     @Override
     public void deleteTag(Long id) {
-        // 校验存在
+        // 驗證存在
         validateTagExists(id);
-        // 校验标签下是否有用户
+        // 驗證標籤下是否有使用者
         validateTagHasUser(id);
-        // 删除
+        // 刪除
         memberTagMapper.deleteById(id);
     }
 
     /**
-     * 校验标签存在
+     * 驗證標籤存在
      *
-     * @param id 标签编号
+     * @param id 標籤編號
      */
     private void validateTagExists(Long id) {
         if (memberTagMapper.selectById(id) == null) {
@@ -82,12 +82,12 @@ public class MemberTagServiceImpl implements MemberTagService {
     }
 
     /**
-     * 校验标签名称唯一
+     * 驗證標籤名稱唯一
      *
-     * 名称为空时不校验；名称已被其它标签使用时报重复，新增时 id 为空，任何同名标签都算重复
+     * 名稱為空時不驗證；名稱已被其它標籤使用時報重複，新增時 id 為空，任何同名標籤都算重複
      *
-     * @param id   标签编号，新增时为空
-     * @param name 标签名称
+     * @param id   標籤編號，新增時為空
+     * @param name 標籤名稱
      */
     private void validateTagNameUnique(Long id, String name) {
         if (StrUtil.isBlank(name)) {
@@ -98,7 +98,7 @@ public class MemberTagServiceImpl implements MemberTagService {
             return;
         }
 
-        // id 为空表示新增；id 非空时，名称属于其它标签才算重复
+        // id 為空表示新增；id 非空時，名稱屬於其它標籤才算重複
         if (ObjUtil.notEqual(tag.getId(), id)) {
             throw exception(TAG_NAME_EXISTS);
         }

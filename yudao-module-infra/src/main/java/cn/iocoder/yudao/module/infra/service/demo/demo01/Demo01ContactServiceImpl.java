@@ -17,9 +17,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.DEMO01_CONTACT_NOT_EXISTS;
 
 /**
- * 示例联系人 Service 实现类
+ * 示例聯絡人 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -39,7 +39,7 @@ public class Demo01ContactServiceImpl implements Demo01ContactService {
 
     @Override
     public void updateDemo01Contact(Demo01ContactSaveReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateDemo01ContactExists(updateReqVO.getId());
         // 更新
         Demo01ContactDO updateObj = BeanUtils.toBean(updateReqVO, Demo01ContactDO.class);
@@ -48,17 +48,17 @@ public class Demo01ContactServiceImpl implements Demo01ContactService {
 
     @Override
     public void deleteDemo01Contact(Long id) {
-        // 校验存在
+        // 驗證存在
         validateDemo01ContactExists(id);
-        // 删除
+        // 刪除
         demo01ContactMapper.deleteById(id);
     }
 
     @Override
     public void deleteDemo01ContactList(List<Long> ids) {
-        // 校验存在
+        // 驗證存在
         validateDemo01ContactExists(ids);
-        // 删除
+        // 刪除
         demo01ContactMapper.deleteByIds(ids);
     }
 

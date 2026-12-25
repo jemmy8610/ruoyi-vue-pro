@@ -7,7 +7,7 @@ import org.hibernate.validator.constraints.Length;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理後臺 - 使用者更新密碼 Request VO")
+@Schema(description = "管理後台 - 使用者更新密碼 Request VO")
 @Data
 public class UserUpdatePasswordReqVO {
 

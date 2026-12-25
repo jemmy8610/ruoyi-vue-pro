@@ -1,18 +1,18 @@
-# ShardingSphere-JDBC 5.5.3 分片规则，由 sharding 数据源的 JDBC URL 加载：
+# ShardingSphere-JDBC 5.5.3 分片規則，由 sharding 資料來源的 JDBC URL 載入：
 #   jdbc:shardingsphere:classpath:sharding/sharding.yaml?placeholder-type=environment
 #
-# 注意：本文件由 ShardingSphere 自己解析，不支持 Spring 的 ${ENV:default} 占位符。
-# 由于 URL 带有 placeholder-type=environment 参数，可以使用 $${环境变量名::默认值} 读取环境变量：
-#   1. 名字与默认值之间的 :: 不能省略，没有默认值时写成 $${环境变量名::}
-#   2. 值会原样替换到本文件中，密码不能包含 $、\、' 字符
-#   3. 不要把真实的账号密码写入本文件、提交到 Git
+# 注意：本檔案由 ShardingSphere 自己解析，不支援 Spring 的 ${ENV:default} 佔位符。
+# 由於 URL 帶有 placeholder-type=environment 引數，可以使用 $${環境變數名::預設值} 讀取環境變數：
+#   1. 名字與預設值之間的 :: 不能省略，沒有預設值時寫成 $${環境變數名::}
+#   2. 值會原樣替換到本檔案中，密碼不能包含 $、\、' 字元
+#   3. 不要把真實的帳號密碼寫入本檔案、提交到 Git
 
-databaseName: sharding_db # 逻辑库名，只在 ShardingSphere 内部使用
+databaseName: sharding_db # 邏輯庫名，只在 ShardingSphere 內部使用
 
 mode:
-  type: Standalone # 单机模式，规则只从本文件加载，不依赖注册中心
+  type: Standalone # 單機模式，規則只從本檔案載入，不依賴註冊中心
   repository:
-    type: Memory # 元数据保存在内存，不额外创建 H2 等存储
+    type: Memory # 後設資料儲存在記憶體，不額外建立 H2 等儲存
 
 dataSources:
   ds_0:
@@ -22,7 +22,7 @@ dataSources:
     username: $${YUDAO_SHARDING_DS0_USERNAME::root}
     password: '$${YUDAO_SHARDING_DS0_PASSWORD::}'
     minimumIdle: 1
-    maximumPoolSize: 10 # 不能小于 sharding 数据源的 hikari.maximum-pool-size
+    maximumPoolSize: 10 # 不能小於 sharding 資料來源的 hikari.maximum-pool-size
   ds_1:
     dataSourceClassName: com.zaxxer.hikari.HikariDataSource
     driverClassName: com.mysql.cj.jdbc.Driver
@@ -30,13 +30,13 @@ dataSources:
     username: $${YUDAO_SHARDING_DS1_USERNAME::root}
     password: '$${YUDAO_SHARDING_DS1_PASSWORD::}'
     minimumIdle: 1
-    maximumPoolSize: 10 # 不能小于 sharding 数据源的 hikari.maximum-pool-size
+    maximumPoolSize: 10 # 不能小於 sharding 資料來源的 hikari.maximum-pool-size
 
 rules:
   - !SHARDING
     tables:
-      demo_sharding_order: # 逻辑表，即 DO 上 @TableName 的表名
-        actualDataNodes: ds_$->{0..1}.demo_sharding_order_$->{0..1} # 2 库 × 2 表，共 4 个物理节点
+      demo_sharding_order: # 邏輯表，即 DO 上 @TableName 的表名
+        actualDataNodes: ds_$->{0..1}.demo_sharding_order_$->{0..1} # 2 庫 × 2 表，共 4 個物理節點
         databaseStrategy:
           standard:
             shardingColumn: user_id
@@ -49,11 +49,11 @@ rules:
       demo_sharding_order_database_inline:
         type: INLINE
         props:
-          algorithm-expression: ds_$->{user_id % 2} # 分库：user_id 对 2 取余
+          algorithm-expression: ds_$->{user_id % 2} # 分庫：user_id 對 2 取餘
       demo_sharding_order_table_inline:
         type: INLINE
         props:
-          algorithm-expression: demo_sharding_order_$->{user_id.intdiv(2) % 2} # 分表：user_id 整除 2 后对 2 取余，与分库错开，4 个节点均匀分布
+          algorithm-expression: demo_sharding_order_$->{user_id.intdiv(2) % 2} # 分表：user_id 整除 2 後對 2 取餘，與分庫錯開，4 個節點均勻分佈
 
 props:
-  sql-show: false # 设置为 true 时，打印逻辑 SQL 与实际路由的 SQL（包含参数值），仅建议本地排查时开启
+  sql-show: false # 設定為 true 時，列印邏輯 SQL 與實際路由的 SQL（包含引數值），僅建議本地排查時開啟

@@ -6,7 +6,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.Set;
 
-@Schema(description = "管理後臺 - 租戶套餐 Response VO")
+@Schema(description = "管理後台 - 租戶套餐 Response VO")
 @Data
 public class TenantPackageRespVO {
 

@@ -13,9 +13,9 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
 
 /**
- * SSE 配置项
+ * SSE 設定項
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @ConfigurationProperties("yudao.sse")
 @Data
@@ -23,72 +23,72 @@ import java.time.Duration;
 public class SseProperties {
 
     /**
-     * 是否开启 SSE，默认关闭
+     * 是否開啟 SSE，預設關閉
      */
-    @NotNull(message = "SSE 是否开启不能为空")
+    @NotNull(message = "SSE 是否開啟不能為空")
     private Boolean enable = false;
 
     /**
-     * SSE 的接口路径前缀，提供 {path}/connect、{path}/close 两个接口
+     * SSE 的介面路徑字首，提供 {path}/connect、{path}/close 兩個介面
      */
-    @NotEmpty(message = "SSE 的接口路径不能为空")
+    @NotEmpty(message = "SSE 的介面路徑不能為空")
     private String path = "/infra/sse";
 
     /**
-     * 消息发送器的类型
+     * 訊息傳送器的型別
      *
-     * 可选值：local、redis、rocketmq、kafka、rabbitmq。与 yudao.websocket.sender-type 一致使用配置字符串，
-     * 便于 @ConditionalOnProperty 直接匹配，两套配置各自独立
+     * 可選值：local、redis、rocketmq、kafka、rabbitmq。與 yudao.websocket.sender-type 一致使用配置字串，
+     * 便於 @ConditionalOnProperty 直接匹配，兩套配置各自獨立
      */
-    @NotNull(message = "SSE 的消息发送者不能为空")
-    @Pattern(regexp = "(?i)local|redis|rocketmq|kafka|rabbitmq", message = "SSE 的消息发送者必须是 local、redis、rocketmq、kafka、rabbitmq")
+    @NotNull(message = "SSE 的訊息傳送者不能為空")
+    @Pattern(regexp = "(?i)local|redis|rocketmq|kafka|rabbitmq", message = "SSE 的訊息傳送者必須是 local、redis、rocketmq、kafka、rabbitmq")
     private String senderType = "local";
 
     /**
-     * 心跳间隔，需小于代理（例如说 Nginx）的空闲超时
+     * 心跳間隔，需小於代理（例如說 Nginx）的空閒超時
      */
-    @NotNull(message = "SSE 的心跳间隔不能为空")
-    @DurationMin(millis = 1, message = "SSE 的心跳间隔必须大于 0")
+    @NotNull(message = "SSE 的心跳間隔不能為空")
+    @DurationMin(millis = 1, message = "SSE 的心跳間隔必須大於 0")
     private Duration heartbeatInterval = Duration.ofSeconds(25);
 
     /**
-     * SseEmitter 的超时时间，到期后由客户端按 retry 重连
+     * SseEmitter 的超時時間，到期後由客戶端按 retry 重連
      */
-    @NotNull(message = "SSE 的连接超时时间不能为空")
-    @DurationMin(millis = 1, message = "SSE 的连接超时时间必须大于 0")
+    @NotNull(message = "SSE 的連線超時時間不能為空")
+    @DurationMin(millis = 1, message = "SSE 的連線超時時間必須大於 0")
     private Duration emitterTimeout = Duration.ofMinutes(30);
 
     /**
-     * 客户端断线后的重连间隔，通过 retry 字段下发给客户端
+     * 客戶端斷線後的重連間隔，透過 retry 欄位下發給客戶端
      */
-    @NotNull(message = "SSE 的重连间隔不能为空")
-    @DurationMin(millis = 1, message = "SSE 的重连间隔必须大于 0")
+    @NotNull(message = "SSE 的重連間隔不能為空")
+    @DurationMin(millis = 1, message = "SSE 的重連間隔必須大於 0")
     private Duration retryInterval = Duration.ofSeconds(5);
 
     /**
-     * 单次发送等待连接锁的超时时间，避免慢客户端阻塞 MQ 消费线程
+     * 單次傳送等待連線鎖的超時時間，避免慢客戶端阻塞 MQ 消費執行緒
      */
-    @NotNull(message = "SSE 的发送超时时间不能为空")
-    @DurationMin(millis = 1, message = "SSE 的发送超时时间必须大于 0")
+    @NotNull(message = "SSE 的傳送超時時間不能為空")
+    @DurationMin(millis = 1, message = "SSE 的傳送超時時間必須大於 0")
     private Duration sendTimeout = Duration.ofSeconds(3);
 
     /**
-     * 连续发送失败（含等待锁超时）多少次后断开连接
+     * 連續傳送失敗（含等待鎖超時）多少次後斷開連線
      */
-    @NotNull(message = "SSE 的最大连续失败次数不能为空")
-    @Min(value = 1, message = "SSE 的最大连续失败次数不能小于 1")
+    @NotNull(message = "SSE 的最大連續失敗次數不能為空")
+    @Min(value = 1, message = "SSE 的最大連續失敗次數不能小於 1")
     private Integer maxSendFailures = 3;
 
     /**
-     * RocketMQ 消息发送器的配置，sender-type 为 rocketmq 时使用
+     * RocketMQ 訊息傳送器的配置，sender-type 為 rocketmq 時使用
      */
     private WebSocketProperties.SenderRocketMQ senderRocketmq = new WebSocketProperties.SenderRocketMQ();
     /**
-     * RabbitMQ 消息发送器的配置，sender-type 为 rabbitmq 时使用
+     * RabbitMQ 訊息傳送器的配置，sender-type 為 rabbitmq 時使用
      */
     private WebSocketProperties.SenderRabbitMQ senderRabbitmq = new WebSocketProperties.SenderRabbitMQ();
     /**
-     * Kafka 消息发送器的配置，sender-type 为 kafka 时使用
+     * Kafka 訊息傳送器的配置，sender-type 為 kafka 時使用
      */
     private WebSocketProperties.SenderKafka senderKafka = new WebSocketProperties.SenderKafka();
 

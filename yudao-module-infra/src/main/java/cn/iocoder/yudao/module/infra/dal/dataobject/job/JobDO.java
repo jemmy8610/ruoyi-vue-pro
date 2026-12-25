@@ -9,12 +9,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 定时任务 DO
+ * 排程任務 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("infra_job")
-@KeySequence("infra_job_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_job_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -23,51 +23,51 @@ import lombok.*;
 public class JobDO extends BaseDO {
 
     /**
-     * 任务编号
+     * 任務編號
      */
     @TableId
     private Long id;
     /**
-     * 任务名称
+     * 任務名稱
      */
     private String name;
     /**
-     * 任务状态
+     * 任務狀態
      *
-     * 枚举 {@link JobStatusEnum}
+     * 列舉 {@link JobStatusEnum}
      */
     private Integer status;
     /**
-     * 处理器的名字
+     * 處理器的名字
      */
     private String handlerName;
     /**
-     * 处理器的参数
+     * 處理器的引數
      */
     private String handlerParam;
     /**
-     * CRON 表达式
+     * CRON 表示式
      */
     private String cronExpression;
 
-    // ========== 重试相关字段 ==========
+    // ========== 重試相關欄位 ==========
     /**
-     * 重试次数
-     * 如果不重试，则设置为 0
+     * 重試次數
+     * 如果不重試，則設定為 0
      */
     private Integer retryCount;
     /**
-     * 重试间隔，单位：毫秒
-     * 如果没有间隔，则设置为 0
+     * 重試間隔，單位：毫秒
+     * 如果沒有間隔，則設定為 0
      */
     private Integer retryInterval;
 
-    // ========== 监控相关字段 ==========
+    // ========== 監控相關欄位 ==========
     /**
-     * 监控超时时间，单位：毫秒
-     * 为空时，表示不监控
+     * 監控超時時間，單位：毫秒
+     * 為空時，表示不監控
      *
-     * 注意，这里的超时的目的，不是进行任务的取消，而是告警任务的执行时间过长
+     * 注意，這裡的超時的目的，不是進行任務的取消，而是告警任務的執行時間過長
      */
     private Integer monitorTimeout;
 

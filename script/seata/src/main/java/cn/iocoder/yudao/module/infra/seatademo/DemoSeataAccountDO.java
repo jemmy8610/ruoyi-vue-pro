@@ -6,11 +6,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 分布式事务示例账户 DO
+ * 分散式事務示例帳戶 DO
  *
- * 位于 yudao_seata_account 演示库，对应 seata_account 数据源
+ * 位於 yudao_seata_account 演示庫，對應 seata_account 資料來源
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("demo_seata_account")
 @Data
@@ -22,18 +22,18 @@ import lombok.*;
 public class DemoSeataAccountDO extends TenantBaseDO {
 
     /**
-     * 账户编号
+     * 帳戶編號
      */
     @TableId
     private Long id;
     /**
-     * 用户编号
+     * 使用者編號
      *
-     * 同一个租户下唯一
+     * 同一個租戶下唯一
      */
     private Long userId;
     /**
-     * 余额，单位：分
+     * 餘額，單位：分
      */
     private Integer balance;
 

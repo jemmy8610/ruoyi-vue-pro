@@ -11,58 +11,58 @@ import com.baomidou.mybatisplus.generator.config.po.TableField;
 import lombok.Data;
 
 /**
- * 代码生成 column 字段定义
+ * 程式碼產生 column 欄位定義
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "infra_codegen_column", autoResultMap = true)
-@KeySequence("infra_codegen_column_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_codegen_column_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class CodegenColumnDO extends BaseDO {
 
     /**
-     * ID 编号
+     * ID 編號
      */
     @TableId
     private Long id;
     /**
-     * 表编号
+     * 表編號
      * <p>
-     * 关联 {@link CodegenTableDO#getId()}
+     * 關聯 {@link CodegenTableDO#getId()}
      */
     private Long tableId;
 
-    // ========== 表相关字段 ==========
+    // ========== 表相關欄位 ==========
 
     /**
-     * 字段名
+     * 欄位名
      *
-     * 关联 {@link TableField#getName()}
+     * 關聯 {@link TableField#getName()}
      */
     private String columnName;
     /**
-     * 数据库字段类型
+     * 資料庫欄位型別
      *
-     * 关联 {@link TableField.MetaInfo#getJdbcType()}
+     * 關聯 {@link TableField.MetaInfo#getJdbcType()}
      */
     private String dataType;
     /**
-     * 字段描述
+     * 欄位描述
      *
-     * 关联 {@link TableField#getComment()}
+     * 關聯 {@link TableField#getComment()}
      */
     private String columnComment;
     /**
-     * 是否允许为空
+     * 是否允許為空
      *
-     * 关联 {@link TableField.MetaInfo#isNullable()}
+     * 關聯 {@link TableField.MetaInfo#isNullable()}
      */
     private Boolean nullable;
     /**
-     * 是否主键
+     * 是否主鍵
      *
-     * 关联 {@link TableField#isKeyFlag()}
+     * 關聯 {@link TableField#isKeyFlag()}
      */
     private Boolean primaryKey;
     /**
@@ -70,64 +70,64 @@ public class CodegenColumnDO extends BaseDO {
      */
     private Integer ordinalPosition;
 
-    // ========== Java 相关字段 ==========
+    // ========== Java 相關欄位 ==========
 
     /**
-     * Java 属性类型
+     * Java 屬性型別
      *
-     * 例如说 String、Boolean 等等
+     * 例如說 String、Boolean 等等
      *
-     * 关联 {@link TableField#getColumnType()}
+     * 關聯 {@link TableField#getColumnType()}
      */
     private String javaType;
     /**
-     * Java 属性名
+     * Java 屬性名
      *
-     * 关联 {@link TableField#getPropertyName()}
+     * 關聯 {@link TableField#getPropertyName()}
      */
     private String javaField;
     /**
-     * 字典类型
+     * 字典型別
      * <p>
-     * 关联 DictTypeDO 的 type 属性
+     * 關聯 DictTypeDO 的 type 屬性
      */
     private String dictType;
     /**
-     * 数据示例，主要用于生成 Swagger 注解的 example 字段
+     * 資料示例，主要用於生成 Swagger 註解的 example 欄位
      */
     private String example;
 
-    // ========== CRUD 相关字段 ==========
+    // ========== CRUD 相關欄位 ==========
 
     /**
-     * 是否为 Create 创建操作的字段
+     * 是否為 Create 建立操作的欄位
      */
     private Boolean createOperation;
     /**
-     * 是否为 Update 更新操作的字段
+     * 是否為 Update 更新操作的欄位
      */
     private Boolean updateOperation;
     /**
-     * 是否为 List 查询操作的字段
+     * 是否為 List 查詢操作的欄位
      */
     private Boolean listOperation;
     /**
-     * List 查询操作的条件类型
+     * List 查詢操作的條件型別
      * <p>
-     * 枚举 {@link CodegenColumnListConditionEnum}
+     * 列舉 {@link CodegenColumnListConditionEnum}
      */
     private String listOperationCondition;
     /**
-     * 是否为 List 查询操作的返回字段
+     * 是否為 List 查詢操作的返回欄位
      */
     private Boolean listOperationResult;
 
-    // ========== UI 相关字段 ==========
+    // ========== UI 相關欄位 ==========
 
     /**
-     * 显示类型
+     * 顯示型別
      * <p>
-     * 枚举 {@link CodegenColumnHtmlTypeEnum}
+     * 列舉 {@link CodegenColumnHtmlTypeEnum}
      */
     private String htmlType;
 

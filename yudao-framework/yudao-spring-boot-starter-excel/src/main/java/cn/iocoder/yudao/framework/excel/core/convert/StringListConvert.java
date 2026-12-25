@@ -12,19 +12,19 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Excel 字符串列表转换器
+ * Excel 字串列表轉換器
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class StringListConvert implements Converter<List<String>> {
 
     /**
-     * 将 Excel 单元格中的分隔字符串解析为字符串列表。
+     * 將 Excel 單元格中的分隔字串解析為字串列表。
      *
-     * @param value               Excel 单元格数据
-     * @param contentProperty     Excel 字段属性
-     * @param globalConfiguration Excel 全局配置
-     * @return 字符串列表
+     * @param value               Excel 單元格資料
+     * @param contentProperty     Excel 欄位屬性
+     * @param globalConfiguration Excel 全域性配置
+     * @return 字串列表
      */
     @Override
     public List<String> convertToJavaData(ReadCellData<?> value, ExcelContentProperty contentProperty,
@@ -33,7 +33,7 @@ public class StringListConvert implements Converter<List<String>> {
         if (StrUtil.isBlank(text)) {
             return Collections.emptyList();
         }
-        // 兼容导入模板常用的英文逗号、中文逗号、顿号，以及导出时使用的斜杠。
+        // 相容匯入範本常用的英文逗號、中文逗號、頓號，以及匯出時使用的斜槓。
         return StrUtil.splitTrim(text.replace('，', ',').replace('、', ',').replace('/', ','), ',');
     }
 

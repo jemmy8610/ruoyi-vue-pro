@@ -7,14 +7,14 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_PRINT_C
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link AjPrintContentValidator} 的单元测试
+ * {@link AjPrintContentValidator} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AjPrintContentValidatorTest {
 
     /**
-     * 一个合法模板，只含一个面板，元素由调用方给出
+     * 一個合法範本，只含一個面板，元素由呼叫方給出
      */
     private static String template(String elements) {
         return template("", "\"printElements\":[" + elements + "]");
@@ -32,16 +32,16 @@ public class AjPrintContentValidatorTest {
     private static void assertInvalid(String content, String position) {
         ServiceException ex = assertThrows(ServiceException.class, () -> AjPrintContentValidator.validateAndNormalize(content));
         assertEquals(AJ_PRINT_CONTENT_INVALID.getCode(), ex.getCode());
-        assertTrue(ex.getMessage().contains(position), "错误信息应含位置 " + position + "，实际：" + ex.getMessage());
+        assertTrue(ex.getMessage().contains(position), "錯誤資訊應含位置 " + position + "，實際：" + ex.getMessage());
     }
 
     @Test
     public void testValidate_valid() {
         String text = element("text", "{\"field\":\"order.orderNo\",\"textType\":\"barcode\",\"left\":10,\"x-unknown\":{\"a\":1}}");
         String image = element("image", "{\"src\":\"/admin-api/infra/file/1.png\"}");
-        String table = element("table", "{\"field\":\"items\",\"columns\":[[{\"field\":\"名称\",\"tableTextType\":\"sequence\","
+        String table = element("table", "{\"field\":\"items\",\"columns\":[[{\"field\":\"名稱\",\"tableTextType\":\"sequence\","
                 + "\"formatter\":\"\",\"rowsColumnsMergeClean\":true}]]}");
-        String content = template("\"x-extra\":[1,2],", "\"paperNumberFormat\":\"第 page 页\",\"printElements\":["
+        String content = template("\"x-extra\":[1,2],", "\"paperNumberFormat\":\"第 page 頁\",\"printElements\":["
                 + text + "," + image + "," + table + "," + element("hline", "{}") + "]");
         assertDoesNotThrow(() -> AjPrintContentValidator.validateAndNormalize(content));
     }
@@ -49,7 +49,7 @@ public class AjPrintContentValidatorTest {
     @Test
     public void testValidate_minimalEnvelope() {
         assertDoesNotThrow(() -> AjPrintContentValidator.validateAndNormalize("{\"template\":{\"panels\":[{}]}}"));
-        // 外层其它键（如早期内容里的 formatVersion、engine）不影响校验，规范化后丢弃
+        // 外層其它鍵（如早期內容裡的 formatVersion、engine）不影響驗證，規範化後丟棄
         assertEquals("{\"paper\":{\"width\":210},\"template\":{\"panels\":[{}]}}",
                 AjPrintContentValidator.validateAndNormalize("{\"formatVersion\":1,\"engine\":\"hiprint\","
                         + "\"template\":{\"panels\":[{}]},\"paper\":{\"width\":210}}"));
@@ -76,7 +76,7 @@ public class AjPrintContentValidatorTest {
 
     @Test
     public void testValidate_noBusinessLimits() {
-        // 不设面板数、元素总数等业务上限
+        // 不設面板數、元素總數等業務上限
         StringBuilder panels = new StringBuilder();
         for (int i = 0; i < 60; i++) {
             panels.append(i == 0 ? "{}" : ",{}");
@@ -109,14 +109,14 @@ public class AjPrintContentValidatorTest {
             assertInvalid(template(element("text", "{\"" + key + "\":\"function(){return 1}\"}")),
                     "template.panels[0].printElements[0].options." + key);
         }
-        // 值为 true / 对象 / 数字 也属于非空
+        // 值為 true / 物件 / 數字 也屬於非空
         assertInvalid(template(element("text", "{\"rowsColumnsMerge\":true}")), "options.rowsColumnsMerge");
-        // 值为 null、空串放行
+        // 值為 null、空串放行
         assertDoesNotThrow(() -> AjPrintContentValidator.validateAndNormalize(
                 template(element("text", "{\"formatter\":null,\"styler\":\"\"}"))));
-        // 嵌套在 options 深处
+        // 巢狀在 options 深處
         assertInvalid(template(element("text", "{\"a\":{\"b\":[{\"formatter\":\"x\"}]}}")), "options.a.b[0].formatter");
-        // 面板级
+        // 面板級
         assertInvalid(template("", "\"formatter\":\"x\",\"printElements\":[]"), "template.panels[0].formatter");
         // 表格列
         assertInvalid(template(element("table", "{\"columns\":[[{\"field\":\"a\",\"formatter2\":\"x\"}]]}")),
@@ -127,9 +127,9 @@ public class AjPrintContentValidatorTest {
 
     @Test
     public void testValidate_paperNumberFormat() {
-        // 引擎默认格式就是 ${paperNo}-${paperCount}：只放行这两个占位符
+        // 引擎預設格式就是 ${paperNo}-${paperCount}：只放行這兩個佔位符
         assertDoesNotThrow(() -> AjPrintContentValidator.validateAndNormalize(
-                template("", "\"paperNumberFormat\":\"第 ${paperNo} 页 / 共 ${paperCount} 页\"")));
+                template("", "\"paperNumberFormat\":\"第 ${paperNo} 頁 / 共 ${paperCount} 頁\"")));
         assertInvalid(template("", "\"paperNumberFormat\":\"${alert(1)}\""), "template.panels[0].paperNumberFormat");
         assertInvalid(template("", "\"paperNumberFormat\":\"${paperNo}${'x'}\""), "paperNumberFormat");
         for (String bad : new String[]{"a`b", "a$b", "a\\\\b", "a{b", "a}b", "${paperNo", "$paperNo}"}) {
@@ -163,7 +163,7 @@ public class AjPrintContentValidatorTest {
 
     @Test
     public void testValidate_field() {
-        for (String ok : new String[]{"order.orderNo", "a-b_c", "订单.编号", "A1"}) {
+        for (String ok : new String[]{"order.orderNo", "a-b_c", "訂單.編號", "A1"}) {
             assertDoesNotThrow(() -> AjPrintContentValidator.validateAndNormalize(template(element("text", "{\"field\":\"" + ok + "\"}"))), ok);
         }
         for (String bad : new String[]{"", "a b", "a;b", "a$b", "<img>", "a/b"}) {

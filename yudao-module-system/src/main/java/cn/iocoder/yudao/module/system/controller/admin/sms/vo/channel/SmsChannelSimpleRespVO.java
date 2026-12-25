@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.system.controller.admin.sms.vo.channel;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 簡訊渠道精簡 Response VO")
+@Schema(description = "管理後台 - 簡訊渠道精簡 Response VO")
 @Data
 public class SmsChannelSimpleRespVO {
 

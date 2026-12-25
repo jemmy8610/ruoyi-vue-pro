@@ -1,16 +1,16 @@
 package cn.iocoder.yudao.framework.common.enums;
 
 /**
- * RPC 相关的枚举
+ * RPC 相關的列舉
  *
- * 虽然放在 yudao-spring-boot-starter-rpc 会相对合适，但是每个 API 模块需要使用到，所以暂时只好放在此处
+ * 雖然放在 yudao-spring-boot-starter-rpc 會相對合適，但是每個 API 模組需要使用到，所以暫時只好放在此處
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class RpcConstants {
 
     /**
-     * RPC API 的前缀
+     * RPC API 的字首
      */
     public static final String RPC_API_PREFIX = "/rpc-api";
 

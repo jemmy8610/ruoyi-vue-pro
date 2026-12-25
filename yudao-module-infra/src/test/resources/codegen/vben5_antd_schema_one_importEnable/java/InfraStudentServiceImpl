@@ -22,9 +22,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 学生 Service 实现类
+ * 學生 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -44,13 +44,13 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class) // 添加事务，异常则回滚所有导入
+    @Transactional(rollbackFor = Exception.class) // 新增事務，異常則回滾所有匯入
     public InfraStudentImportRespVO importStudentList(List<InfraStudentImportExcelVO> importList) {
         if (CollUtil.isEmpty(importList)) {
             return InfraStudentImportRespVO.builder()
                     .successCount(0).failureCount(0).failureRows(new LinkedHashMap<>()).build();
         }
-        // 遍历，逐个创建
+        // 遍歷，逐個建立
         InfraStudentImportRespVO respVO = InfraStudentImportRespVO.builder()
                 .successCount(0).failureCount(0).failureRows(new LinkedHashMap<>()).build();
         AtomicInteger index = new AtomicInteger(1);
@@ -69,7 +69,7 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 
     @Override
     public void updateStudent(InfraStudentSaveReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateStudentExists(updateReqVO.getId());
         // 更新
         InfraStudentDO updateObj = BeanUtils.toBean(updateReqVO, InfraStudentDO.class);
@@ -78,15 +78,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 
     @Override
     public void deleteStudent(Long id) {
-        // 校验存在
+        // 驗證存在
         validateStudentExists(id);
-        // 删除
+        // 刪除
         studentMapper.deleteById(id);
     }
 
     @Override
         public void deleteStudentList(List<Long> ids) {
-        // 删除
+        // 刪除
         studentMapper.deleteByIds(ids);
         }
 

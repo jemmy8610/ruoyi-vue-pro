@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// MES 产品收货单明细 VO
+// MES 產品收貨單明細 VO
 export interface WmProductRecptDetailVO {
   id: number
   lineId: number
@@ -22,29 +22,29 @@ export interface WmProductRecptDetailVO {
   createTime: string
 }
 
-// MES 产品收货单明细 API
+// MES 產品收貨單明細 API
 export const WmProductRecptDetailApi = {
-  // 查询产品收货单明细详情
+  // 查詢產品收貨單明細詳情
   getProductRecptDetail: async (id: number) => {
     return await request.get({ url: '/mes/wm/product-recpt-detail/get?id=' + id })
   },
 
-  // 查询产品收货单明细列表（按行编号）
+  // 查詢產品收貨單明細列表（按行編號）
   getProductRecptDetailListByLineId: async (lineId: number) => {
     return await request.get({ url: '/mes/wm/product-recpt-detail/list-by-line?lineId=' + lineId })
   },
 
-  // 新增产品收货单明细
+  // 新增產品收貨單明細
   createProductRecptDetail: async (data: WmProductRecptDetailVO) => {
     return await request.post({ url: '/mes/wm/product-recpt-detail/create', data })
   },
 
-  // 修改产品收货单明细
+  // 修改產品收貨單明細
   updateProductRecptDetail: async (data: WmProductRecptDetailVO) => {
     return await request.put({ url: '/mes/wm/product-recpt-detail/update', data })
   },
 
-  // 删除产品收货单明细
+  // 刪除產品收貨單明細
   deleteProductRecptDetail: async (id: number) => {
     return await request.delete({ url: '/mes/wm/product-recpt-detail/delete?id=' + id })
   }

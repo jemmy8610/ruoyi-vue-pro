@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理後臺 - 登入日誌分頁列表 Request VO")
+@Schema(description = "管理後台 - 登入日誌分頁列表 Request VO")
 @Data
 public class LoginLogPageReqVO extends PageParam {
 

@@ -13,76 +13,76 @@ import com.baomidou.mybatisplus.generator.config.po.TableInfo;
 import lombok.Data;
 
 /**
- * 代码生成 table 表定义
+ * 程式碼產生 table 表定義
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "infra_codegen_table", autoResultMap = true)
-@KeySequence("infra_codegen_table_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_codegen_table_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class CodegenTableDO extends BaseDO {
 
     /**
-     * ID 编号
+     * ID 編號
      */
     @TableId
     private Long id;
 
     /**
-     * 数据源编号
+     * 資料來源編號
      *
-     * 关联 {@link DataSourceConfigDO#getId()}
+     * 關聯 {@link DataSourceConfigDO#getId()}
      */
     private Long dataSourceConfigId;
     /**
-     * 生成场景
+     * 生成場景
      *
-     * 枚举 {@link CodegenSceneEnum}
+     * 列舉 {@link CodegenSceneEnum}
      */
     private Integer scene;
 
-    // ========== 表相关字段 ==========
+    // ========== 表相關欄位 ==========
 
     /**
-     * 表名称
+     * 表名稱
      *
-     * 关联 {@link TableInfo#getName()}
+     * 關聯 {@link TableInfo#getName()}
      */
     private String tableName;
     /**
      * 表描述
      *
-     * 关联 {@link TableInfo#getComment()}
+     * 關聯 {@link TableInfo#getComment()}
      */
     private String tableComment;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
 
-    // ========== 类相关字段 ==========
+    // ========== 類相關欄位 ==========
 
     /**
-     * 模块名，即一级目录
+     * 模組名，即一級目錄
      *
-     * 例如说，system、infra、tool 等等
+     * 例如說，system、infra、tool 等等
      */
     private String moduleName;
     /**
-     * 业务名，即二级目录
+     * 業務名，即二級目錄
      *
-     * 例如说，user、permission、dict 等等
+     * 例如說，user、permission、dict 等等
      */
     private String businessName;
     /**
-     * 类名称（首字母大写）
+     * 類名稱（首字母大寫）
      *
-     * 例如说，SysUser、SysMenu、SysDictData 等等
+     * 例如說，SysUser、SysMenu、SysDictData 等等
      */
     private String className;
     /**
-     * 类描述
+     * 類描述
      */
     private String classComment;
     /**
@@ -90,66 +90,66 @@ public class CodegenTableDO extends BaseDO {
      */
     private String author;
 
-    // ========== 生成相关字段 ==========
+    // ========== 生成相關欄位 ==========
 
     /**
-     * 模板类型
+     * 範本型別
      *
-     * 枚举 {@link CodegenTemplateTypeEnum}
+     * 列舉 {@link CodegenTemplateTypeEnum}
      */
     private Integer templateType;
     /**
-     * 代码生成的前端类型
+     * 程式碼產生的前端型別
      *
-     * 枚举 {@link CodegenFrontTypeEnum}
+     * 列舉 {@link CodegenFrontTypeEnum}
      */
     private Integer frontType;
 
-    // ========== 菜单相关字段 ==========
+    // ========== 選單相關欄位 ==========
 
     /**
-     * 父菜单编号
+     * 父選單編號
      *
-     * 关联 MenuDO 的 id 属性
+     * 關聯 MenuDO 的 id 屬性
      */
     private Long parentMenuId;
 
-    // ========== 主子表相关字段 ==========
+    // ========== 主子表相關欄位 ==========
 
     /**
-     * 主表的编号
+     * 主表的編號
      *
-     * 关联 {@link CodegenTableDO#getId()}
+     * 關聯 {@link CodegenTableDO#getId()}
      */
     private Long masterTableId;
     /**
-     * 【自己】子表关联主表的字段编号
+     * 【自己】子表關聯主表的欄位編號
      *
-     * 关联 {@link CodegenColumnDO#getId()}
+     * 關聯 {@link CodegenColumnDO#getId()}
      */
     private Long subJoinColumnId;
     /**
-     * 主表与子表是否一对多
+     * 主表與子表是否一對多
      *
-     * true：一对多
-     * false：一对一
+     * true：一對多
+     * false：一對一
      */
     private Boolean subJoinMany;
 
-    // ========== 树表相关字段 ==========
+    // ========== 樹表相關欄位 ==========
 
     /**
-     * 树表的父字段编号
+     * 樹表的父欄位編號
      *
-     * 关联 {@link CodegenColumnDO#getId()}
+     * 關聯 {@link CodegenColumnDO#getId()}
      */
     private Long treeParentColumnId;
     /**
-     * 树表的名字字段编号
+     * 樹表的名字欄位編號
      *
-     * 名字的用途：新增或修改时，select 框展示的字段
+     * 名字的用途：新增或修改時，select 框展示的欄位
      *
-     * 关联 {@link CodegenColumnDO#getId()}
+     * 關聯 {@link CodegenColumnDO#getId()}
      */
     private Long treeNameColumnId;
 

@@ -12,9 +12,9 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.skipPermissionCheck;
 
 /**
- * 默认的 {@link SecurityFrameworkService} 实现类
+ * 預設的 {@link SecurityFrameworkService} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
@@ -28,12 +28,12 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
 
     @Override
     public boolean hasAnyPermissions(String... permissions) {
-        // 特殊：跨租户访问
+        // 特殊：跨租戶訪問
         if (skipPermissionCheck()) {
             return true;
         }
 
-        // 权限校验
+        // 許可權驗證
         Long userId = getLoginUserId();
         if (userId == null) {
             return false;
@@ -48,12 +48,12 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
 
     @Override
     public boolean hasAnyRoles(String... roles) {
-        // 特殊：跨租户访问
+        // 特殊：跨租戶訪問
         if (skipPermissionCheck()) {
             return true;
         }
 
-        // 权限校验
+        // 許可權驗證
         Long userId = getLoginUserId();
         if (userId == null) {
             return false;
@@ -68,12 +68,12 @@ public class SecurityFrameworkServiceImpl implements SecurityFrameworkService {
 
     @Override
     public boolean hasAnyScopes(String... scope) {
-        // 特殊：跨租户访问
+        // 特殊：跨租戶訪問
         if (skipPermissionCheck()) {
             return true;
         }
 
-        // 权限校验
+        // 許可權驗證
         LoginUser user = SecurityFrameworkUtils.getLoginUser();
         if (user == null) {
             return false;

@@ -28,9 +28,9 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link DeptDataPermissionRule} 的单元测试
+ * {@link DeptDataPermissionRule} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
 
@@ -49,24 +49,24 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
         ((Map<String, String>) ReflectUtil.getFieldValue(rule, "userColumns")).clear();
     }
 
-    @Test // 无 LoginUser
+    @Test // 無 LoginUser
     public void testGetExpression_noLoginUser() {
-        // 准备参数
+        // 準備引數
         String tableName = randomString();
         Alias tableAlias = new Alias(randomString());
         // mock 方法
 
-        // 调用
+        // 呼叫
         Expression expression = rule.getExpression(tableName, tableAlias);
-        // 断言
+        // 斷言
         assertNull(expression);
     }
 
-    @Test // 无数据权限时
+    @Test // 無資料許可權時
     public void testGetExpression_noDeptDataPermission() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
-            // 准备参数
+            // 準備引數
             String tableName = "t_user";
             Alias tableAlias = new Alias("u");
             // mock 方法
@@ -76,19 +76,19 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
             // mock 方法（permissionApi 返回 null）
             when(permissionApi.getDeptDataPermission(eq(loginUser.getId()))).thenReturn(null);
 
-            // 调用
+            // 呼叫
             NullPointerException exception = assertThrows(NullPointerException.class,
                     () -> rule.getExpression(tableName, tableAlias));
-            // 断言
-            assertEquals("LoginUser(1) Table(t_user/u) 未返回数据权限", exception.getMessage());
+            // 斷言
+            assertEquals("LoginUser(1) Table(t_user/u) 未返回資料許可權", exception.getMessage());
         }
     }
 
-    @Test // 全部数据权限
+    @Test // 全部資料許可權
     public void testGetExpression_allDeptDataPermission() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
-            // 准备参数
+            // 準備引數
             String tableName = "t_user";
             Alias tableAlias = new Alias("u");
             // mock 方法（LoginUser）
@@ -99,19 +99,19 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
             DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO().setAll(true);
             when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
 
-            // 调用
+            // 呼叫
             Expression expression = rule.getExpression(tableName, tableAlias);
-            // 断言
+            // 斷言
             assertNull(expression);
             assertSame(deptDataPermission, loginUser.getContext(DeptDataPermissionRule.CONTEXT_KEY, DeptDataPermissionRespDTO.class));
         }
     }
 
-    @Test // 即不能查看部门，又不能查看自己，则说明 100% 无权限
+    @Test // 即不能檢視部門，又不能檢視自己，則說明 100% 無許可權
     public void testGetExpression_noDept_noSelf() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
-            // 准备参数
+            // 準備引數
             String tableName = "t_user";
             Alias tableAlias = new Alias("u");
             // mock 方法（LoginUser）
@@ -122,19 +122,19 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
             DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO();
             when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
 
-            // 调用
+            // 呼叫
             Expression expression = rule.getExpression(tableName, tableAlias);
-            // 断言
+            // 斷言
             assertEquals("null = null", expression.toString());
             assertSame(deptDataPermission, loginUser.getContext(DeptDataPermissionRule.CONTEXT_KEY, DeptDataPermissionRespDTO.class));
         }
     }
 
-    @Test // 拼接 Dept 和 User 的条件（字段都不符合）
+    @Test // 拼接 Dept 和 User 的條件（欄位都不符合）
     public void testGetExpression_noDeptColumn_noSelfColumn() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
-            // 准备参数
+            // 準備引數
             String tableName = "t_user";
             Alias tableAlias = new Alias("u");
             // mock 方法（LoginUser）
@@ -146,19 +146,19 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
                     .setDeptIds(SetUtils.asSet(10L, 20L)).setSelf(true);
             when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
 
-            // 调用
+            // 呼叫
             Expression expression = rule.getExpression(tableName, tableAlias);
-            // 断言
+            // 斷言
             assertEquals("null = null", expression.toString());
             assertSame(deptDataPermission, loginUser.getContext(DeptDataPermissionRule.CONTEXT_KEY, DeptDataPermissionRespDTO.class));
         }
     }
 
-    @Test // 拼接 Dept 和 User 的条件（self 符合）
+    @Test // 拼接 Dept 和 User 的條件（self 符合）
     public void testGetExpression_noDeptColumn_yesSelfColumn() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
-            // 准备参数
+            // 準備引數
             String tableName = "t_user";
             Alias tableAlias = new Alias("u");
             // mock 方法（LoginUser）
@@ -169,22 +169,22 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
             DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO()
                     .setSelf(true);
             when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
-            // 添加 user 字段配置
+            // 新增 user 欄位配置
             rule.addUserColumn("t_user", "id");
 
-            // 调用
+            // 呼叫
             Expression expression = rule.getExpression(tableName, tableAlias);
-            // 断言
+            // 斷言
             assertEquals("u.id = 1", expression.toString());
             assertSame(deptDataPermission, loginUser.getContext(DeptDataPermissionRule.CONTEXT_KEY, DeptDataPermissionRespDTO.class));
         }
     }
 
-    @Test // 拼接 Dept 和 User 的条件（dept 符合）
+    @Test // 拼接 Dept 和 User 的條件（dept 符合）
     public void testGetExpression_yesDeptColumn_noSelfColumn() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
-            // 准备参数
+            // 準備引數
             String tableName = "t_user";
             Alias tableAlias = new Alias("u");
             // mock 方法（LoginUser）
@@ -195,22 +195,22 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
             DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO()
                     .setDeptIds(CollUtil.newLinkedHashSet(10L, 20L));
             when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
-            // 添加 dept 字段配置
+            // 新增 dept 欄位配置
             rule.addDeptColumn("t_user", "dept_id");
 
-            // 调用
+            // 呼叫
             Expression expression = rule.getExpression(tableName, tableAlias);
-            // 断言
+            // 斷言
             assertEquals("u.dept_id IN (10, 20)", expression.toString());
             assertSame(deptDataPermission, loginUser.getContext(DeptDataPermissionRule.CONTEXT_KEY, DeptDataPermissionRespDTO.class));
         }
     }
 
-    @Test // 拼接 Dept 和 User 的条件（dept + self 符合）
+    @Test // 拼接 Dept 和 User 的條件（dept + self 符合）
     public void testGetExpression_yesDeptColumn_yesSelfColumn() {
         try (MockedStatic<SecurityFrameworkUtils> securityFrameworkUtilsMock
                      = mockStatic(SecurityFrameworkUtils.class)) {
-            // 准备参数
+            // 準備引數
             String tableName = "t_user";
             Alias tableAlias = new Alias("u");
             // mock 方法（LoginUser）
@@ -221,14 +221,14 @@ class DeptDataPermissionRuleTest extends BaseMockitoUnitTest {
             DeptDataPermissionRespDTO deptDataPermission = new DeptDataPermissionRespDTO()
                     .setDeptIds(CollUtil.newLinkedHashSet(10L, 20L)).setSelf(true);
             when(permissionApi.getDeptDataPermission(same(1L))).thenReturn(deptDataPermission);
-            // 添加 user 字段配置
+            // 新增 user 欄位配置
             rule.addUserColumn("t_user", "id");
-            // 添加 dept 字段配置
+            // 新增 dept 欄位配置
             rule.addDeptColumn("t_user", "dept_id");
 
-            // 调用
+            // 呼叫
             Expression expression = rule.getExpression(tableName, tableAlias);
-            // 断言
+            // 斷言
             assertEquals("(u.dept_id IN (10, 20) OR u.id = 1)", expression.toString());
             assertSame(deptDataPermission, loginUser.getContext(DeptDataPermissionRule.CONTEXT_KEY, DeptDataPermissionRespDTO.class));
         }

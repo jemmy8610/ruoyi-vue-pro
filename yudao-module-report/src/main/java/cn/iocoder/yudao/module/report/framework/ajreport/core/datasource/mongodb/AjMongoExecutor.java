@@ -58,85 +58,85 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.datasource.AjDataSourceExecutor.requireKey;
 
 /**
- * AJ-Report MongoDB 数据源的连接与查询，参考 AJ-Report 上游 PR !63 的思路重新实现
+ * AJ-Report MongoDB 資料來源的連線與查詢，參考 AJ-Report 上游 PR !63 的思路重新實現
  *
- * 1. 只读：只执行 find（可带 filter、projection、sort、limit）、countDocuments，以及测试连接的 ping；
- *    不支持 runCommand、聚合、脚本和任何写操作（上游 !63 直接执行 runCommand，可以写库）
- * 2. 查询配置是 JSON 对象，见 {@link #parseQuery}；filter 等里禁止 $where、$function、$accumulator 这类服务端脚本
- * 3. 参数：字符串值整体是 ${参数} 时按参数值的类型绑定（数字、文本、布尔、null 及其数组），不改变查询结构；
- *    与其他文字混写时按文本替换进这个字符串。参数值不能是对象，避免传入 {"$ne": null} 这类操作符
- * 4. 每次请求创建一个 MongoClient，用完关闭：不缓存连接，不同租户、数据源之间不共用会话和凭据
- * 5. 结果每个文档一行，值转换见 {@link #convertValue}
- * 6. MongoDB 驱动（mongodb-driver-sync）是可选依赖：没有驱动时不创建本 Bean，选择 MongoDB 数据源时报 {@link #DRIVER_MISSING_MESSAGE}；
- *    其他类只经 {@link AjDataSourceExecutor} 调用本类，方法签名里不出现驱动的类型，没有驱动时也能正常加载
+ * 1. 只讀：只執行 find（可帶 filter、projection、sort、limit）、countDocuments，以及測試連線的 ping；
+ *    不支援 runCommand、聚合、指令碼和任何寫操作（上游 !63 直接執行 runCommand，可以寫庫）
+ * 2. 查詢配置是 JSON 物件，見 {@link #parseQuery}；filter 等裡禁止 $where、$function、$accumulator 這類服務端指令碼
+ * 3. 引數：字串值整體是 ${引數} 時按引數值的型別繫結（數字、文字、布林、null 及其陣列），不改變查詢結構；
+ *    與其他文字混寫時按文字替換進這個字串。引數值不能是物件，避免傳入 {"$ne": null} 這類運算子
+ * 4. 每次請求建立一個 MongoClient，用完關閉：不快取連線，不同租戶、資料來源之間不共用會話和憑據
+ * 5. 結果每個文件一行，值轉換見 {@link #convertValue}
+ * 6. MongoDB 驅動（mongodb-driver-sync）是可選依賴：沒有驅動時不建立本 Bean，選擇 MongoDB 資料來源時報 {@link #DRIVER_MISSING_MESSAGE}；
+ *    其他類只經 {@link AjDataSourceExecutor} 呼叫本類，方法簽名裡不出現驅動的型別，沒有驅動時也能正常載入
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @Component
-@ConditionalOnClass(name = "com.mongodb.client.MongoClient") // 目的：按需启用 MongoDB 数据源，没有驱动时其他功能正常启动
+@ConditionalOnClass(name = "com.mongodb.client.MongoClient") // 目的：按需啟用 MongoDB 資料來源，沒有驅動時其他功能正常啟動
 public class AjMongoExecutor implements AjDataSourceExecutor {
 
     /**
-     * 没有安装 MongoDB 驱动时的提示
+     * 沒有安裝 MongoDB 驅動時的提示
      */
-    public static final String DRIVER_MISSING_MESSAGE = "未安装 MongoDB 驱动 mongodb-driver-sync，请联系管理员把驱动加入类路径";
+    public static final String DRIVER_MISSING_MESSAGE = "未安裝 MongoDB 驅動 mongodb-driver-sync，請聯絡管理員把驅動加入類路徑";
 
     /**
-     * 建立连接、选择服务器的超时时间，单位：毫秒
+     * 建立連線、選擇伺服器的超時時間，單位：毫秒
      */
     static final int CONNECT_TIMEOUT_MS = 10_000;
 
     /**
-     * 查询配置的键：集合
+     * 查詢配置的鍵：集合
      */
     static final String QUERY_KEY_COLLECTION = "collection";
     /**
-     * 查询配置的键：过滤条件
+     * 查詢配置的鍵：過濾條件
      */
     static final String QUERY_KEY_FILTER = "filter";
     /**
-     * 查询配置的键：返回字段
+     * 查詢配置的鍵：返回欄位
      */
     static final String QUERY_KEY_PROJECTION = "projection";
     /**
-     * 查询配置的键：排序
+     * 查詢配置的鍵：排序
      */
     static final String QUERY_KEY_SORT = "sort";
     /**
-     * 查询配置的键：最多返回的条数
+     * 查詢配置的鍵：最多返回的條數
      */
     static final String QUERY_KEY_LIMIT = "limit";
     /**
-     * 查询配置允许的键：出现其他键（如 pipeline、command）直接报错，不静默忽略
+     * 查詢配置允許的鍵：出現其他鍵（如 pipeline、command）直接報錯，不靜默忽略
      */
     private static final Set<String> QUERY_KEYS = Collections.unmodifiableSet(new LinkedHashSet<>(Arrays.asList(
             QUERY_KEY_COLLECTION, QUERY_KEY_FILTER, QUERY_KEY_PROJECTION, QUERY_KEY_SORT, QUERY_KEY_LIMIT)));
     /**
-     * 禁止的操作符：在服务端执行 JavaScript
+     * 禁止的運算子：在服務端執行 JavaScript
      */
     private static final Set<String> FORBIDDEN_OPERATORS = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(
             "$where", "$function", "$accumulator")));
 
     /**
-     * 整体是一个参数占位符的字符串：${参数名}
+     * 整體是一個引數佔位符的字串：${引數名}
      */
     private static final Pattern WHOLE_PLACEHOLDER = Pattern.compile("^\\$\\{([^}]+)}$");
     /**
-     * 参数占位符：${参数名}
+     * 引數佔位符：${引數名}
      */
     private static final Pattern PLACEHOLDER = Pattern.compile("\\$\\{([^}]+)}");
     /**
-     * 连接地址里的 authSource 参数
+     * 連線地址裡的 authSource 引數
      */
     private static final Pattern AUTH_SOURCE = Pattern.compile("[?&]authSource=([^&]*)", Pattern.CASE_INSENSITIVE);
     /**
-     * 认证库的默认值，同 MongoDB 驱动
+     * 認證庫的預設值，同 MongoDB 驅動
      */
     private static final String DEFAULT_AUTH_SOURCE = "admin";
 
     /**
-     * 报表配置
+     * 報表配置
      */
     private final AjReportProperties properties;
 
@@ -150,7 +150,7 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 校验连接配置：连接地址、数据库必填，连接地址的规则见 {@link #parseConnectUrl}（不能带用户名、口令）
+     * 驗證連線配置：連線地址、資料庫必填，連線地址的規則見 {@link #parseConnectUrl}（不能帶使用者名稱、口令）
      */
     @Override
     public void validateConfig(AjDataSourceTypeEnum type, JSONObject config) {
@@ -165,21 +165,21 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 测试连接：连上后对配置的数据库执行 ping
+     * 測試連線：連上後對配置的資料庫執行 ping
      *
-     * @param config 连接配置
+     * @param config 連線配置
      */
     public void testConnection(AjMongoConnectionConfig config) {
         try (MongoClient client = MongoClients.create(buildSettings(config))) {
             client.getDatabase(config.getDatabase()).runCommand(new Document("ping", 1));
         } catch (MongoException | IllegalArgumentException ex) {
-            log.warn("[testConnection][MongoDB({}) 测试连接失败：{}]", config, AjJdbcManager.brief(ex));
+            log.warn("[testConnection][MongoDB({}) 測試連線失敗：{}]", config, AjJdbcManager.brief(ex));
             throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, AjJdbcManager.brief(ex));
         }
     }
 
     /**
-     * 执行数据集的查询：连接配置原样转换，不校验；分页参数按 {@link AjDataSourceQuery#buildPageParam} 解析
+     * 執行資料集的查詢：連線配置原樣轉換，不驗證；分頁引數按 {@link AjDataSourceQuery#buildPageParam} 解析
      */
     @Override
     public PageResult<JSONObject> query(Long dataSourceId, AjDataSourceTypeEnum type, JSONObject config, AjDataSourceQuery query) {
@@ -188,28 +188,28 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 执行查询
+     * 執行查詢
      *
-     * @param config 连接配置
-     * @param query  查询配置 JSON，见 {@link #parseQuery}
-     * @param params 查询参数
-     * @param page   分页；为 null 时不分页，按 yudao.report.ajreport.sql.max-rows 限制行数
-     * @return 数据：分页时 total 为总数（countDocuments，受 limit 限制）
+     * @param config 連線配置
+     * @param query  查詢配置 JSON，見 {@link #parseQuery}
+     * @param params 查詢引數
+     * @param page   分頁；為 null 時不分頁，按 yudao.report.ajreport.sql.max-rows 限制行數
+     * @return 資料：分頁時 total 為總數（countDocuments，受 limit 限制）
      */
     public PageResult<JSONObject> query(AjMongoConnectionConfig config, String query, Map<String, Object> params, PageParam page) {
-        // 1. 解析查询配置、绑定参数
+        // 1. 解析查詢配置、繫結引數
         Document document = parseQuery(query);
         String collectionName = document.getString(QUERY_KEY_COLLECTION);
         Document filter = (Document) bindParams(getDocument(document, QUERY_KEY_FILTER), params);
         Document projection = (Document) bindParams(getDocument(document, QUERY_KEY_PROJECTION), params);
         Document sort = (Document) bindParams(getDocument(document, QUERY_KEY_SORT), params);
         Integer limit = getLimit(document);
-        // 分页时没有排序则按 _id 升序，翻页结果稳定
+        // 分頁時沒有排序則按 _id 升序，翻頁結果穩定
         if (page != null && sort == null) {
             sort = new Document("_id", 1);
         }
 
-        // 2. 查询：每次请求一个 MongoClient，用完关闭
+        // 2. 查詢：每次請求一個 MongoClient，用完關閉
         int maxRows = properties.getSql().getMaxRows();
         int timeoutSeconds = properties.getSql().getQueryTimeoutSeconds();
         try (MongoClient client = MongoClients.create(buildSettings(config))) {
@@ -226,7 +226,7 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
             }
             PageResult<JSONObject> result = PageResult.empty();
             if (page != null) {
-                // 2.1 分页：先查总数，再 skip + limit；配置了 limit 时总数、取数都不超过 limit
+                // 2.1 分頁：先查總數，再 skip + limit；配置了 limit 時總數、取數都不超過 limit
                 CountOptions countOptions = new CountOptions();
                 if (limit != null) {
                     countOptions.limit(limit);
@@ -243,7 +243,7 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
                 }
                 find.skip((int) skip).limit((int) size);
             } else if (maxRows > 0) {
-                // 2.2 不分页：多取一行，用来判断是否超过行数上限
+                // 2.2 不分頁：多取一行，用來判斷是否超過行數上限
                 find.limit(limit != null ? Math.min(limit, maxRows + 1) : maxRows + 1);
             } else if (limit != null) {
                 find.limit(limit);
@@ -253,10 +253,10 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
         } catch (MongoExecutionTimeoutException ex) {
             throw exception(AJ_DATA_SOURCE_QUERY_TIMEOUT, timeoutSeconds);
         } catch (MongoTimeoutException | MongoSecurityException ex) {
-            log.warn("[query][MongoDB({}) 连接失败：{}]", config, AjJdbcManager.brief(ex));
+            log.warn("[query][MongoDB({}) 連線失敗：{}]", config, AjJdbcManager.brief(ex));
             throw exception(AJ_DATA_SOURCE_CONNECTION_FAILED, AjJdbcManager.brief(ex));
         } catch (MongoException | IllegalArgumentException ex) {
-            log.warn("[query][MongoDB({}) 查询失败：{}]", config, AjJdbcManager.brief(ex));
+            log.warn("[query][MongoDB({}) 查詢失敗：{}]", config, AjJdbcManager.brief(ex));
             throw exception(AJ_DATA_SOURCE_EXECUTE_FAILED, AjJdbcManager.brief(ex));
         }
     }
@@ -274,10 +274,10 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
         return rows;
     }
 
-    // ========== 连接 ==========
+    // ========== 連線 ==========
 
     /**
-     * 构建客户端配置：连接地址、超时，账号口令单独设置
+     * 構建客戶端配置：連線地址、超時，帳號口令單獨設定
      */
     static MongoClientSettings buildSettings(AjMongoConnectionConfig config) {
         ConnectionString connectionString = parseConnectUrl(config.getConnectUrl());
@@ -297,11 +297,11 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 校验并解析连接地址：mongodb:// 或 mongodb+srv:// 开头，不能带用户名、口令。
-     * 解析失败时不返回驱动的原始消息，避免把连接地址的内容带进错误信息
+     * 驗證並解析連線地址：mongodb:// 或 mongodb+srv:// 開頭，不能帶使用者名稱、口令。
+     * 解析失敗時不返回驅動的原始訊息，避免把連線地址的內容帶進錯誤資訊
      *
-     * @param connectUrl 连接地址
-     * @return 连接地址
+     * @param connectUrl 連線地址
+     * @return 連線地址
      */
     static ConnectionString parseConnectUrl(String connectUrl) {
         String url = StrUtil.trim(connectUrl);
@@ -309,27 +309,27 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
             throw exception(AJ_PARAM_REQUIRED, "connectUrl");
         }
         if (!StrUtil.startWithAny(url, "mongodb://", "mongodb+srv://")) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "连接地址须以 mongodb:// 或 mongodb+srv:// 开头");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "連線地址須以 mongodb:// 或 mongodb+srv:// 開頭");
         }
-        // 主机部分（scheme 之后、第一个 / 或 ? 之前）有 @ 即带了用户信息
+        // 主機部分（scheme 之後、第一個 / 或 ? 之前）有 @ 即帶了使用者資訊
         String hosts = StrUtil.subBefore(StrUtil.subBefore(StrUtil.subAfter(url, "://", false), "/", false), "?", false);
         if (hosts.contains("@")) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "连接地址不能带用户名、密码，请填写在用户名、密码中");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "連線地址不能帶使用者名稱、密碼，請填寫在使用者名稱、密碼中");
         }
         ConnectionString connectionString;
         try {
             connectionString = new ConnectionString(url);
         } catch (IllegalArgumentException ex) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "连接地址不是合法的 MongoDB 连接串");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "連線地址不是合法的 MongoDB 連線串");
         }
         if (connectionString.getUsername() != null || connectionString.getPassword() != null) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "连接地址不能带用户名、密码，请填写在用户名、密码中");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "連線地址不能帶使用者名稱、密碼，請填寫在使用者名稱、密碼中");
         }
         return connectionString;
     }
 
     /**
-     * 认证库：连接地址的 authSource，其次是连接地址里的库名，都没有时为 admin（同驱动）
+     * 認證庫：連線地址的 authSource，其次是連線地址裡的庫名，都沒有時為 admin（同驅動）
      */
     private static String getAuthSource(String connectUrl, ConnectionString connectionString) {
         Matcher matcher = AUTH_SOURCE.matcher(connectUrl);
@@ -339,48 +339,48 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
         return StrUtil.blankToDefault(connectionString.getDatabase(), DEFAULT_AUTH_SOURCE);
     }
 
-    // ========== 查询配置 ==========
+    // ========== 查詢配置 ==========
 
     /**
-     * 解析查询配置：JSON 对象（MongoDB Extended JSON，可写 {"$date": ...}、{"$oid": ...}），例如
+     * 解析查詢配置：JSON 物件（MongoDB Extended JSON，可寫 {"$date": ...}、{"$oid": ...}），例如
      * {"collection": "orders", "filter": {"status": "${status}"}, "projection": {"_id": 0}, "sort": {"createTime": -1}, "limit": 100}
      *
-     * 1. collection 必填，不能是 system. 开头的系统集合
-     * 2. filter、projection、sort 可选，须是对象；limit 可选，须是正整数
-     * 3. 只允许以上键；任意层级里出现 $where、$function、$accumulator 报错
+     * 1. collection 必填，不能是 system. 開頭的系統集合
+     * 2. filter、projection、sort 可選，須是物件；limit 可選，須是正整數
+     * 3. 只允許以上鍵；任意層級裡出現 $where、$function、$accumulator 報錯
      *
-     * @param query 查询配置
-     * @return 查询配置，参数尚未绑定
+     * @param query 查詢配置
+     * @return 查詢配置，引數尚未繫結
      */
     static Document parseQuery(String query) {
-        // 1. 解析 JSON 对象
+        // 1. 解析 JSON 物件
         if (StrUtil.isBlank(query)) {
-            throw exception(AJ_DATA_SET_QUERY_INVALID, "查询配置不能为空");
+            throw exception(AJ_DATA_SET_QUERY_INVALID, "查詢配置不能為空");
         }
         Document document;
         try {
             document = Document.parse(query);
         } catch (JsonParseException | IllegalArgumentException ex) {
-            throw exception(AJ_DATA_SET_QUERY_INVALID, "不是合法的 JSON 对象，参数占位符需写在引号里，如 \"${status}\"");
+            throw exception(AJ_DATA_SET_QUERY_INVALID, "不是合法的 JSON 物件，引數佔位符需寫在引號裡，如 \"${status}\"");
         }
-        // 2. 只允许约定的键
+        // 2. 只允許約定的鍵
         for (String key : document.keySet()) {
             if (!QUERY_KEYS.contains(key)) {
-                throw exception(AJ_DATA_SET_QUERY_INVALID, "不支持 " + key + "，只支持 " + String.join("、", QUERY_KEYS));
+                throw exception(AJ_DATA_SET_QUERY_INVALID, "不支援 " + key + "，只支援 " + String.join("、", QUERY_KEYS));
             }
         }
-        // 3. 集合、各部分的类型
+        // 3. 集合、各部分的型別
         Object collection = document.get(QUERY_KEY_COLLECTION);
         if (!(collection instanceof String) || StrUtil.isBlank((String) collection)) {
-            throw exception(AJ_DATA_SET_QUERY_INVALID, "collection 必须是非空的集合名");
+            throw exception(AJ_DATA_SET_QUERY_INVALID, "collection 必須是非空的集合名");
         }
         if (((String) collection).startsWith("system.")) {
-            throw exception(AJ_DATA_SET_QUERY_INVALID, "不能查询 system. 开头的系统集合");
+            throw exception(AJ_DATA_SET_QUERY_INVALID, "不能查詢 system. 開頭的系統集合");
         }
         for (String key : Arrays.asList(QUERY_KEY_FILTER, QUERY_KEY_PROJECTION, QUERY_KEY_SORT)) {
             Object value = document.get(key);
             if (value != null && !(value instanceof Document)) {
-                throw exception(AJ_DATA_SET_QUERY_INVALID, key + " 必须是 JSON 对象");
+                throw exception(AJ_DATA_SET_QUERY_INVALID, key + " 必須是 JSON 物件");
             }
             validateOperators(value);
         }
@@ -389,13 +389,13 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 校验各层级的键：不能有执行 JavaScript 的操作符
+     * 驗證各層級的鍵：不能有執行 JavaScript 的運算子
      */
     private static void validateOperators(Object value) {
         if (value instanceof Document) {
             for (Map.Entry<String, Object> entry : ((Document) value).entrySet()) {
                 if (FORBIDDEN_OPERATORS.contains(entry.getKey())) {
-                    throw exception(AJ_DATA_SET_QUERY_INVALID, "不支持 " + entry.getKey());
+                    throw exception(AJ_DATA_SET_QUERY_INVALID, "不支援 " + entry.getKey());
                 }
                 validateOperators(entry.getValue());
             }
@@ -414,20 +414,20 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
             return null;
         }
         if (!(limit instanceof Integer) || (Integer) limit <= 0) {
-            throw exception(AJ_DATA_SET_QUERY_INVALID, "limit 必须是正整数");
+            throw exception(AJ_DATA_SET_QUERY_INVALID, "limit 必須是正整數");
         }
         return (Integer) limit;
     }
 
     /**
-     * 绑定参数：只替换字符串值，不替换键
+     * 繫結引數：只替換字串值，不替換鍵
      *
-     * 1. 字符串整体是 ${参数}：替换为参数值本身，参数不存在时为 null；参数值只能是数字、文本、布尔或它们的数组
-     * 2. 字符串里混有 ${参数}：按文本替换（参数值转字符串，不存在时为 "null"，同 HTTP 数据集），结果仍是一个字符串
+     * 1. 字串整體是 ${引數}：替換為引數值本身，引數不存在時為 null；引數值只能是數字、文字、布林或它們的陣列
+     * 2. 字串裡混有 ${引數}：按文字替換（引數值轉字串，不存在時為 "null"，同 HTTP 資料集），結果仍是一個字串
      *
-     * @param value  待绑定的值：Document、List 或单个值
-     * @param params 查询参数
-     * @return 绑定后的值，原值不变
+     * @param value  待繫結的值：Document、List 或單個值
+     * @param params 查詢引數
+     * @return 繫結後的值，原值不變
      */
     static Object bindParams(Object value, Map<String, Object> params) {
         if (value instanceof Document) {
@@ -443,13 +443,13 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
         if (!(value instanceof String) || !((String) value).contains("${")) {
             return value;
         }
-        // 整体是一个参数：按参数值的类型绑定
+        // 整體是一個引數：按引數值的型別繫結
         String text = (String) value;
         Matcher whole = WHOLE_PLACEHOLDER.matcher(text);
         if (whole.matches()) {
             return toBsonValue(whole.group(1), params != null ? params.get(whole.group(1)) : null);
         }
-        // 与其他文字混写：按文本替换，参数值里的 ${ 不再解析
+        // 與其他文字混寫：按文字替換，引數值裡的 ${ 不再解析
         Matcher matcher = PLACEHOLDER.matcher(text);
         StringBuffer buffer = new StringBuffer();
         while (matcher.find()) {
@@ -461,7 +461,7 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
     }
 
     /**
-     * 参数值转 BSON 值：数字、文本、布尔、null 原样；集合转数组，元素同样只能是这几种
+     * 引數值轉 BSON 值：數字、文字、布林、null 原樣；集合轉陣列，元素同樣只能是這幾種
      */
     private static Object toBsonValue(String name, Object value) {
         if (value == null || value instanceof String || value instanceof Number || value instanceof Boolean) {
@@ -471,24 +471,24 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
             List<Object> list = new ArrayList<>();
             for (Object item : (Collection<?>) value) {
                 if (item != null && !(item instanceof String) && !(item instanceof Number) && !(item instanceof Boolean)) {
-                    throw exception(AJ_DATA_SET_QUERY_INVALID, "参数 " + name + " 的数组元素只能是数字、文本或布尔");
+                    throw exception(AJ_DATA_SET_QUERY_INVALID, "引數 " + name + " 的陣列元素只能是數字、文字或布林");
                 }
                 list.add(item);
             }
             return list;
         }
-        throw exception(AJ_DATA_SET_QUERY_INVALID, "参数 " + name + " 只能是数字、文本、布尔或它们的数组");
+        throw exception(AJ_DATA_SET_QUERY_INVALID, "引數 " + name + " 只能是數字、文字、布林或它們的陣列");
     }
 
-    // ========== 结果 ==========
+    // ========== 結果 ==========
 
     /**
-     * BSON 值转 JSON 行的值
+     * BSON 值轉 JSON 行的值
      *
-     * 1. 文档 → JSON 对象，数组 → JSON 数组，逐层转换，字段顺序同文档
-     * 2. ObjectId → 24 位十六进制字符串；日期 → yyyy-MM-dd HH:mm:ss（GMT+8，同关系型数据源）；Timestamp 按其秒数同日期
-     * 3. Decimal128 → BigDecimal（NaN、Infinity 为字符串）；二进制 → Base64 字符串；undefined → null
-     * 4. 字符串、数字、布尔原样；其余类型（如正则、JavaScript 代码、MinKey）转字符串
+     * 1. 文件 → JSON 物件，陣列 → JSON 陣列，逐層轉換，欄位順序同文件
+     * 2. ObjectId → 24 位十六進位制字串；日期 → yyyy-MM-dd HH:mm:ss（GMT+8，同關係型資料來源）；Timestamp 按其秒數同日期
+     * 3. Decimal128 → BigDecimal（NaN、Infinity 為字串）；二進位制 → Base64 字串；undefined → null
+     * 4. 字串、數字、布林原樣；其餘型別（如正則、JavaScript 程式碼、MinKey）轉字串
      */
     static Object convertValue(Object value) {
         if (value == null || value instanceof BsonUndefined) {
@@ -504,7 +504,7 @@ public class AjMongoExecutor implements AjDataSourceExecutor {
             ((List<?>) value).forEach(item -> array.add(convertValue(item)));
             return array;
         }
-        if (value instanceof Decimal128) { // Decimal128 也是 Number，先于数字判断
+        if (value instanceof Decimal128) { // Decimal128 也是 Number，先於數字判斷
             Decimal128 decimal = (Decimal128) value;
             return decimal.isNaN() || decimal.isInfinite() ? decimal.toString() : decimal.bigDecimalValue();
         }

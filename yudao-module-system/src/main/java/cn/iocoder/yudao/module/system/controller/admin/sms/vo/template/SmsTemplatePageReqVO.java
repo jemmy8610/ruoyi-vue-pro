@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理後臺 - 簡訊模板分頁 Request VO")
+@Schema(description = "管理後台 - 簡訊範本分頁 Request VO")
 @Data
 public class SmsTemplatePageReqVO extends PageParam {
 
@@ -24,13 +24,13 @@ public class SmsTemplatePageReqVO extends PageParam {
     @InEnum(value = CommonStatusEnum.class, message = "開啟狀態必須是 {value}")
     private Integer status;
 
-    @Schema(description = "模板編碼，模糊匹配", example = "test_01")
+    @Schema(description = "範本編碼，模糊匹配", example = "test_01")
     private String code;
 
-    @Schema(description = "模板內容，模糊匹配", example = "你好，{name}。你長的太{like}啦！")
+    @Schema(description = "範本內容，模糊匹配", example = "你好，{name}。你長的太{like}啦！")
     private String content;
 
-    @Schema(description = "簡訊 API 的模板編號，模糊匹配", example = "4383920")
+    @Schema(description = "簡訊 API 的範本編號，模糊匹配", example = "4383920")
     private String apiTemplateId;
 
     @Schema(description = "簡訊渠道編號", example = "10")

@@ -8,27 +8,27 @@ import lombok.Data;
 
 import java.util.Map;
 
-@Schema(description = "管理后台 - 文件配置创建/修改 Request VO")
+@Schema(description = "管理後台 - 檔案設定建立/修改 Request VO")
 @Data
 public class FileConfigSaveReqVO {
 
-    @Schema(description = "编号", example = "1")
+    @Schema(description = "編號", example = "1")
     private Long id;
 
-    @Schema(description = "配置名", requiredMode = Schema.RequiredMode.REQUIRED, example = "S3 - 阿里云")
-    @NotNull(message = "配置名不能为空")
+    @Schema(description = "配置名", requiredMode = Schema.RequiredMode.REQUIRED, example = "S3 - 阿里雲")
+    @NotNull(message = "配置名不能為空")
     private String name;
 
-    @Schema(description = "存储器，参见 FileStorageEnum 枚举类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "存储器不能为空")
-    @InEnum(value = FileStorageEnum.class, message = "存储器必须是 {value}")
+    @Schema(description = "儲存器，參見 FileStorageEnum 列舉類", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "儲存器不能為空")
+    @InEnum(value = FileStorageEnum.class, message = "儲存器必須是 {value}")
     private Integer storage;
 
-    @Schema(description = "存储配置,配置是动态参数，所以使用 Map 接收", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "存储配置不能为空")
+    @Schema(description = "儲存配置,配置是動態引數，所以使用 Map 接收", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotNull(message = "儲存配置不能為空")
     private Map<String, Object> config;
 
-    @Schema(description = "备注", example = "我是备注")
+    @Schema(description = "備註", example = "我是備註")
     private String remark;
 
 }

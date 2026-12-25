@@ -56,7 +56,7 @@ public class RoleServiceImpl implements RoleService {
     @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_CREATE_SUB_TYPE, bizNo = "{{#role.id}}",
             success = SYSTEM_ROLE_CREATE_SUCCESS)
     public Long createRole(RoleSaveReqVO createReqVO, Integer type) {
-        // 1. 校驗角色
+        // 1. 驗證角色
         validateRoleDuplicate(createReqVO.getName(), createReqVO.getCode(), null);
 
         // 2. 插入到資料庫
@@ -76,9 +76,9 @@ public class RoleServiceImpl implements RoleService {
     @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}",
             success = SYSTEM_ROLE_UPDATE_SUCCESS)
     public void updateRole(RoleSaveReqVO updateReqVO) {
-        // 1.1 校驗是否可以更新
+        // 1.1 驗證是否可以更新
         RoleDO role = validateRoleForUpdate(updateReqVO.getId());
-        // 1.2 校驗角色的唯一欄位是否重複
+        // 1.2 驗證角色的唯一欄位是否重複
         validateRoleDuplicate(updateReqVO.getName(), updateReqVO.getCode(), updateReqVO.getId());
 
         // 2. 更新到資料庫
@@ -93,7 +93,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @CacheEvict(value = RedisKeyConstants.ROLE, key = "#id")
     public void updateRoleDataScope(Long id, Integer dataScope, Set<Long> dataScopeDeptIds) {
-        // 校驗是否可以更新
+        // 驗證是否可以更新
         validateRoleForUpdate(id);
 
         // 更新資料範圍
@@ -110,7 +110,7 @@ public class RoleServiceImpl implements RoleService {
     @LogRecord(type = SYSTEM_ROLE_TYPE, subType = SYSTEM_ROLE_DELETE_SUB_TYPE, bizNo = "{{#id}}",
             success = SYSTEM_ROLE_DELETE_SUCCESS)
     public void deleteRole(Long id) {
-        // 1. 校驗是否可以更新
+        // 1. 驗證是否可以更新
         RoleDO role = validateRoleForUpdate(id);
 
         // 2.1 標記刪除
@@ -125,7 +125,7 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteRoleList(List<Long> ids) {
-        // 1. 校驗是否可以刪除
+        // 1. 驗證是否可以刪除
         ids.forEach(this::validateRoleForUpdate);
 
         // 2.1 標記刪除
@@ -135,7 +135,7 @@ public class RoleServiceImpl implements RoleService {
     }
 
     /**
-     * 校驗角色的唯一欄位是否重複
+     * 驗證角色的唯一欄位是否重複
      *
      * 1. 是否存在相同名字的角色
      * 2. 是否存在相同編碼的角色
@@ -167,7 +167,7 @@ public class RoleServiceImpl implements RoleService {
     }
 
     /**
-     * 校驗角色是否可以被更新
+     * 驗證角色是否可以被更新
      *
      * @param id 角色編號
      */
@@ -220,7 +220,7 @@ public class RoleServiceImpl implements RoleService {
         if (CollectionUtil.isEmpty(ids)) {
             return Collections.emptyList();
         }
-        // 這裡採用 for 迴圈從快取中獲取，主要考慮 Spring CacheManager 無法批次操作的問題
+        // 這裡採用 for 迴圈從快取中取得，主要考慮 Spring CacheManager 無法批次操作的問題
         RoleServiceImpl self = getSelf();
         return CollectionUtils.convertList(ids, self::getRoleFromCache);
     }
@@ -250,7 +250,7 @@ public class RoleServiceImpl implements RoleService {
         // 獲得角色資訊
         List<RoleDO> roles = roleMapper.selectByIds(ids);
         Map<Long, RoleDO> roleMap = convertMap(roles, RoleDO::getId);
-        // 校驗
+        // 驗證
         ids.forEach(id -> {
             RoleDO role = roleMap.get(id);
             if (role == null) {

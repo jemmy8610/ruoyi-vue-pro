@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.system.controller.admin.permission.vo.menu;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 選單精簡資訊 Response VO")
+@Schema(description = "管理後台 - 選單精簡資訊 Response VO")
 @Data
 public class MenuSimpleRespVO {
 

@@ -11,7 +11,7 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 
 /**
- * 签到规则 Convert
+ * 簽到規則 Convert
  *
  * @author QingX
  */

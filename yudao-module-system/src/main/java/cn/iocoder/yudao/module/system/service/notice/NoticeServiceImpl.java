@@ -35,7 +35,7 @@ public class NoticeServiceImpl implements NoticeService {
 
     @Override
     public void updateNotice(NoticeSaveReqVO updateReqVO) {
-        // 校驗是否存在
+        // 驗證是否存在
         validateNoticeExists(updateReqVO.getId());
         // 更新通知公告
         NoticeDO updateObj = BeanUtils.toBean(updateReqVO, NoticeDO.class);
@@ -44,7 +44,7 @@ public class NoticeServiceImpl implements NoticeService {
 
     @Override
     public void deleteNotice(Long id) {
-        // 校驗是否存在
+        // 驗證是否存在
         validateNoticeExists(id);
         // 刪除通知公告
         noticeMapper.deleteById(id);

@@ -12,9 +12,9 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 签到记录 Mapper
+ * 簽到記錄 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface MemberSignInRecordMapper extends BaseMapperX<MemberSignInRecordDO> {
@@ -35,10 +35,10 @@ public interface MemberSignInRecordMapper extends BaseMapperX<MemberSignInRecord
     }
 
     /**
-     * 获取用户最近的签到记录信息，根据签到时间倒序
+     * 取得使用者最近的簽到記錄資訊，根據簽到時間倒序
      *
-     * @param userId 用户编号
-     * @return 最近的一条签到记录；从未签到时为空
+     * @param userId 使用者編號
+     * @return 最近的一條簽到記錄；從未簽到時為空
      */
     default MemberSignInRecordDO selectLastRecordByUserId(Long userId) {
         return selectFirstOne(new LambdaQueryWrapperX<MemberSignInRecordDO>()
@@ -51,10 +51,10 @@ public interface MemberSignInRecordMapper extends BaseMapperX<MemberSignInRecord
     }
 
     /**
-     * 获取用户的签到记录列表信息
+     * 取得使用者的簽到記錄列表資訊
      *
-     * @param userId 用户编号
-     * @return 签到记录列表
+     * @param userId 使用者編號
+     * @return 簽到記錄列表
      */
     default List<MemberSignInRecordDO> selectListByUserId(Long userId) {
         return selectList(MemberSignInRecordDO::getUserId, userId);

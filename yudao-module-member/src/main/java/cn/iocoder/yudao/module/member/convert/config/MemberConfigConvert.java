@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.factory.Mappers;
 
 /**
- * 会员配置 Convert
+ * 會員設定 Convert
  *
  * @author QingX
  */

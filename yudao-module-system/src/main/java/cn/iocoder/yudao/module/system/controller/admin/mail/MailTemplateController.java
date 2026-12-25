@@ -21,7 +21,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理後臺 - 郵件模版")
+@Tag(name = "管理後台 - 郵件範本")
 @RestController
 @RequestMapping("/system/mail-template")
 public class MailTemplateController {
@@ -32,14 +32,14 @@ public class MailTemplateController {
     private MailSendService mailSendService;
 
     @PostMapping("/create")
-    @Operation(summary = "建立郵件模版")
+    @Operation(summary = "建立郵件範本")
     @PreAuthorize("@ss.hasPermission('system:mail-template:create')")
     public CommonResult<Long> createMailTemplate(@Valid @RequestBody MailTemplateSaveReqVO createReqVO){
         return success(mailTempleService.createMailTemplate(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改郵件模版")
+    @Operation(summary = "修改郵件範本")
     @PreAuthorize("@ss.hasPermission('system:mail-template:update')")
     public CommonResult<Boolean> updateMailTemplate(@Valid @RequestBody MailTemplateSaveReqVO updateReqVO){
         mailTempleService.updateMailTemplate(updateReqVO);
@@ -47,7 +47,7 @@ public class MailTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "刪除郵件模版")
+    @Operation(summary = "刪除郵件範本")
     @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
     public CommonResult<Boolean> deleteMailTemplate(@RequestParam("id") Long id) {
@@ -56,7 +56,7 @@ public class MailTemplateController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批次刪除郵件模版")
+    @Operation(summary = "批次刪除郵件範本")
     @Parameter(name = "ids", description = "編號列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:mail-template:delete')")
     public CommonResult<Boolean> deleteMailTemplateList(@RequestParam("ids") List<Long> ids) {
@@ -65,7 +65,7 @@ public class MailTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "獲得郵件模版")
+    @Operation(summary = "獲得郵件範本")
     @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
     public CommonResult<MailTemplateRespVO> getMailTemplate(@RequestParam("id") Long id) {
@@ -74,7 +74,7 @@ public class MailTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "獲得郵件模版分頁")
+    @Operation(summary = "獲得郵件範本分頁")
     @PreAuthorize("@ss.hasPermission('system:mail-template:query')")
     public CommonResult<PageResult<MailTemplateRespVO>> getMailTemplatePage(@Valid MailTemplatePageReqVO pageReqVO) {
         PageResult<MailTemplateDO> pageResult = mailTempleService.getMailTemplatePage(pageReqVO);
@@ -82,7 +82,7 @@ public class MailTemplateController {
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
-    @Operation(summary = "獲得郵件模版精簡列表", description = "只包含被開啟的郵件模版，主要用於前端的下拉選項")
+    @Operation(summary = "獲得郵件範本精簡列表", description = "只包含被開啟的郵件範本，主要用於前端的下拉選項")
     public CommonResult<List<MailTemplateSimpleRespVO>> getSimpleMailTemplateList() {
         List<MailTemplateDO> list = mailTempleService.getMailTemplateListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());

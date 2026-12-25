@@ -25,9 +25,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 学生 Service 实现类
+ * 學生 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -52,7 +52,7 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 
     @Override
     public void updateStudent(InfraStudentSaveReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateStudentExists(updateReqVO.getId());
         // 更新
         InfraStudentDO updateObj = BeanUtils.toBean(updateReqVO, InfraStudentDO.class);
@@ -62,12 +62,12 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteStudent(Long id) {
-        // 校验存在
+        // 驗證存在
         validateStudentExists(id);
-        // 删除
+        // 刪除
         studentMapper.deleteById(id);
 
-        // 删除子表
+        // 刪除子表
         deleteStudentContactByStudentId(id);
         deleteStudentTeacherByStudentId(id);
     }
@@ -75,10 +75,10 @@ public class InfraStudentServiceImpl implements InfraStudentService {
     @Override
         @Transactional(rollbackFor = Exception.class)
     public void deleteStudentList(List<Long> ids) {
-        // 删除
+        // 刪除
         studentMapper.deleteByIds(ids);
     
-    // 删除子表
+    // 刪除子表
             deleteStudentContactByStudentIds(ids);
             deleteStudentTeacherByStudentIds(ids);
     }
@@ -100,7 +100,7 @@ public class InfraStudentServiceImpl implements InfraStudentService {
         return studentMapper.selectPage(pageReqVO);
     }
 
-    // ==================== 子表（学生联系人） ====================
+    // ==================== 子表（學生聯絡人） ====================
 
     @Override
     public PageResult<InfraStudentContactDO> getStudentContactPage(PageParam pageReqVO, Long studentId) {
@@ -109,29 +109,29 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 
     @Override
     public Long createStudentContact(InfraStudentContactDO studentContact) {
-        studentContact.clean(); // 清理掉创建、更新时间等相关属性值
+        studentContact.clean(); // 清理掉建立、更新時間等相關屬性值
         studentContactMapper.insert(studentContact);
         return studentContact.getId();
     }
 
     @Override
     public void updateStudentContact(InfraStudentContactDO studentContact) {
-        // 校验存在
+        // 驗證存在
         validateStudentContactExists(studentContact.getId());
         // 更新
-        studentContact.clean(); // 解决更新情况下：updateTime 不更新
+        studentContact.clean(); // 解決更新情況下：updateTime 不更新
         studentContactMapper.updateById(studentContact);
     }
 
     @Override
     public void deleteStudentContact(Long id) {
-        // 删除
+        // 刪除
         studentContactMapper.deleteById(id);
     }
 
 	@Override
 	public void deleteStudentContactList(List<Long> ids) {
-        // 删除
+        // 刪除
         studentContactMapper.deleteByIds(ids);
 	}
 
@@ -154,7 +154,7 @@ public class InfraStudentServiceImpl implements InfraStudentService {
         studentContactMapper.deleteByStudentIds(studentIds);
 	}
 
-    // ==================== 子表（学生班主任） ====================
+    // ==================== 子表（學生班主任） ====================
 
     @Override
     public PageResult<InfraStudentTeacherDO> getStudentTeacherPage(PageParam pageReqVO, Long studentId) {
@@ -163,34 +163,34 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 
     @Override
     public Long createStudentTeacher(InfraStudentTeacherDO studentTeacher) {
-        // 校验是否已经存在
+        // 驗證是否已經存在
         if (studentTeacherMapper.selectByStudentId(studentTeacher.getStudentId()) != null) {
             throw exception(STUDENT_TEACHER_EXISTS);
         }
         // 插入
-        studentTeacher.clean(); // 清理掉创建、更新时间等相关属性值
+        studentTeacher.clean(); // 清理掉建立、更新時間等相關屬性值
         studentTeacherMapper.insert(studentTeacher);
         return studentTeacher.getId();
     }
 
     @Override
     public void updateStudentTeacher(InfraStudentTeacherDO studentTeacher) {
-        // 校验存在
+        // 驗證存在
         validateStudentTeacherExists(studentTeacher.getId());
         // 更新
-        studentTeacher.clean(); // 解决更新情况下：updateTime 不更新
+        studentTeacher.clean(); // 解決更新情況下：updateTime 不更新
         studentTeacherMapper.updateById(studentTeacher);
     }
 
     @Override
     public void deleteStudentTeacher(Long id) {
-        // 删除
+        // 刪除
         studentTeacherMapper.deleteById(id);
     }
 
 	@Override
 	public void deleteStudentTeacherList(List<Long> ids) {
-        // 删除
+        // 刪除
         studentTeacherMapper.deleteByIds(ids);
 	}
 

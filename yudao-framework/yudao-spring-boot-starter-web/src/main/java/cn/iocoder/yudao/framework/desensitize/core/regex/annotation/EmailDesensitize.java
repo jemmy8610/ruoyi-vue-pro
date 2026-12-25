@@ -11,7 +11,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 邮箱脱敏注解
+ * 信箱脫敏註解
  *
  * @author gaibu
  */
@@ -23,21 +23,21 @@ import java.lang.annotation.Target;
 public @interface EmailDesensitize {
 
     /**
-     * 匹配的正则表达式
+     * 匹配的正規表示式
      */
     String regex() default "(^.)[^@]*(@.*$)";
 
     /**
-     * 替换规则，邮箱;
+     * 替換規則，信箱;
      *
-     * 比如：example@gmail.com 脱敏之后为 e****@gmail.com
+     * 比如：example@gmail.com 脫敏之後為 e****@gmail.com
      */
     String replacer() default "$1****$2";
 
     /**
-     * 是否禁用脱敏
+     * 是否禁用脫敏
      *
-     * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
+     * 支援 Spring EL 表示式，如果返回 true 則跳過脫敏
      */
     String disable() default "";
 

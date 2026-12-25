@@ -34,10 +34,10 @@ public class AdminUserParseFunction implements IParseFunction {
             return "";
         }
 
-        // 獲取使用者資訊
+        // 取得使用者資訊
         AdminUserDO user = adminUserService.getUser(Convert.toLong(value));
         if (user == null) {
-            log.warn("[apply][獲取使用者{{}}為空", value);
+            log.warn("[apply][取得使用者{{}}為空", value);
             return "";
         }
         // 返回格式 芋道原始碼(13888888888)

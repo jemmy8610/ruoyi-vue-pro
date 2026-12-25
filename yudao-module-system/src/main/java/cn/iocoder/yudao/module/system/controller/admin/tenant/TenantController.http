@@ -1,4 +1,4 @@
-### 獲取租戶編號 /admin-api/system/get-id-by-name
+### 取得租戶編號 /admin-api/system/get-id-by-name
 GET {{baseUrl}}/system/tenant/get-id-by-name?name=芋道原始碼
 
 ### 建立租戶 /admin-api/system/tenant/create

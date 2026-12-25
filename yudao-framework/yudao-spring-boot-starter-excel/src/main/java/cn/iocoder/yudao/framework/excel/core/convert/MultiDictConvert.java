@@ -24,11 +24,11 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Excel 多值数据字典转换器
+ * Excel 多值資料字典轉換器
  *
- * 数据库存储值使用半角逗号分隔，例如 {@code 1,2}
- * Excel 展示使用顿号分隔，例如 {@code 男、女}
- * 使用时，需要在字段上同时配置
+ * 資料庫儲存值使用半形逗號分隔，例如 {@code 1,2}
+ * Excel 展示使用頓號分隔，例如 {@code 男、女}
+ * 使用時，需要在欄位上同時配置
  * {@code @ExcelProperty(converter = MultiDictConvert.class)} 和 {@link DictFormat}
  *
  * @author NaCl
@@ -42,18 +42,18 @@ public class MultiDictConvert implements Converter<Object> {
 
     @Override
     public Class<?> supportJavaTypeKey() {
-        throw new UnsupportedOperationException("暂不支持，也不需要");
+        throw new UnsupportedOperationException("暫不支援，也不需要");
     }
 
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
-        throw new UnsupportedOperationException("暂不支持，也不需要");
+        throw new UnsupportedOperationException("暫不支援，也不需要");
     }
 
     @Override
     public Object convertToJavaData(ReadCellData readCellData, ExcelContentProperty contentProperty,
                                     GlobalConfiguration globalConfiguration) {
-        // 空时，返回空值
+        // 空時，返回空值
         Field field = contentProperty.getField();
         String labels = readCellData.getStringValue();
         if (StrUtil.isBlank(labels)) {
@@ -76,14 +76,14 @@ public class MultiDictConvert implements Converter<Object> {
             }
             values.add(value);
         }
-        // 将 String 的 value 转换成对应的属性
+        // 將 String 的 value 轉換成對應的屬性
         return convertToFieldValue(field, values);
     }
 
     @Override
     public WriteCellData<String> convertToExcelData(Object object, ExcelContentProperty contentProperty,
                                                     GlobalConfiguration globalConfiguration) {
-        // 空时，返回空
+        // 空時，返回空
         if (object == null) {
             return new WriteCellData<>("");
         }
@@ -95,7 +95,7 @@ public class MultiDictConvert implements Converter<Object> {
         for (String value : values) {
             String label = DictFrameworkUtils.parseDictDataLabel(type, value);
             if (label == null) {
-                log.error("[convertToExcelData][type({}) 转换不了 value({})]", type, value);
+                log.error("[convertToExcelData][type({}) 轉換不了 value({})]", type, value);
                 return new WriteCellData<>("");
             }
             labels.add(label);
@@ -105,7 +105,7 @@ public class MultiDictConvert implements Converter<Object> {
     }
 
     /**
-     * 按字段类型组装字典值：String 用半角逗号拼接，数组、集合逐个转换元素类型，其它类型把拼接结果交给 Hutool 转换
+     * 按欄位型別組裝字典值：String 用半形逗號拼接，陣列、集合逐個轉換元素型別，其它型別把拼接結果交給 Hutool 轉換
      */
     private static Object convertToFieldValue(Field field, List<String> values) {
         Class<?> fieldClazz = field.getType();
@@ -139,8 +139,8 @@ public class MultiDictConvert implements Converter<Object> {
     }
 
     /**
-     * 创建集合字段的实例：具体集合类优先用无参构造创建，元素顺序由该集合类决定；
-     * 接口、抽象类或创建失败时回退为 Set 用 LinkedHashSet，其它用 ArrayList，按字典值顺序保存
+     * 建立集合欄位的例項：具體集合類優先用無參構造建立，元素順序由該集合類決定；
+     * 介面、抽象類或建立失敗時回退為 Set 用 LinkedHashSet，其它用 ArrayList，按字典值順序儲存
      */
     @SuppressWarnings("unchecked")
     private static Collection<Object> createCollection(Class<?> fieldClazz) {
@@ -148,14 +148,14 @@ public class MultiDictConvert implements Converter<Object> {
             try {
                 return (Collection<Object>) fieldClazz.getDeclaredConstructor().newInstance();
             } catch (Exception ignored) {
-                // 使用默认集合实现
+                // 使用預設集合實現
             }
         }
         return Set.class.isAssignableFrom(fieldClazz) ? new LinkedHashSet<>() : new ArrayList<>();
     }
 
     /**
-     * 获得集合字段的元素类型；没有声明泛型或无法解析时，按 String 处理
+     * 獲得集合欄位的元素型別；沒有宣告泛型或無法解析時，按 String 處理
      */
     private static Class<?> getCollectionElementClazz(Field field) {
         Type genericType = field.getGenericType();
@@ -174,8 +174,8 @@ public class MultiDictConvert implements Converter<Object> {
     }
 
     /**
-     * 把字段值拆成字典值列表：String 按半角逗号拆分，集合、数组逐个取值，其它类型作为单个值；
-     * 拆出的 null 元素和去空白后为空的值被跳过。顶层 object 不能为 null，由 {@link #convertToExcelData} 提前处理
+     * 把欄位值拆成字典值列表：String 按半形逗號拆分，集合、陣列逐個取值，其它型別作為單個值；
+     * 拆出的 null 元素和去空白後為空的值被跳過。頂層 object 不能為 null，由 {@link #convertToExcelData} 提前處理
      */
     private static List<String> convertToStringList(Object object) {
         List<String> values = new ArrayList<>();

@@ -7,42 +7,42 @@ import cn.iocoder.yudao.module.member.controller.app.signin.vo.record.AppMemberS
 import cn.iocoder.yudao.module.member.dal.dataobject.signin.MemberSignInRecordDO;
 
 /**
- * 签到记录 Service 接口
+ * 簽到記錄 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface MemberSignInRecordService {
 
     /**
-     * 【管理员】获得签到记录分页
+     * 【管理員】獲得簽到記錄分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 签到记录分页
+     * @param pageReqVO 分頁查詢
+     * @return 簽到記錄分頁
      */
     PageResult<MemberSignInRecordDO> getSignInRecordPage(MemberSignInRecordPageReqVO pageReqVO);
 
     /**
-     * 【会员】获得签到记录分页
+     * 【會員】獲得簽到記錄分頁
      *
-     * @param userId    用户编号
-     * @param pageParam 分页查询
-     * @return 签到记录分页
+     * @param userId    使用者編號
+     * @param pageParam 分頁查詢
+     * @return 簽到記錄分頁
      */
     PageResult<MemberSignInRecordDO> getSignInRecordPage(Long userId, PageParam pageParam);
 
     /**
-     * 创建签到记录
+     * 建立簽到記錄
      *
-     * @param userId 用户编号
-     * @return 签到记录
+     * @param userId 使用者編號
+     * @return 簽到記錄
      */
     MemberSignInRecordDO createSignInRecord(Long userId);
 
     /**
-     * 根据用户编号，获得个人签到统计信息
+     * 根據使用者編號，獲得個人簽到統計資訊
      *
-     * @param userId 用户编号
-     * @return 个人签到统计信息
+     * @param userId 使用者編號
+     * @return 個人簽到統計資訊
      */
     AppMemberSignInRecordSummaryRespVO getSignInRecordSummary(Long userId);
 

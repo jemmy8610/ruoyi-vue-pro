@@ -4,14 +4,14 @@ import cn.iocoder.yudao.framework.mq.redis.core.message.AbstractRedisMessage;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 /**
- * Redis Stream Message 抽象类
+ * Redis Stream Message 抽象類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public abstract class AbstractRedisStreamMessage extends AbstractRedisMessage {
 
     /**
-     * 获得 Redis Stream Key，默认使用类名
+     * 獲得 Redis Stream Key，預設使用類名
      *
      * @return Channel
      */

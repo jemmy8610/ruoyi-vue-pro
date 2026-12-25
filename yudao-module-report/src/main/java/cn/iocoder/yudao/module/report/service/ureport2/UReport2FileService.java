@@ -9,56 +9,56 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * UReport2 报表模板 Service 接口
+ * UReport2 報表範本 Service 介面
  *
- * 模板按当前租户隔离，租户由数据库多租户插件自动处理
+ * 範本按目前租戶隔離，租戶由資料庫多租戶外掛自動處理
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface UReport2FileService {
 
     /**
-     * 保存模板：不存在时创建，存在时更新内容；保存后，发布模板的新版本号
+     * 儲存範本：不存在時建立，存在時更新內容；儲存後，釋出範本的新版本號
      *
-     * @param saveReqVO 保存信息
-     * @return 本次保存发布的版本号
+     * @param saveReqVO 儲存資訊
+     * @return 本次儲存釋出的版本號
      */
     String saveFile(@Valid UReport2FileSaveReqVO saveReqVO);
 
     /**
-     * 删除模板；删除后，发布模板的新版本号
+     * 刪除範本；刪除後，釋出範本的新版本號
      *
-     * @param name 模板名称，不包含存储前缀
+     * @param name 範本名稱，不包含儲存字首
      */
     void deleteFileByName(String name);
 
     /**
-     * 删除模板；删除后，发布模板的新版本号
+     * 刪除範本；刪除後，釋出範本的新版本號
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteFile(Long id);
 
     /**
-     * 获得模板
+     * 獲得範本
      *
-     * @param name 模板名称，不包含存储前缀
-     * @return 模板
+     * @param name 範本名稱，不包含儲存字首
+     * @return 範本
      */
     UReport2FileDO getFileByName(String name);
 
     /**
-     * 获得模板列表，不包含模板内容
+     * 獲得範本列表，不包含範本內容
      *
-     * @return 模板列表
+     * @return 範本列表
      */
     List<UReport2FileDO> getFileList();
 
     /**
-     * 获得模板分页，不包含模板内容
+     * 獲得範本分頁，不包含範本內容
      *
-     * @param pageReqVO 分页查询
-     * @return 模板分页
+     * @param pageReqVO 分頁查詢
+     * @return 範本分頁
      */
     PageResult<UReport2FileDO> getFilePage(UReport2FilePageReqVO pageReqVO);
 

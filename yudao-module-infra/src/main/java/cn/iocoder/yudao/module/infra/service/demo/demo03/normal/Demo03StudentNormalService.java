@@ -11,74 +11,74 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 学生 Service 接口
+ * 學生 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface Demo03StudentNormalService {
 
     /**
-     * 创建学生
+     * 建立學生
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createDemo03Student(@Valid Demo03StudentNormalSaveReqVO createReqVO);
 
     /**
-     * 更新学生
+     * 更新學生
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateDemo03Student(@Valid Demo03StudentNormalSaveReqVO updateReqVO);
 
     /**
-     * 删除学生
+     * 刪除學生
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteDemo03Student(Long id);
 
     /**
-     * 批量删除学生
+     * 批次刪除學生
      *
-     * @param ids 编号
+     * @param ids 編號
      */
     void deleteDemo03StudentList(List<Long> ids);
 
     /**
-     * 获得学生
+     * 獲得學生
      *
-     * @param id 编号
-     * @return 学生
+     * @param id 編號
+     * @return 學生
      */
     Demo03StudentDO getDemo03Student(Long id);
 
     /**
-     * 获得学生分页
+     * 獲得學生分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 学生分页
+     * @param pageReqVO 分頁查詢
+     * @return 學生分頁
      */
     PageResult<Demo03StudentDO> getDemo03StudentPage(Demo03StudentNormalPageReqVO pageReqVO);
 
-    // ==================== 子表（学生课程） ====================
+    // ==================== 子表（學生課程） ====================
 
     /**
-     * 获得学生课程列表
+     * 獲得學生課程列表
      *
-     * @param studentId 学生编号
-     * @return 学生课程列表
+     * @param studentId 學生編號
+     * @return 學生課程列表
      */
     List<Demo03CourseDO> getDemo03CourseListByStudentId(Long studentId);
 
-    // ==================== 子表（学生班级） ====================
+    // ==================== 子表（學生班級） ====================
 
     /**
-     * 获得学生班级
+     * 獲得學生班級
      *
-     * @param studentId 学生编号
-     * @return 学生班级
+     * @param studentId 學生編號
+     * @return 學生班級
      */
     Demo03GradeDO getDemo03GradeByStudentId(Long studentId);
 

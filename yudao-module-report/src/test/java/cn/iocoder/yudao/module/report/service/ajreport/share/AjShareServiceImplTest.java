@@ -66,9 +66,9 @@ import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link AjShareServiceImpl} 的单元测试类
+ * {@link AjShareServiceImpl} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import({AjShareServiceImpl.class, AjReportServiceImpl.class})
 public class AjShareServiceImplTest extends BaseDbUnitTest {
@@ -87,7 +87,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
     @Resource
     private DataSource dataSource;
 
-    // 报表 Service 依赖的系统模块接口、权限判断都是 Mock（后台默认没有任何分享权限，用例按需显式授予）
+    // 報表 Service 依賴的系統模組介面、許可權判斷都是 Mock（後台預設沒有任何分享許可權，用例按需顯式授予）
     @MockitoBean
     private SecurityFrameworkService securityFrameworkService;
     @MockitoBean
@@ -98,7 +98,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
     private PermissionApi permissionApi;
 
     /**
-     * Spring 代理背后的实现对象：替换分享编码生成器、Mapper 用
+     * Spring 代理背後的實現物件：替換分享編碼生成器、Mapper 用
      */
     private AjShareServiceImpl target;
     private Object originalGenerator;
@@ -121,7 +121,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 按分享编码统计行数，绕过逻辑删除过滤
+     * 按分享編碼統計行數，繞過邏輯刪除過濾
      */
     private int countShareRows(String shareCode, boolean deleted) {
         return new JdbcTemplate(dataSource).queryForObject("select count(*) from \"report_aj_share\""
@@ -129,7 +129,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 按顺序返回给定分享编码的生成器
+     * 按順序返回給定分享編碼的生成器
      */
     private static Supplier<String> codes(String... codes) {
         Iterator<String> iterator = Arrays.asList(codes).iterator();
@@ -146,72 +146,72 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_screen_withPassword() {
-        // mock 数据：大屏报表
+        // mock 資料：大屏報表
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
 
-        // 调用
+        // 呼叫
         AjShareCreateRespVO resp = shareService.createShare(createReq("scr", 7, true));
 
-        // 断言：分享编码、链接和 4 位口令
+        // 斷言：分享編碼、連結和 4 位口令
         assertEquals(8, resp.getCode().length());
         assertEquals(PREFIX + resp.getCode(), resp.getUrl());
         assertEquals(4, resp.getPassword().length());
         assertTrue(resp.getPassword().matches("[0-9a-z]{4}"));
-        // 有效期：现在 + 7 天
+        // 有效期：現在 + 7 天
         long seconds = Duration.between(LocalDateTime.now().plusDays(7), resp.getExpireTime()).abs().getSeconds();
         assertTrue(seconds < 5, "有效期偏差 " + seconds);
-        // 入库：分享码原样存 4 位口令；令牌种子是随机 64 位十六进制；报表名称取自目录
+        // 入庫：分享碼原樣存 4 位口令；權杖種子是隨機 64 位十六進位制；報表名稱取自目錄
         AjShareDO share = shareMapper.selectByCode(resp.getCode());
         assertEquals(resp.getPassword(), share.getPassword());
         assertTrue(share.getTokenSeed().matches("[0-9a-f]{64}"));
-        assertEquals("名称-scr", share.getReportName());
+        assertEquals("名稱-scr", share.getReportName());
         assertEquals("scr", share.getReportCode());
-        assertEquals(SCREEN, share.getReportType()); // 报表类型取自目录，之后不变
+        assertEquals(SCREEN, share.getReportType()); // 報表型別取自目錄，之後不變
         assertEquals(7, share.getValidDays());
         assertFalse(share.getDeleted());
         assertNotNull(share.getCreateTime());
         assertEquals(resp.getUrl(), share.getUrl());
     }
 
-    // ========== 分享编码唯一：查重（含已删除）+ 唯一索引兜底，冲突时重新生成 ==========
+    // ========== 分享編碼唯一：查重（含已刪除）+ 唯一索引兜底，衝突時重新生成 ==========
 
     @Test
     public void testCreateShare_codeCollision_regenerates() {
-        // mock 数据
+        // mock 資料
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
-        // mock 数据：已占用编码 taken001 的分享
+        // mock 資料：已佔用編碼 taken001 的分享
         insertShare(shareMapper, "taken001", "scr", null, LocalDateTime.now().plusDays(1), "seed");
-        // mock 方法：生成器先两次返回已占用的编码，再返回新编码
+        // mock 方法：生成器先兩次返回已佔用的編碼，再返回新編碼
         target.setShareCodeGenerator(codes("taken001", "taken001", "fresh001"));
 
-        // 调用
+        // 呼叫
         AjShareCreateRespVO resp = shareService.createShare(createReq("scr", 1, false));
 
-        // 断言：冲突后重新生成，使用新编码，已有分享不受影响
+        // 斷言：衝突後重新生成，使用新編碼，已有分享不受影響
         assertEquals("fresh001", resp.getCode());
         assertEquals(PREFIX + "fresh001", resp.getUrl());
-        assertEquals(1, countShareRows("taken001", false)); // 已有分享不受影响
+        assertEquals(1, countShareRows("taken001", false)); // 已有分享不受影響
         assertEquals(1, countShareRows("fresh001", false));
     }
 
     @Test
     public void testCreateShare_deletedCodeNotReused() {
-        // mock 数据
+        // mock 資料
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
-        // mock 数据：创建后撤销（逻辑删除）的分享 revoked1
+        // mock 資料：建立後撤銷（邏輯刪除）的分享 revoked1
         AjShareDO old = insertShare(shareMapper, "revoked1", "scr", null, LocalDateTime.now().plusDays(1), "seed");
         shareService.deleteShare(old.getId());
-        // mock 方法：生成器先返回已撤销的编码，再返回新编码
+        // mock 方法：生成器先返回已撤銷的編碼，再返回新編碼
         target.setShareCodeGenerator(codes("revoked1", "fresh002"));
 
-        // 调用，并断言
-        // 撤销的分享编码不会分配给新分享：旧链接不会被“复活”
+        // 呼叫，並斷言
+        // 撤銷的分享編碼不會分配給新分享：舊連結不會被“復活”
         assertEquals("fresh002", shareService.createShare(createReq("scr", 1, false)).getCode());
         assertEquals(1, countShareRows("revoked1", true));
         assertEquals(0, countShareRows("revoked1", false));
@@ -220,13 +220,13 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_concurrentInsertCollision_uniqueIndexThenRetry() {
-        // mock 数据
+        // mock 資料
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
-        // mock 数据：已占用编码 race0001 的分享
+        // mock 資料：已佔用編碼 race0001 的分享
         insertShare(shareMapper, "race0001", "scr", null, LocalDateTime.now().plusDays(1), "seed");
-        // 模拟并发：查重时还没有，插入时已被另一个请求占用，由 code 唯一索引拦下
+        // 模擬併發：查重時還沒有，插入時已被另一個請求佔用，由 code 唯一索引攔下
         AjShareMapper real = shareMapper;
         AjShareMapper racing = (AjShareMapper) Proxy.newProxyInstance(AjShareMapper.class.getClassLoader(),
                 new Class[]{AjShareMapper.class}, (proxy, method, args) -> {
@@ -240,13 +240,13 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
                     }
                 });
         ReflectionTestUtils.setField(target, "shareMapper", racing);
-        // mock 方法：生成器先返回已被占用的编码，再返回新编码
+        // mock 方法：生成器先返回已被佔用的編碼，再返回新編碼
         target.setShareCodeGenerator(codes("race0001", "race0002"));
 
-        // 调用
+        // 呼叫
         AjShareCreateRespVO resp = shareService.createShare(createReq("scr", 1, false));
 
-        // 断言：唯一索引拦下冲突后重试，使用新编码
+        // 斷言：唯一索引攔下衝突後重試，使用新編碼
         assertEquals("race0002", resp.getCode());
         assertEquals(1, countShareRows("race0001", false));
         assertEquals(1, countShareRows("race0002", false));
@@ -255,21 +255,21 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_codeAlwaysCollides_failsAfterRetries() {
-        // mock 数据
+        // mock 資料
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
-        // mock 数据：创建并撤销分享 stuck001
+        // mock 資料：建立並撤銷分享 stuck001
         AjShareDO old = insertShare(shareMapper, "stuck001", "scr", null, LocalDateTime.now().plusDays(1), "seed");
-        shareService.deleteShare(old.getId()); // 已删除的也算占用
-        // mock 方法：生成器永远返回已占用的编码
+        shareService.deleteShare(old.getId()); // 已刪除的也算佔用
+        // mock 方法：生成器永遠返回已佔用的編碼
         List<String> generated = new ArrayList<>();
         target.setShareCodeGenerator(() -> {
             generated.add("stuck001");
             return "stuck001";
         });
 
-        // 调用，并断言异常：重试耗尽后生成失败
+        // 呼叫，並斷言異常：重試耗盡後生成失敗
         assertServiceException(() -> shareService.createShare(createReq("scr", 1, false)), AJ_SHARE_CODE_GENERATE_FAILED);
         assertEquals(5, generated.size()); // 最多生成 5 次
         assertEquals(0L, shareMapper.selectCount());
@@ -277,47 +277,47 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_withoutPassword() {
-        // mock 数据
+        // mock 資料
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
 
-        // 调用
+        // 呼叫
         AjShareCreateRespVO resp = shareService.createShare(createReq("scr", 1, false));
 
-        // 断言：不要口令时响应与库中的口令都为空
+        // 斷言：不要口令時響應與庫中的口令都為空
         assertNull(resp.getPassword());
         assertNull(shareMapper.selectByCode(resp.getCode()).getPassword());
     }
 
     @Test
     public void testCreateShare_customPassword() {
-        // mock 数据
+        // mock 資料
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
 
-        // 调用：开启分享码并自定义
+        // 呼叫：開啟分享碼並自定義
         AjShareCreateReqVO reqVO = createReq("scr", 1, true);
         reqVO.setPassword("Ab12xY9");
         AjShareCreateRespVO resp = shareService.createShare(reqVO);
-        // 断言：口令按自定义原样保存、返回；分享编码（链接）仍随机生成，与口令无关
+        // 斷言：口令按自定義原樣儲存、返回；分享編碼（連結）仍隨機生成，與口令無關
         assertEquals("Ab12xY9", resp.getPassword());
         assertEquals("Ab12xY9", shareMapper.selectByCode(resp.getCode()).getPassword());
         assertEquals(8, resp.getCode().length());
         assertNotEquals("Ab12xY9", resp.getCode());
         assertEquals(PREFIX + resp.getCode(), resp.getUrl());
 
-        // 调用，并断言：自定义口令相同的两次分享，分享编码各不相同
+        // 呼叫，並斷言：自定義口令相同的兩次分享，分享編碼各不相同
         AjShareCreateRespVO other = shareService.createShare(reqVO);
         assertNotEquals(resp.getCode(), other.getCode());
         assertEquals("Ab12xY9", other.getPassword());
 
-        // 调用，并断言：自定义口令为空白时随机生成 4 位
+        // 呼叫，並斷言：自定義口令為空白時隨機生成 4 位
         reqVO.setPassword("");
         assertTrue(shareService.createShare(reqVO).getPassword().matches("[0-9a-z]{4}"));
 
-        // 调用，并断言：没开启分享码时忽略自定义口令
+        // 呼叫，並斷言：沒開啟分享碼時忽略自定義口令
         AjShareCreateReqVO disabled = createReq("scr", 1, false);
         disabled.setPassword("abcd1234");
         AjShareCreateRespVO noPassword = shareService.createShare(disabled);
@@ -327,49 +327,49 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_permissionByReportType() {
-        // mock 数据：大屏、Excel 两个报表
+        // mock 資料：大屏、Excel 兩個報表
         insertReport(reportMapper, "scr", SCREEN);
         insertReport(reportMapper, "xls", EXCEL);
 
-        // 只有大屏分享权限：能分享大屏，不能分享 Excel
-        // mock 方法：只授予大屏分享权限
+        // 只有大屏分享許可權：能分享大屏，不能分享 Excel
+        // mock 方法：只授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_SHARE)).thenReturn(false);
-        // 调用，并断言：能分享大屏，分享 Excel 无权限
+        // 呼叫，並斷言：能分享大屏，分享 Excel 無許可權
         assertNotNull(shareService.createShare(createReq("scr", 1, false)));
         assertServiceException(() -> shareService.createShare(createReq("xls", 1, false)), AJ_SHARE_NO_PERMISSION);
 
-        // 只有文档分享权限：能分享 Excel，不能分享大屏
-        // mock 方法：改为只授予文档分享权限
+        // 只有文件分享許可權：能分享 Excel，不能分享大屏
+        // mock 方法：改為只授予文件分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(false);
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_SHARE)).thenReturn(true);
-        // 调用，并断言：能分享 Excel，分享大屏无权限
+        // 呼叫，並斷言：能分享 Excel，分享大屏無許可權
         assertNotNull(shareService.createShare(createReq("xls", 1, false)));
         assertServiceException(() -> shareService.createShare(createReq("scr", 1, false)), AJ_SHARE_NO_PERMISSION);
-        // 断言：共创建 2 条分享
+        // 斷言：共建立 2 條分享
         assertEquals(2, shareMapper.selectCount());
     }
 
     @Test
     public void testCreateShare_documentPermission_sharedByExcelWordPdf() {
-        // mock 数据：Excel、Word、PDF 报表；mock 方法：只授予大屏、打印的分享权限
+        // mock 資料：Excel、Word、PDF 報表；mock 方法：只授予大屏、列印的分享許可權
         insertReport(reportMapper, "xls", EXCEL);
         insertReport(reportMapper, "doc", WORD);
         insertReport(reportMapper, "pdf", PDF);
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
         when(securityFrameworkService.hasPermission(AJ_PRINT_SHARE)).thenReturn(true);
 
-        // 调用，并断言异常：文档域只认文档的分享权限，不按大屏、打印的权限放行，也不落库
+        // 呼叫，並斷言異常：文件域只認文件的分享許可權，不按大屏、列印的許可權放行，也不落庫
         for (String code : new String[]{"xls", "doc", "pdf"}) {
             assertServiceException(() -> shareService.createShare(createReq(code, 1, false)), AJ_SHARE_NO_PERMISSION);
         }
         assertEquals(0, shareMapper.selectCount());
 
-        // mock 方法：改为只授予文档分享权限
+        // mock 方法：改為只授予文件分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(false);
         when(securityFrameworkService.hasPermission(AJ_PRINT_SHARE)).thenReturn(false);
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_SHARE)).thenReturn(true);
-        // 调用，并断言：三种文档都能分享，分享记录的类型取自报表目录
+        // 呼叫，並斷言：三種文件都能分享，分享記錄的型別取自報表目錄
         assertEquals(EXCEL, shareMapper.selectByCode(shareService.createShare(createReq("xls", 1, false)).getCode()).getReportType());
         assertEquals(WORD, shareMapper.selectByCode(shareService.createShare(createReq("doc", 1, false)).getCode()).getReportType());
         assertEquals(PDF, shareMapper.selectByCode(shareService.createShare(createReq("pdf", 1, false)).getCode()).getReportType());
@@ -377,29 +377,29 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_print_canBeSharedWithPrintPermission() {
-        // mock 数据：打印模板
+        // mock 資料：列印範本
         insertReport(reportMapper, "tpl", PRINT);
 
-        // mock 方法：只授予大屏、文档的分享权限（打印模板不认它们）
+        // mock 方法：只授予大屏、文件的分享許可權（列印範本不認它們）
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_SHARE)).thenReturn(true);
-        // 调用，并断言异常：没有打印分享权限
+        // 呼叫，並斷言異常：沒有列印分享許可權
         assertServiceException(() -> shareService.createShare(createReq("tpl", 1, false)), AJ_SHARE_NO_PERMISSION);
         assertEquals(0, shareMapper.selectCount());
 
-        // mock 方法：授予打印分享权限
+        // mock 方法：授予列印分享許可權
         when(securityFrameworkService.hasPermission(AJ_PRINT_SHARE)).thenReturn(true);
-        // 调用：打印模板现在可以分享
+        // 呼叫：列印範本現在可以分享
         AjShareCreateRespVO resp = shareService.createShare(createReq("tpl", 7, true));
 
-        // 断言：分享记录的类型取自目录，是 print
+        // 斷言：分享記錄的型別取自目錄，是 print
         AjShareDO share = shareMapper.selectByCode(resp.getCode());
         assertEquals(PRINT, share.getReportType());
         assertEquals("tpl", share.getReportCode());
-        assertEquals("名称-tpl", share.getReportName());
+        assertEquals("名稱-tpl", share.getReportName());
         assertEquals(resp.getPassword(), share.getPassword());
 
-        // 反过来：只有打印分享权限不能分享大屏、Excel
+        // 反過來：只有列印分享許可權不能分享大屏、Excel
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(false);
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_SHARE)).thenReturn(false);
         insertReport(reportMapper, "scr", SCREEN);
@@ -418,14 +418,14 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
             String type = each[0];
             insertReport(reportMapper, "r_" + type, type);
 
-            // 只授予本功能域的分享权限：能创建，分享记录的类型取自报表
+            // 只授予本功能域的分享許可權：能建立，分享記錄的型別取自報表
             for (String permission : permissions) {
                 when(securityFrameworkService.hasPermission(permission)).thenReturn(permission.equals(each[1]));
             }
             AjShareCreateRespVO resp = shareService.createShare(createReq("r_" + type, 1, false));
             assertEquals(type, shareMapper.selectByCode(resp.getCode()).getReportType());
 
-            // 只授予别的功能域的分享权限：无权限
+            // 只授予別的功能域的分享許可權：無許可權
             for (String permission : permissions) {
                 when(securityFrameworkService.hasPermission(permission)).thenReturn(!permission.equals(each[1]));
             }
@@ -436,20 +436,20 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_reportNotExists() {
-        // 调用，并断言异常：报表不存在
+        // 呼叫，並斷言異常：報表不存在
         assertServiceException(() -> shareService.createShare(createReq("none", 1, false)), AJ_REPORT_NOT_EXISTS);
     }
 
     @Test
     public void testCreateShare_reportDeleted_notExists() {
-        // mock 数据：报表已经通过 Service 删除（或被直接逻辑删除）；mock 方法：授予全部分享权限
+        // mock 資料：報表已經透過 Service 刪除（或被直接邏輯刪除）；mock 方法：授予全部分享許可權
         grantAllSharePermissions();
         AjReportDO deleted = insertReport(reportMapper, "gone", SCREEN);
         reportService.deleteReport(deleted.getId(), ALL_TYPES);
         AjReportDO rawDeleted = insertReport(reportMapper, "gone2", EXCEL);
         reportMapper.deleteById(rawDeleted.getId());
 
-        // 调用，并断言异常：已删除的报表按不存在处理，不会落下分享
+        // 呼叫，並斷言異常：已刪除的報表按不存在處理，不會落下分享
         assertServiceException(() -> shareService.createShare(createReq("gone", 1, false)), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> shareService.createShare(createReq("gone2", 1, false)), AJ_REPORT_NOT_EXISTS);
         assertEquals(0, shareMapper.selectCount());
@@ -457,16 +457,16 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_notInViewScope_denied() {
-        // mock 数据：只指定用户 100 可见的报表（创建人 100）；mock 方法：授予全部分享权限；用户 2 登录
+        // mock 資料：只指定使用者 100 可見的報表（建立人 100）；mock 方法：授予全部分享許可權；使用者 2 登入
         grantAllSharePermissions();
         insertScopedReport("scoped", SCREEN, "100", Collections.singletonList(100L));
         loginAs(2L);
 
-        // 调用，并断言异常：有分享权限，但不在报表的可见范围内
+        // 呼叫，並斷言異常：有分享許可權，但不在報表的可見範圍內
         assertServiceException(() -> shareService.createShare(createReq("scoped", 1, false)), AJ_REPORT_NO_ACCESS);
         assertEquals(0, shareMapper.selectCount());
 
-        // 可见范围内的人（指定用户、创建人）可以分享
+        // 可見範圍內的人（指定使用者、建立人）可以分享
         loginAs(100L);
         assertNotNull(shareService.createShare(createReq("scoped", 1, false)));
         insertScopedReport("scoped2", SCREEN, "100", Arrays.asList(100L, 2L));
@@ -477,23 +477,23 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_printIgnoresViewScope() {
-        // mock 数据：打印模板不启用可见范围，即使行上存了指定范围；mock 方法：授予全部分享权限；用户 2 登录
+        // mock 資料：列印範本不啟用可見範圍，即使行上存了指定範圍；mock 方法：授予全部分享許可權；使用者 2 登入
         grantAllSharePermissions();
         insertScopedReport("tpl", PRINT, "100", Collections.singletonList(100L));
         loginAs(2L);
 
-        // 调用，并断言：可以分享
+        // 呼叫，並斷言：可以分享
         assertNotNull(shareService.createShare(createReq("tpl", 1, false)));
     }
 
     @Test
     public void testCreateShare_validTime() {
-        // mock 数据
+        // mock 資料
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
 
-        // 类型 0：永久有效，2099-01-01
+        // 型別 0：永久有效，2099-01-01
         AjShareCreateRespVO forever = shareService.createShare(createReq("scr", 0, false));
         assertEquals(LocalDateTime.of(2099, 1, 1, 0, 0, 0), forever.getExpireTime());
         // 1、30 天
@@ -501,7 +501,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
             LocalDateTime time = shareService.createShare(createReq("scr", days, false)).getExpireTime();
             assertTrue(Duration.between(LocalDateTime.now().plusDays(days), time).abs().getSeconds() < 5);
         }
-        // 不合法的天数：由 VO 校验，范围 0 ~ 3650
+        // 不合法的天數：由 VO 驗證，範圍 0 ~ 3650
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertTrue(validator.validate(createReq("scr", 3650, false)).isEmpty());
         assertFalse(validator.validate(createReq("scr", -1, false)).isEmpty());
@@ -510,30 +510,30 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateShare_urlIsAppPath() {
-        // 链接只存应用内路径 /report/aj/share-link/{分享编码}：不含域名、前端部署路径，请求里也没有链接前缀
-        // mock 数据
+        // 連結只存應用內路徑 /report/aj/share-link/{分享編碼}：不含域名、前端部署路徑，請求裡也沒有連結字首
+        // mock 資料
         insertReport(reportMapper, "scr", SCREEN);
-        // mock 方法：授予大屏分享权限
+        // mock 方法：授予大屏分享許可權
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
-        // 调用，并断言：创建请求里没有链接前缀字段
+        // 呼叫，並斷言：建立請求裡沒有連結字首欄位
         assertThrows(NoSuchFieldException.class, () -> AjShareCreateReqVO.class.getDeclaredField("urlPrefix"));
 
-        // 调用
+        // 呼叫
         AjShareCreateRespVO resp = shareService.createShare(createReq("scr", 1, false));
 
-        // 断言：创建响应、入库、列表三处的链接均为应用内路径
+        // 斷言：建立響應、入庫、列表三處的連結均為應用內路徑
         String url = "/report/aj/share-link/" + resp.getCode();
-        assertEquals(url, resp.getUrl()); // 创建响应
-        assertEquals(url, shareMapper.selectByCode(resp.getCode()).getUrl()); // 入库
+        assertEquals(url, resp.getUrl()); // 建立響應
+        assertEquals(url, shareMapper.selectByCode(resp.getCode()).getUrl()); // 入庫
         AjSharePageReqVO pageReqVO = new AjSharePageReqVO();
         pageReqVO.setCode(resp.getCode());
         AjShareDO listed = shareService.getSharePage(pageReqVO).getList().get(0);
-        assertEquals(url, BeanUtils.toBean(listed, AjShareRespVO.class).getUrl()); // 列表（同 Controller 的转换）
+        assertEquals(url, BeanUtils.toBean(listed, AjShareRespVO.class).getUrl()); // 列表（同 Controller 的轉換）
     }
 
     @Test
     public void testCreateReqVO_validation() {
-        // 调用，并断言：编码非空且不超过 50 位，有效天数必填
+        // 呼叫，並斷言：編碼非空且不超過 50 位，有效天數必填
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertTrue(validator.validate(createReq("scr", 1, false)).isEmpty());
         assertFalse(validator.validate(createReq(StrUtil.repeat('a', 51), 1, false)).isEmpty());
@@ -541,18 +541,18 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
         AjShareCreateReqVO noType = createReq("scr", 1, false);
         noType.setValidDays(null);
         assertFalse(validator.validate(noType).isEmpty());
-        // 调用，并断言：自定义分享码可不填；填写时为 4 ~ 10 位字母或数字（password 列 varchar(10)）
+        // 呼叫，並斷言：自定義分享碼可不填；填寫時為 4 ~ 10 位字母或數字（password 列 varchar(10)）
         for (String password : new String[]{null, "", "abcd", "AB12cd34Ef"}) {
             AjShareCreateReqVO reqVO = createReq("scr", 1, true);
             reqVO.setPassword(password);
             assertTrue(validator.validate(reqVO).isEmpty(), password);
         }
-        for (String password : new String[]{" ", "abc", "abcdefghijk", "ab cd", "ab-cd", "分享码12"}) {
+        for (String password : new String[]{" ", "abc", "abcdefghijk", "ab cd", "ab-cd", "分享碼12"}) {
             AjShareCreateReqVO reqVO = createReq("scr", 1, true);
             reqVO.setPassword(password);
             assertFalse(validator.validate(reqVO).isEmpty(), password);
         }
-        // 口令不进日志
+        // 口令不進日誌
         AjShareCreateReqVO secret = createReq("scr", 1, true);
         secret.setPassword("s3cret");
         assertFalse(secret.toString().contains("s3cret"));
@@ -560,38 +560,38 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetSharePage() {
-        // mock 数据：四条分享，其中一条有效期改为 30 天，一条已删除
+        // mock 資料：四條分享，其中一條有效期改為 30 天，一條已刪除
         insertShare(shareMapper, "code1", "sales_a", "abcd", LocalDateTime.now().plusDays(1), "seed1");
         insertShare(shareMapper, "code2", "sales_b", null, LocalDateTime.now().plusDays(1), "seed2");
         AjShareDO other = insertShare(shareMapper, "code3", "other", null, LocalDateTime.now().plusDays(1), "seed3");
         shareMapper.updateById(new AjShareDO().setId(other.getId()).setValidDays(30));
-        // 已删除的分享不出现在列表里
+        // 已刪除的分享不出現在列表裡
         AjShareDO deleted = insertShare(shareMapper, "code4", "sales_c", null, LocalDateTime.now().plusDays(1), "seed4");
         shareMapper.deleteById(deleted.getId());
 
-        // 调用，并断言：按各条件查询（分享编码等值，报表编码、名称模糊，有效期类型等值）
+        // 呼叫，並斷言：按各條件查詢（分享編碼等值，報表編碼、名稱模糊，有效期型別等值）
         AjSharePageReqVO reqVO = new AjSharePageReqVO();
         reqVO.setCode("code1");
-        PageResult<AjShareDO> page = shareService.getSharePage(reqVO); // 分享编码等值
+        PageResult<AjShareDO> page = shareService.getSharePage(reqVO); // 分享編碼等值
         assertEquals(1, page.getTotal());
         reqVO.setCode("code"); // 不是模糊
         assertEquals(0, shareService.getSharePage(reqVO).getTotal());
 
         reqVO = new AjSharePageReqVO();
-        reqVO.setReportCode("sales"); // 报表编码模糊
+        reqVO.setReportCode("sales"); // 報表編碼模糊
         assertEquals(2, shareService.getSharePage(reqVO).getTotal());
         reqVO = new AjSharePageReqVO();
-        reqVO.setReportName("名称-oth"); // 报表名称模糊
+        reqVO.setReportName("名稱-oth"); // 報表名稱模糊
         assertEquals(1, shareService.getSharePage(reqVO).getTotal());
         reqVO = new AjSharePageReqVO();
-        reqVO.setValidDays(30); // 有效期类型等值
+        reqVO.setValidDays(30); // 有效期型別等值
         assertEquals(1, shareService.getSharePage(reqVO).getTotal());
         assertEquals("code3", shareService.getSharePage(reqVO).getList().get(0).getCode());
     }
 
     @Test
     public void testGetSharePage_orderByCreateTime() {
-        // mock 数据：报表，以及四条分享并设置不同的创建时间（后两条相同）
+        // mock 資料：報表，以及四條分享並設定不同的建立時間（後兩條相同）
         insertReport(reportMapper, "scr", SCREEN);
         LocalDateTime now = LocalDateTime.now().withNano(0);
         AjShareDO oldest = insertShare(shareMapper, "code1", "scr", null, now.plusDays(1), "seed");
@@ -602,11 +602,11 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
         setCreateTime(middle.getId(), now.minusDays(2));
         setCreateTime(sameA.getId(), now.minusDays(1));
         setCreateTime(sameB.getId(), now.minusDays(1));
-        // 调用，并断言：列表按创建时间倒序，相同时按编号倒序
-        List<String> expected = Arrays.asList("code4", "code3", "code2", "code1"); // 创建时间倒序，相同时编号倒序
+        // 呼叫，並斷言：列表按建立時間倒序，相同時按編號倒序
+        List<String> expected = Arrays.asList("code4", "code3", "code2", "code1"); // 建立時間倒序，相同時編號倒序
         assertEquals(expected, getSharePageCodes());
 
-        // 延期（更新时间变化）不会把分享顶到前面
+        // 延期（更新時間變化）不會把分享頂到前面
         AjShareDelayReqVO reqVO = new AjShareDelayReqVO();
         reqVO.setId(oldest.getId());
         reqVO.setValidDays(1);
@@ -616,28 +616,28 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDelayShare_extendsAndKeepsSeed() {
-        // mock 数据：报表和一条分享，原过期时间为 2 天后，有效天数 7
+        // mock 資料：報表和一條分享，原過期時間為 2 天后，有效天數 7
         insertReport(reportMapper, "scr", SCREEN);
         LocalDateTime oldTime = LocalDateTime.now().plusDays(2).withNano(0);
         AjShareDO share = insertShare(shareMapper, "code1", "scr", "abcd", oldTime, "old-seed");
-        // 准备参数：延期 1 天
+        // 準備引數：延期 1 天
         AjShareDelayReqVO reqVO = new AjShareDelayReqVO();
         reqVO.setId(share.getId());
         reqVO.setValidDays(1);
 
-        // 调用
+        // 呼叫
         shareService.delayShare(reqVO);
 
-        // 断言：在原过期时间上顺延，令牌种子、分享码等不变
+        // 斷言：在原過期時間上順延，權杖種子、分享碼等不變
         AjShareDO updated = shareMapper.selectById(share.getId());
-        assertEquals(oldTime.plusDays(1), updated.getExpireTime()); // 在原过期时间上顺延
-        assertEquals(7, updated.getValidDays()); // 同源只改过期时间，创建时选的有效天数不变
-        assertEquals("old-seed", updated.getTokenSeed()); // 令牌种子不变，已签发的访问令牌继续可用
-        assertEquals("abcd", updated.getPassword()); // 分享码不变
-        assertEquals(SCREEN, updated.getReportType()); // 报表类型不变
+        assertEquals(oldTime.plusDays(1), updated.getExpireTime()); // 在原過期時間上順延
+        assertEquals(7, updated.getValidDays()); // 同源只改過期時間，建立時選的有效天數不變
+        assertEquals("old-seed", updated.getTokenSeed()); // 權杖種子不變，已簽發的訪問權杖繼續可用
+        assertEquals("abcd", updated.getPassword()); // 分享碼不變
+        assertEquals(SCREEN, updated.getReportType()); // 報表型別不變
         assertEquals("code1", updated.getCode());
 
-        // 延期为 0：永久，有效天数同步为 0，列表不会显示成 N 天
+        // 延期為 0：永久，有效天數同步為 0，列表不會顯示成 N 天
         reqVO.setValidDays(0);
         shareService.delayShare(reqVO);
         updated = shareMapper.selectById(share.getId());
@@ -648,21 +648,21 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDelayShare_permanentStaysPermanent() {
-        // 已经永久的分享再延期 N 天仍是 2099-01-01，不顺延成 2099 年之后（源会顺延）
-        // mock 数据：报表和永久有效（2099-01-01）的分享
+        // 已經永久的分享再延期 N 天仍是 2099-01-01，不順延成 2099 年之後（源會順延）
+        // mock 資料：報表和永久有效（2099-01-01）的分享
         insertReport(reportMapper, "scr", SCREEN);
         LocalDateTime permanent = LocalDateTime.of(2099, 1, 1, 0, 0, 0);
         AjShareDO share = insertShare(shareMapper, "code1", "scr", null, permanent, "seed");
         shareMapper.updateById(new AjShareDO().setId(share.getId()).setValidDays(0));
-        // 准备参数：延期 30 天
+        // 準備引數：延期 30 天
         AjShareDelayReqVO reqVO = new AjShareDelayReqVO();
         reqVO.setId(share.getId());
         reqVO.setValidDays(30);
 
-        // 调用
+        // 呼叫
         shareService.delayShare(reqVO);
 
-        // 断言：过期时间仍为 2099-01-01，有效天数仍为 0，令牌种子不变
+        // 斷言：過期時間仍為 2099-01-01，有效天數仍為 0，權杖種子不變
         AjShareDO updated = shareMapper.selectById(share.getId());
         assertEquals(permanent, updated.getExpireTime());
         assertEquals(0, updated.getValidDays());
@@ -671,20 +671,20 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDelayShare_expiredShareExtendsFromOldTime() {
-        // 照源：在原过期时间上顺延，已过期的分享顺延后也可能仍然过期
-        // mock 数据：报表和已过期 10 天的分享
+        // 照源：在原過期時間上順延，已過期的分享順延後也可能仍然過期
+        // mock 資料：報表和已過期 10 天的分享
         insertReport(reportMapper, "scr", SCREEN);
         LocalDateTime oldTime = LocalDateTime.now().minusDays(10).withNano(0);
         AjShareDO share = insertShare(shareMapper, "code1", "scr", null, oldTime, "seed");
-        // 准备参数：延期 1 天
+        // 準備引數：延期 1 天
         AjShareDelayReqVO reqVO = new AjShareDelayReqVO();
         reqVO.setId(share.getId());
         reqVO.setValidDays(1);
 
-        // 调用
+        // 呼叫
         shareService.delayShare(reqVO);
 
-        // 断言：在原过期时间上顺延，有效天数不变
+        // 斷言：在原過期時間上順延，有效天數不變
         AjShareDO updated = shareMapper.selectById(share.getId());
         assertEquals(oldTime.plusDays(1), updated.getExpireTime());
         assertEquals(7, updated.getValidDays());
@@ -692,38 +692,38 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDelayShare_invalid() {
-        // 准备参数：不存在的分享编号
+        // 準備引數：不存在的分享編號
         AjShareDelayReqVO reqVO = new AjShareDelayReqVO();
         reqVO.setId(9999L);
         reqVO.setValidDays(7);
-        // 调用，并断言异常：分享不存在
+        // 呼叫，並斷言異常：分享不存在
         assertServiceException(() -> shareService.delayShare(reqVO), AJ_SHARE_NOT_EXISTS);
-        // mock 数据：报表和一条分享
+        // mock 資料：報表和一條分享
         insertReport(reportMapper, "scr", SCREEN);
         AjShareDO share = insertShare(shareMapper, "code1", "scr", null, LocalDateTime.now().plusDays(1), "seed");
-        // 准备参数：有效天数为负数、超出上限，由请求 VO 校验
+        // 準備引數：有效天數為負數、超出上限，由請求 VO 驗證
         reqVO.setId(share.getId());
         reqVO.setValidDays(-5);
-        assertFalse(Validation.buildDefaultValidatorFactory().getValidator().validate(reqVO).isEmpty()); // 有效天数由 VO 校验
+        assertFalse(Validation.buildDefaultValidatorFactory().getValidator().validate(reqVO).isEmpty()); // 有效天數由 VO 驗證
         reqVO.setValidDays(3651);
         assertFalse(Validation.buildDefaultValidatorFactory().getValidator().validate(reqVO).isEmpty());
-        // 已删除（撤销）的分享不能延期，不会被“复活”
+        // 已刪除（撤銷）的分享不能延期，不會被“復活”
         shareService.deleteShare(share.getId());
         reqVO.setValidDays(7);
         assertServiceException(() -> shareService.delayShare(reqVO), AJ_SHARE_NOT_EXISTS);
-        // 调用，并断言异常：编号为空同样视为不存在
+        // 呼叫，並斷言異常：編號為空同樣視為不存在
         reqVO.setId(null);
         assertServiceException(() -> shareService.delayShare(reqVO), AJ_SHARE_NOT_EXISTS);
     }
 
     @Test
     public void testDelayShare_concurrent_allApplied() throws Exception {
-        // 并发延期：锁定分享行后依次在上一次的结果上顺延，不会丢失，也不会因版本号冲突报错
-        // mock 数据：报表和一条分享
+        // 併發延期：鎖定分享行後依次在上一次的結果上順延，不會丟失，也不會因版本號衝突報錯
+        // mock 資料：報表和一條分享
         insertReport(reportMapper, "scr", SCREEN);
         LocalDateTime oldTime = LocalDateTime.now().plusDays(1).withNano(0);
         AjShareDO share = insertShare(shareMapper, "code1", "scr", null, oldTime, "seed");
-        // 调用：4 个线程同时各延期 1 天
+        // 呼叫：4 個執行緒同時各延期 1 天
         int threads = 4;
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService executor = Executors.newFixedThreadPool(threads);
@@ -747,24 +747,24 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
             executor.shutdownNow();
         }
 
-        // 断言：四次延期全部生效
+        // 斷言：四次延期全部生效
         assertEquals(oldTime.plusDays(threads), shareMapper.selectById(share.getId()).getExpireTime());
     }
 
     @Test
     public void testDelayShare_reportNotExists_shareNotExists() {
-        // mock 数据：分享对应的报表不存在（从没有过）
+        // mock 資料：分享對應的報表不存在（從沒有過）
         AjShareDO orphan = insertShare(shareMapper, "orphan", "ghost", null, LocalDateTime.now().plusDays(1).withNano(0), "seed");
-        // mock 数据：报表被直接逻辑删除，分享记录还在（没有走报表 Service 的连带撤销）
+        // mock 資料：報表被直接邏輯刪除，分享記錄還在（沒有走報表 Service 的連帶撤銷）
         AjReportDO raw = insertReport(reportMapper, "raw", SCREEN);
         AjShareDO rawShare = insertShare(shareMapper, "rawshare", "raw", null, LocalDateTime.now().plusDays(1).withNano(0), "seed");
         reportMapper.deleteById(raw.getId());
-        // mock 数据：通过报表 Service 删除：分享一并撤销
+        // mock 資料：透過報表 Service 刪除：分享一併撤銷
         AjReportDO viaService = insertReport(reportMapper, "svc", SCREEN);
         AjShareDO svcShare = insertShare(shareMapper, "svcshare", "svc", null, LocalDateTime.now().plusDays(1).withNano(0), "seed");
         reportService.deleteReport(viaService.getId(), ALL_TYPES);
 
-        // 调用，并断言异常：报表不存在、已删除，统一按「分享不存在」处理；不改分享的过期时间
+        // 呼叫，並斷言異常：報表不存在、已刪除，統一按「分享不存在」處理；不改分享的過期時間
         for (AjShareDO share : Arrays.asList(orphan, rawShare, svcShare)) {
             AjShareDelayReqVO reqVO = new AjShareDelayReqVO();
             reqVO.setId(share.getId());
@@ -777,7 +777,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDelayShare_notInViewScope_denied() {
-        // mock 数据：只指定用户 100 可见的报表（创建人 100）及其分享；用户 2 登录
+        // mock 資料：只指定使用者 100 可見的報表（建立人 100）及其分享；使用者 2 登入
         insertScopedReport("scoped", SCREEN, "100", Collections.singletonList(100L));
         LocalDateTime oldTime = LocalDateTime.now().plusDays(2).withNano(0);
         AjShareDO share = insertShare(shareMapper, "code1", "scoped", null, oldTime, "seed");
@@ -786,15 +786,15 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
         reqVO.setValidDays(1);
         loginAs(2L);
 
-        // 调用，并断言异常：不在可见范围内，不能延期；过期时间没变
+        // 呼叫，並斷言異常：不在可見範圍內，不能延期；過期時間沒變
         assertServiceException(() -> shareService.delayShare(reqVO), AJ_REPORT_NO_ACCESS);
         assertEquals(oldTime, shareMapper.selectById(share.getId()).getExpireTime());
 
-        // 创建人可以延期
+        // 建立人可以延期
         loginAs(100L);
         shareService.delayShare(reqVO);
         assertEquals(oldTime.plusDays(1), shareMapper.selectById(share.getId()).getExpireTime());
-        // 指定的用户可以延期
+        // 指定的使用者可以延期
         insertScopedReport("scoped2", SCREEN, "100", Arrays.asList(100L, 2L));
         AjShareDO share2 = insertShare(shareMapper, "code2", "scoped2", null, oldTime, "seed");
         reqVO.setId(share2.getId());
@@ -805,24 +805,24 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDeleteShareListByReportCode() {
-        // mock 数据：报表 a 有两条分享，报表 b 有一条；a 下另有一条已撤销的分享
+        // mock 資料：報表 a 有兩條分享，報表 b 有一條；a 下另有一條已撤銷的分享
         insertShare(shareMapper, "a1", "a", null, LocalDateTime.now().plusDays(1), "seed1");
         insertShare(shareMapper, "a2", "a", "abcd", LocalDateTime.now().plusDays(1), "seed2");
         AjShareDO revoked = insertShare(shareMapper, "a3", "a", null, LocalDateTime.now().plusDays(1), "seed3");
         shareMapper.deleteById(revoked.getId());
         insertShare(shareMapper, "b1", "b", null, LocalDateTime.now().plusDays(1), "seed4");
 
-        // 调用
+        // 呼叫
         shareService.deleteShareListByReportCode("a");
 
-        // 断言：a 的分享全部逻辑删除（行仍在，令牌种子不变），b 的不受影响
+        // 斷言：a 的分享全部邏輯刪除（行仍在，權杖種子不變），b 的不受影響
         assertNull(shareMapper.selectByCode("a1"));
         assertNull(shareMapper.selectByCode("a2"));
         assertEquals(3, countShareRowsByReport("a", true));
         assertEquals(0, countShareRowsByReport("a", false));
         assertNotNull(shareMapper.selectByCode("b1"));
         assertEquals(1, countShareRowsByReport("b", false));
-        // 调用：没有分享的编码、不存在的编码、重复撤销都不报错
+        // 呼叫：沒有分享的編碼、不存在的編碼、重複撤銷都不報錯
         shareService.deleteShareListByReportCode("none");
         shareService.deleteShareListByReportCode("a");
         assertEquals(3, countShareRowsByReport("a", true));
@@ -830,36 +830,36 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDeleteShare() {
-        // mock 数据
+        // mock 資料
         AjShareDO share = insertShare(shareMapper, "code1", "scr", null, LocalDateTime.now().plusDays(1), "seed");
 
-        // 调用
+        // 呼叫
         shareService.deleteShare(share.getId());
 
-        // 断言
-        // 逻辑删除：查不到，但行仍在
+        // 斷言
+        // 邏輯刪除：查不到，但行仍在
         assertNull(shareMapper.selectById(share.getId()));
         assertNull(shareMapper.selectByCode("code1"));
         assertEquals(1, countShareRows("code1", true));
-        // 调用，并断言异常：重复删除、空编号均报分享不存在
+        // 呼叫，並斷言異常：重複刪除、空編號均報分享不存在
         assertServiceException(() -> shareService.deleteShare(share.getId()), AJ_SHARE_NOT_EXISTS);
         assertServiceException(() -> shareService.deleteShare(null), AJ_SHARE_NOT_EXISTS);
     }
 
     @Test
     public void testDeleteShareList() {
-        // mock 数据：三条分享，code3 保留
+        // mock 資料：三條分享，code3 保留
         AjShareDO s1 = insertShare(shareMapper, "code1", "scr", null, LocalDateTime.now().plusDays(1), "seed");
         AjShareDO s2 = insertShare(shareMapper, "code2", "scr", null, LocalDateTime.now().plusDays(1), "seed");
         AjShareDO keep = insertShare(shareMapper, "code3", "scr", null, LocalDateTime.now().plusDays(1), "seed");
 
-        // 调用：批量删除前两条；SpringUtil 是进程内共享的静态入口，会取到别的测试上下文的 Bean，所以按类型取自身代理时固定返回本上下文的
+        // 呼叫：批次刪除前兩條；SpringUtil 是程序內共享的靜態入口，會取到別的測試上下文的 Bean，所以按型別取自身代理時固定返回本上下文的
         try (MockedStatic<SpringUtil> springUtil = mockStatic(SpringUtil.class)) {
             springUtil.when(() -> SpringUtil.getBean(AjShareService.class)).thenReturn(shareService);
             shareService.deleteShareList(Arrays.asList(s1.getId(), s2.getId()));
         }
 
-        // 断言：前两条被删除，保留的不受影响
+        // 斷言：前兩條被刪除，保留的不受影響
         assertNull(shareMapper.selectById(s1.getId()));
         assertNull(shareMapper.selectById(s2.getId()));
         assertNotNull(shareMapper.selectById(keep.getId()));
@@ -879,7 +879,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 授予大屏、文档、打印三个功能域的分享权限
+     * 授予大屏、文件、列印三個功能域的分享許可權
      */
     private void grantAllSharePermissions() {
         when(securityFrameworkService.hasPermission(AJ_DASHBOARD_SHARE)).thenReturn(true);
@@ -888,7 +888,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 按报表编码统计分享行数，绕过逻辑删除过滤
+     * 按報表編碼統計分享行數，繞過邏輯刪除過濾
      */
     private int countShareRowsByReport(String reportCode, boolean deleted) {
         return new JdbcTemplate(dataSource).queryForObject("select count(*) from \"report_aj_share\""
@@ -896,11 +896,11 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 插入可见范围为「指定用户」的报表：creator 是创建人的用户编号字符串
+     * 插入可見範圍為「指定使用者」的報表：creator 是建立人的使用者編號字串
      */
     private AjReportDO insertScopedReport(String code, String type, String creator, List<Long> viewUserIds) {
-        AjReportDO report = new AjReportDO().setName("名称-" + code).setCode(code).setType(type)
-                .setGroupName("分组").setDescription("描述").setAuthor("作者").setDownloadCount(0L)
+        AjReportDO report = new AjReportDO().setName("名稱-" + code).setCode(code).setType(type)
+                .setGroupName("分組").setDescription("描述").setAuthor("作者").setDownloadCount(0L)
                 .setViewScope(AjReportViewScopeEnum.ASSIGN.getScope()).setViewUserIds(viewUserIds)
                 .setViewRoleIds(Collections.<Long>emptyList());
         report.setStatus(CommonStatusEnum.ENABLE.getStatus());
@@ -917,8 +917,8 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
     private static final List<String> ALL_TYPES = Arrays.asList(SCREEN, EXCEL, WORD, PDF, PRINT);
 
     private static AjReportDO insertReport(AjReportMapper mapper, String code, String type) {
-        AjReportDO report = new AjReportDO().setName("名称-" + code).setCode(code).setType(type)
-                .setGroupName("分组").setDescription("描述").setAuthor("作者").setDownloadCount(0L);
+        AjReportDO report = new AjReportDO().setName("名稱-" + code).setCode(code).setType(type)
+                .setGroupName("分組").setDescription("描述").setAuthor("作者").setDownloadCount(0L);
         report.setStatus(CommonStatusEnum.ENABLE.getStatus());
         mapper.insert(report);
         return report;
@@ -928,7 +928,7 @@ public class AjShareServiceImplTest extends BaseDbUnitTest {
                                          LocalDateTime validTime, String seed) {
         AjShareDO share = new AjShareDO().setCode(shareCode).setValidDays(7).setExpireTime(validTime)
                 .setTokenSeed(seed).setUrl("/report/aj/share-link/" + shareCode).setPassword(password)
-                .setReportCode(reportCode).setReportType(SCREEN).setReportName("名称-" + reportCode);
+                .setReportCode(reportCode).setReportType(SCREEN).setReportName("名稱-" + reportCode);
         mapper.insert(share);
         return share;
     }

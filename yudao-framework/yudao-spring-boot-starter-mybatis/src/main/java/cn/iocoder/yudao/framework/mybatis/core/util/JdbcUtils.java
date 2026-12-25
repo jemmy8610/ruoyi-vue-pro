@@ -22,25 +22,25 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * JDBC 工具类
+ * JDBC 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class JdbcUtils {
 
     /**
-     * 数据源与 DB 类型的缓存；弱引用数据源，动态移除的数据源可被回收
+     * 資料來源與 DB 型別的快取；弱引用資料來源，動態移除的資料來源可被回收
      */
     private static final Map<DataSource, DbType> DB_TYPE_CACHE =
             new ConcurrentReferenceHashMap<>(16, ConcurrentReferenceHashMap.ReferenceType.WEAK);
 
     /**
-     * 判断连接是否正确
+     * 判斷連線是否正確
      *
-     * @param url      数据源连接
-     * @param username 账号
-     * @param password 密码
-     * @return 是否正确
+     * @param url      資料來源連線
+     * @param username 帳號
+     * @param password 密碼
+     * @return 是否正確
      */
     public static boolean isConnectionOK(String url, String username, String password) {
         try (Connection ignored = DriverManager.getConnection(url, username, password)) {
@@ -51,17 +51,17 @@ public class JdbcUtils {
     }
 
     /**
-     * 获得 URL 对应的 DB 类型
+     * 獲得 URL 對應的 DB 型別
      *
-     * 特殊：以下原生驱动连接的数据库兼容 PostgreSQL，按 PostgreSQL 处理，复用其序列主键、Quartz、代码生成等适配：
+     * 特殊：以下原生驅動連線的資料庫相容 PostgreSQL，按 PostgreSQL 處理，複用其序列主鍵、Quartz、程式碼產生等適配：
      * 1. 瀚高 HighGo（jdbc:highgo:）
-     * 2. openGauss、MogDB（jdbc:opengauss:），需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
-     * 3. 华为 GaussDB（jdbc:gaussdb:），需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
+     * 2. openGauss、MogDB（jdbc:opengauss:），需要使用 PG 相容模式（DBCOMPATIBILITY = 'PG'）建立的資料庫
+     * 3. 華為 GaussDB（jdbc:gaussdb:），需要使用 PG 相容模式（DBCOMPATIBILITY = 'PG'）建立的資料庫
      *
-     * 注意：MyBatis Plus 的分页仍按原生 URL 识别，例如说 GaussDB 使用 GaussDBDialect
+     * 注意：MyBatis Plus 的分頁仍按原生 URL 識別，例如說 GaussDB 使用 GaussDBDialect
      *
      * @param url URL
-     * @return DB 类型
+     * @return DB 型別
      */
     public static DbType getDbType(String url) {
         DbType dbType = com.baomidou.mybatisplus.extension.toolkit.JdbcUtils.getDbType(url);
@@ -70,11 +70,11 @@ public class JdbcUtils {
     }
 
     /**
-     * 获得当前执行时路由到的数据源
+     * 獲得目前執行時路由到的資料來源
      *
-     * 存在动态数据源时，按 {@link DynamicRoutingDataSource#determineDataSource()} 获取当前线程路由到的数据源；否则使用唯一的数据源
+     * 存在動態資料來源時，按 {@link DynamicRoutingDataSource#determineDataSource()} 取得目前執行緒路由到的資料來源；否則使用唯一的資料來源
      *
-     * @return 数据源
+     * @return 資料來源
      */
     public static DataSource getDataSource() {
         DataSource dataSource = getRoutingDataSource();
@@ -83,9 +83,9 @@ public class JdbcUtils {
     }
 
     /**
-     * 取得注册的路由数据源；没有动态数据源时使用唯一的数据源。
+     * 取得註冊的路由資料來源；沒有動態資料來源時使用唯一的資料來源。
      *
-     * @return 路由数据源或唯一数据源
+     * @return 路由資料來源或唯一資料來源
      */
     private static DataSource getRoutingDataSource() {
         try {
@@ -96,8 +96,8 @@ public class JdbcUtils {
     }
 
     /**
-     * 获得当前数据源上 Spring 事务已绑定的连接，不借出新连接，也不转移连接的关闭责任。
-     * 动态数据源的事务资源绑定在路由数据源上；事务内再次切换路由键，不会改变已绑定的执行连接。
+     * 獲得目前資料來源上 Spring 事務已繫結的連線，不借出新連線，也不轉移連線的關閉責任。
+     * 動態資料來源的事務資源繫結在路由資料來源上；事務內再次切換路由鍵，不會改變已繫結的執行連線。
      */
     static Connection getTransactionalConnection() {
         Object resource = TransactionSynchronizationManager.getResource(getRoutingDataSource());
@@ -105,11 +105,11 @@ public class JdbcUtils {
     }
 
     /**
-     * 通过当前数据库连接获得对应的 DB 类型
+     * 透過目前資料庫連線獲得對應的 DB 型別
      *
-     * 事务内复用已绑定连接；其它情况按当前路由到的数据源实例缓存，命中缓存时不再获取连接
+     * 事務內複用已繫結連線；其它情況按目前路由到的資料來源例項快取，命中快取時不再取得連線
      *
-     * @return DB 类型
+     * @return DB 型別
      */
     public static DbType getDbType() {
         Connection connection = getTransactionalConnection();
@@ -123,22 +123,22 @@ public class JdbcUtils {
         return getDbType(getDataSource());
     }
 
-    // TODO DONE @AI：方法注释；已说明连接归属、缓存或数据源选择。
+    // TODO DONE @AI：方法註解；已說明連線歸屬、快取或資料來源選擇。
     /**
-     * 按实际数据源实例缓存数据库类型；检测失败时不写入缓存。
+     * 按實際資料來源例項快取資料庫型別；檢測失敗時不寫入快取。
      *
-     * @param dataSource 实际路由到的数据源
-     * @return 数据库类型
+     * @param dataSource 實際路由到的資料來源
+     * @return 資料庫型別
      */
     static DbType getDbType(DataSource dataSource) {
         return DB_TYPE_CACHE.computeIfAbsent(dataSource, JdbcUtils::detectDbType);
     }
 
     /**
-     * 通过自行借用的连接识别数据库类型，并在结束后关闭该连接。
+     * 透過自行借用的連線識別資料庫型別，並在結束後關閉該連線。
      *
-     * @param dataSource 待识别的数据源
-     * @return 数据库类型
+     * @param dataSource 待識別的資料來源
+     * @return 資料庫型別
      */
     private static DbType detectDbType(DataSource dataSource) {
         try (Connection conn = dataSource.getConnection()) {
@@ -149,11 +149,11 @@ public class JdbcUtils {
     }
 
     /**
-     * 读取执行连接的元数据识别数据库类型，不关闭调用方持有的连接。
+     * 讀取執行連線的後設資料識別資料庫型別，不關閉呼叫方持有的連線。
      *
-     * @param connection 当前执行连接
-     * @return 数据库类型；产品名为空时保留原有 null 返回
-     * @throws SQLException 读取数据库元数据失败
+     * @param connection 目前執行連線
+     * @return 資料庫型別；產品名為空時保留原有 null 返回
+     * @throws SQLException 讀取資料庫後設資料失敗
      */
     private static DbType detectDbType(Connection connection) throws SQLException {
         DatabaseMetaData metaData = connection.getMetaData();
@@ -162,19 +162,19 @@ public class JdbcUtils {
         if (dbType != null || StrUtil.isBlank(productName)) {
             return dbType;
         }
-        // 不使用 MyBatis Plus 的 URL 识别，避免其在日志中打印完整 URL
+        // 不使用 MyBatis Plus 的 URL 識別，避免其在日誌中列印完整 URL
         dbType = findDbTypeByNativeUrl(metaData.getURL());
         if (dbType == null) {
-            throw new IllegalArgumentException("不支持的数据库产品：" + productName);
+            throw new IllegalArgumentException("不支援的資料庫產品：" + productName);
         }
         return dbType;
     }
 
     /**
-     * 按原生驱动 URL 识别产品名未登记的数据库，与 {@link #getDbType(String)} 的归类保持一致
+     * 按原生驅動 URL 識別產品名未登記的資料庫，與 {@link #getDbType(String)} 的歸類保持一致
      *
      * @param url JDBC URL
-     * @return DB 类型；无法识别时返回 null
+     * @return DB 型別；無法識別時返回 null
      */
     private static DbType findDbTypeByNativeUrl(String url) {
         if (StrUtil.isBlank(url)) {
@@ -191,10 +191,10 @@ public class JdbcUtils {
     }
 
     /**
-     * 判断 JDBC 连接是否为 SQLServer 数据库
+     * 判斷 JDBC 連線是否為 SQLServer 資料庫
      *
-     * @param url JDBC 连接
-     * @return 是否为 SQLServer 数据库
+     * @param url JDBC 連線
+     * @return 是否為 SQLServer 資料庫
      */
     public static boolean isSQLServer(String url) {
         DbType dbType = getDbType(url);
@@ -202,20 +202,20 @@ public class JdbcUtils {
     }
 
     /**
-     * 判断 JDBC 连接是否为 SQLServer 数据库
+     * 判斷 JDBC 連線是否為 SQLServer 資料庫
      *
-     * @param dbType DB 类型
-     * @return 是否为 SQLServer 数据库
+     * @param dbType DB 型別
+     * @return 是否為 SQLServer 資料庫
      */
     public static boolean isSQLServer(DbType dbType) {
         return ObjectUtils.equalsAny(dbType, DbType.SQL_SERVER, DbType.SQL_SERVER2005);
     }
 
-    // TODO @芋艿：后面看看，还有哪些地方，可以复用下！
+    // TODO @芋艿：後面看看，還有哪些地方，可以複用下！
     /**
-     * 在当前事务提交后执行操作；无事务时立即执行
+     * 在目前事務提交後執行操作；無事務時立即執行
      *
-     * @param action 待执行操作
+     * @param action 待執行操作
      */
     public static void executeAfterCommit(Runnable action) {
         if (!TransactionSynchronizationManager.isActualTransactionActive()
@@ -234,12 +234,12 @@ public class JdbcUtils {
     }
 
     /**
-     * 存在实际事务时，重新抛出数据访问异常，交给事务回滚
+     * 存在實際事務時，重新丟擲資料訪問異常，交給事務回滾
      *
-     * 数据访问异常指 Spring 的 {@link DataAccessException}，包括 JDBC、Redis 等数据访问的失败。
-     * 不在实际事务中，或者不是数据访问异常时，不做处理，由调用方按原逻辑处理（例如说记录日志）
+     * 資料訪問異常指 Spring 的 {@link DataAccessException}，包括 JDBC、Redis 等資料訪問的失敗。
+     * 不在實際事務中，或者不是資料訪問異常時，不做處理，由呼叫方按原邏輯處理（例如說記錄日誌）
      *
-     * @param ex 异常
+     * @param ex 異常
      */
     public static void throwIfDataAccessExceptionInTransaction(Throwable ex) {
         if (ex instanceof DataAccessException && TransactionSynchronizationManager.isActualTransactionActive()) {

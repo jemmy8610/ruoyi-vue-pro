@@ -7,24 +7,24 @@ import org.hibernate.validator.constraints.URL;
 import jakarta.validation.constraints.NotEmpty;
 
 /**
- * 本地文件客户端的配置类
+ * 本地檔案客戶端的配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class LocalFileClientConfig implements FileClientConfig {
 
     /**
-     * 基础路径
+     * 基礎路徑
      */
-    @NotEmpty(message = "基础路径不能为空")
+    @NotEmpty(message = "基礎路徑不能為空")
     private String basePath;
 
     /**
-     * 自定义域名
+     * 自定義域名
      */
-    @NotEmpty(message = "domain 不能为空")
-    @URL(message = "domain 必须是 URL 格式")
+    @NotEmpty(message = "domain 不能為空")
+    @URL(message = "domain 必須是 URL 格式")
     private String domain;
 
 }

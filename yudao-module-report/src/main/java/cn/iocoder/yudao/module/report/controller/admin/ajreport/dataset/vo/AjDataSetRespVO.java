@@ -6,53 +6,53 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理后台 - AJ 数据集 Response VO")
+@Schema(description = "管理後台 - AJ 資料集 Response VO")
 @Data
 public class AjDataSetRespVO {
 
-    @Schema(description = "编号", example = "1024")
+    @Schema(description = "編號", example = "1024")
     private Long id;
 
-    @Schema(description = "数据集编码", example = "order_list")
+    @Schema(description = "資料集編碼", example = "order_list")
     private String code;
 
-    @Schema(description = "数据集名称", example = "订单列表")
+    @Schema(description = "資料集名稱", example = "訂單列表")
     private String name;
 
-    @Schema(description = "数据集描述")
+    @Schema(description = "資料集描述")
     private String description;
 
-    @Schema(description = "数据集类型，参见 AjDataSetTypeEnum 枚举", example = "sql")
+    @Schema(description = "資料集型別，參見 AjDataSetTypeEnum 列舉", example = "sql")
     private String type;
 
-    @Schema(description = "数据源编码")
+    @Schema(description = "資料來源編碼")
     private String sourceCode;
 
-    @Schema(description = "查询内容：sql 类型为查询 SQL，http 类型为请求信息 JSON")
+    @Schema(description = "查詢內容：sql 型別為查詢 SQL，http 型別為請求資訊 JSON")
     private String query;
 
-    @Schema(description = "结果样例 JSON")
+    @Schema(description = "結果樣例 JSON")
     private String sampleResult;
 
-    @Schema(description = "状态，参见 CommonStatusEnum 枚举", example = "0")
+    @Schema(description = "狀態，參見 CommonStatusEnum 列舉", example = "0")
     private Integer status;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     private LocalDateTime createTime;
 
-    @Schema(description = "更新时间")
+    @Schema(description = "更新時間")
     private LocalDateTime updateTime;
 
-    @Schema(description = "结果缓存时长，单位：秒；0 表示不缓存", example = "60")
+    @Schema(description = "結果快取時長，單位：秒；0 表示不快取", example = "60")
     private Integer cacheTime;
 
-    @Schema(description = "版本号，修改时带回")
+    @Schema(description = "版本號，修改時帶回")
     private Integer version;
 
-    @Schema(description = "查询参数列表，仅详情返回")
+    @Schema(description = "查詢引數列表，僅詳情返回")
     private List<AjDataSetSaveReqVO.Param> params;
 
-    @Schema(description = "数据转换列表，仅详情返回")
+    @Schema(description = "資料轉換列表，僅詳情返回")
     private List<AjDataSetSaveReqVO.Transform> transforms;
 
 }

@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import cn.iocoder.yudao.framework.common.pojo.PageParam;
 
-@Schema(description = "管理後臺 - OAuth2 客戶端分頁 Request VO")
+@Schema(description = "管理後台 - OAuth2 客戶端分頁 Request VO")
 @Data
 public class OAuth2ClientPageReqVO extends PageParam {
 

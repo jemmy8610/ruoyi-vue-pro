@@ -13,7 +13,7 @@ import lombok.*;
 import java.util.List;
 
 /**
- * 站內信模版 DO
+ * 站內信範本 DO
  *
  * @author xrcoder
  */
@@ -32,15 +32,15 @@ public class NotifyTemplateDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 模版名稱
+     * 範本名稱
      */
     private String name;
     /**
-     * 模版編碼
+     * 範本編碼
      */
     private String code;
     /**
-     * 模版型別
+     * 範本型別
      *
      * 對應 system_notify_template_type 字典
      */
@@ -50,7 +50,7 @@ public class NotifyTemplateDO extends BaseDO {
      */
     private String nickname;
     /**
-     * 模版內容
+     * 範本內容
      */
     private String content;
     /**

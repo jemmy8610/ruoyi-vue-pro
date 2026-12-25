@@ -10,9 +10,9 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.demo.InfraStudentContactDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 学生联系人 Mapper
+ * 學生聯絡人 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface InfraStudentContactMapper extends BaseMapperX<InfraStudentContactDO> {

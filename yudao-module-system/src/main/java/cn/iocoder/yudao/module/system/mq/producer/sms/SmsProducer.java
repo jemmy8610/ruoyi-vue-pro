@@ -26,10 +26,10 @@ public class SmsProducer {
      * 傳送 {@link SmsSendMessage} 訊息
      *
      * @param logId 簡訊日誌編號
-     * @param mobile 手機號
+     * @param mobile 手機號碼
      * @param channelId 渠道編號
-     * @param apiTemplateId 簡訊模板編號
-     * @param templateParams 簡訊模板引數
+     * @param apiTemplateId 簡訊範本編號
+     * @param templateParams 簡訊範本引數
      */
     public void sendSmsSendMessage(Long logId, String mobile,
                                    Long channelId, String apiTemplateId, List<KeyValue<String, Object>> templateParams) {

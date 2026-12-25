@@ -11,14 +11,14 @@ import java.util.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link AjPdfSnapshotFiller} 的单元测试：绑定、占位符规则同 yudao-univer 的 resolveTemplateString（提交 4b140af）
+ * {@link AjPdfSnapshotFiller} 的單元測試：繫結、佔位符規則同 yudao-univer 的 resolveTemplateString（提交 4b140af）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AjPdfSnapshotFillerTest {
 
     /**
-     * 一页的快照：元素按传入顺序放进 page-1
+     * 一頁的快照：元素按傳入順序放進 page-1
      */
     static JSONObject snapshot(JSONObject... elements) {
         JSONObject byId = new JSONObject();
@@ -48,11 +48,11 @@ public class AjPdfSnapshotFillerTest {
 
     private static Map<String, List<JSONObject>> data() {
         Map<String, List<JSONObject>> data = new HashMap<>();
-        data.put("order", Collections.singletonList(new JSONObject().fluentPut("no", "A001").fluentPut("customer", "张三")
+        data.put("order", Collections.singletonList(new JSONObject().fluentPut("no", "A001").fluentPut("customer", "張三")
                 .fluentPut("amount", new BigDecimal("1234.50")).fluentPut("logo", "https://files.example.com/logo.png")
                 .fluentPut("paid", "1").fluentPut("level", "VIP").fluentPut("remark", null)
                 .fluentPut("addr", new JSONObject().fluentPut("city", "上海"))));
-        data.put("items", Arrays.asList(new JSONObject().fluentPut("name", "笔").fluentPut("qty", 2),
+        data.put("items", Arrays.asList(new JSONObject().fluentPut("name", "筆").fluentPut("qty", 2),
                 new JSONObject().fluentPut("name", "本").fluentPut("qty", 3)));
         data.put("empty", Collections.emptyList());
         return data;
@@ -64,80 +64,80 @@ public class AjPdfSnapshotFillerTest {
 
     @Test
     public void testCollectSetCodes() {
-        // 准备参数：绑定字段、各种占位符、列表、富文本、二维码；{{page}} 与普通花括号文字不算
-        JSONObject snapshot = snapshot(text("t1", "单号 ${order.no}", null), text("t2", "", "customer.name"),
-                text("t3", "第 {{page}} 页 {plain} #{items.name}", null).fluentPut("richSpans", JSONArray.of(new JSONObject().fluentPut("text", "${rich.a}"))),
+        // 準備引數：繫結欄位、各種佔位符、列表、富文字、QR Code；{{page}} 與普通花括號文字不算
+        JSONObject snapshot = snapshot(text("t1", "單號 ${order.no}", null), text("t2", "", "customer.name"),
+                text("t3", "第 {{page}} 頁 {plain} #{items.name}", null).fluentPut("richSpans", JSONArray.of(new JSONObject().fluentPut("text", "${rich.a}"))),
                 element("l1", "list").fluentPut("items", JSONArray.of("{listset.x}")),
                 element("q1", "qrcode").fluentPut("content", "${qr.code}"),
                 element("tb", "table").fluentPut("bindingField", "rows"),
                 element("i1", "image").fluentPut("fieldKey", "img.src"));
 
-        // 调用，并断言：数据集编码按出现顺序；单花括号的 {plain} 也按路径收集（取数时不在登记范围就不取）
+        // 呼叫，並斷言：資料集編碼按出現順序；單花括號的 {plain} 也按路徑收集（取數時不在登記範圍就不取）
         assertEquals(Arrays.asList("order", "customer", "items", "plain", "rich", "listset", "qr", "rows", "img"),
                 new ArrayList<>(AjPdfSnapshotFiller.collectSetCodes(snapshot)));
     }
 
     @Test
     public void testFill_textBindingAndPlaceholders() {
-        // 准备参数
+        // 準備引數
         JSONObject snapshot = snapshot(
-                text("bound", "示例客户", "order.customer"), // 绑定标量、content 没有占位符：换成绑定值
-                text("boundEmpty", "", "order.amount"), // content 为空：绑定值（BigDecimal 不用科学计数法）
-                text("mixed", "客户 ${order.customer}，单号 {order.no}，备注 ${order.remark}", "order.no"), // 有占位符：替换
+                text("bound", "示例客戶", "order.customer"), // 繫結標量、content 沒有佔位符：換成繫結值
+                text("boundEmpty", "", "order.amount"), // content 為空：繫結值（BigDecimal 不用科學計數法）
+                text("mixed", "客戶 ${order.customer}，單號 {order.no}，備註 ${order.remark}", "order.no"), // 有佔位符：替換
                 text("placeholders", "${order.no}|#{order.addr.city}|{order.level}|${order.remark}|{order.remark}|${other.x}|{{page}}/{{totalPages}}", null),
                 text("emptyRows", "${empty.x}|{empty.x}", null),
-                text("fieldKey", "原文", "order.no").fluentPut("fieldKey", "form_key"), // fieldKey 优先，取不到时按 content
-                element("list", "list").fluentPut("items", JSONArray.of("${order.no}", "第 {{page}} 页")),
+                text("fieldKey", "原文", "order.no").fluentPut("fieldKey", "form_key"), // fieldKey 優先，取不到時按 content
+                element("list", "list").fluentPut("items", JSONArray.of("${order.no}", "第 {{page}} 頁")),
                 element("table", "table").fluentPut("bindingField", "items").fluentPut("columns", JSONArray.of(
                         new JSONObject().fluentPut("field", "name"), new JSONObject().fluentPut("field", "qty"),
-                        new JSONObject().fluentPut("field", "missing"))).fluentPut("rows", JSONArray.of(JSONArray.of("样例"))),
-                element("staticTable", "table").fluentPut("rows", JSONArray.of(JSONArray.of("静态"))),
+                        new JSONObject().fluentPut("field", "missing"))).fluentPut("rows", JSONArray.of(JSONArray.of("樣例"))),
+                element("staticTable", "table").fluentPut("rows", JSONArray.of(JSONArray.of("靜態"))),
                 element("image", "image").fluentPut("src", "data:image/png;base64,AA==").fluentPut("bindingField", "order.logo"),
                 element("checkbox", "checkbox").fluentPut("checked", false).fluentPut("bindingField", "order.paid"),
                 element("select", "select").fluentPut("value", "").fluentPut("bindingField", "order.level"));
 
-        // 调用
+        // 呼叫
         AjPdfSnapshotFiller.fill(snapshot, data());
 
-        // 断言：文本
-        assertEquals("张三", elementOf(snapshot, "bound").getString("content"));
+        // 斷言：文字
+        assertEquals("張三", elementOf(snapshot, "bound").getString("content"));
         assertEquals("1234.50", elementOf(snapshot, "boundEmpty").getString("content"));
-        assertEquals("客户 张三，单号 A001，备注 ${order.remark}", elementOf(snapshot, "mixed").getString("content"));
+        assertEquals("客戶 張三，單號 A001，備註 ${order.remark}", elementOf(snapshot, "mixed").getString("content"));
         assertEquals("A001|上海|VIP||{order.remark}|${other.x}|{{page}}/{{totalPages}}",
                 elementOf(snapshot, "placeholders").getString("content"));
         assertEquals("|{empty.x}", elementOf(snapshot, "emptyRows").getString("content"));
         assertEquals("原文", elementOf(snapshot, "fieldKey").getString("content"));
-        assertEquals(JSONArray.of("A001", "第 {{page}} 页"), elementOf(snapshot, "list").getJSONArray("items"));
-        // 断言：表格按列取每行的值；没有绑定的表格保留静态行
-        assertEquals(JSON.parseArray("[[\"笔\",\"2\",\"\"],[\"本\",\"3\",\"\"]]"), elementOf(snapshot, "table").getJSONArray("rows"));
-        assertEquals(JSON.parseArray("[[\"静态\"]]"), elementOf(snapshot, "staticTable").getJSONArray("rows"));
-        // 断言：图片、勾选框、下拉
+        assertEquals(JSONArray.of("A001", "第 {{page}} 頁"), elementOf(snapshot, "list").getJSONArray("items"));
+        // 斷言：表格按列取每行的值；沒有繫結的表格保留靜態行
+        assertEquals(JSON.parseArray("[[\"筆\",\"2\",\"\"],[\"本\",\"3\",\"\"]]"), elementOf(snapshot, "table").getJSONArray("rows"));
+        assertEquals(JSON.parseArray("[[\"靜態\"]]"), elementOf(snapshot, "staticTable").getJSONArray("rows"));
+        // 斷言：圖片、勾選框、下拉
         assertEquals("https://files.example.com/logo.png", elementOf(snapshot, "image").getString("src"));
         assertTrue(elementOf(snapshot, "checkbox").getBooleanValue("checked"));
         assertEquals("VIP", elementOf(snapshot, "select").getString("value"));
-        // 断言：去掉设计期的示例数据、字段结构
+        // 斷言：去掉設計期的示例資料、欄位結構
         assertFalse(snapshot.getJSONObject("metadata").containsKey("sampleData"));
         assertFalse(snapshot.getJSONObject("metadata").containsKey("datasets"));
     }
 
     @Test
     public void testFill_noData_keptAsIs() {
-        // 准备参数：数据集都不在登记范围（没有取数）
+        // 準備引數：資料集都不在登記範圍（沒有取數）
         JSONObject snapshot = snapshot(text("t", "${order.no} {order.no}", "order.customer"),
-                element("table", "table").fluentPut("bindingField", "items").fluentPut("rows", JSONArray.of(JSONArray.of("样例"))));
+                element("table", "table").fluentPut("bindingField", "items").fluentPut("rows", JSONArray.of(JSONArray.of("樣例"))));
 
-        // 调用
+        // 呼叫
         AjPdfSnapshotFiller.fill(snapshot, new HashMap<>());
 
-        // 断言：占位符、静态行原样保留
+        // 斷言：佔位符、靜態行原樣保留
         assertEquals("${order.no} {order.no}", elementOf(snapshot, "t").getString("content"));
-        assertEquals(JSON.parseArray("[[\"样例\"]]"), elementOf(snapshot, "table").getJSONArray("rows"));
+        assertEquals(JSON.parseArray("[[\"樣例\"]]"), elementOf(snapshot, "table").getJSONArray("rows"));
     }
 
     @Test
     public void testProject_onlyVisibleOrderedPagesAndElements() {
-        // 准备参数：第 1 页有隐藏的元素、不在绘制顺序里的元素、顺序里重复与不存在的编号；不在页面顺序里的页面、原生文字；
-        // 图片资源三个：被保留的元素引用、只被隐藏的元素引用、字体
+        // 準備引數：第 1 頁有隱藏的元素、不在繪製順序裡的元素、順序裡重複與不存在的編號；不在頁面順序裡的頁面、原生文字；
+        // 圖片資源三個：被保留的元素引用、只被隱藏的元素引用、字型
         JSONObject snapshot = snapshot(text("visible", "${order.no}", null),
                 text("hidden", "${secret.v}", null).fluentPut("hidden", true),
                 element("img", "image").fluentPut("resourceId", "res-used"),
@@ -153,10 +153,10 @@ public class AjPdfSnapshotFillerTest {
                 .fluentPut("res-hidden", new JSONObject().fluentPut("type", "image").fluentPut("dataUri", "data:image/png;base64,BB=="))
                 .fluentPut("res-font", new JSONObject().fluentPut("type", "font").fluentPut("dataUri", "data:font/ttf;base64,CC==")));
 
-        // 调用
+        // 呼叫
         AjPdfSnapshotFiller.project(snapshot);
 
-        // 断言：只剩顺序里、不隐藏的元素，顺序改写；不在页面顺序里的页面去掉；资源只留被引用的与字体
+        // 斷言：只剩順序裡、不隱藏的元素，順序改寫；不在頁面順序裡的頁面去掉；資源只留被引用的與字型
         assertEquals(new LinkedHashSet<>(Arrays.asList("visible", "img")),
                 editState.getJSONObject("elementsByPage").getJSONObject("page-1").keySet());
         assertEquals(JSONArray.of("visible", "img"), editState.getJSONObject("elementOrderByPage").getJSONArray("page-1"));
@@ -164,20 +164,20 @@ public class AjPdfSnapshotFillerTest {
         assertEquals(Collections.singleton("page-1"), snapshot.getJSONObject("document").getJSONObject("pages").keySet());
         assertEquals(Collections.singleton("page-1"), editState.getJSONObject("nativeTextSpansByPage").keySet());
         assertEquals(new HashSet<>(Arrays.asList("res-used", "res-font")), snapshot.getJSONObject("resourceBindings").keySet());
-        // 断言：只收集输出的元素引用的数据集
+        // 斷言：只收集輸出的元素引用的資料集
         assertEquals(Collections.singleton("order"), AjPdfSnapshotFiller.collectSetCodes(snapshot));
     }
 
     @Test
     public void testFill_boundImageOverridesDesignResource() {
-        // 准备参数：图片绑定到图片地址，同时带设计时的图片资源；另一张没有绑定值，保留资源
+        // 準備引數：圖片繫結到圖片地址，同時帶設計時的圖片資源；另一張沒有繫結值，保留資源
         JSONObject snapshot = snapshot(element("bound", "image").fluentPut("bindingField", "order.logo").fluentPut("resourceId", "res-old"),
                 element("unbound", "image").fluentPut("bindingField", "order.remark").fluentPut("resourceId", "res-keep"));
 
-        // 调用
+        // 呼叫
         AjPdfSnapshotFiller.fill(snapshot, data());
 
-        // 断言：绑定的图片地址写进 src，去掉 resourceId（导出、浏览器都按 resourceId 优先）；没有值的不变
+        // 斷言：繫結的圖片地址寫進 src，去掉 resourceId（匯出、瀏覽器都按 resourceId 優先）；沒有值的不變
         assertEquals("https://files.example.com/logo.png", elementOf(snapshot, "bound").getString("src"));
         assertFalse(elementOf(snapshot, "bound").containsKey("resourceId"));
         assertEquals("res-keep", elementOf(snapshot, "unbound").getString("resourceId"));

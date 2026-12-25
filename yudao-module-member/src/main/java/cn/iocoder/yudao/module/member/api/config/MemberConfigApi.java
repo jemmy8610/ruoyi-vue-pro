@@ -3,16 +3,16 @@ package cn.iocoder.yudao.module.member.api.config;
 import cn.iocoder.yudao.module.member.api.config.dto.MemberConfigRespDTO;
 
 /**
- * 用户配置 API 接口
+ * 使用者配置 API 介面
  *
  * @author owen
  */
 public interface MemberConfigApi {
 
     /**
-     * 获得会员配置
+     * 獲得會員設定
      *
-     * @return 会员配置；还没有保存过配置时为空
+     * @return 會員設定；還沒有儲存過配置時為空
      */
     MemberConfigRespDTO getConfig();
 }

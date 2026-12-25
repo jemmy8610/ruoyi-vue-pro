@@ -26,37 +26,37 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_WORD_IM
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.word.AjWordDocBody.*;
 
 /**
- * 用 POI XWPF 把 docx 解析成 Univer 文档快照（IDocumentData），同时给出不保留、降级的元素清单
+ * 用 POI XWPF 把 docx 解析成 Univer 文件快照（IDocumentData），同時給出不保留、降級的元素清單
  *
- * 芋道新增（D07 服务端导入）：浏览器的 yudao-univer parseDocxBytesWithReport 只取文字、少量样式和表格文字；
- * 服务端按样式继承（文档默认 → 表格样式 → 段落样式链 → 字符样式链 → 直接格式）算出实际格式，尽量保留常见元素。
- * 清单的 code 沿用 yudao-univer 的 IDocImportWarning，另加 NESTED_TABLE_FLATTENED、UNSUPPORTED_IMAGE、UNSUPPORTED_HYPERLINK、
+ * 芋道新增（D07 服務端匯入）：瀏覽器的 yudao-univer parseDocxBytesWithReport 只取文字、少量樣式和表格文字；
+ * 服務端按樣式繼承（文件預設 → 表格樣式 → 段落樣式鏈 → 字元樣式鏈 → 直接格式）算出實際格式，儘量保留常見元素。
+ * 清單的 code 沿用 yudao-univer 的 IDocImportWarning，另加 NESTED_TABLE_FLATTENED、UNSUPPORTED_IMAGE、UNSUPPORTED_HYPERLINK、
  * UNSUPPORTED_COLUMNS、BLOCK_SDT_FLATTENED。
  *
- * 只做转换：结果（快照 + 清单）原样返回，不保存、不填数；导入得到的快照保存后，预览、导出才走 {@link AjWordSnapshotFiller}。
- * 与 PDF 导入（AjPdfImporter）一样，不能原样还原的内容会以清单提示。
+ * 只做轉換：結果（快照 + 清單）原樣返回，不儲存、不填數；匯入得到的快照儲存後，預覽、匯出才走 {@link AjWordSnapshotFiller}。
+ * 與 PDF 匯入（AjPdfImporter）一樣，不能原樣還原的內容會以清單提示。
  *
  * 保留：
- * 1. 段落：对齐、段前段后、行距、缩进（磅或字符）、段前分页、与下段同页、段中不分页；标题 1～5、标题、副标题样式；
- *    项目符号、编号列表（按 Univer 预设的 BULLET_LIST、ORDER_LIST 导入，层级保留）；软换行拆成新段落（首行缩进、段前距只在第一段，段后距只在最后一段）
- * 2. 文字：字体（西文、中文）、字号、粗斜体、下划线、删除线、颜色、突出显示和底纹、上下标；制表符、分页符；
- *    超链接（http、https、ftp、mailto 与文档内书签）；行内内容控件（转成 yudao 内容控件区间，保留别名、标签、锁定、数据绑定路径、
- *    日期格式、下拉选项；没有内容时写占位提示）；隐藏文字不导入
- * 3. 表格：列宽、对齐、行高、跨页重复表头、行不跨页、跨列、跨行、单元格背景、垂直对齐、边框（表格样式、表格、单元格三级）、内边距
- * 4. 图片：PNG、JPEG、GIF、BMP 的嵌入图片，大小同原文；浮动图片转成嵌入
- * 5. 页面：纸张、方向、页边距、页眉页脚距离；默认、首页、奇偶页的页眉页脚（含其中的表格、图片）
+ * 1. 段落：對齊、段前段後、行距、縮排（磅或字元）、段前分頁、與下段同頁、段中不分頁；標題 1～5、標題、副標題樣式；
+ *    專案符號、編號列表（按 Univer 預設的 BULLET_LIST、ORDER_LIST 匯入，層級保留）；軟換行拆成新段落（首行縮排、段前距只在第一段，段後距只在最後一段）
+ * 2. 文字：字型（西文、中文）、字號、粗斜體、下劃線、刪除線、顏色、突出顯示和底紋、上下標；製表符、分頁符；
+ *    超連結（http、https、ftp、mailto 與文件內書籤）；行內內容控制元件（轉成 yudao 內容控制元件區間，保留別名、標籤、鎖定、資料繫結路徑、
+ *    日期格式、下拉選項；沒有內容時寫佔位提示）；隱藏文字不匯入
+ * 3. 表格：列寬、對齊、行高、跨頁重複表頭、行不跨頁、跨列、跨行、單元格背景、垂直對齊、邊框（表格樣式、表格、單元格三級）、內邊距
+ * 4. 圖片：PNG、JPEG、GIF、BMP 的嵌入圖片，大小同原文；浮動圖片轉成嵌入
+ * 5. 頁面：紙張、方向、頁邊距、頁首頁尾距離；預設、首頁、奇偶頁的頁首頁尾（含其中的表格、圖片）
  *
- * 不保留（进入清单）：形状、文本框、SmartArt、OLE 嵌入对象和图表、脚注尾注、批注与修订（修订按插入后的文字导入）、
- * 多节（取第一节的页面设置、页眉页脚）、嵌套表格（内容展开到外层单元格）、块级内容控件（按内容导入）、域（按当前显示的文字导入）、
- * 超出预设的编号格式、分栏（多栏版式、分栏符）、其他协议的超链接、EMF、WMF、SVG、TIFF 等格式和外部链接的图片。
- * 首字下沉、文字方向、主题字体和主题色不导入，也不进清单；排版记录的软分页（w:lastRenderedPageBreak）不导入
+ * 不保留（進入清單）：形狀、文字框、SmartArt、OLE 嵌入物件和圖表、腳註尾註、批註與修訂（修訂按插入後的文字匯入）、
+ * 多節（取第一節的頁面設定、頁首頁尾）、巢狀表格（內容展開到外層單元格）、塊級內容控制元件（按內容匯入）、域（按目前顯示的文字匯入）、
+ * 超出預設的編號格式、分欄（多欄版式、分欄符）、其他協議的超連結、EMF、WMF、SVG、TIFF 等格式和外部連結的圖片。
+ * 首字下沉、文字方向、主題字型和主題色不匯入，也不進清單；排版記錄的軟分頁（w:lastRenderedPageBreak）不匯入
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public final class AjWordDocxImporter {
 
-    // OOXML 的 XML 命名空间：W 为 WordprocessingML 主体，R 为关系（图片、超链接引用），WP、A 为 DrawingML（图片），
-    // W14 为 Word 2010 扩展（复选框内容控件），VML、OFFICE、WPS、DGM、CHART 只用来识别不保留的形状、文本框、SmartArt、图表（进清单）
+    // OOXML 的 XML 名稱空間：W 為 WordprocessingML 主體，R 為關係（圖片、超連結引用），WP、A 為 DrawingML（圖片），
+    // W14 為 Word 2010 擴充套件（核取方塊內容控制元件），VML、OFFICE、WPS、DGM、CHART 只用來識別不保留的形狀、文字框、SmartArt、圖表（進清單）
     private static final String W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
     private static final String R = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
     private static final String WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing";
@@ -69,11 +69,11 @@ public final class AjWordDocxImporter {
     private static final String CHART = "http://schemas.openxmlformats.org/drawingml/2006/chart";
 
     /**
-     * Word 单元格默认左右内边距 0.08 英寸（5.4 磅），上下 0
+     * Word 單元格預設左右內邊距 0.08 英寸（5.4 磅），上下 0
      */
     private static final double DEFAULT_CELL_MARGIN_X = 5.4;
     /**
-     * 突出显示颜色名 → RRGGBB
+     * 突出顯示顏色名 → RRGGBB
      */
     private static final Map<String, String> HIGHLIGHT_COLORS = new HashMap<>();
 
@@ -88,40 +88,40 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 不保留、降级的元素
+     * 不保留、降級的元素
      */
     @Data
     @AllArgsConstructor
     public static final class Warning {
 
         /**
-         * 类型，同 yudao-univer 的 IDocImportWarning.code
+         * 型別，同 yudao-univer 的 IDocImportWarning.code
          */
         private String code;
         /**
-         * 说明
+         * 說明
          */
         private String message;
         /**
-         * 个数
+         * 個數
          */
         private Integer count;
 
     }
 
     /**
-     * 解析结果
+     * 解析結果
      */
     @Data
     @AllArgsConstructor
     public static final class Result {
 
         /**
-         * 文档快照
+         * 文件快照
          */
         private JSONObject snapshot;
         /**
-         * 不保留、降级的元素；全部保留时为空
+         * 不保留、降級的元素；全部保留時為空
          */
         private List<Warning> warnings;
 
@@ -132,31 +132,31 @@ public final class AjWordDocxImporter {
     private final JSONObject tableSource = new JSONObject();
     private final JSONObject drawings = new JSONObject();
     /**
-     * 样式编号 → w:style
+     * 樣式編號 → w:style
      */
     private final Map<String, Element> styles = new HashMap<>();
     private String defaultParagraphStyleId;
     private Element defaultRPr;
     private Element defaultPPr;
     /**
-     * 文字样式（ts 的 JSON）→ 共用的样式段，相同样式合成一个 textRun
+     * 文字樣式（ts 的 JSON）→ 共用的樣式段，相同樣式合成一個 textRun
      */
     private final Map<String, JSONObject> runs = new HashMap<>();
     /**
-     * 已提示过简化的列表（numId）
+     * 已提示過簡化的列表（numId）
      */
     private final Set<String> simplifiedLists = new HashSet<>();
     /**
-     * 各类清单的个数
+     * 各類清單的個數
      */
     private final Map<String, Integer> counts = new LinkedHashMap<>();
 
     /**
-     * 当前所在表格的样式（嵌套时取最内层）
+     * 目前所在表格的樣式（巢狀時取最內層）
      */
     private final Deque<String> tableStyles = new ArrayDeque<>();
     /**
-     * 域：嵌套深度，以及是否在域代码（begin 到 separate 之间，不显示）里
+     * 域：巢狀深度，以及是否在域程式碼（begin 到 separate 之間，不顯示）裡
      */
     private int fieldDepth;
     private final Deque<Boolean> fieldCode = new ArrayDeque<>();
@@ -168,20 +168,20 @@ public final class AjWordDocxImporter {
     /**
      * 解析 docx
      *
-     * @param content docx 文件内容
-     * @param title   文档标题，可为 null
-     * @throws cn.iocoder.yudao.framework.common.exception.ServiceException 不是 docx 文件（如 .doc、加密文件、其他格式）
+     * @param content docx 檔案內容
+     * @param title   文件標題，可為 null
+     * @throws cn.iocoder.yudao.framework.common.exception.ServiceException 不是 docx 檔案（如 .doc、加密檔案、其他格式）
      */
     public static Result read(byte[] content, String title) throws IOException {
-        // 1. 格式：只认 OOXML 压缩包；.doc 与加密的 docx 都是 OLE2
+        // 1. 格式：只認 OOXML 壓縮包；.doc 與加密的 docx 都是 OLE2
         FileMagic magic = FileMagic.valueOf(content);
         if (magic == FileMagic.OLE2) {
-            throw exception(AJ_WORD_IMPORT_FAILED, "不支持 .doc 或加密的 Word 文件，请在 Word 中另存为未加密的 .docx 后导入");
+            throw exception(AJ_WORD_IMPORT_FAILED, "不支援 .doc 或加密的 Word 檔案，請在 Word 中另存為未加密的 .docx 後匯入");
         }
         if (magic != FileMagic.OOXML) {
-            throw exception(AJ_WORD_IMPORT_FAILED, "文件不是 .docx 格式");
+            throw exception(AJ_WORD_IMPORT_FAILED, "檔案不是 .docx 格式");
         }
-        // 2. 解析：POI 自带压缩包大小、压缩比的防护
+        // 2. 解析：POI 自帶壓縮包大小、壓縮比的防護
         try (InputStream in = new ByteArrayInputStream(content); XWPFDocument document = new XWPFDocument(in)) {
             AjWordDocxImporter importer = new AjWordDocxImporter(document);
             JSONObject snapshot = importer.readDocument();
@@ -193,7 +193,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 按「样式 → 正文 → 页面、页眉页脚 → 不保留的元素」的顺序组装文档快照
+     * 按「樣式 → 正文 → 頁面、頁首頁尾 → 不保留的元素」的順序組裝文件快照
      */
     private JSONObject readDocument() {
         readStyles();
@@ -206,7 +206,7 @@ public final class AjWordDocxImporter {
         JSONObject snapshot = new JSONObject();
         snapshot.put("id", unitId);
         snapshot.put("body", body.toJSON());
-        // 2. 页面、页眉页脚：Univer 只有一节，取第一节（多节时进清单）
+        // 2. 頁面、頁首頁尾：Univer 只有一節，取第一節（多節時進清單）
         Element sectPr = firstSectPr(bodyElement);
         JSONObject documentStyle = readDocumentStyle(sectPr);
         readHeadersFooters(snapshot, documentStyle, sectPr);
@@ -218,17 +218,17 @@ public final class AjWordDocxImporter {
             snapshot.put("drawings", drawings);
             snapshot.put("drawingsOrder", new JSONArray(new ArrayList<>(drawings.keySet())));
         }
-        // 3. 不保留的元素：按元素统计正文和页眉页脚
+        // 3. 不保留的元素：按元素統計正文和頁首頁尾
         scanUnsupported(bodyElement);
         return snapshot;
     }
 
-    // ========== 块：段落、表格、内容控件 ==========
+    // ========== 塊：段落、表格、內容控制元件 ==========
 
     /**
-     * 读取容器（w:body、w:hdr、w:ftr、w:tc、w:sdtContent）里的段落、表格
+     * 讀取容器（w:body、w:hdr、w:ftr、w:tc、w:sdtContent）裡的段落、表格
      *
-     * @param tableDepth 所在表格的层数：大于 1 时表格展开成段落
+     * @param tableDepth 所在表格的層數：大於 1 時表格展開成段落
      */
     private void readBlocks(AjWordDocBody body, Element container, POIXMLDocumentPart part, int tableDepth) {
         for (Element element : children(container)) {
@@ -240,14 +240,14 @@ public final class AjWordDocxImporter {
                     readParagraph(body, element, part);
                     break;
                 case "tbl":
-                    if (tableDepth > 0) { // 嵌套表格：内容展开到外层单元格
+                    if (tableDepth > 0) { // 巢狀表格：內容展開到外層單元格
                         count("NESTED_TABLE_FLATTENED", 1);
                         flattenTable(body, element, part, tableDepth);
                     } else {
                         readTable(body, element, part);
                     }
                     break;
-                case "sdt": // 块级内容控件：Univer 只有行内控件，只取内容，进清单
+                case "sdt": // 塊級內容控制元件：Univer 只有行內控制元件，只取內容，進清單
                 case "customXml":
                 case "ins":
                     if ("sdt".equals(element.getLocalName())) {
@@ -268,7 +268,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 嵌套表格展开：按行、列顺序把每个单元格的内容依次读成外层单元格里的段落
+     * 巢狀表格展開：按行、列順序把每個單元格的內容依次讀成外層單元格里的段落
      */
     private void flattenTable(AjWordDocBody body, Element table, POIXMLDocumentPart part, int tableDepth) {
         for (Element row : unwrap(table, "tr")) {
@@ -279,7 +279,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 正文、页眉页脚结尾：最后不是段落（如表格）时补一个空段落，再加分节符
+     * 正文、頁首頁尾結尾：最後不是段落（如表格）時補一個空段落，再加分節符
      */
     private static void finishStory(AjWordDocBody body) {
         if (body.length() == 0 || body.chars.get(body.length() - 1).c != PARAGRAPH) {
@@ -298,9 +298,9 @@ public final class AjWordDocxImporter {
         JSONObject paragraphStyle = readParagraphStyle(styleId, pPr);
         JSONObject bullet = readBullet(styleId, pPr);
         ParagraphContext context = new ParagraphContext(body, part, styleId, paragraphStyle, bullet);
-        // 2. 内容
+        // 2. 內容
         readInline(context, p);
-        // 3. 段落结束符：样式取段落标记的格式，空段落也保留字号
+        // 3. 段落結束符：樣式取段落標記的格式，空段落也保留字號
         Element markRPr = pPr != null ? child(pPr, W, "rPr") : null;
         JSONObject markRun = run(resolveRunStyle(styleId, null, markRPr));
         body.appendChar(PARAGRAPH, markRun).paragraph = newParagraph(fragmentStyle(paragraphStyle, context.splitCount > 0, true),
@@ -308,7 +308,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 读取段落里的内容时的状态
+     * 讀取段落裡的內容時的狀態
      */
     private static final class ParagraphContext {
 
@@ -317,11 +317,11 @@ public final class AjWordDocxImporter {
         final String styleId;
         final JSONObject paragraphStyle;
         /**
-         * 列表：只挂在拆出的第一段上
+         * 列表：只掛在拆出的第一段上
          */
         final JSONObject bullet;
         /**
-         * 软换行拆出的段落数
+         * 軟換行拆出的段落數
          */
         int splitCount;
 
@@ -337,7 +337,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 读取段落、超链接、内容控件等里面的 run，按出现顺序
+     * 讀取段落、超連結、內容控制元件等裡面的 run，按出現順序
      */
     private void readInline(ParagraphContext context, Element parent) {
         for (Element element : children(parent)) {
@@ -354,18 +354,18 @@ public final class AjWordDocxImporter {
                 case "sdt":
                     readInlineSdt(context, element);
                     break;
-                case "fldSimple": // 简单域：保留显示的文字
+                case "fldSimple": // 簡單域：保留顯示的文字
                     count("UNSUPPORTED_FIELD", 1);
                     readInline(context, element);
                     break;
-                case "ins": // 修订的插入：按插入后的文字
+                case "ins": // 修訂的插入：按插入後的文字
                 case "smartTag":
                 case "customXml":
                 case "dir":
                 case "bdo":
                     readInline(context, element);
                     break;
-                default: // pPr、del、书签、批注范围等
+                default: // pPr、del、書籤、批註範圍等
                     break;
             }
         }
@@ -384,7 +384,7 @@ public final class AjWordDocxImporter {
         if (url == null && StrUtil.isNotEmpty(attr(hyperlink, "anchor"))) {
             url = "#" + attr(hyperlink, "anchor");
         }
-        if (url != null && !AjWordDocBody.isSafeLink(url.trim())) { // javascript:、file: 等：按普通文字导入
+        if (url != null && !AjWordDocBody.isSafeLink(url.trim())) { // javascript:、file: 等：按普通文字匯入
             count("UNSUPPORTED_HYPERLINK", 1);
             url = null;
         }
@@ -396,7 +396,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 行内内容控件：转成 yudao 内容控件区间（customRanges 的 rangeType 2），属性同 yudao-univer 的 buildSdtPropertiesFromSpec
+     * 行內內容控制元件：轉成 yudao 內容控制元件區間（customRanges 的 rangeType 2），屬性同 yudao-univer 的 buildSdtPropertiesFromSpec
      */
     private void readInlineSdt(ParagraphContext context, Element sdt) {
         Element content = child(sdt, W, "sdtContent");
@@ -405,7 +405,7 @@ public final class AjWordDocxImporter {
         readInline(context, content);
         int end = context.body.length() - 1;
         boolean empty = end < start;
-        if (empty) { // 没有内容（Univer 的区间至少一个字）：写占位提示，同 yudao-univer 的 formatSdtDisplayText
+        if (empty) { // 沒有內容（Univer 的區間至少一個字）：寫佔位提示，同 yudao-univer 的 formatSdtDisplayText
             context.body.appendText(emptySdtPlaceholder(sdtPr), run(resolveRunStyle(context.styleId, null, null)));
             end = context.body.length() - 1;
         }
@@ -428,7 +428,7 @@ public final class AjWordDocxImporter {
                 : dropDown != null ? (child(sdtPr, W, "comboBox") != null ? "comboBox" : "dropDownList")
                 : date != null ? "date" : "text";
         boolean showingPlaceholder = empty || child(sdtPr, W, "showingPlcHdr") != null && onOff(child(sdtPr, W, "showingPlcHdr"));
-        alias = StrUtil.blankToDefault(alias, StrUtil.blankToDefault(tag, "控件"));
+        alias = StrUtil.blankToDefault(alias, StrUtil.blankToDefault(tag, "控制元件"));
         JSONObject properties = new JSONObject();
         properties.put("kind", kind);
         properties.put("yudaoKind", kind);
@@ -437,7 +437,7 @@ public final class AjWordDocxImporter {
         properties.put("tag", StrUtil.blankToDefault(tag, "sdt_field"));
         properties.put("lock", StrUtil.blankToDefault(lock, "sdtLocked"));
         properties.put("showingPlaceholder", showingPlaceholder);
-        properties.put("placeholder", "【请输入" + alias + "】");
+        properties.put("placeholder", "【請輸入" + alias + "】");
         properties.put("required", false);
         if (bindingPath != null) {
             properties.put("bindingPath", bindingPath);
@@ -453,7 +453,7 @@ public final class AjWordDocxImporter {
             properties.put("sdtValue", showingPlaceholder ? "" : text.toString());
         }
         if (date != null) {
-            String fullDate = StrUtil.trimToNull(attr(date, "fullDate")); // Word 写成 2024-05-01T00:00:00Z，Univer 取年-月-日
+            String fullDate = StrUtil.trimToNull(attr(date, "fullDate")); // Word 寫成 2024-05-01T00:00:00Z，Univer 取年-月-日
             properties.put("date", new JSONObject().fluentPut("fullDate", fullDate != null && fullDate.length() > 10 ? fullDate.substring(0, 10) : fullDate)
                     .fluentPut("format", StrUtil.blankToDefault(attr(child(date, W, "dateFormat"), "val"), "YYYY-MM-DD")));
         }
@@ -472,18 +472,18 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 空内容控件的占位提示，同 yudao-univer 的 formatSdtDisplayText：下拉「▾ 请选择」、日期「📅 请选择」、其余「【请输入】」加别名
+     * 空內容控制元件的佔位提示，同 yudao-univer 的 formatSdtDisplayText：下拉「▾ 請選擇」、日期「📅 請選擇」、其餘「【請輸入】」加別名
      */
     private static String emptySdtPlaceholder(Element sdtPr) {
         String alias = StrUtil.blankToDefault(attr(child(sdtPr, W, "alias"), "val"),
-                StrUtil.blankToDefault(attr(child(sdtPr, W, "tag"), "val"), "控件"));
+                StrUtil.blankToDefault(attr(child(sdtPr, W, "tag"), "val"), "控制元件"));
         if (child(sdtPr, W, "dropDownList") != null || child(sdtPr, W, "comboBox") != null) {
-            return "▾ 请选择" + alias;
+            return "▾ 請選擇" + alias;
         }
         if (child(sdtPr, W, "date") != null) {
-            return "\uD83D\uDCC5 请选择" + alias;
+            return "\uD83D\uDCC5 請選擇" + alias;
         }
-        return "【请输入" + alias + "】";
+        return "【請輸入" + alias + "】";
     }
 
     private void readRun(ParagraphContext context, Element r) {
@@ -495,7 +495,7 @@ public final class AjWordDocxImporter {
         AjWordDocBody body = context.body;
         for (Element element : children(r)) {
             String name = element.getLocalName();
-            // 1. 域：begin 到 separate 之间是域代码，不显示
+            // 1. 域：begin 到 separate 之間是域程式碼，不顯示
             if ("fldChar".equals(name) && W.equals(element.getNamespaceURI())) {
                 String type = attr(element, "fldCharType");
                 if ("begin".equals(type)) {
@@ -514,7 +514,7 @@ public final class AjWordDocxImporter {
             if (hidden || (!fieldCode.isEmpty() && fieldCode.peek()) || !W.equals(element.getNamespaceURI()) && !"AlternateContent".equals(name)) {
                 continue;
             }
-            // 2. 文字、制表符、换行、图片
+            // 2. 文字、製表符、換行、圖片
             switch (name) {
                 case "t":
                     body.appendText(text(element).replaceAll("[\\x00-\\x08\\x0B-\\x1F]", ""), run);
@@ -530,7 +530,7 @@ public final class AjWordDocxImporter {
                     String type = attr(element, "type");
                     if ("page".equals(type)) {
                         body.appendChar(PAGE_BREAK, run);
-                    } else if ("column".equals(type)) { // Univer 没有分栏：不导入，进清单
+                    } else if ("column".equals(type)) { // Univer 沒有分欄：不匯入，進清單
                         count("UNSUPPORTED_COLUMNS", 1);
                     } else {
                         splitParagraph(context, run);
@@ -542,7 +542,7 @@ public final class AjWordDocxImporter {
                 case "drawing":
                     readDrawing(context, element, run);
                     break;
-                case "AlternateContent": // mc:AlternateContent：取 Choice 里的 w:drawing
+                case "AlternateContent": // mc:AlternateContent：取 Choice 裡的 w:drawing
                     for (Element drawing : descendants(element, W, "drawing")) {
                         readDrawing(context, drawing, run);
                         break;
@@ -555,7 +555,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 软换行：Univer 正文没有行内换行，拆成同格式的新段落（列表只留在第一段）
+     * 軟換行：Univer 正文沒有行內換行，拆成同格式的新段落（列表只留在第一段）
      */
     private void splitParagraph(ParagraphContext context, JSONObject run) {
         context.body.appendChar(PARAGRAPH, run).paragraph = newParagraph(fragmentStyle(context.paragraphStyle,
@@ -564,10 +564,10 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 软换行拆出的段落的格式，按 Word 里同一段的各行：首行缩进、段前距、段前分页只在第一行，段后距只在最后一行
+     * 軟換行拆出的段落的格式，按 Word 裡同一段的各行：首行縮排、段前距、段前分頁只在第一行，段後距只在最後一行
      *
-     * @param continued 是否为换行后的行（不是第一行）
-     * @param last      是否为最后一行
+     * @param continued 是否為換行後的行（不是第一行）
+     * @param last      是否為最後一行
      */
     private static JSONObject fragmentStyle(JSONObject paragraphStyle, boolean continued, boolean last) {
         if (paragraphStyle == null || (!continued && last)) {
@@ -597,7 +597,7 @@ public final class AjWordDocxImporter {
         return paragraph;
     }
 
-    // ========== 图片 ==========
+    // ========== 圖片 ==========
 
     private void readDrawing(ParagraphContext context, Element drawing, JSONObject run) {
         Element frame = child(drawing, WP, "inline");
@@ -606,14 +606,14 @@ public final class AjWordDocxImporter {
         if (frame == null) {
             return;
         }
-        // 1. 图片：a:blip 的 r:embed；没有时是形状、文本框、图表等，由清单统计
+        // 1. 圖片：a:blip 的 r:embed；沒有時是形狀、文字框、圖表等，由清單統計
         List<Element> blips = descendants(frame, A, "blip");
         if (blips.isEmpty()) {
             return;
         }
         String embedId = blips.get(0).getAttributeNS(R, "embed");
         POIXMLDocumentPart related = StrUtil.isNotEmpty(embedId) ? context.part.getRelationById(embedId) : null;
-        if (!(related instanceof XWPFPictureData)) { // 外部链接的图片
+        if (!(related instanceof XWPFPictureData)) { // 外部連結的圖片
             count("UNSUPPORTED_IMAGE", 1);
             return;
         }
@@ -626,12 +626,12 @@ public final class AjWordDocxImporter {
         if (floating) {
             count("FLOATING_IMAGE_INLINE", 1);
         }
-        // 2. 大小：wp:extent，单位 EMU
+        // 2. 大小：wp:extent，單位 EMU
         Element extent = child(frame, WP, "extent");
         double width = round(parseDouble(attr(extent, "cx", null), 140 * 12700) / 12700);
         double height = round(parseDouble(attr(extent, "cy", null), 90 * 12700) / 12700);
         Element docPr = child(frame, WP, "docPr");
-        // 3. 图片对象，同 Univer 插入的嵌入图片
+        // 3. 圖片物件，同 Univer 插入的嵌入圖片
         String drawingId = AjWordDocBody.newId("img_");
         JSONObject size = new JSONObject().fluentPut("width", width).fluentPut("height", height);
         JSONObject item = new JSONObject();
@@ -680,7 +680,7 @@ public final class AjWordDocxImporter {
     // ========== 表格 ==========
 
     /**
-     * 单元格在网格里的位置
+     * 單元格在網格里的位置
      */
     private static final class GridCell {
 
@@ -688,7 +688,7 @@ public final class AjWordDocxImporter {
         int column;
         int span = 1;
         /**
-         * vMerge：restart 起始、continue 续格、null 不合并
+         * vMerge：restart 起始、continue 續格、null 不合並
          */
         String vMerge;
         int rowSpan = 1;
@@ -698,7 +698,7 @@ public final class AjWordDocxImporter {
     private void readTable(AjWordDocBody body, Element tbl, POIXMLDocumentPart part) {
         Element tblPr = child(tbl, W, "tblPr");
         String tableStyleId = tblPr != null ? attr(child(tblPr, W, "tblStyle"), "val") : null;
-        // 1. 网格：列宽取 w:gridCol；每行的单元格按 gridBefore、gridSpan 落到列上
+        // 1. 網格：列寬取 w:gridCol；每行的單元格按 gridBefore、gridSpan 落到列上
         List<Double> columns = new ArrayList<>();
         for (Element gridCol : children(child(tbl, W, "tblGrid"), W, "gridCol")) {
             columns.add(round(twipsToPoints(attr(gridCol, "w")) != null ? twipsToPoints(attr(gridCol, "w")) : 0));
@@ -728,7 +728,7 @@ public final class AjWordDocxImporter {
         while (columns.size() < columnCount) {
             columns.add(round(460.0 / columnCount));
         }
-        // 2. 跨行：起始格往下数同一列的续格
+        // 2. 跨行：起始格往下數同一列的續格
         for (int r = 0; r < grid.size(); r++) {
             for (GridCell cell : grid.get(r)) {
                 if (!"restart".equals(cell.vMerge)) {
@@ -741,7 +741,7 @@ public final class AjWordDocxImporter {
                 cell.rowSpan = k - r;
             }
         }
-        // 3. 写入：每个网格位置都有单元格，被跨列覆盖的 columnSpan 为 0，跨行续格 rowSpan 为 0
+        // 3. 寫入：每個網格位置都有單元格，被跨列覆蓋的 columnSpan 為 0，跨行續格 rowSpan 為 0
         String tableId = AjWordDocBody.newId("tbl_");
         body.appendChar(TABLE_START, null).tableId = tableId;
         tableStyles.push(StrUtil.nullToEmpty(tableStyleId));
@@ -759,7 +759,7 @@ public final class AjWordDocxImporter {
             }
             for (int c = 0; c < columnCount; c++) {
                 GridCell cell = byColumn[c];
-                if (cell == null) { // gridBefore、gridAfter、行尾缺的格：补空单元格
+                if (cell == null) { // gridBefore、gridAfter、行尾缺的格：補空單元格
                     tableCells.add(appendCell(body, null, null, 1, 1, cellMargin, columns.get(c)));
                     continue;
                 }
@@ -783,7 +783,7 @@ public final class AjWordDocxImporter {
         }
         body.appendChar(TABLE_END, null);
         tableStyles.pop();
-        // 4. 表格属性，同 yudao-univer 的 buildStructuredDocData
+        // 4. 表格屬性，同 yudao-univer 的 buildStructuredDocData
         JSONArray tableColumns = new JSONArray();
         double totalWidth = 0;
         for (Double width : columns) {
@@ -811,9 +811,9 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 写一个单元格：开始符、内容段落（至少一个）、分节符、结束符
+     * 寫一個單元格：開始符、內容段落（至少一個）、分節符、結束符
      *
-     * @param tc 为 null 时写空单元格（被合并覆盖、补齐的格）
+     * @param tc 為 null 時寫空單元格（被合併覆蓋、補齊的格）
      */
     private JSONObject appendCell(AjWordDocBody body, Element tc, POIXMLDocumentPart part, int columnSpan, int rowSpan,
                                   JSONObject cellMargin, double width) {
@@ -882,7 +882,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 表格默认边框：表格直接设置优先，没有时取表格样式链
+     * 表格預設邊框：表格直接設定優先，沒有時取表格樣式鏈
      */
     private JSONObject readTableBorders(String tableStyleId, Element tblPr) {
         Element borders = tblPr != null ? child(tblPr, W, "tblBorders") : null;
@@ -934,7 +934,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 边框：w:sz 为八分之一磅；none、nil 写成宽度 0
+     * 邊框：w:sz 為八分之一磅；none、nil 寫成寬度 0
      */
     private static void putBorder(JSONObject target, String key, Element border) {
         if (border == null) {
@@ -963,15 +963,15 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 行里的单元格：可能包在 w:sdt、w:customXml 里
+     * 行裡的單元格：可能包在 w:sdt、w:customXml 裡
      */
     private List<Element> cells(Element tr) {
         return unwrap(tr, "tc");
     }
 
     /**
-     * 表格的行、行的单元格：可能包在 w:sdt（w:sdtContent）、w:customXml 里，逐层展开；
-     * 不取更深的后代，单元格里嵌套表格的行、格不会提升到外层表格；展开的 w:sdt 丢掉控件属性，记入 BLOCK_SDT_FLATTENED
+     * 表格的行、行的單元格：可能包在 w:sdt（w:sdtContent）、w:customXml 裡，逐層展開；
+     * 不取更深的後代，單元格里巢狀表格的行、格不會提升到外層表格；展開的 w:sdt 丟掉控制元件屬性，記入 BLOCK_SDT_FLATTENED
      */
     private List<Element> unwrap(Element parent, String localName) {
         List<Element> result = new ArrayList<>();
@@ -991,7 +991,7 @@ public final class AjWordDocxImporter {
         return result;
     }
 
-    // ========== 页面、页眉页脚 ==========
+    // ========== 頁面、頁首頁尾 ==========
 
     private static JSONObject readDocumentStyle(Element sectPr) {
         JSONObject style = new JSONObject();
@@ -1019,7 +1019,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 第一节的 w:sectPr：第一个带 w:sectPr 的正文段落（节在该段结束），没有时为 w:body 下的（只有一节）
+     * 第一節的 w:sectPr：第一個帶 w:sectPr 的正文段落（節在該段結束），沒有時為 w:body 下的（只有一節）
      */
     private static Element firstSectPr(Element bodyElement) {
         for (Element p : children(bodyElement, W, "p")) {
@@ -1032,7 +1032,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 页眉页脚：按该节 w:headerReference、w:footerReference 的关系编号取（POI 的 XWPFHeaderFooterPolicy 只认最后一节）
+     * 頁首頁尾：按該節 w:headerReference、w:footerReference 的關係編號取（POI 的 XWPFHeaderFooterPolicy 只認最後一節）
      */
     private void readHeadersFooters(JSONObject snapshot, JSONObject documentStyle, Element sectPr) {
         if (sectPr == null) {
@@ -1047,7 +1047,7 @@ public final class AjWordDocxImporter {
             putStory(headers, "headerId", documentStyle, "firstPageHeaderId", headerFooter(sectPr, "headerReference", "first"));
             putStory(footers, "footerId", documentStyle, "firstPageFooterId", headerFooter(sectPr, "footerReference", "first"));
         }
-        // 奇偶页不同在 settings.xml：可以没有这个部件（yudao-univer 导出的 docx 就没有）
+        // 奇偶頁不同在 settings.xml：可以沒有這個部件（yudao-univer 匯出的 docx 就沒有）
         if (document.getSettings() != null && document.getEvenAndOddHeadings()) {
             documentStyle.put("evenAndOddHeaders", 1);
             putStory(headers, "headerId", documentStyle, "evenPageHeaderId", headerFooter(sectPr, "headerReference", "even"));
@@ -1062,7 +1062,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 节引用的页眉或页脚；w:type 缺省为 default
+     * 節引用的頁首或頁尾；w:type 預設為 default
      */
     private XWPFHeaderFooter headerFooter(Element sectPr, String referenceName, String type) {
         for (Element reference : children(sectPr, W, referenceName)) {
@@ -1081,7 +1081,7 @@ public final class AjWordDocxImporter {
         }
         Element root = (Element) story._getHdrFtr().getDomNode();
         AjWordDocBody body = AjWordDocBody.create();
-        resetField(); // 域不跨正文、页眉、页脚：没结束的域不影响下一处
+        resetField(); // 域不跨正文、頁首、頁尾：沒結束的域不影響下一處
         readBlocks(body, root, story, 0);
         finishStory(body);
         String id = AjWordDocBody.newId(idKey.startsWith("header") ? "header_" : "footer_");
@@ -1090,7 +1090,7 @@ public final class AjWordDocxImporter {
         scanUnsupported(root);
     }
 
-    // ========== 样式继承 ==========
+    // ========== 樣式繼承 ==========
 
     private void readStyles() {
         XWPFStyles xwpfStyles = document.getStyles();
@@ -1114,7 +1114,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 样式链：从最底层的 basedOn 到当前样式
+     * 樣式鏈：從最底層的 basedOn 到目前樣式
      */
     private List<Element> styleChain(String styleId) {
         LinkedList<Element> chain = new LinkedList<>();
@@ -1129,7 +1129,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 文字的实际样式：文档默认 → 表格样式 → 段落样式链 → 字符样式链 → 直接格式
+     * 文字的實際樣式：文件預設 → 表格樣式 → 段落樣式鏈 → 字元樣式鏈 → 直接格式
      */
     private JSONObject resolveRunStyle(String paragraphStyleId, String runStyleId, Element rPr) {
         JSONObject ts = new JSONObject();
@@ -1150,16 +1150,16 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 把一层 w:rPr 叠加到文字样式上：声明了的属性覆盖前一层，显式关闭的属性移除
+     * 把一層 w:rPr 疊加到文字樣式上：宣告瞭的屬性覆蓋前一層，顯式關閉的屬性移除
      *
-     * @param ts  文字样式，按 文档默认 → 样式链 → 直接格式 的顺序逐层叠加
-     * @param rPr 该层的 w:rPr；为 null 时不变
+     * @param ts  文字樣式，按 文件預設 → 樣式鏈 → 直接格式 的順序逐層疊加
+     * @param rPr 該層的 w:rPr；為 null 時不變
      */
     private static void applyRunProperties(JSONObject ts, Element rPr) {
         if (rPr == null) {
             return;
         }
-        // 1. 字体、字号
+        // 1. 字型、字號
         Element fonts = child(rPr, W, "rFonts");
         if (fonts != null) {
             String ascii = StrUtil.blankToDefault(attr(fonts, "ascii"), attr(fonts, "hAnsi"));
@@ -1174,7 +1174,7 @@ public final class AjWordDocxImporter {
         if (size != null && size > 0) {
             ts.put("fs", size / 2);
         }
-        // 2. 粗斜体、下划线、删除线、上下标
+        // 2. 粗斜體、下劃線、刪除線、上下標
         putFlag(ts, "bl", child(rPr, W, "b"));
         putFlag(ts, "it", child(rPr, W, "i"));
         Element underline = child(rPr, W, "u");
@@ -1193,7 +1193,7 @@ public final class AjWordDocxImporter {
                 ts.remove("va");
             }
         }
-        // 3. 颜色、底色（突出显示优先于底纹）
+        // 3. 顏色、底色（突出顯示優先於底紋）
         Element color = child(rPr, W, "color");
         if (color != null) {
             String val = attr(color, "val");
@@ -1216,7 +1216,7 @@ public final class AjWordDocxImporter {
                 ts.remove("bg");
             }
         }
-        // 4. 隐藏文字：先打标记，生成样式段时（run 方法）去掉标记，标记的文字不导入
+        // 4. 隱藏文字：先打標記，生成樣式段時（run 方法）去掉標記，標記的文字不匯入
         Element vanish = child(rPr, W, "vanish");
         if (vanish != null) {
             if (onOff(vanish)) {
@@ -1228,14 +1228,14 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 段落格式：文档默认 → 表格样式 → 段落样式链 → 直接格式
+     * 段落格式：文件預設 → 表格樣式 → 段落樣式鏈 → 直接格式
      *
      * @param styleId 段落的 w:pStyle
      * @param pPr     段落的 w:pPr（直接格式）
-     * @return Univer 的 paragraphStyle；没有格式时为空对象
+     * @return Univer 的 paragraphStyle；沒有格式時為空物件
      */
     private JSONObject readParagraphStyle(String styleId, Element pPr) {
-        // 0.1 逐层叠加成 w:pPr 的原始属性；在表格里时叠加表格样式
+        // 0.1 逐層疊加成 w:pPr 的原始屬性；在表格裡時疊加表格樣式
         Map<String, String> raw = new HashMap<>();
         applyParagraphProperties(raw, defaultPPr);
         if (!tableStyles.isEmpty()) {
@@ -1243,7 +1243,7 @@ public final class AjWordDocxImporter {
                 applyParagraphProperties(raw, child(style, W, "pPr"));
             }
         }
-        // 0.2 段落样式链：同时按样式名识别标题，链上靠后（越具体）的优先
+        // 0.2 段落樣式鏈：同時按樣式名識別標題，鏈上靠後（越具體）的優先
         Integer namedStyleType = null;
         for (Element style : styleChain(styleId)) {
             applyParagraphProperties(raw, child(style, W, "pPr"));
@@ -1251,9 +1251,9 @@ public final class AjWordDocxImporter {
             namedStyleType = named != null ? named : namedStyleType;
         }
         applyParagraphProperties(raw, pPr);
-        // 0.3 按原始属性换算成 Univer 的段落格式
+        // 0.3 按原始屬性換算成 Univer 的段落格式
         JSONObject style = new JSONObject();
-        // 1. 标题：样式名 heading 1～5、Title、Subtitle；或大纲级别 0～4
+        // 1. 標題：樣式名 heading 1～5、Title、Subtitle；或大綱層級 0～4
         if (namedStyleType == null && raw.containsKey("outlineLvl")) {
             double level = parseDouble(raw.get("outlineLvl"), 9);
             namedStyleType = level >= 0 && level <= 4 ? (int) level + 4 : null;
@@ -1261,7 +1261,7 @@ public final class AjWordDocxImporter {
         if (namedStyleType != null) {
             style.put("namedStyleType", namedStyleType);
         }
-        // 2. 对齐
+        // 2. 對齊
         String jc = raw.get("jc");
         if (jc != null) {
             Integer align = "center".equals(jc) ? Integer.valueOf(2) : "right".equals(jc) || "end".equals(jc) ? Integer.valueOf(3)
@@ -1271,7 +1271,7 @@ public final class AjWordDocxImporter {
                 style.put("horizontalAlign", align);
             }
         }
-        // 3. 段前段后、行距
+        // 3. 段前段後、行距
         putPoints(style, "spaceAbove", raw.get("before"));
         putPoints(style, "spaceBelow", raw.get("after"));
         Double line = parseNumber(raw.get("line"));
@@ -1285,7 +1285,7 @@ public final class AjWordDocxImporter {
                 style.put("spacingRule", 0);
             }
         }
-        // 4. 缩进：字符单位优先
+        // 4. 縮排：字元單位優先
         putIndent(style, "indentStart", raw.get("startChars"), raw.get("start"));
         putIndent(style, "indentEnd", raw.get("endChars"), raw.get("end"));
         if (raw.containsKey("hanging") || raw.containsKey("hangingChars")) {
@@ -1293,7 +1293,7 @@ public final class AjWordDocxImporter {
         } else {
             putIndent(style, "indentFirstLine", raw.get("firstLineChars"), raw.get("firstLine"));
         }
-        // 5. 分页
+        // 5. 分頁
         for (String key : new String[]{"pageBreakBefore", "keepNext", "keepLines"}) {
             if ("1".equals(raw.get(key))) {
                 style.put(key, 1);
@@ -1303,16 +1303,16 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 把一层 w:pPr 叠加到原始属性上，键为 w:pPr 的属性名，值为原文；后叠加的覆盖前面
+     * 把一層 w:pPr 疊加到原始屬性上，鍵為 w:pPr 的屬性名，值為原文；後疊加的覆蓋前面
      *
-     * @param raw 原始属性
-     * @param pPr 该层的 w:pPr；为 null 时不变
+     * @param raw 原始屬性
+     * @param pPr 該層的 w:pPr；為 null 時不變
      */
     private static void applyParagraphProperties(Map<String, String> raw, Element pPr) {
         if (pPr == null) {
             return;
         }
-        // 1. 对齐、段前段后、行距
+        // 1. 對齊、段前段後、行距
         putAttr(raw, "jc", child(pPr, W, "jc"), "val");
         Element spacing = child(pPr, W, "spacing");
         if (spacing != null) {
@@ -1320,7 +1320,7 @@ public final class AjWordDocxImporter {
                 putAttr(raw, key, spacing, key);
             }
         }
-        // 2. 缩进：start/end 兼容旧写法 left/right；悬挂与首行缩进互斥，后声明的一层生效
+        // 2. 縮排：start/end 相容舊寫法 left/right；懸掛與首行縮排互斥，後宣告的一層生效
         Element ind = child(pPr, W, "ind");
         if (ind != null) {
             putAttr(raw, "start", ind, ind.hasAttributeNS(W, "start") ? "start" : "left");
@@ -1339,7 +1339,7 @@ public final class AjWordDocxImporter {
                 putAttr(raw, "firstLineChars", ind, "firstLineChars");
             }
         }
-        // 3. 分页控制、大纲级别
+        // 3. 分頁控制、大綱層級
         for (String key : new String[]{"pageBreakBefore", "keepNext", "keepLines"}) {
             Element flag = child(pPr, W, key);
             if (flag != null) {
@@ -1350,13 +1350,13 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 按样式名识别 Univer 的 namedStyleType：Title 为 2，Subtitle 为 3，heading 1～5 为 4～8
+     * 按樣式名識別 Univer 的 namedStyleType：Title 為 2，Subtitle 為 3，heading 1～5 為 4～8
      *
      * @param style w:style 元素
-     * @return namedStyleType；不是标题样式时为 null
+     * @return namedStyleType；不是標題樣式時為 null
      */
     private static Integer namedStyleType(Element style) {
-        // 样式名不区分大小写、忽略空格（Word 内置名为 heading 1，部分软件写 Heading1）
+        // 樣式名不區分大小寫、忽略空格（Word 內建名為 heading 1，部分軟體寫 Heading1）
         String name = StrUtil.nullToEmpty(attr(child(style, W, "name"), "val")).toLowerCase(Locale.ROOT).replace(" ", "");
         if ("title".equals(name)) {
             return 2;
@@ -1373,14 +1373,14 @@ public final class AjWordDocxImporter {
     // ========== 列表 ==========
 
     /**
-     * 列表：项目符号为 BULLET_LIST，其余为 ORDER_LIST；每个 numId 一个 listId。超出预设的格式进清单
+     * 列表：專案符號為 BULLET_LIST，其餘為 ORDER_LIST；每個 numId 一個 listId。超出預設的格式進清單
      *
      * @param styleId 段落的 w:pStyle
      * @param pPr     段落的 w:pPr
-     * @return Univer 的 bullet；不是列表段落时为 null
+     * @return Univer 的 bullet；不是列表段落時為 null
      */
     private JSONObject readBullet(String styleId, Element pPr) {
-        // 1. 编号：直接格式优先，没有时取段落样式链
+        // 1. 編號：直接格式優先，沒有時取段落樣式鏈
         String numId = null;
         String level = null;
         for (Element style : styleChain(styleId)) {
@@ -1397,7 +1397,7 @@ public final class AjWordDocxImporter {
             return null;
         }
         int nestingLevel = (int) Math.max(0, Math.min(8, parseDouble(level, 0)));
-        // 2. 级别定义：lvlOverride 优先，其次 abstractNum
+        // 2. 層級定義：lvlOverride 優先，其次 abstractNum
         Element lvl = findLevel(numId, nestingLevel);
         if (lvl == null) {
             return null;
@@ -1407,7 +1407,7 @@ public final class AjWordDocxImporter {
             return null;
         }
         boolean bullet = "bullet".equals(numFmt);
-        // 3. 与预设不同的格式：提示一次
+        // 3. 與預設不同的格式：提示一次
         String[] presets = {"decimal", "lowerLetter", "lowerRoman"};
         String lvlText = StrUtil.nullToEmpty(attr(child(lvl, W, "lvlText"), "val"));
         String start = attr(child(lvl, W, "start"), "val");
@@ -1421,14 +1421,14 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 查编号级别的定义 w:lvl：w:num 的 lvlOverride 优先，其次它引用的 abstractNum
+     * 查編號層級的定義 w:lvl：w:num 的 lvlOverride 優先，其次它引用的 abstractNum
      *
-     * @param numId 编号 w:numId
-     * @param level 级别 w:ilvl
-     * @return w:lvl；编号或级别不存在时为 null
+     * @param numId 編號 w:numId
+     * @param level 層級 w:ilvl
+     * @return w:lvl；編號或層級不存在時為 null
      */
     private Element findLevel(String numId, int level) {
-        // 1. 实例 w:num 里覆盖的级别
+        // 1. 例項 w:num 裡覆蓋的層級
         XWPFNum num = document.getNumbering().getNum(new BigInteger(numId));
         if (num == null || num.getCTNum() == null) {
             return null;
@@ -1440,7 +1440,7 @@ public final class AjWordDocxImporter {
                 return lvl;
             }
         }
-        // 2. 抽象编号 w:abstractNum 里的级别
+        // 2. 抽象編號 w:abstractNum 裡的層級
         String abstractNumId = attr(child(numElement, W, "abstractNumId"), "val");
         XWPFAbstractNum abstractNum = abstractNumId != null ? document.getNumbering().getAbstractNum(new BigInteger(abstractNumId)) : null;
         if (abstractNum == null || abstractNum.getCTAbstractNum() == null) {
@@ -1454,15 +1454,15 @@ public final class AjWordDocxImporter {
         return null;
     }
 
-    // ========== 清单 ==========
+    // ========== 清單 ==========
 
     /**
-     * 统计不保留的元素，标签同 yudao-univer 的 scanUnsupportedDocxFeatures
+     * 統計不保留的元素，標籤同 yudao-univer 的 scanUnsupportedDocxFeatures
      *
-     * @param root 正文 w:body，或页眉页脚的根元素
+     * @param root 正文 w:body，或頁首頁尾的根元素
      */
     private void scanUnsupported(Element root) {
-        // 1. 形状、文本框、SmartArt、脚注尾注、批注修订、嵌入对象
+        // 1. 形狀、文字框、SmartArt、腳註尾註、批註修訂、嵌入物件
         count("UNSUPPORTED_SHAPE", descendants(root, VML, "shape").size() + descendants(root, WPS, "wsp").size());
         count("UNSUPPORTED_TEXTBOX", descendants(root, W, "txbxContent").size());
         count("UNSUPPORTED_SMARTART", descendants(root, DGM, "relIds").size());
@@ -1470,13 +1470,13 @@ public final class AjWordDocxImporter {
         count("UNSUPPORTED_COMMENT_TRACK", descendants(root, W, "commentRangeStart").size()
                 + descendants(root, W, "ins").size() + descendants(root, W, "del").size());
         count("UNSUPPORTED_EMBED", descendants(root, OFFICE, "OLEObject").size() + descendants(root, CHART, "chart").size());
-        // 2. 分节、分栏：只在正文里有
+        // 2. 分節、分欄：只在正文裡有
         if ("body".equals(root.getLocalName())) {
             List<Element> sections = descendants(root, W, "sectPr");
             if (sections.size() > 1) {
                 count("MULTI_SECTION_FLATTENED", sections.size());
             }
-            // 分栏版式（w:cols 的栏数大于 1）：按单栏导入；不等宽分栏可以不写 num，栏数为直属 w:col 的个数
+            // 分欄版式（w:cols 的欄數大於 1）：按單欄匯入；不等寬分欄可以不寫 num，欄數為直屬 w:col 的個數
             for (Element sectPr : sections) {
                 Element cols = child(sectPr, W, "cols");
                 if (Math.max(parseDouble(attr(cols, "num"), 1), children(cols, W, "col").size()) > 1) {
@@ -1487,34 +1487,34 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 清空域的状态：每个正文、页眉页脚分开计算，前一个里没闭合的域不影响后一个
+     * 清空域的狀態：每個正文、頁首頁尾分開計算，前一個裡沒閉合的域不影響後一個
      */
     private void resetField() {
-        // 域的嵌套层数、域代码都清零
+        // 域的巢狀層數、域程式碼都清零
         fieldDepth = 0;
         fieldCode.clear();
     }
 
     /**
-     * 累加清单项的数量
+     * 累加清單項的數量
      *
-     * @param code  清单编码，如 UNSUPPORTED_SHAPE
-     * @param count 本次的数量；不大于 0 时不记
+     * @param code  清單編碼，如 UNSUPPORTED_SHAPE
+     * @param count 本次的數量；不大於 0 時不記
      */
     private void count(String code, int count) {
-        // 没有出现的不进清单，避免数量为 0 的提示
+        // 沒有出現的不進清單，避免數量為 0 的提示
         if (count > 0) {
             counts.merge(code, count, Integer::sum);
         }
     }
 
     /**
-     * 按累加的数量生成导入提示清单
+     * 按累加的數量生成匯入提示清單
      *
-     * @return 提示清单，顺序同第一次出现的顺序
+     * @return 提示清單，順序同第一次出現的順序
      */
     private List<Warning> buildWarnings() {
-        // 每个编码一条，附带中文提示和数量
+        // 每個編碼一條，附帶中文提示和數量
         List<Warning> warnings = new ArrayList<>();
         for (Map.Entry<String, Integer> entry : counts.entrySet()) {
             warnings.add(new Warning(entry.getKey(), message(entry.getKey(), entry.getValue()), entry.getValue()));
@@ -1523,54 +1523,54 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 清单项的中文提示，文案对齐 yudao-univer 的导入提示
+     * 清單項的中文提示，文案對齊 yudao-univer 的匯入提示
      *
-     * @param code  清单编码
-     * @param count 数量
+     * @param code  清單編碼
+     * @param count 數量
      * @return 提示文字
      */
     private static String message(String code, int count) {
-        // 未知编码：给通用提示
+        // 未知編碼：給通用提示
         switch (code) {
             case "UNSUPPORTED_SHAPE":
-                return "检测到 " + count + " 处矢量形状 (Shape)，导入不保留该元素";
+                return "檢測到 " + count + " 處向量形狀 (Shape)，匯入不保留該元素";
             case "UNSUPPORTED_TEXTBOX":
-                return "检测到 " + count + " 处浮动文本框 (TextBox)，导入不保留该元素";
+                return "檢測到 " + count + " 處浮動文字框 (TextBox)，匯入不保留該元素";
             case "UNSUPPORTED_SMARTART":
-                return "检测到 " + count + " 处SmartArt 图形，导入不保留该元素";
+                return "檢測到 " + count + " 處SmartArt 圖形，匯入不保留該元素";
             case "UNSUPPORTED_NOTE":
-                return "检测到 " + count + " 处脚注/尾注，导入不保留该元素";
+                return "檢測到 " + count + " 處腳註/尾註，匯入不保留該元素";
             case "UNSUPPORTED_COMMENT_TRACK":
-                return "检测到 " + count + " 处批注或修订痕迹，导入不保留批注与修订标记，修订按接受插入、删除后的文字导入";
+                return "檢測到 " + count + " 處批註或修訂痕跡，匯入不保留批註與修訂標記，修訂按接受插入、刪除後的文字匯入";
             case "UNSUPPORTED_EMBED":
-                return "检测到 " + count + " 处 OLE 嵌入对象或图表，导入不保留该元素";
+                return "檢測到 " + count + " 處 OLE 嵌入物件或圖表，匯入不保留該元素";
             case "UNSUPPORTED_FIELD":
-                return "检测到 " + count + " 处域（页码、目录、引用等），已按当前显示的文字导入，不再自动更新";
+                return "檢測到 " + count + " 處域（頁碼、目錄、引用等），已按目前顯示的文字匯入，不再自動更新";
             case "MULTI_SECTION_FLATTENED":
-                return "文档包含 " + count + " 节，已按第一节的纸张、页边距、页眉页脚导入，其余节的设置不保留";
+                return "文件包含 " + count + " 節，已按第一節的紙張、頁邊距、頁首頁尾匯入，其餘節的設定不保留";
             case "FLOATING_IMAGE_INLINE":
-                return count + " 张浮动锚定图片已自动降级为行内嵌入图片";
+                return count + " 張浮動錨定圖片已自動降級為行內嵌入圖片";
             case "COMPLEX_NUMBERING_SIMPLIFIED":
-                return count + " 个列表的编号格式超出预设（项目符号；1. a. i. 多级编号），已按预设样式导入";
+                return count + " 個列表的編號格式超出預設（專案符號；1. a. i. 多級編號），已按預設樣式匯入";
             case "NESTED_TABLE_FLATTENED":
-                return "检测到 " + count + " 个嵌套表格，已把内容展开到外层单元格";
+                return "檢測到 " + count + " 個巢狀表格，已把內容展開到外層單元格";
             case "UNSUPPORTED_HYPERLINK":
-                return count + " 个超链接的地址类型不支持（只保留 http、https、ftp、mailto 和文档内书签），已按普通文字导入";
+                return count + " 個超連結的地址型別不支援（只保留 http、https、ftp、mailto 和文件內書籤），已按普通文字匯入";
             case "UNSUPPORTED_COLUMNS":
-                return "检测到 " + count + " 处分栏（多栏版式或分栏符），Univer 文档不支持分栏，已按单栏导入";
+                return "檢測到 " + count + " 處分欄（多欄版式或分欄符），Univer 文件不支援分欄，已按單欄匯入";
             case "BLOCK_SDT_FLATTENED":
-                return count + " 个块级内容控件（整段、整表的控件）已按其中的内容导入，控件属性不保留";
+                return count + " 個塊級內容控制元件（整段、整表的控制元件）已按其中的內容匯入，控制元件屬性不保留";
             case "UNSUPPORTED_IMAGE":
-                return count + " 张图片为外部链接或暂不支持的格式（如 EMF、WMF、SVG、TIFF），未导入";
+                return count + " 張圖片為外部連結或暫不支援的格式（如 EMF、WMF、SVG、TIFF），未匯入";
             default:
-                return "检测到 " + count + " 处不支持的元素";
+                return "檢測到 " + count + " 處不支援的元素";
         }
     }
 
     // ========== 工具 ==========
 
     /**
-     * 文字样式对应的共用样式段：相同样式的相邻文字合成一个 textRun
+     * 文字樣式對應的共用樣式段：相同樣式的相鄰文字合成一個 textRun
      */
     private JSONObject run(JSONObject ts) {
         ts.remove("_vanish");
@@ -1581,18 +1581,18 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 开关属性（如 w:b、w:i）叠加到文字样式：开启时为 1，显式关闭时移除前一层的值
+     * 開關屬性（如 w:b、w:i）疊加到文字樣式：開啟時為 1，顯式關閉時移除前一層的值
      *
-     * @param ts   文字样式
-     * @param key  Univer 的样式键，如 bl、it
-     * @param flag 开关元素；为 null 时沿用前一层
+     * @param ts   文字樣式
+     * @param key  Univer 的樣式鍵，如 bl、it
+     * @param flag 開關元素；為 null 時沿用前一層
      */
     private static void putFlag(JSONObject ts, String key, Element flag) {
-        // 1. 未声明：沿用前一层
+        // 1. 未宣告：沿用前一層
         if (flag == null) {
             return;
         }
-        // 2. 开启或关闭
+        // 2. 開啟或關閉
         if (onOff(flag)) {
             ts.put(key, 1);
         } else {
@@ -1601,14 +1601,14 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 线条装饰（下划线、删除线）叠加到文字样式：开启时为 {s: 1}，关闭时移除前一层的值
+     * 線條裝飾（下劃線、刪除線）疊加到文字樣式：開啟時為 {s: 1}，關閉時移除前一層的值
      *
-     * @param ts  文字样式
-     * @param key Univer 的样式键，如 ul、st
-     * @param on  是否开启
+     * @param ts  文字樣式
+     * @param key Univer 的樣式鍵，如 ul、st
+     * @param on  是否開啟
      */
     private static void putDecoration(JSONObject ts, String key, boolean on) {
-        // 装饰为对象，s 为 1 表示显示
+        // 裝飾為物件，s 為 1 表示顯示
         if (on) {
             ts.put(key, new JSONObject().fluentPut("s", 1));
         } else {
@@ -1617,14 +1617,14 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 缇换算成磅，按 {v: 磅} 写入段落格式
+     * 緹換算成磅，按 {v: 磅} 寫入段落格式
      *
      * @param style 段落格式
-     * @param key   Univer 的键，如 spaceAbove
-     * @param twips 缇（或带单位的长度）；为空、不是数字时不写
+     * @param key   Univer 的鍵，如 spaceAbove
+     * @param twips 緹（或帶單位的長度）；為空、不是數字時不寫
      */
     private static void putPoints(JSONObject style, String key, String twips) {
-        // 保留两位小数
+        // 保留兩位小數
         Double points = twipsToPoints(twips);
         if (points != null) {
             style.put(key, new JSONObject().fluentPut("v", round(points)));
@@ -1632,7 +1632,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 缩进：字符单位（百分之一字符）优先，u 为 2（字符）；否则缇换算成磅
+     * 縮排：字元單位（百分之一字元）優先，u 為 2（字元）；否則緹換算成磅
      */
     private static void putIndent(JSONObject style, String key, String chars, String twips) {
         Double charCount = parseNumber(chars);
@@ -1655,16 +1655,16 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 缇（或带单位的长度，如 12pt）换算成磅
+     * 緹（或帶單位的長度，如 12pt）換算成磅
      *
-     * @param value 长度：纯数字按缇（1/20 磅），也可带 pt、in、cm、mm、pc、pi 单位
-     * @return 磅；为空、不是数字时为 null
+     * @param value 長度：純數字按緹（1/20 磅），也可帶 pt、in、cm、mm、pc、pi 單位
+     * @return 磅；為空、不是數字時為 null
      */
     static Double twipsToPoints(String value) {
         if (StrUtil.isBlank(value)) {
             return null;
         }
-        // 1. 按单位确定换算系数，默认按缇
+        // 1. 按單位確定換算係數，預設按緹
         String text = value.trim();
         double factor = 1.0 / 20;
         if (text.endsWith("pt")) {
@@ -1678,19 +1678,19 @@ public final class AjWordDocxImporter {
         } else if (text.endsWith("pc") || text.endsWith("pi")) {
             factor = 12;
         }
-        // 2. 去掉单位后换算
+        // 2. 去掉單位後換算
         Double number = parseNumber(text.replaceAll("[a-z]+$", ""));
         return number != null ? number * factor : null;
     }
 
     /**
-     * 解析数字
+     * 解析數字
      *
-     * @param value 文字，前后空白忽略
-     * @return 数字；为空、不是数字时为 null
+     * @param value 文字，前後空白忽略
+     * @return 數字；為空、不是數字時為 null
      */
     private static Double parseNumber(String value) {
-        // 空或格式不对都返回 null，由调用方忽略该属性
+        // 空或格式不對都返回 null，由呼叫方忽略該屬性
         if (StrUtil.isBlank(value)) {
             return null;
         }
@@ -1715,7 +1715,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 开关属性：没有 w:val，或 w:val 不是 0、false、off 时为开
+     * 開關屬性：沒有 w:val，或 w:val 不是 0、false、off 時為開
      */
     private static boolean onOff(Element element) {
         return onOff(element, "val");
@@ -1744,7 +1744,7 @@ public final class AjWordDocxImporter {
     }
 
     /**
-     * 元素里的文字：XmlBeans 的 DOM 没有实现 Level 3 的 getTextContent
+     * 元素裡的文字：XmlBeans 的 DOM 沒有實現 Level 3 的 getTextContent
      */
     private static String text(Element element) {
         StringBuilder sb = new StringBuilder();

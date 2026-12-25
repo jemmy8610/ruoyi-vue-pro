@@ -8,11 +8,11 @@ import lombok.Getter;
 public enum ConfigTypeEnum {
 
     /**
-     * 系统配置
+     * 系統設定
      */
     SYSTEM(1),
     /**
-     * 自定义配置
+     * 自定義配置
      */
     CUSTOM(2);
 

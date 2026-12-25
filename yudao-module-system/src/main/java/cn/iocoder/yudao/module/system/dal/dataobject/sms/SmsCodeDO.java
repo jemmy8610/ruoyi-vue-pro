@@ -31,7 +31,7 @@ public class SmsCodeDO extends BaseDO {
      */
     private Long id;
     /**
-     * 手機號
+     * 手機號碼
      */
     private String mobile;
     /**

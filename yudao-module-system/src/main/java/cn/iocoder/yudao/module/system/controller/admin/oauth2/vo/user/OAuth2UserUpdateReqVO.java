@@ -11,7 +11,7 @@ import org.hibernate.validator.constraints.Length;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Size;
 
-@Schema(description = "管理後臺 - OAuth2 更新使用者基本資訊 Request VO")
+@Schema(description = "管理後台 - OAuth2 更新使用者基本資訊 Request VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,13 +21,13 @@ public class OAuth2UserUpdateReqVO {
     @Size(max = 30, message = "使用者暱稱長度不能超過 30 個字元")
     private String nickname;
 
-    @Schema(description = "使用者郵箱", example = "yudao@iocoder.cn")
-    @Email(message = "郵箱格式不正確")
-    @Size(max = 50, message = "郵箱長度不能超過 50 個字元")
+    @Schema(description = "使用者信箱", example = "yudao@iocoder.cn")
+    @Email(message = "信箱格式不正確")
+    @Size(max = 50, message = "信箱長度不能超過 50 個字元")
     private String email;
 
     @Schema(description = "手機號碼", example = "15601691300")
-    @Length(min = 11, max = 11, message = "手機號長度必須 11 位")
+    @Length(min = 11, max = 11, message = "手機號碼長度必須 11 位")
     private String mobile;
 
     @Schema(description = "使用者性別，參見 SexEnum 列舉類", example = "1")

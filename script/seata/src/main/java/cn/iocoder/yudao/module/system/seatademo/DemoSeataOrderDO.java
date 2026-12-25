@@ -7,11 +7,11 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 分布式事务示例订单 DO
+ * 分散式事務示例訂單 DO
  *
- * 位于 yudao_seata_order 演示库，对应 seata_order 数据源
+ * 位於 yudao_seata_order 演示庫，對應 seata_order 資料來源
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("demo_seata_order")
 @Data
@@ -23,18 +23,18 @@ import lombok.*;
 public class DemoSeataOrderDO extends TenantBaseDO {
 
     /**
-     * 订单编号
+     * 訂單編號
      *
-     * 由调用方传入，作为幂等主键：重复的下单请求会因主键冲突失败，不会重复扣减余额
+     * 由呼叫方傳入，作為冪等主鍵：重複的下單請求會因主鍵衝突失敗，不會重複扣減餘額
      */
     @TableId(type = IdType.INPUT)
     private Long id;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 订单金额，单位：分
+     * 訂單金額，單位：分
      */
     private Integer amount;
 

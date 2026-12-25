@@ -18,9 +18,9 @@ import static cn.hutool.core.convert.Convert.toCollection;
 import static java.util.Arrays.asList;
 
 /**
- * Collection 工具类
+ * Collection 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class CollectionUtils {
 
@@ -118,7 +118,7 @@ public class CollectionUtils {
         if (from == null) {
             return null;
         }
-        // 列表为空时 convertList 返回空列表，total 照常保留
+        // 列表為空時 convertList 返回空列表，total 照常保留
         return new PageResult<>(convertList(from.getList(), func), from.getTotal());
     }
 
@@ -276,7 +276,7 @@ public class CollectionUtils {
                 Collectors.mapping(valueFunc, Collectors.toList())));
     }
 
-    // 暂时没想好名字，先以 2 结尾噶
+    // 暫時沒想好名字，先以 2 結尾噶
     public static <T, K, V> Map<K, Set<V>> convertMultiMap2(Collection<T> from, Function<T, K> keyFunc, Function<T, V> valueFunc) {
         if (CollUtil.isEmpty(from)) {
             return new HashMap<>();
@@ -294,36 +294,36 @@ public class CollectionUtils {
     }
 
     /**
-     * 对比老、新两个列表，找出新增、修改、删除的数据
+     * 對比老、新兩個列表，找出新增、修改、刪除的資料
      *
      * @param oldList  老列表
      * @param newList  新列表
-     * @param sameFunc 对比函数，返回 true 表示相同，返回 false 表示不同
-     *                 注意，same 是通过每个元素的“标识”，判断它们是不是同一个数据
-     * @return [新增列表、修改列表、删除列表]
+     * @param sameFunc 對比函式，返回 true 表示相同，返回 false 表示不同
+     *                 注意，same 是透過每個元素的“標識”，判斷它們是不是同一個資料
+     * @return [新增列表、修改列表、刪除列表]
      */
     public static <T> List<List<T>> diffList(Collection<T> oldList, Collection<T> newList,
                                              BiFunction<T, T, Boolean> sameFunc) {
-        List<T> createList = new LinkedList<>(newList); // 默认都认为是新增的，后续会进行移除
+        List<T> createList = new LinkedList<>(newList); // 預設都認為是新增的，後續會進行移除
         List<T> updateList = new ArrayList<>();
         List<T> deleteList = new ArrayList<>();
 
-        // 通过以 oldList 为主遍历，找出 updateList 和 deleteList
+        // 透過以 oldList 為主遍歷，找出 updateList 和 deleteList
         for (T oldObj : oldList) {
-            // 1. 寻找是否有匹配的
+            // 1. 尋找是否有匹配的
             T foundObj = null;
             for (Iterator<T> iterator = createList.iterator(); iterator.hasNext(); ) {
                 T newObj = iterator.next();
-                // 1.1 不匹配，则直接跳过
+                // 1.1 不匹配，則直接跳過
                 if (!sameFunc.apply(oldObj, newObj)) {
                     continue;
                 }
-                // 1.2 匹配，则移除，并结束寻找
+                // 1.2 匹配，則移除，並結束尋找
                 iterator.remove();
                 foundObj = newObj;
                 break;
             }
-            // 2. 匹配添加到 updateList；不匹配则添加到 deleteList 中
+            // 2. 匹配新增到 updateList；不匹配則新增到 deleteList 中
             if (foundObj != null) {
                 updateList.add(foundObj);
             } else {
@@ -356,7 +356,7 @@ public class CollectionUtils {
         if (CollUtil.isEmpty(from)) {
             return null;
         }
-        assert !from.isEmpty(); // 断言，避免告警
+        assert !from.isEmpty(); // 斷言，避免告警
         T t = from.stream().max(Comparator.comparing(valueFunc)).get();
         return valueFunc.apply(t);
     }
@@ -365,7 +365,7 @@ public class CollectionUtils {
         if (CollUtil.isEmpty(from)) {
             return null;
         }
-        assert from.size() > 0; // 断言，避免告警
+        assert from.size() > 0; // 斷言，避免告警
         T t = from.stream().min(Comparator.comparing(valueFunc)).get();
         return valueFunc.apply(t);
     }
@@ -374,7 +374,7 @@ public class CollectionUtils {
         if (CollUtil.isEmpty(from)) {
             return null;
         }
-        assert from.size() > 0; // 断言，避免告警
+        assert from.size() > 0; // 斷言，避免告警
         return from.stream().min(Comparator.comparing(valueFunc)).get();
     }
 
@@ -388,7 +388,7 @@ public class CollectionUtils {
         if (CollUtil.isEmpty(from)) {
             return defaultValue;
         }
-        assert !from.isEmpty(); // 断言，避免告警
+        assert !from.isEmpty(); // 斷言，避免告警
         return from.stream().map(valueFunc).filter(Objects::nonNull).reduce(accumulator).orElse(defaultValue);
     }
 
@@ -408,11 +408,11 @@ public class CollectionUtils {
     }
 
     /**
-     * 转换为 LinkedHashSet
+     * 轉換為 LinkedHashSet
      *
-     * @param <T>         元素类型
-     * @param elementType 集合中元素类型
-     * @param value       被转换的值
+     * @param <T>         元素型別
+     * @param elementType 集合中元素型別
+     * @param value       被轉換的值
      * @return {@link LinkedHashSet}
      */
     @SuppressWarnings("unchecked")
@@ -425,15 +425,15 @@ public class CollectionUtils {
     }
 
     /**
-     * 深度优先遍历，判断从 node 出发能否回到当前递归路径上的节点，即是否存在环
+     * 深度優先遍歷，判斷從 node 出發能否回到目前遞迴路徑上的節點，即是否存在環
      *
-     * 先查 inStack 再查 visited：当前路径上的节点同时也在 visited 中，再次遇到要判为环，而不是跳过
+     * 先查 inStack 再查 visited：目前路徑上的節點同時也在 visited 中，再次遇到要判為環，而不是跳過
      *
-     * @param node    当前节点
-     * @param graph   邻接表，没有出边的节点可以不在 Map 中
-     * @param visited 已标记访问的节点，包含当前递归路径上的节点；不在 inStack 中的再次遇到时直接跳过
-     * @param inStack 当前递归路径上的节点，再次遇到说明存在环
-     * @return 是否存在环
+     * @param node    目前節點
+     * @param graph   鄰接表，沒有出邊的節點可以不在 Map 中
+     * @param visited 已標記訪問的節點，包含目前遞迴路徑上的節點；不在 inStack 中的再次遇到時直接跳過
+     * @param inStack 目前遞迴路徑上的節點，再次遇到說明存在環
+     * @return 是否存在環
      */
     private static boolean dfs(Long node, Map<Long, Set<Long>> graph, Set<Long> visited, Set<Long> inStack) {
         if (inStack.contains(node)) {
@@ -455,7 +455,7 @@ public class CollectionUtils {
     }
 
     /**
-     * 把单元素 head 与集合 tail 合并成新 List（head 在前，tail 顺序保留）
+     * 把單元素 head 與集合 tail 合併成新 List（head 在前，tail 順序保留）
      */
     public static <T> List<T> of(T head, Collection<T> tail) {
         List<T> list = new ArrayList<>();

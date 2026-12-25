@@ -21,7 +21,7 @@ import java.io.InputStream;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "用户 App - 文件存储")
+@Tag(name = "使用者 App - 檔案儲存")
 @RestController
 @RequestMapping("/infra/file")
 @Validated
@@ -32,12 +32,12 @@ public class AppFileController {
     private FileService fileService;
 
     @PostMapping("/upload")
-    @Operation(summary = "上传文件")
-    @Parameter(name = "file", description = "文件附件", required = true,
+    @Operation(summary = "上傳檔案")
+    @Parameter(name = "file", description = "檔案附件", required = true,
             schema = @Schema(type = "string", format = "binary"))
     public CommonResult<String> uploadFile(@Valid AppFileUploadReqVO uploadReqVO) throws Exception {
         MultipartFile file = uploadReqVO.getFile();
-        // 边读边写到文件存储器，不把整个文件读入内存
+        // 邊讀邊寫到檔案儲存器，不把整個檔案讀入記憶體
         try (InputStream content = file.getInputStream()) {
             return success(fileService.createFile(content, file.getSize(), file.getOriginalFilename(),
                     uploadReqVO.getDirectory(), file.getContentType()));
@@ -45,10 +45,10 @@ public class AppFileController {
     }
 
     @GetMapping("/presigned-url")
-    @Operation(summary = "获取文件预签名地址（上传）", description = "模式二：前端上传文件：用于前端直接上传七牛、阿里云 OSS 等文件存储器")
+    @Operation(summary = "取得檔案預簽名地址（上傳）", description = "模式二：前端上傳檔案：用於前端直接上傳七牛、阿里雲 OSS 等檔案儲存器")
     @Parameters({
-            @Parameter(name = "name", description = "文件名称", required = true),
-            @Parameter(name = "directory", description = "文件目录")
+            @Parameter(name = "name", description = "檔案名稱", required = true),
+            @Parameter(name = "directory", description = "檔案目錄")
     })
     public CommonResult<FilePresignedUrlRespVO> getFilePresignedUrl(
             @RequestParam("name") String name,
@@ -57,7 +57,7 @@ public class AppFileController {
     }
 
     @PostMapping("/create")
-    @Operation(summary = "创建文件", description = "模式二：前端上传文件：配合 presigned-url 接口，记录上传了上传的文件")
+    @Operation(summary = "建立檔案", description = "模式二：前端上傳檔案：配合 presigned-url 介面，記錄上傳了上傳的檔案")
     public CommonResult<Long> createFile(@Valid @RequestBody FileCreateReqVO createReqVO) {
         return success(fileService.createFile(createReqVO));
     }

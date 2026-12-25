@@ -23,7 +23,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 社交客戶端")
+@Tag(name = "管理後台 - 社交客戶端")
 @RestController
 @RequestMapping("/system/social-client")
 @Validated

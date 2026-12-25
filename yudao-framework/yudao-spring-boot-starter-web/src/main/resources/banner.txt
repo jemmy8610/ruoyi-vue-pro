@@ -1,4 +1,4 @@
-芋道源码 http://www.iocoder.cn
+芋道原始碼 http://www.iocoder.cn
 Application Version: ${yudao.info.version}
 Spring Boot Version: ${spring-boot.version}
 

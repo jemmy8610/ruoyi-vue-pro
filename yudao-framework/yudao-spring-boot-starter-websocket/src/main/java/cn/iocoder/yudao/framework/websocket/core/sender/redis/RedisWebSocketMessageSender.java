@@ -9,9 +9,9 @@ import cn.iocoder.yudao.framework.websocket.core.session.WebSocketSessionManager
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 基于 Redis 的 {@link WebSocketMessageSender} 实现类
+ * 基於 Redis 的 {@link WebSocketMessageSender} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class RedisWebSocketMessageSender extends AbstractWebSocketMessageSender {
@@ -25,9 +25,9 @@ public class RedisWebSocketMessageSender extends AbstractWebSocketMessageSender 
     }
 
     /**
-     * 通过 Redis 广播消息
+     * 透過 Redis 廣播訊息
      *
-     * @param message 消息
+     * @param message 訊息
      */
     @Override
     protected void doPublish(WebSocketPushMessage message) {

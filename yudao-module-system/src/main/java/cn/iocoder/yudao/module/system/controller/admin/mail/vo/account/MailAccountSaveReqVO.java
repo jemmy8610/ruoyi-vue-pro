@@ -8,15 +8,15 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理後臺 - 郵箱帳號建立/修改 Request VO")
+@Schema(description = "管理後台 - 信箱帳號建立/修改 Request VO")
 @Data
 public class MailAccountSaveReqVO {
 
     @Schema(description = "編號", example = "1024")
     private Long id;
 
-    @Schema(description = "郵箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudaoyuanma@123.com")
-    @NotNull(message = "郵箱不能為空")
+    @Schema(description = "信箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudaoyuanma@123.com")
+    @NotNull(message = "信箱不能為空")
     @Email(message = "必須是 Email 格式")
     private String mail;
 

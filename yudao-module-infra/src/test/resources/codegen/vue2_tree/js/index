@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 创建分类
+// 建立分類
 export function createCategory(data) {
   return request({
     url: '/infra/category/create',
@@ -9,7 +9,7 @@ export function createCategory(data) {
   })
 }
 
-// 更新分类
+// 更新分類
 export function updateCategory(data) {
   return request({
     url: '/infra/category/update',
@@ -18,7 +18,7 @@ export function updateCategory(data) {
   })
 }
 
-// 删除分类
+// 刪除分類
 export function deleteCategory(id) {
   return request({
     url: '/infra/category/delete?id=' + id,
@@ -27,7 +27,7 @@ export function deleteCategory(id) {
 }
 
 
-// 获得分类
+// 獲得分類
 export function getCategory(id) {
   return request({
     url: '/infra/category/get?id=' + id,
@@ -35,7 +35,7 @@ export function getCategory(id) {
   })
 }
 
-// 获得分类列表
+// 獲得分類列表
 export function getCategoryList(params) {
   return request({
     url: '/infra/category/list',
@@ -43,7 +43,7 @@ export function getCategoryList(params) {
     params
   })
 }
-// 导出分类 Excel
+// 匯出分類 Excel
 export function exportCategoryExcel(params) {
   return request({
     url: '/infra/category/export-excel',

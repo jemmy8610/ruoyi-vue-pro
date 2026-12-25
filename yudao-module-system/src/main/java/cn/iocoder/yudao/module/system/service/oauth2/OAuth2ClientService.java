@@ -72,7 +72,7 @@ public interface OAuth2ClientService {
     PageResult<OAuth2ClientDO> getOAuth2ClientPage(OAuth2ClientPageReqVO pageReqVO);
 
     /**
-     * 從快取中，校驗客戶端是否合法
+     * 從快取中，驗證客戶端是否合法
      *
      * @return 客戶端
      */
@@ -81,9 +81,9 @@ public interface OAuth2ClientService {
     }
 
     /**
-     * 從快取中，校驗客戶端是否合法
+     * 從快取中，驗證客戶端是否合法
      *
-     * 非空時，進行校驗
+     * 非空時，進行驗證
      *
      * @param clientId 客戶端編號
      * @param clientSecret 客戶端金鑰

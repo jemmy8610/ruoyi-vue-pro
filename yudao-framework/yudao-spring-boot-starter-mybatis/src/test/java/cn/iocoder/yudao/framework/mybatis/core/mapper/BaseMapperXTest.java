@@ -17,11 +17,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link BaseMapperX} 限量查询的单元测试
+ * {@link BaseMapperX} 限量查詢的單元測試
  *
- * 不连接数据库：通过 JDK 动态代理执行 default 方法，记录传给 MyBatis Plus 的分页参数
+ * 不連線資料庫：透過 JDK 動態代理執行 default 方法，記錄傳給 MyBatis Plus 的分頁引數
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class BaseMapperXTest {
 
@@ -34,16 +34,16 @@ public class BaseMapperXTest {
                 .orderByDesc("id");
         String sqlSegment = wrapper.getSqlSegment();
 
-        // 调用
+        // 呼叫
         List<String> list = fake.mapper.selectListLimitN(wrapper, 5);
-        // 断言：第 1 页、每页 5 条、不执行 COUNT、不追加排序
+        // 斷言：第 1 頁、每頁 5 條、不執行 COUNT、不追加排序
         assertEquals(List.of("a", "b"), list);
         assertEquals(1, fake.invocations);
         assertEquals(1, fake.page.getCurrent());
         assertEquals(5, fake.page.getSize());
         assertFalse(fake.page.searchCount());
         assertTrue(fake.page.orders().isEmpty());
-        // 断言：条件、排序、投影均不变，行数限制交给分页插件生成
+        // 斷言：條件、排序、投影均不變，行數限制交給分頁外掛生成
         assertSame(wrapper, fake.wrapper);
         assertEquals(sqlSegment, wrapper.getSqlSegment());
         assertEquals("id,name", wrapper.getSqlSelect());
@@ -54,7 +54,7 @@ public class BaseMapperXTest {
     public void testSelectListLimitN_zero() {
         FakeMapper fake = new FakeMapper(List.of("a"));
 
-        // 调用，并断言：不查询，避免分页插件按不分页处理而查询全表
+        // 呼叫，並斷言：不查詢，避免分頁外掛按不分頁處理而查詢全表
         List<String> list = fake.mapper.selectListLimitN(new QueryWrapper<String>().orderByDesc("id"), 0);
         assertTrue(list.isEmpty());
         assertEquals(0, fake.invocations);
@@ -64,7 +64,7 @@ public class BaseMapperXTest {
     public void testSelectListLimitN_negative() {
         FakeMapper fake = new FakeMapper(List.of("a"));
 
-        // 调用，并断言：分页插件会把负数的 size 视为不分页，因此直接拒绝
+        // 呼叫，並斷言：分頁外掛會把負數的 size 視為不分頁，因此直接拒絕
         assertThrows(IllegalArgumentException.class,
                 () -> fake.mapper.selectListLimitN(new QueryWrapper<String>().orderByDesc("id"), -1));
         assertEquals(0, fake.invocations);
@@ -75,7 +75,7 @@ public class BaseMapperXTest {
         FakeMapper fake = new FakeMapper(List.of("a", "b"));
         QueryWrapper<String> wrapper = new QueryWrapper<String>().eq("status", 1).orderByAsc("id");
 
-        // 调用，并断言：只取 1 条，返回第 1 条
+        // 呼叫，並斷言：只取 1 條，返回第 1 條
         assertEquals("a", fake.mapper.selectFirstOne(wrapper));
         assertEquals(1, fake.invocations);
         assertEquals(1, fake.page.getCurrent());
@@ -88,15 +88,15 @@ public class BaseMapperXTest {
     public void testSelectFirstOne_empty() {
         FakeMapper fake = new FakeMapper(Collections.emptyList());
 
-        // 调用，并断言：不存在时返回 null
+        // 呼叫，並斷言：不存在時返回 null
         assertNull(fake.mapper.selectFirstOne(new QueryWrapper<String>().orderByAsc("id")));
         assertEquals(1, fake.invocations);
     }
 
     /**
-     * 分页插件按执行连接识别的数据库类型生成的分页语句（第 1 页的 offset 为 0），均可被 JSqlParser 解析
+     * 分頁外掛按執行連線識別的資料庫型別生成的分頁語句（第 1 頁的 offset 為 0），均可被 JSqlParser 解析
      *
-     * 注意：SQL Server 的 OFFSET FETCH 要求原语句有 ORDER BY，因此调用方必须设置排序
+     * 注意：SQL Server 的 OFFSET FETCH 要求原語句有 ORDER BY，因此呼叫方必須設定排序
      */
     @Test
     public void testPaginationDialect() throws Exception {
@@ -105,18 +105,18 @@ public class BaseMapperXTest {
         // MySQL、OSCAR 神通等：LIMIT
         assertEquals(sql + " LIMIT ?", paginate(DbType.MYSQL, sql));
         assertEquals(sql + " LIMIT ?", paginate(DbType.OSCAR, sql));
-        // PostgreSQL、H2、人大金仓、openGauss、瀚高等：LIMIT
+        // PostgreSQL、H2、人大金倉、openGauss、瀚高等：LIMIT
         assertEquals(sql + " LIMIT ?", paginate(DbType.POSTGRE_SQL, sql));
         assertEquals(sql + " LIMIT ?", paginate(DbType.H2, sql));
         assertEquals(sql + " LIMIT ?", paginate(DbType.KINGBASE_ES, sql));
         assertEquals(sql + " LIMIT ?", paginate(DbType.OPENGAUSS, sql));
         assertEquals(sql + " LIMIT ?", paginate(DbType.HIGH_GO, sql));
-        // Oracle、达梦：ROWNUM 包裹原语句，先排序后取行，兼容 Oracle 11g
+        // Oracle、達夢：ROWNUM 包裹原語句，先排序後取行，相容 Oracle 11g
         String oracle = "SELECT * FROM ( SELECT TMP.*, ROWNUM ROW_ID FROM ( " + sql
                 + " ) TMP WHERE ROWNUM <=?) WHERE ROW_ID > ?";
         assertEquals(oracle, paginate(DbType.ORACLE, sql));
         assertEquals(oracle, paginate(DbType.DM, sql));
-        // SQL Server 2012+：OFFSET FETCH 直接追加在 ORDER BY 之后
+        // SQL Server 2012+：OFFSET FETCH 直接追加在 ORDER BY 之後
         assertEquals(sql + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY", paginate(DbType.SQL_SERVER, sql));
 
         for (DbType dbType : List.of(DbType.MYSQL, DbType.POSTGRE_SQL, DbType.ORACLE, DbType.SQL_SERVER)) {
@@ -129,9 +129,9 @@ public class BaseMapperXTest {
     }
 
     /**
-     * 基于 JDK 动态代理的 {@link BaseMapperX}：default 方法真实执行，selectList(IPage, Wrapper) 记录参数并返回固定结果
+     * 基於 JDK 動態代理的 {@link BaseMapperX}：default 方法真實執行，selectList(IPage, Wrapper) 記錄引數並返回固定結果
      *
-     * @author 芋道源码
+     * @author 芋道原始碼
      */
     private static class FakeMapper implements InvocationHandler {
 

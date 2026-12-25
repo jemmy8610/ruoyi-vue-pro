@@ -5,15 +5,15 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 /**
- * WebSocket 发送器的 API 实现类
+ * WebSocket 傳送器的 API 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Component
 public class WebSocketSenderApiImpl implements WebSocketSenderApi {
 
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
-    @Autowired(required = false) // 由于 yudao.websocket.enable 配置项，可以关闭 WebSocket 的功能，所以这里只能不强制注入
+    @Autowired(required = false) // 由於 yudao.websocket.enable 設定項，可以關閉 WebSocket 的功能，所以這裡只能不強制注入
     private WebSocketMessageSender webSocketMessageSender;
 
     @Override

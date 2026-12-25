@@ -16,10 +16,10 @@ public interface MemberService {
     String getMemberUserMobile(Long id);
 
     /**
-     * 獲得會員使用者的郵箱
+     * 獲得會員使用者的信箱
      *
      * @param id 會員使用者編號
-     * @return 郵箱
+     * @return 信箱
      */
     String getMemberUserEmail(Long id);
 

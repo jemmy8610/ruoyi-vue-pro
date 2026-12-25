@@ -41,13 +41,13 @@ public class NotifySendServiceImpl implements NotifySendService {
 
     @Override
     public Long sendSingleNotify(Long userId, Integer userType, String templateCode, Map<String, Object> templateParams) {
-        // 校驗模版
+        // 驗證範本
         NotifyTemplateDO template = validateNotifyTemplate(templateCode);
         if (CommonStatusEnum.isDisable(template.getStatus())) {
-            log.info("[sendSingleNotify][模版({})已經關閉，無法給使用者({}/{})傳送]", templateCode, userId, userType);
+            log.info("[sendSingleNotify][範本({})已經關閉，無法給使用者({}/{})傳送]", templateCode, userId, userType);
             return null;
         }
-        // 校驗引數
+        // 驗證引數
         validateTemplateParams(template, templateParams);
 
         // 傳送站內信
@@ -57,9 +57,9 @@ public class NotifySendServiceImpl implements NotifySendService {
 
     @VisibleForTesting
     public NotifyTemplateDO validateNotifyTemplate(String templateCode) {
-        // 獲得站內信模板。考慮到效率，從快取中獲取
+        // 獲得站內信範本。考慮到效率，從快取中取得
         NotifyTemplateDO template = notifyTemplateService.getNotifyTemplateByCodeFromCache(templateCode);
-        // 站內信模板不存在
+        // 站內信範本不存在
         if (template == null) {
             throw exception(NOTIFY_TEMPLATE_NOT_EXISTS);
         }
@@ -67,9 +67,9 @@ public class NotifySendServiceImpl implements NotifySendService {
     }
 
     /**
-     * 校驗站內信模版引數是否確實
+     * 驗證站內信範本引數是否確實
      *
-     * @param template 郵箱模板
+     * @param template 信箱範本
      * @param templateParams 引數列表
      */
     @VisibleForTesting

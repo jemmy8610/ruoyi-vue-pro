@@ -5,10 +5,10 @@ import cn.iocoder.yudao.framework.datapermission.core.rule.DataPermissionRule;
 import java.lang.annotation.*;
 
 /**
- * 数据权限注解
- * 可声明在类或者方法上，标识使用的数据权限规则
+ * 資料許可權註解
+ * 可宣告在類或者方法上，標識使用的資料許可權規則
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Target({ElementType.TYPE, ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
@@ -16,19 +16,19 @@ import java.lang.annotation.*;
 public @interface DataPermission {
 
     /**
-     * 当前类或方法是否开启数据权限
-     * 即使不添加 @DataPermission 注解，默认是开启状态
-     * 可通过设置 enable 为 false 禁用
+     * 目前類或方法是否開啟資料許可權
+     * 即使不新增 @DataPermission 註解，預設是開啟狀態
+     * 可透過設定 enable 為 false 禁用
      */
     boolean enable() default true;
 
     /**
-     * 生效的数据权限规则数组，优先级高于 {@link #excludeRules()}
+     * 生效的資料許可權規則陣列，優先順序高於 {@link #excludeRules()}
      */
     Class<? extends DataPermissionRule>[] includeRules() default {};
 
     /**
-     * 排除的数据权限规则数组，优先级最低
+     * 排除的資料許可權規則陣列，優先順序最低
      */
     Class<? extends DataPermissionRule>[] excludeRules() default {};
 

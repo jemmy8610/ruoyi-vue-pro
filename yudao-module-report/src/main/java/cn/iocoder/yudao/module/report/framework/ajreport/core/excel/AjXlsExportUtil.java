@@ -39,97 +39,97 @@ import java.util.function.Function;
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.excel.AjExcelSheetConstants.*;
 
 /**
- * 用 POI 把（已展开数据集的）工作簿 JSON 写成 xlsx，移植自 AJ-Report 的 XlsUtil.exportXlsFile、XlsSheetUtil、ConstantUtil、ColorUtil
+ * 用 POI 把（已展開資料集的）工作簿 JSON 寫成 xlsx，移植自 AJ-Report 的 XlsUtil.exportXlsFile、XlsSheetUtil、ConstantUtil、ColorUtil
  * （原作 Luckysheet Server）
  *
- * 同源只生成 xlsx（源调用 XlsUtil.exportXlsFile 时固定传 xlsx）；样式、取值的写法与源一致
+ * 同源只生成 xlsx（源呼叫 XlsUtil.exportXlsFile 時固定傳 xlsx）；樣式、取值的寫法與源一致
  *
- * 与源的差异：
- * 1. POI 由 4.1.2 升到 5.5.x，不调用 setCellType，按单元格值格式 ct.t 直接写入对应类型的值
- *    为什么不对齐？宿主用 POI 5.5.x，setCellType 已弃用
- * 2. 单元格样式、字体按内容去重后复用（源每个单元格新建一个样式）；边框叠加在各单元格自己的样式规格上，不改其他单元格共用的样式
- *    为什么不对齐？xlsx 的样式数上限是 64000，源在单元格多时会因样式数超限导出失败
- * 3. 字体颜色、边框颜色、背景色都用精确的 RGB（源近似到 HSSF 调色板，且把 rgb(...) 的十进制分量按十六进制解析）
- *    为什么不对齐？源的颜色会偏色，rgb(...) 写法的颜色解析错误
- * 4. 数值单元格（ct.t 为 n，值是数字或数据集展开出来的数字文本）写成数值（源转成文本）
- *    为什么不对齐？写成文本后，Excel 里的公式无法对其求和
- * 5. 超界的行列、非法的边框样式、重叠或单格的合并区域、非法的工作表名称与重名，跳过或修正
- *    为什么不对齐？源遇到这类数据抛异常，一处脏数据就让整个导出失败
- * 6. 设置强制重算公式，并按展开后的数据重算公式单元格的缓存值（源都不做）；预览、xlsx、PDF 共用这一条计算路径，
- *    无法解析、无法计算的公式统一显示 {@link #FORMULA_FAILED_ERROR}，见 {@link #evaluateFormulas}、{@link #recalculateFormulas}
- *    为什么不对齐？公式引用的是展开后的单元格，不重算时缓存值与数据不一致，不重新计算的读取方会看到错误结果
- * 7. 富文本（ct.s）在 v.v 缺省、为 null 或空白时写入全部段落拼成的文字，各段保留自己的字体；不改写单元格 JSON 的 v.v
- *    （源只在没有 v.v 键时取第一段文字，并写回 v.v）
- *    为什么不对齐？源丢掉后续段落；预览重算公式时会把截断的文字写进返回给前端的 JSON，公式（如 LEN）按截断的文字计算
- * 8. xlsx 写入工作表插入的图片（源不写），位置、大小同预览；PDF 仍不画图片，见 {@link #writeImages}；芋道新增的 Word 导出同样写入，见 {@link #buildDocxWorkbook}
- *    为什么不对齐？预览能看到的图片导出后消失（上游跟进 UP-06）
- * 9. 查看设置选了纸张方向时，各工作表写入 A4 页面设置，PDF 按同一方向画，见 {@link #applyPageSetup}
- *    为什么不对齐？源导出没有页面设置，宽表无法按 A4 横向打印（上游跟进 UP-F03）；没选时同源
- * 10. 纯表格（没有公式、图片、图表、富文本）按行流式写出 xlsx（SXSSF，临时文件压缩），延迟生成的动态单元格逐行生成后即释放，
- *    见 {@link #writeXlsxStreaming}；单元格的值、格式、样式、合并、边框、列宽行高的写法与 {@link #toXlsxBytes} 相同。
- *    其他模板在内存里建工作簿时，延迟生成的动态单元格同样建到哪一行才生成，见 {@link #exportSheet}
- *    为什么不对齐？源用 XSSFWorkbook 在内存里建整个工作簿，十万行级别的导出内存溢出，并拖垮整个服务（上游 I9AKF7）
- * 11. 导出 xlsx 时，config.rowhidden 里的行写成隐藏行：有内容的行设为隐藏；没有内容的行（空白夹行、最后一个单元格之后的行）只建一个空的隐藏行，
- *    流式与非流式写出相同，见 {@link #setHiddenRows}；不隐藏的空白行不建。预览重算公式、PDF 的工作簿不处理隐藏行，同原来
- *    为什么不对齐？源不处理隐藏行，预览里隐藏的行导出后显示出来
- * 12. PDF 的工作簿同样写入 config.rowhidden 的隐藏行（只到最后一行，之后的不建，否则 PDF 多画空白行），{@link AjXlsPdfWriter} 不画隐藏行，
- *    见 {@link #buildPdfWorkbook}
- *    为什么不对齐？Excel 报表按条件隐藏的行（AjExcelSheetExpander 的差异 11）预览、xlsx 里隐藏，PDF 里不应出现（上游跟进 UP-F05）
- * 13. 没有设置换行方式（tb）、文字里带换行（\r\n、\n、\r）的单元格开启自动换行，值原样写入；tb 明确为 0、1 时仍不换行；行高仍按 config.rowlen
- *    为什么不对齐？源不开换行，Excel 里多行文字挤在一行显示，与预览（见 AjExcelPreviewUtil）、PDF 按换行分行不一致（上游 ICC9BM、ICCAAJ）
- * 14. xlsx 写入工作表插入的图表（折线、柱状、条形、面积、饼图），数据引用展开后的数据区域，见 AjExcelChartUtil#writeCharts
- *    为什么不对齐？源不写图表，预览里有的图表导出后消失（上游 IB74GZ）
+ * 與源的差異：
+ * 1. POI 由 4.1.2 升到 5.5.x，不呼叫 setCellType，按單元格值格式 ct.t 直接寫入對應型別的值
+ *    為什麼不對齊？宿主用 POI 5.5.x，setCellType 已棄用
+ * 2. 單元格樣式、字型按內容去重後複用（源每個單元格新建一個樣式）；邊框疊加在各單元格自己的樣式規格上，不改其他單元格共用的樣式
+ *    為什麼不對齊？xlsx 的樣式數上限是 64000，源在單元格多時會因樣式數超限匯出失敗
+ * 3. 字型顏色、邊框顏色、背景色都用精確的 RGB（源近似到 HSSF 調色盤，且把 rgb(...) 的十進位制分量按十六進位制解析）
+ *    為什麼不對齊？源的顏色會偏色，rgb(...) 寫法的顏色解析錯誤
+ * 4. 數值單元格（ct.t 為 n，值是數字或資料集展開出來的數字文字）寫成數值（源轉成文字）
+ *    為什麼不對齊？寫成文字後，Excel 裡的公式無法對其求和
+ * 5. 超界的行列、非法的邊框樣式、重疊或單格的合併區域、非法的工作表名稱與重名，跳過或修正
+ *    為什麼不對齊？源遇到這類資料拋異常，一處髒資料就讓整個匯出失敗
+ * 6. 設定強制重算公式，並按展開後的資料重算公式單元格的快取值（源都不做）；預覽、xlsx、PDF 共用這一條計算路徑，
+ *    無法解析、無法計算的公式統一顯示 {@link #FORMULA_FAILED_ERROR}，見 {@link #evaluateFormulas}、{@link #recalculateFormulas}
+ *    為什麼不對齊？公式引用的是展開後的單元格，不重算時快取值與資料不一致，不重新計算的讀取方會看到錯誤結果
+ * 7. 富文字（ct.s）在 v.v 預設、為 null 或空白時寫入全部段落拼成的文字，各段保留自己的字型；不改寫單元格 JSON 的 v.v
+ *    （源只在沒有 v.v 鍵時取第一段文字，並寫回 v.v）
+ *    為什麼不對齊？源丟掉後續段落；預覽重算公式時會把截斷的文字寫進返回給前端的 JSON，公式（如 LEN）按截斷的文字計算
+ * 8. xlsx 寫入工作表插入的圖片（源不寫），位置、大小同預覽；PDF 仍不畫圖片，見 {@link #writeImages}；芋道新增的 Word 匯出同樣寫入，見 {@link #buildDocxWorkbook}
+ *    為什麼不對齊？預覽能看到的圖片匯出後消失（上游跟進 UP-06）
+ * 9. 檢視設定選了紙張方向時，各工作表寫入 A4 頁面設定，PDF 按同一方向畫，見 {@link #applyPageSetup}
+ *    為什麼不對齊？源匯出沒有頁面設定，寬表無法按 A4 橫向列印（上游跟進 UP-F03）；沒選時同源
+ * 10. 純表格（沒有公式、圖片、圖表、富文字）按行流式寫出 xlsx（SXSSF，臨時檔案壓縮），延遲生成的動態單元格逐行生成後即釋放，
+ *    見 {@link #writeXlsxStreaming}；單元格的值、格式、樣式、合併、邊框、列寬行高的寫法與 {@link #toXlsxBytes} 相同。
+ *    其他範本在記憶體裡建工作簿時，延遲生成的動態單元格同樣建到哪一行才生成，見 {@link #exportSheet}
+ *    為什麼不對齊？源用 XSSFWorkbook 在記憶體裡建整個工作簿，十萬行層級的匯出記憶體溢位，並拖垮整個服務（上游 I9AKF7）
+ * 11. 匯出 xlsx 時，config.rowhidden 裡的行寫成隱藏行：有內容的行設為隱藏；沒有內容的行（空白夾行、最後一個單元格之後的行）只建一個空的隱藏行，
+ *    流式與非流式寫出相同，見 {@link #setHiddenRows}；不隱藏的空白行不建。預覽重算公式、PDF 的工作簿不處理隱藏行，同原來
+ *    為什麼不對齊？源不處理隱藏行，預覽裡隱藏的行匯出後顯示出來
+ * 12. PDF 的工作簿同樣寫入 config.rowhidden 的隱藏行（只到最後一行，之後的不建，否則 PDF 多畫空白行），{@link AjXlsPdfWriter} 不畫隱藏行，
+ *    見 {@link #buildPdfWorkbook}
+ *    為什麼不對齊？Excel 報表按條件隱藏的行（AjExcelSheetExpander 的差異 11）預覽、xlsx 裡隱藏，PDF 裡不應出現（上游跟進 UP-F05）
+ * 13. 沒有設定換行方式（tb）、文字裡帶換行（\r\n、\n、\r）的單元格開啟自動換行，值原樣寫入；tb 明確為 0、1 時仍不換行；行高仍按 config.rowlen
+ *    為什麼不對齊？源不開換行，Excel 裡多行文字擠在一行顯示，與預覽（見 AjExcelPreviewUtil）、PDF 按換行分行不一致（上游 ICC9BM、ICCAAJ）
+ * 14. xlsx 寫入工作表插入的圖表（折線、柱狀、條形、面積、餅圖），資料引用展開後的資料區域，見 AjExcelChartUtil#writeCharts
+ *    為什麼不對齊？源不寫圖表，預覽裡有的圖表匯出後消失（上游 IB74GZ）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AjXlsExportUtil {
 
     /**
-     * xlsx 的最大行下标（从 0 开始），超出的单元格忽略
+     * xlsx 的最大行下標（從 0 開始），超出的單元格忽略
      */
     private static final int MAX_ROW_INDEX = 1_048_575;
     /**
-     * xlsx 的最大列下标（从 0 开始），超出的单元格忽略
+     * xlsx 的最大列下標（從 0 開始），超出的單元格忽略
      */
     private static final int MAX_COLUMN_INDEX = 16_383;
     /**
-     * POI 列宽上限：255 个字符
+     * POI 列寬上限：255 個字元
      */
     private static final int MAX_COLUMN_WIDTH = 255 * 256;
     /**
-     * Excel 工作表名称的长度上限
+     * Excel 工作表名稱的長度上限
      */
     private static final int MAX_SHEET_NAME_LENGTH = 31;
     /**
-     * 预览（Luckysheet）的默认列宽、行高，单位：像素；工作表没有 defaultColWidth、defaultRowHeight 时使用，换算图片位置用
+     * 預覽（Luckysheet）的預設列寬、行高，單位：畫素；工作表沒有 defaultColWidth、defaultRowHeight 時使用，換算圖片位置用
      */
     private static final int PREVIEW_DEFAULT_COLUMN_WIDTH = 73;
     /**
-     * 预览的默认行高，单位：像素，用法同 {@link #PREVIEW_DEFAULT_COLUMN_WIDTH}
+     * 預覽的預設行高，單位：畫素，用法同 {@link #PREVIEW_DEFAULT_COLUMN_WIDTH}
      */
     private static final int PREVIEW_DEFAULT_ROW_HEIGHT = 19;
     /**
-     * 画 PDF 时单元格没有指定字号的默认字号；同 AJ-Report PDF 导出的 new Font(baseFont, 10)
+     * 畫 PDF 時單元格沒有指定字號的預設字號；同 AJ-Report PDF 匯出的 new Font(baseFont, 10)
      */
     private static final short PDF_IMPLICIT_FONT_SIZE = 10;
     /**
-     * 公式无法计算时（POI 不支持的函数、循环引用等）统一的结果：预览、xlsx 缓存值、PDF 都显示 #VALUE!
+     * 公式無法計算時（POI 不支援的函式、迴圈引用等）統一的結果：預覽、xlsx 快取值、PDF 都顯示 #VALUE!
      */
     public static final FormulaError FORMULA_FAILED_ERROR = FormulaError.VALUE;
 
     /**
-     * 字体 ff 的编号与名称
+     * 字型 ff 的編號與名稱
      */
     private static final Map<Integer, String> FONT_NAMES = new HashMap<>();
     /**
-     * 内置数字格式，下标即 POI 的内置格式编号，同源 ConstantUtil
+     * 內建數字格式，下標即 POI 的內建格式編號，同源 ConstantUtil
      */
     private static final Map<String, Integer> NUMBER_FORMAT_MAP = new HashMap<>();
 
     static {
-        String[] names = {"微软雅黑", "宋体", "黑体", "楷体", "仿宋", "新宋体", "华文新魏", "华文行楷", "华文隶书",
+        String[] names = {"微軟雅黑", "宋體", "黑體", "楷體", "仿宋", "新宋體", "華文新魏", "華文行楷", "華文隸書",
                 "Arial", "Times New Roman", "Tahoma", "Verdana"};
         for (int i = 0; i < names.length; i++) {
             FONT_NAMES.put(i, names[i]);
@@ -150,60 +150,60 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 把工作簿 JSON 写成 xlsx 字节
+     * 把工作簿 JSON 寫成 xlsx 位元組
      *
-     * @param sheets 工作表数组
-     * @return xlsx 内容
+     * @param sheets 工作表陣列
+     * @return xlsx 內容
      */
     public static byte[] toXlsxBytes(List<JSONObject> sheets) throws IOException {
         return toXlsxBytes(sheets, null);
     }
 
     /**
-     * 把工作簿 JSON 写成 xlsx 字节
+     * 把工作簿 JSON 寫成 xlsx 位元組
      *
-     * @param sheets      工作表数组
-     * @param imageReader 读取图片地址（不是 data: 嵌入的图片）的内容，读不到返回 null；为 null 时只写嵌入的图片，见 {@link #writeImages}
-     * @return xlsx 内容
+     * @param sheets      工作表陣列
+     * @param imageReader 讀取圖片地址（不是 data: 嵌入的圖片）的內容，讀不到返回 null；為 null 時只寫嵌入的圖片，見 {@link #writeImages}
+     * @return xlsx 內容
      */
     public static byte[] toXlsxBytes(List<JSONObject> sheets, Function<String, byte[]> imageReader) throws IOException {
         try (XSSFWorkbook workbook = buildWorkbook(sheets);
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
-            // 1. 按展开后的数据重算公式的缓存值
+            // 1. 按展開後的資料重算公式的快取值
             evaluateFormulas(workbook);
-            // 2. 写入插入的图片、图表：只有 xlsx 需要，预览重算公式、PDF 不建图片、图表
+            // 2. 寫入插入的圖片、圖表：只有 xlsx 需要，預覽重算公式、PDF 不建圖片、圖表
             writeImages(workbook, sheets, imageReader);
-            // 3. 隐藏行：只有 xlsx 需要，放在最后，不影响上面按行计算的内容，见类注释的差异 11
+            // 3. 隱藏行：只有 xlsx 需要，放在最後，不影響上面按行計算的內容，見類註解的差異 11
             if (sheets != null) {
                 for (int i = 0; i < sheets.size() && i < workbook.getNumberOfSheets(); i++) {
                     setHiddenRows(workbook.getSheetAt(i), hiddenRows(sheets.get(i)));
                 }
             }
-            // 4. 图表，见类注释的差异 14
+            // 4. 圖表，見類註解的差異 14
             AjExcelChartUtil.writeCharts(workbook, sheets);
-            // 5. 写出 xlsx
+            // 5. 寫出 xlsx
             workbook.write(out);
             return out.toByteArray();
         }
     }
 
-    // ========== 流式写出 ==========
+    // ========== 流式寫出 ==========
 
     /**
-     * 流式写出时，每写这么多行刷一次到临时文件
+     * 流式寫出時，每寫這麼多行刷一次到臨時檔案
      */
     private static final int STREAM_FLUSH_ROWS = 1000;
 
     /**
-     * 工作簿模板能否流式写出 xlsx，见类注释的差异 10：没有公式（f）、富文本（ct.s）、插入的图片、图表。
-     * 有这些内容的仍走 {@link #toXlsxBytes} 在内存里建整本工作簿，流式写出（已刷盘的行读不回来）做不到：
-     * 1. 公式：缓存值要按整本工作簿重算，引用可指向任意行、其他工作表，见 {@link #evaluateFormulas}
-     * 2. 富文本：流式写出关闭了共享字符串表，内联字符串只能写纯文本，各段的字体会丢失
-     * 3. 图片：锚点按各行的行高换算位置，见 {@link #writeImages}
-     * 4. 图表：数据取写好的（公式计算后的）单元格，见 AjExcelChartUtil#writeCharts
-     * 判断口径与上面各处写出时相同或更宽，有这些内容的模板不会误走流式写出
+     * 工作簿範本能否流式寫出 xlsx，見類註解的差異 10：沒有公式（f）、富文字（ct.s）、插入的圖片、圖表。
+     * 有這些內容的仍走 {@link #toXlsxBytes} 在記憶體裡建整本工作簿，流式寫出（已刷盤的行讀不回來）做不到：
+     * 1. 公式：快取值要按整本工作簿重算，引用可指向任意行、其他工作表，見 {@link #evaluateFormulas}
+     * 2. 富文字：流式寫出關閉了共享字串表，內聯字串只能寫純文字，各段的字型會丟失
+     * 3. 圖片：錨點按各行的行高換算位置，見 {@link #writeImages}
+     * 4. 圖表：資料取寫好的（公式計算後的）單元格，見 AjExcelChartUtil#writeCharts
+     * 判斷口徑與上面各處寫出時相同或更寬，有這些內容的範本不會誤走流式寫出
      *
-     * @param sheets 展开前的工作表数组
+     * @param sheets 展開前的工作表陣列
      */
     public static boolean isStreamable(List<JSONObject> sheets) {
         if (sheets == null) {
@@ -213,13 +213,13 @@ public final class AjXlsExportUtil {
             if (sheetObj == null) {
                 continue;
             }
-            // 1. 工作表上插入的图片、图表
+            // 1. 工作表上插入的圖片、圖表
             JSONObject images = toJson(sheetObj.get(KEY_IMAGES));
             Object chart = sheetObj.get("chart");
             if (CollUtil.isNotEmpty(images) || (chart instanceof Collection && !((Collection<?>) chart).isEmpty())) {
                 return false;
             }
-            // 2. 逐个单元格：公式、富文本
+            // 2. 逐個單元格：公式、富文字
             Object cellData = sheetObj.get(KEY_CELL_DATA);
             if (!(cellData instanceof List)) {
                 continue;
@@ -241,20 +241,20 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 流式写出 xlsx（见类注释的差异 10），只用于 {@link #isStreamable} 的工作簿：
-     * 1. 按行号从小到大逐行建行、写单元格；celldata 里延迟生成的 {@link AjExcelSheetExpander.DeferredCells} 写到哪一行才生成那一行的单元格，
-     *    同一位置有多个单元格时按 celldata 的顺序后写的覆盖先写的，同 {@link #toXlsxBytes}
-     * 2. 边框（config.borderInfo）的位置是模板里的位置：各条边框按涉及的行范围排队，写到哪一行才把覆盖这一行的边框
-     *    （按 borderInfo 的顺序）叠加到这一行的单元格上（只有边框的位置建行、建单元格），随即落样式；不预先建出整个边框范围的单元格，
-     *    每 {@link #STREAM_FLUSH_ROWS} 行刷到临时文件。结果同 {@link #toXlsxBytes} 整表叠加边框
-     * 3. 行高随建行设置（只设置有内容的行，同 {@link #toXlsxBytes}）；config.rowhidden 里的行（含没有内容、在最后一个单元格之后的行）写成隐藏行，
-     *    见类注释的差异 11；列宽、页面设置、工作表名称与显示状态同 {@link #toXlsxBytes}
+     * 流式寫出 xlsx（見類註解的差異 10），只用於 {@link #isStreamable} 的工作簿：
+     * 1. 按行號從小到大逐行建行、寫單元格；celldata 裡延遲生成的 {@link AjExcelSheetExpander.DeferredCells} 寫到哪一行才生成那一行的單元格，
+     *    同一位置有多個單元格時按 celldata 的順序後寫的覆蓋先寫的，同 {@link #toXlsxBytes}
+     * 2. 邊框（config.borderInfo）的位置是範本裡的位置：各條邊框按涉及的行範圍排隊，寫到哪一行才把覆蓋這一行的邊框
+     *    （按 borderInfo 的順序）疊加到這一行的單元格上（只有邊框的位置建行、建單元格），隨即落樣式；不預先建出整個邊框範圍的單元格，
+     *    每 {@link #STREAM_FLUSH_ROWS} 行刷到臨時檔案。結果同 {@link #toXlsxBytes} 整表疊加邊框
+     * 3. 行高隨建行設定（只設定有內容的行，同 {@link #toXlsxBytes}）；config.rowhidden 裡的行（含沒有內容、在最後一個單元格之後的行）寫成隱藏行，
+     *    見類註解的差異 11；列寬、頁面設定、工作表名稱與顯示狀態同 {@link #toXlsxBytes}
      *
-     * @param sheets 展开后的工作表数组
-     * @param out    输出流，调用方负责关闭
+     * @param sheets 展開後的工作表陣列
+     * @param out    輸出流，呼叫方負責關閉
      */
     public static void writeXlsxStreaming(List<JSONObject> sheets, OutputStream out) throws IOException {
-        // 共享字符串表关闭（字符串内联写入），临时文件压缩
+        // 共享字串表關閉（字串內聯寫入），臨時檔案壓縮
         SXSSFWorkbook workbook = new SXSSFWorkbook(null, -1, true, false);
         try {
             Context ctx = new Context(workbook.getXSSFWorkbook());
@@ -276,15 +276,15 @@ public final class AjXlsExportUtil {
             }
             workbook.write(out);
         } finally {
-            workbook.close(); // 同时删除临时文件
+            workbook.close(); // 同時刪除臨時檔案
         }
     }
 
     /**
-     * 流式写一个工作表，见 {@link #writeXlsxStreaming}
+     * 流式寫一個工作表，見 {@link #writeXlsxStreaming}
      */
     private static void exportSheetStreaming(Context ctx, SXSSFWorkbook wb, JSONObject sheetObj) throws IOException {
-        // 1. 创建工作表：同 exportSheet
+        // 1. 建立工作表：同 exportSheet
         int sheetIndex = wb.getNumberOfSheets();
         SXSSFSheet sheet = wb.createSheet(uniqueSheetName(wb, sheetObj.get("name"), sheetIndex));
         if (sheetObj.get("hide") != null && FLAG_TRUE.equals(sheetObj.get("hide").toString())) {
@@ -299,7 +299,7 @@ public final class AjXlsExportUtil {
         Map<Integer, Integer> rowHeights = rowHeights(config);
         TreeSet<Integer> hiddenRows = hiddenRows(sheetObj);
 
-        // 2. 单元格按行分组：普通单元格按行号登记（带 celldata 里的序号），延迟生成的按起始行排队
+        // 2. 單元格按行分組：普通單元格按行號登記（帶 celldata 裡的序號），延遲生成的按起始行排隊
         TreeMap<Integer, List<Object[]>> staticRows = new TreeMap<>();
         List<Object[]> deferredList = new ArrayList<>();
         int maxRow = -1;
@@ -324,24 +324,24 @@ public final class AjXlsExportUtil {
             }
         }
         deferredList.sort(Comparator.comparingInt(o -> ((AjExcelSheetExpander.DeferredCells) o[1]).getStartRow()));
-        // 边框按起始行排队；边框涉及的行在最后一个单元格之后时，同样写到那一行
+        // 邊框按起始行排隊；邊框涉及的行在最後一個單元格之後時，同樣寫到那一行
         List<BorderRows> borderQueue = borderRows(borderInfo);
         for (BorderRows border : borderQueue) {
             maxRow = Math.max(maxRow, border.lastRow);
         }
-        // 隐藏行在最后一个单元格、边框之后时，同样写到那一行，见类注释的差异 11
+        // 隱藏行在最後一個單元格、邊框之後時，同樣寫到那一行，見類註解的差異 11
         if (!hiddenRows.isEmpty()) {
             maxRow = Math.max(maxRow, hiddenRows.last());
         }
 
-        // 3. 逐行写：取本行的普通单元格与覆盖本行的延迟单元格，按 celldata 的顺序写；再叠加覆盖本行的边框
+        // 3. 逐行寫：取本行的普通單元格與覆蓋本行的延遲單元格，按 celldata 的順序寫；再疊加覆蓋本行的邊框
         Map<Long, Slot> rowSlots = new HashMap<>();
         List<Object[]> active = new ArrayList<>();
         List<BorderRows> activeBorders = new ArrayList<>();
         int nextDeferred = 0;
         int nextBorder = 0;
         for (int r = 0; r <= maxRow; r++) {
-            // 3.1 本行开始的延迟单元格、边框加入，已结束的移出；边框保持 borderInfo 的顺序
+            // 3.1 本行開始的延遲單元格、邊框加入，已結束的移出；邊框保持 borderInfo 的順序
             while (nextDeferred < deferredList.size()
                     && ((AjExcelSheetExpander.DeferredCells) deferredList.get(nextDeferred)[1]).getStartRow() <= r) {
                 active.add(deferredList.get(nextDeferred++));
@@ -360,7 +360,7 @@ public final class AjXlsExportUtil {
             if (statics == null && active.isEmpty() && activeBorders.isEmpty() && !hidden) {
                 continue;
             }
-            // 3.2 建行、写单元格
+            // 3.2 建行、寫單元格
             if (statics != null || !active.isEmpty()) {
                 List<Object[]> sources = new ArrayList<>(active.size() + (statics == null ? 0 : statics.size()));
                 if (statics != null) {
@@ -378,11 +378,11 @@ public final class AjXlsExportUtil {
                     createCell(ctx, sheet, row, cellObj, rowSlots);
                 }
             }
-            // 3.3 叠加覆盖本行的边框（只有边框的位置会建行、建单元格），行高随建行设置，落样式；定期刷盘
+            // 3.3 疊加覆蓋本行的邊框（只有邊框的位置會建行、建單元格），行高隨建行設定，落樣式；定期刷盤
             for (BorderRows border : activeBorders) {
                 applyBorder(sheet, border.info, rowSlots, r);
             }
-            // 3.4 行高只设置有内容的行；隐藏行没有内容时只建一个空的隐藏行，同 toXlsxBytes 的 setHiddenRows
+            // 3.4 行高只設定有內容的行；隱藏行沒有內容時只建一個空的隱藏行，同 toXlsxBytes 的 setHiddenRows
             Row written = sheet.getRow(r);
             setRowHeight(written, rowHeights.get(r));
             if (hidden) {
@@ -396,16 +396,16 @@ public final class AjXlsExportUtil {
                 sheet.flushRows(0);
             }
         }
-        // 4. 列宽
+        // 4. 列寬
         if (config != null) {
             setColumnWidths(config, sheet);
         }
     }
 
     /**
-     * 流式写出用：各条边框信息涉及的行范围（只认 cell 的 row_index 与 range 第一个范围的起止行，截到 xlsx 的行范围），按起始行排序；
-     * 不合法（range 的首尾行、首尾列取不出整数等，同 {@link #applyRangeBorder} 的取值）、不涉及任何行的边框信息在入队前跳过，
-     * 只记一次日志（同 {@link #applyBorders}）
+     * 流式寫出用：各條邊框資訊涉及的行範圍（只認 cell 的 row_index 與 range 第一個範圍的起止行，截到 xlsx 的行範圍），按起始行排序；
+     * 不合法（range 的首尾行、首尾列取不出整數等，同 {@link #applyRangeBorder} 的取值）、不涉及任何行的邊框資訊在入隊前跳過，
+     * 只記一次日誌（同 {@link #applyBorders}）
      */
     private static List<BorderRows> borderRows(JSONArray borderInfo) {
         List<BorderRows> rows = new ArrayList<>();
@@ -437,7 +437,7 @@ public final class AjXlsExportUtil {
                     JSONArray rowList = toJson(ranges.get(0)).getJSONArray("row");
                     first = rowList.getIntValue(0);
                     last = rowList.getIntValue(rowList.size() - 1);
-                    // 首尾列同 applyRangeBorder 先取一次：不合法时在这里跳过、只记一次日志，不在逐行叠加时每行记一次
+                    // 首尾列同 applyRangeBorder 先取一次：不合法時在這裡跳過、只記一次日誌，不在逐行疊加時每行記一次
                     JSONArray columnList = toJson(ranges.get(0)).getJSONArray("column");
                     columnList.getIntValue(0);
                     columnList.getIntValue(columnList.size() - 1);
@@ -449,8 +449,8 @@ public final class AjXlsExportUtil {
                 if (first <= last) {
                     rows.add(new BorderRows(i, info, first, last));
                 }
-            } catch (RuntimeException ex) { // 边框信息不合法，跳过
-                log.warn("[borderRows][边框信息({}) 不合法，已忽略：{}]", info, ex.getMessage());
+            } catch (RuntimeException ex) { // 邊框資訊不合法，跳過
+                log.warn("[borderRows][邊框資訊({}) 不合法，已忽略：{}]", info, ex.getMessage());
             }
         }
         rows.sort(Comparator.comparingInt(o -> o.firstRow));
@@ -458,39 +458,39 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 一条边框信息涉及的行范围，见 {@link #borderRows}
+     * 一條邊框資訊涉及的行範圍，見 {@link #borderRows}
      *
-     * @author 芋道源码
+     * @author 芋道原始碼
      */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class BorderRows {
 
         /**
-         * 在 borderInfo 里的顺序，同一单元格按它依次叠加
+         * 在 borderInfo 裡的順序，同一單元格按它依次疊加
          */
         private final int order;
         /**
-         * 边框信息：borderInfo 里的一条
+         * 邊框資訊：borderInfo 裡的一條
          */
         private final JSONObject info;
         /**
-         * 涉及的第一行，已截到 xlsx 的行范围
+         * 涉及的第一行，已截到 xlsx 的行範圍
          */
         private final int firstRow;
         /**
-         * 涉及的最后一行，已截到 xlsx 的行范围
+         * 涉及的最後一行，已截到 xlsx 的行範圍
          */
         private final int lastRow;
 
     }
 
     /**
-     * 按展开后的数据计算所有公式并写入缓存值，这样不重新计算的读取方（预览、openpyxl、WPS/Quick Look 等）也能看到正确结果；
-     * Excel 打开时仍会强制重算。预览、xlsx、PDF 都经这里计算，跨工作表的引用在同一个工作簿内计算。
-     * 单个公式无法计算（不支持的函数、循环引用等）只记日志，缓存值写为 {@link #FORMULA_FAILED_ERROR}，不影响导出
+     * 按展開後的資料計算所有公式並寫入快取值，這樣不重新計算的讀取方（預覽、openpyxl、WPS/Quick Look 等）也能看到正確結果；
+     * Excel 開啟時仍會強制重算。預覽、xlsx、PDF 都經這裡計算，跨工作表的引用在同一個工作簿內計算。
+     * 單個公式無法計算（不支援的函式、迴圈引用等）只記日誌，快取值寫為 {@link #FORMULA_FAILED_ERROR}，不影響匯出
      */
     static void evaluateFormulas(Workbook workbook) {
-        // 逐个工作表、逐个公式单元格计算；单个失败不中断
+        // 逐個工作表、逐個公式單元格計算；單個失敗不中斷
         FormulaEvaluator evaluator = workbook.getCreationHelper().createFormulaEvaluator();
         for (Sheet sheet : workbook) {
             for (Row row : sheet) {
@@ -500,14 +500,14 @@ public final class AjXlsExportUtil {
                     }
                     try {
                         evaluator.evaluateFormulaCell(cell);
-                        // 循环引用、未实现函数是 POI 内部的错误值，不是 Excel 的错误值，按无法计算处理
+                        // 迴圈引用、未實現函式是 POI 內部的錯誤值，不是 Excel 的錯誤值，按無法計算處理
                         if (cell.getCachedFormulaResultType() == CellType.ERROR
                                 && (cell.getErrorCellValue() == FormulaError.CIRCULAR_REF.getCode()
                                 || cell.getErrorCellValue() == FormulaError.FUNCTION_NOT_IMPLEMENTED.getCode())) {
                             cell.setCellErrorValue(FORMULA_FAILED_ERROR.getCode());
                         }
                     } catch (RuntimeException ex) {
-                        log.warn("[evaluateFormulas][工作表({}) 单元格({}) 公式计算失败，显示为 {}：{}]",
+                        log.warn("[evaluateFormulas][工作表({}) 單元格({}) 公式計算失敗，顯示為 {}：{}]",
                                 sheet.getSheetName(), cell.getAddress(), FORMULA_FAILED_ERROR.getString(), ex.getMessage());
                         cell.setCellErrorValue(FORMULA_FAILED_ERROR.getCode());
                     }
@@ -517,7 +517,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 显示公式结果的格式化器：只读 {@link #evaluateFormulas} 写入的缓存值，不再计算；预览与 PDF 共用，显示文本一致
+     * 顯示公式結果的格式化器：只讀 {@link #evaluateFormulas} 寫入的快取值，不再計算；預覽與 PDF 共用，顯示文字一致
      */
     static DataFormatter newFormulaResultFormatter() {
         DataFormatter formatter = new DataFormatter(Locale.CHINA);
@@ -526,19 +526,19 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 预览用：与 xlsx、PDF 走同一条 POI 计算路径重算公式，把结果写回单元格的 v.v（值）、v.m（显示文本），替换设计器保存的旧结果；
-     * 公式 f、值格式 ct.fa 保留。没有公式的工作簿不重算
+     * 預覽用：與 xlsx、PDF 走同一條 POI 計算路徑重算公式，把結果寫回單元格的 v.v（值）、v.m（顯示文字），替換設計器儲存的舊結果；
+     * 公式 f、值格式 ct.fa 保留。沒有公式的工作簿不重算
      *
-     * @param sheets 已展开数据集的工作表数组，就地修改
+     * @param sheets 已展開資料集的工作表陣列，就地修改
      */
     public static void recalculateFormulas(List<JSONObject> sheets) {
-        // 1. 没有公式时不建工作簿
+        // 1. 沒有公式時不建工作簿
         if (!hasFormula(sheets)) {
             return;
         }
-        // 2. 建工作簿并计算；第 i 个工作表 JSON 对应工作簿的第 i 个工作表，单元格按 r、c 对应
-        //    只为公式单元格设置样式（写回的显示文本按它的值格式），其他单元格只写值、不叠加边框：计算只用到值，
-        //    大表预览时不再为每个单元格留着样式规格（上游 I9AKF7）
+        // 2. 建工作簿並計算；第 i 個工作表 JSON 對應工作簿的第 i 個工作表，單元格按 r、c 對應
+        //    只為公式單元格設定樣式（寫回的顯示文字按它的值格式），其他單元格只寫值、不疊加邊框：計算只用到值，
+        //    大表預覽時不再為每個單元格留著樣式規格（上游 I9AKF7）
         XSSFWorkbook workbook = buildWorkbook(sheets, HorizontalAlignment.LEFT, null, true);
         try {
             evaluateFormulas(workbook);
@@ -560,7 +560,7 @@ public final class AjXlsExportUtil {
                     }
                     Row row = sheet.getRow(r);
                     Cell cell = row == null ? null : row.getCell(c);
-                    // 公式单元格写回计算结果；无法解析的公式在建工作簿时已写成错误值，同样写回
+                    // 公式單元格寫回計算結果；無法解析的公式在建工作簿時已寫成錯誤值，同樣寫回
                     if (cell != null && (cell.getCellType() == CellType.FORMULA || cell.getCellType() == CellType.ERROR)) {
                         writeFormulaResult(v, cell, formatter);
                     }
@@ -592,7 +592,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 错误文本对应的错误值；不是错误文本时返回 #VALUE!
+     * 錯誤文字對應的錯誤值；不是錯誤文字時返回 #VALUE!
      */
     private static FormulaError toFormulaError(Object value) {
         try {
@@ -603,10 +603,10 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 把公式单元格的缓存结果写回 Luckysheet 的值对象：v 为原始值（数字、日期序列号、布尔、文本、错误值），m 为按值格式显示的文本；
-     * 值类型 ct.t 只在结果与错误值之间变化时修正
+     * 把公式單元格的快取結果寫回 Luckysheet 的值物件：v 為原始值（數字、日期序列號、布林、文字、錯誤值），m 為按值格式顯示的文字；
+     * 值型別 ct.t 只在結果與錯誤值之間變化時修正
      *
-     * @param cell 公式单元格，或无法解析的公式写成的错误值单元格
+     * @param cell 公式單元格，或無法解析的公式寫成的錯誤值單元格
      */
     private static void writeFormulaResult(JSONObject v, Cell cell, DataFormatter formatter) {
         String text = formatter.formatCellValue(cell);
@@ -632,45 +632,45 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 构建工作簿；调用方负责关闭
+     * 構建工作簿；呼叫方負責關閉
      */
     public static XSSFWorkbook buildWorkbook(List<JSONObject> sheets) {
         return buildWorkbook(sheets, HorizontalAlignment.LEFT, null, false);
     }
 
     /**
-     * 构建给 {@link AjXlsPdfWriter} 画 PDF 的工作簿；调用方负责关闭
+     * 構建給 {@link AjXlsPdfWriter} 畫 PDF 的工作簿；呼叫方負責關閉
      *
-     * 与导出 xlsx 的区别只在单元格没有指定的样式：没有 ht 时水平对齐为 GENERAL，由 PDF 写出按 AJ-Report 的 PDF 行为居中；
-     * 没有 fs 时字号 10（AJ-Report 的 PDF 导出默认 new Font(baseFont, 10)，xlsx 用 POI 默认字号）
+     * 與匯出 xlsx 的區別只在單元格沒有指定的樣式：沒有 ht 時水平對齊為 GENERAL，由 PDF 寫出按 AJ-Report 的 PDF 行為居中；
+     * 沒有 fs 時字號 10（AJ-Report 的 PDF 匯出預設 new Font(baseFont, 10)，xlsx 用 POI 預設字號）
      */
     public static XSSFWorkbook buildPdfWorkbook(List<JSONObject> sheets) {
         return buildPdfWorkbook(sheets, null, false);
     }
 
     /**
-     * 构建给 {@link AjXlsDocxWriter} 写 Word 的工作簿；调用方负责关闭
+     * 構建給 {@link AjXlsDocxWriter} 寫 Word 的工作簿；呼叫方負責關閉
      *
-     * 同 {@link #buildPdfWorkbook}（没有指定的对齐、字号与隐藏行的处理相同），另写入插入的图片（同 xlsx，见 {@link #writeImages}），图表不写
+     * 同 {@link #buildPdfWorkbook}（沒有指定的對齊、字號與隱藏行的處理相同），另寫入插入的圖片（同 xlsx，見 {@link #writeImages}），圖表不寫
      *
-     * @param imageReader 读取图片地址的内容，同 {@link #toXlsxBytes(List, Function)}
+     * @param imageReader 讀取圖片地址的內容，同 {@link #toXlsxBytes(List, Function)}
      */
     public static XSSFWorkbook buildDocxWorkbook(List<JSONObject> sheets, Function<String, byte[]> imageReader) {
         return buildPdfWorkbook(sheets, imageReader, true);
     }
 
     /**
-     * 构建 PDF、Word 共用的工作簿：对齐、字号按 PDF 的规则，不写图表，隐藏行只设到最后一行
+     * 構建 PDF、Word 共用的工作簿：對齊、字號按 PDF 的規則，不寫圖表，隱藏行只設到最後一行
      *
-     * @param withImages 是否写入图片：Word 需要，PDF 不需要
+     * @param withImages 是否寫入圖片：Word 需要，PDF 不需要
      */
     private static XSSFWorkbook buildPdfWorkbook(List<JSONObject> sheets, Function<String, byte[]> imageReader, boolean withImages) {
         XSSFWorkbook workbook = buildWorkbook(sheets, HorizontalAlignment.GENERAL, PDF_IMPLICIT_FONT_SIZE, false);
-        // 图片：只有 Word 需要，在隐藏行之前写，同 toXlsxBytes
+        // 圖片：只有 Word 需要，在隱藏行之前寫，同 toXlsxBytes
         if (withImages) {
             writeImages(workbook, sheets, imageReader);
         }
-        // 隐藏行：PDF 不画，见类注释的差异 12；只到最后一行（之后的空白隐藏行不建，PDF 按最后一行排版，建出来会多画空白行）；放在最后，同 toXlsxBytes
+        // 隱藏行：PDF 不畫，見類註解的差異 12；只到最後一行（之後的空白隱藏行不建，PDF 按最後一行排版，建出來會多畫空白行）；放在最後，同 toXlsxBytes
         if (sheets != null) {
             for (int i = 0; i < sheets.size() && i < workbook.getNumberOfSheets(); i++) {
                 Sheet sheet = workbook.getSheetAt(i);
@@ -681,15 +681,15 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 构建工作簿；调用方负责关闭
+     * 構建工作簿；呼叫方負責關閉
      *
-     * @param implicitHorizontal 单元格没有指定水平对齐（ht）时使用的对齐方式
-     * @param implicitFontSize   单元格没有指定字号（fs）时使用的字号；为空时用 POI 默认字号
-     * @param formulaStylesOnly  是否只为公式单元格设置样式，见 {@link Context#formulaStylesOnly}
+     * @param implicitHorizontal 單元格沒有指定水平對齊（ht）時使用的對齊方式
+     * @param implicitFontSize   單元格沒有指定字號（fs）時使用的字號；為空時用 POI 預設字號
+     * @param formulaStylesOnly  是否只為公式單元格設定樣式，見 {@link Context#formulaStylesOnly}
      */
     private static XSSFWorkbook buildWorkbook(List<JSONObject> sheets, HorizontalAlignment implicitHorizontal,
                                               Short implicitFontSize, boolean formulaStylesOnly) {
-        // 1. 逐个写入工作表，样式、字体在整个工作簿内去重
+        // 1. 逐個寫入工作表，樣式、字型在整個工作簿內去重
         XSSFWorkbook workbook = new XSSFWorkbook();
         Context ctx = new Context(workbook);
         ctx.implicitHorizontal = implicitHorizontal;
@@ -700,12 +700,12 @@ public final class AjXlsExportUtil {
                 exportSheet(ctx, sheet);
             }
         }
-        // 2. Excel 要求至少有一个工作表；打开时强制重算公式
+        // 2. Excel 要求至少有一個工作表；開啟時強制重算公式
         if (workbook.getNumberOfSheets() == 0) {
             workbook.createSheet();
         }
         workbook.setForceFormulaRecalculation(true);
-        // 3. 页面设置：查看设置选了纸张方向时才写，见 applyPageSetup
+        // 3. 頁面設定：檢視設定選了紙張方向時才寫，見 applyPageSetup
         Boolean landscape = getLandscape(sheets);
         if (landscape != null) {
             for (Sheet sheet : workbook) {
@@ -716,9 +716,9 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 查看设置，见 {@link AjExcelSheetConstants#KEY_VIEW_CONFIG}：取第一个带它的工作表上的
+     * 檢視設定，見 {@link AjExcelSheetConstants#KEY_VIEW_CONFIG}：取第一個帶它的工作表上的
      *
-     * @return 查看设置；没有时返回 null
+     * @return 檢視設定；沒有時返回 null
      */
     public static JSONObject getViewConfig(List<JSONObject> sheets) {
         if (sheets == null) {
@@ -734,7 +734,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * @return 查看设置里的纸张方向是否横向；没有设置（或不是 portrait、landscape）时返回 null
+     * @return 檢視設定裡的紙張方向是否橫向；沒有設定（或不是 portrait、landscape）時返回 null
      */
     private static Boolean getLandscape(List<JSONObject> sheets) {
         JSONObject viewConfig = getViewConfig(sheets);
@@ -743,8 +743,8 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 页面设置（上游跟进 UP-F03）：A4、指定的纸张方向，宽度缩放到一页、高度按内容自动分页，同 PDF 导出占满页宽的版面。
-     * 只在查看设置选了纸张方向时调用；没选时不写页面设置，打印按 Excel 的默认值，同源
+     * 頁面設定（上游跟進 UP-F03）：A4、指定的紙張方向，寬度縮放到一頁、高度按內容自動分頁，同 PDF 匯出佔滿頁寬的版面。
+     * 只在檢視設定選了紙張方向時呼叫；沒選時不寫頁面設定，列印按 Excel 的預設值，同源
      */
     private static void applyPageSetup(Sheet sheet, boolean landscape) {
         PrintSetup printSetup = sheet.getPrintSetup();
@@ -758,10 +758,10 @@ public final class AjXlsExportUtil {
     // ========== 工作表 ==========
 
     /**
-     * 写一个工作表：名称与显示状态、单元格（值、格式、样式、合并）、边框、列宽行高
+     * 寫一個工作表：名稱與顯示狀態、單元格（值、格式、樣式、合併）、邊框、列寬行高
      */
     private static void exportSheet(Context ctx, JSONObject sheetObj) {
-        // 1. 创建工作表：名称去重、修正非法字符；hide 为 1 隐藏，status 为 1 是当前选中的工作表
+        // 1. 建立工作表：名稱去重、修正非法字元；hide 為 1 隱藏，status 為 1 是目前選中的工作表
         XSSFWorkbook wb = ctx.wb;
         int sheetIndex = wb.getNumberOfSheets();
         Sheet sheet = wb.createSheet(uniqueSheetName(wb, sheetObj.get("name"), sheetIndex));
@@ -772,12 +772,12 @@ public final class AjXlsExportUtil {
             sheet.setSelected(true);
         }
 
-        // 2. 单元格：按行分组后逐行创建，样式规格先记在 slots 里
+        // 2. 單元格：按行分組後逐行建立，樣式規格先記在 slots 裡
         Map<Long, Slot> slots = new HashMap<>();
         if (sheetObj.get(KEY_CELL_DATA) instanceof List) {
-            // 按行分组，行号升序，同一行内保持 celldata 的顺序（同一位置后写的覆盖先写的）；
-            // 延迟生成的单元格（见 AjExcelSheetExpander 的差异 10）登记到覆盖的每一行，写到那一行才生成、写完即释放，
-            // 不必在内存里同时留着整份展开后的 JSON 与工作簿，结果同原位展开（AjExcelSheetExpander#materialize）后再写（上游 I9AKF7）
+            // 按行分組，行號升序，同一行內保持 celldata 的順序（同一位置後寫的覆蓋先寫的）；
+            // 延遲生成的單元格（見 AjExcelSheetExpander 的差異 10）登記到覆蓋的每一行，寫到那一行才生成、寫完即釋放，
+            // 不必在記憶體裡同時留著整份展開後的 JSON 與工作簿，結果同原位展開（AjExcelSheetExpander#materialize）後再寫（上游 I9AKF7）
             Map<Integer, List<Object>> rowMap = new TreeMap<>();
             for (Object item : (List<?>) sheetObj.get(KEY_CELL_DATA)) {
                 if (item instanceof AjExcelSheetExpander.DeferredCells) {
@@ -803,33 +803,33 @@ public final class AjXlsExportUtil {
                 }
             }
         }
-        // 3. 边框：叠加到各单元格自己的样式规格上
+        // 3. 邊框：疊加到各單元格自己的樣式規格上
         JSONObject config = sheetObj.get(KEY_CONFIG) instanceof Map ? sheetObj.getJSONObject(KEY_CONFIG) : null;
         if (config != null && config.get("borderInfo") instanceof List && !ctx.formulaStylesOnly) {
             applyBorders(sheet, new JSONArray((List<Object>) config.get("borderInfo")), slots);
         }
-        // 4. 样式在边框处理完之后统一落到单元格上，规格相同的共用一个 POI 样式
+        // 4. 樣式在邊框處理完之後統一落到單元格上，規格相同的共用一個 POI 樣式
         for (Slot slot : slots.values()) {
             slot.cell.setCellStyle(ctx.getStyle(slot.spec));
         }
-        // 5. 列宽、行高
+        // 5. 列寬、行高
         if (config != null) {
             setColumnAndRow(config, sheet);
         }
     }
 
     /**
-     * 工作表 config.rowhidden（「行号 -> 0」）里隐藏的行号，升序；行号不合法、超出 xlsx 行范围的忽略
+     * 工作表 config.rowhidden（「行號 -> 0」）裡隱藏的行號，升序；行號不合法、超出 xlsx 行範圍的忽略
      */
     private static TreeSet<Integer> hiddenRows(JSONObject sheetObj) {
-        // 1. 没有 config.rowhidden 时没有隐藏行
+        // 1. 沒有 config.rowhidden 時沒有隱藏行
         TreeSet<Integer> rows = new TreeSet<>();
         JSONObject config = sheetObj != null && sheetObj.get(KEY_CONFIG) instanceof Map ? sheetObj.getJSONObject(KEY_CONFIG) : null;
         JSONObject rowHidden = config != null ? toJson(config.get(KEY_ROW_HIDDEN)) : null;
         if (rowHidden == null) {
             return rows;
         }
-        // 2. 键是行号（值固定为 0，不看）；不是整数、负数、超出 xlsx 行范围的忽略
+        // 2. 鍵是行號（值固定為 0，不看）；不是整數、負數、超出 xlsx 行範圍的忽略
         for (String k : rowHidden.keySet()) {
             Integer rowIndex = toInt(k);
             if (rowIndex != null && rowIndex >= 0 && rowIndex <= MAX_ROW_INDEX) {
@@ -840,7 +840,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 隐藏行（见类注释的差异 11）：已有的行设为隐藏；没有的行建一个空的隐藏行（不设行高、不建单元格），同流式写出
+     * 隱藏行（見類註解的差異 11）：已有的行設為隱藏；沒有的行建一個空的隱藏行（不設行高、不建單元格），同流式寫出
      */
     private static void setHiddenRows(Sheet sheet, TreeSet<Integer> hiddenRows) {
         for (int rowIndex : hiddenRows) {
@@ -850,16 +850,16 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 工作表名称：去掉 Excel 不允许的字符；为空时用 sheet{序号}；重名时追加 (1)、(2)，总长不超过 31
+     * 工作表名稱：去掉 Excel 不允許的字元；為空時用 sheet{序號}；重名時追加 (1)、(2)，總長不超過 31
      */
     private static String uniqueSheetName(Workbook wb, Object rawName, int sheetIndex) {
-        // 1. 修正非法字符，空名称用默认名
+        // 1. 修正非法字元，空名稱用預設名
         String name = rawName == null ? "sheet" + sheetIndex : rawName.toString();
         name = WorkbookUtil.createSafeSheetName(name);
         if (name.trim().isEmpty()) {
             name = "sheet" + sheetIndex;
         }
-        // 2. 与已有工作表重名时追加序号，截断前缀保证不超长
+        // 2. 與已有工作表重名時追加序號，截斷字首保證不超長
         String candidate = name;
         for (int i = 1; wb.getSheetIndex(candidate) >= 0; i++) {
             String suffix = "(" + i + ")";
@@ -868,25 +868,25 @@ public final class AjXlsExportUtil {
         return candidate;
     }
 
-    // ========== 单元格 ==========
+    // ========== 單元格 ==========
 
     /**
-     * 创建单元格：写入值、值格式，并把字体、背景、对齐、旋转、换行记到样式规格；有公式时写公式
+     * 建立單元格：寫入值、值格式，並把字型、背景、對齊、旋轉、換行記到樣式規格；有公式時寫公式
      */
     private static void createCell(Context ctx, Sheet sheet, Row row, JSONObject cellObj, Map<Long, Slot> slots) {
-        // 1. 列号超界的单元格跳过
+        // 1. 列號超界的單元格跳過
         Integer c = toInt(cellObj.get(KEY_COLUMN));
         if (c == null || c < 0 || c > MAX_COLUMN_INDEX) {
             return;
         }
-        // 2. v 为空、字符串或其他简单值：直接写值，不带样式
+        // 2. v 為空、字串或其他簡單值：直接寫值，不帶樣式
         Cell cell = row.createCell(c);
         Object obj = cellObj.get(KEY_VALUE);
         if (obj == null) {
             return;
         }
         if (obj instanceof String) {
-            // v 直接是字符串
+            // v 直接是字串
             if (!((String) obj).isEmpty()) {
                 cell.setCellValue((String) obj);
             }
@@ -896,39 +896,39 @@ public final class AjXlsExportUtil {
             writeDefault(cell, obj);
             return;
         }
-        // 3. v 是值对象：登记样式规格，再按各字段设置
+        // 3. v 是值物件：登記樣式規格，再按各欄位設定
         JSONObject v = toJson(obj);
         StyleSpec spec = new StyleSpec();
         if (!ctx.formulaStylesOnly || StrUtil.isNotEmpty(getString(v, "f"))) {
             slots.put(slotKey(row.getRowNum(), c), new Slot(cell, spec));
         }
 
-        // mc 合并单元格
+        // mc 合併單元格
         if (v.containsKey(KEY_MERGE_CELL) && v.get(KEY_MERGE_CELL) instanceof Map) {
             JSONObject mc = v.getJSONObject(KEY_MERGE_CELL);
             if (mc.containsKey(KEY_ROW_SPAN) && mc.containsKey(KEY_COLUMN_SPAN)) {
-                // 合并的第一个单元格
+                // 合併的第一個單元格
                 if (mc.containsKey(KEY_ROW) && mc.containsKey(KEY_COLUMN)) {
                     addMergedRegion(sheet, getInt(mc, KEY_ROW), getInt(mc, KEY_COLUMN), getInt(mc, KEY_ROW_SPAN),
                             getInt(mc, KEY_COLUMN_SPAN));
                 }
             } else {
-                // 不是合并的第一个单元格
+                // 不是合併的第一個單元格
                 return;
             }
         }
-        // 值与值格式（ct）
+        // 值與值格式（ct）
         setValueAndFormat(ctx, cell, spec, v);
-        // 字体
+        // 字型
         setFont(spec, v);
-        // bg 背景颜色
+        // bg 背景顏色
         if (v.containsKey("bg")) {
             int rgb = parseColor(getString(v, "bg"));
             if (rgb >= 0) {
                 spec.bg = rgb;
             }
         }
-        // vt 垂直对齐（0=居中，1=上，2=下），默认居中
+        // vt 垂直對齊（0=居中，1=上，2=下），預設居中
         if (v.containsKey("vt")) {
             Integer vt = getInt(v, "vt");
             if (vt != null && vt >= 0 && vt <= 2) {
@@ -937,7 +937,7 @@ public final class AjXlsExportUtil {
         } else {
             spec.vertical = VerticalAlignment.CENTER;
         }
-        // ht 水平对齐（0=居中，1=左对齐，2=右对齐），默认左对齐
+        // ht 水平對齊（0=居中，1=左對齊，2=右對齊），預設左對齊
         if (v.containsKey("ht")) {
             Integer ht = getInt(v, "ht");
             if (ht != null && ht >= 0 && ht <= 2) {
@@ -946,14 +946,14 @@ public final class AjXlsExportUtil {
         } else {
             spec.horizontal = ctx.implicitHorizontal;
         }
-        // tr 文字旋转（0=0，1=45，2=-45，3=竖排文字，4=90，5=-90）
+        // tr 文字旋轉（0=0，1=45，2=-45，3=豎排文字，4=90，5=-90）
         if (v.containsKey("tr")) {
             Integer tr = getInt(v, "tr");
             if (tr != null) {
                 spec.rotation = rotation(tr);
             }
         }
-        // tb 文本换行：0 截断、1 溢出、2 自动换行；没有设置 tb、文字里带换行时自动换行，见类注释的差异 13
+        // tb 文字換行：0 截斷、1 溢位、2 自動換行；沒有設定 tb、文字裡帶換行時自動換行，見類註解的差異 13
         if (v.containsKey("tb")) {
             Integer tb = getInt(v, "tb");
             if (tb != null) {
@@ -966,23 +966,23 @@ public final class AjXlsExportUtil {
         String formula = getString(v, "f");
         if (formula != null && !formula.isEmpty()) {
             try {
-                // 先清掉前面写入的值：设计器里存的公式结果是对着未展开的占位符算出来的（0、#VALUE!），
-                // 不清的话 POI 会把它留作公式的缓存值；缓存值由 toXlsxBytes 展开数据后重新计算
+                // 先清掉前面寫入的值：設計器裡存的公式結果是對著未展開的佔位符算出來的（0、#VALUE!），
+                // 不清的話 POI 會把它留作公式的快取值；快取值由 toXlsxBytes 展開資料後重新計算
                 cell.setBlank();
                 cell.setCellFormula(formula.startsWith("=") ? formula.substring(1) : formula);
             } catch (RuntimeException ex) {
-                // POI 无法解析的公式：同无法计算的公式显示 FORMULA_FAILED_ERROR，不保留设计器存的旧结果（它是对着未展开的数据算的）
-                log.warn("[createCell][公式({}) 无法解析，显示为 {}：{}]", formula, FORMULA_FAILED_ERROR.getString(), ex.getMessage());
+                // POI 無法解析的公式：同無法計算的公式顯示 FORMULA_FAILED_ERROR，不保留設計器存的舊結果（它是對著未展開的資料算的）
+                log.warn("[createCell][公式({}) 無法解析，顯示為 {}：{}]", formula, FORMULA_FAILED_ERROR.getString(), ex.getMessage());
                 cell.setCellErrorValue(FORMULA_FAILED_ERROR.getCode());
             }
         }
     }
 
     /**
-     * 添加合并区域：单格、超界的区域跳过；与已有区域重叠时 POI 会报错，记日志后跳过
+     * 新增合併區域：單格、超界的區域跳過；與已有區域重疊時 POI 會報錯，記日誌後跳過
      */
     private static void addMergedRegion(Sheet sheet, Integer r, Integer c, Integer rs, Integer cs) {
-        // 1. 校验区域：取值不全、只有一格、超出 Excel 行列上限都不合并
+        // 1. 驗證區域：取值不全、只有一格、超出 Excel 行列上限都不合並
         if (r == null || c == null || rs == null || cs == null || rs < 1 || cs < 1 || (rs == 1 && cs == 1)) {
             return;
         }
@@ -991,26 +991,26 @@ public final class AjXlsExportUtil {
         if (r < 0 || c < 0 || lastRow > MAX_ROW_INDEX || lastCol > MAX_COLUMN_INDEX) {
             return;
         }
-        // 2. 添加
+        // 2. 新增
         try {
             sheet.addMergedRegion(new CellRangeAddress(r, lastRow, c, lastCol));
-        } catch (RuntimeException ex) { // 与已有合并区域重叠
-            log.warn("[addMergedRegion][合并区域({},{},{},{}) 无效，已忽略：{}]", r, c, rs, cs, ex.getMessage());
+        } catch (RuntimeException ex) { // 與已有合併區域重疊
+            log.warn("[addMergedRegion][合併區域({},{},{},{}) 無效，已忽略：{}]", r, c, rs, cs, ex.getMessage());
         }
     }
 
     /**
-     * 设置单元格的值与值格式（ct.fa、ct.t）：t 取值 s 字符串、d 日期、b 逻辑、n 数值、u/g 常规、e 错误
+     * 設定單元格的值與值格式（ct.fa、ct.t）：t 取值 s 字串、d 日期、b 邏輯、n 數值、u/g 常規、e 錯誤
      */
     private static void setValueAndFormat(Context ctx, Cell cell, StyleSpec spec, JSONObject v) {
-        // 1. 没有值的富文本：写入 ct.s 各段拼成的完整文字，并自动换行，见类注释的差异 7
+        // 1. 沒有值的富文字：寫入 ct.s 各段拼成的完整文字，並自動換行，見類註解的差異 7
         List<JSONObject> runs = getInlineRuns(v);
         if (!runs.isEmpty()) {
             cell.setCellValue(buildRichText(ctx, v, runs));
             spec.wrap = true;
             return;
         }
-        // 2. 没有值格式（ct.fa、ct.t）：按值本身的类型写入
+        // 2. 沒有值格式（ct.fa、ct.t）：按值本身的型別寫入
         boolean hasValue = v.containsKey(KEY_VALUE);
         Object value = hasValue && v.get(KEY_VALUE) != null ? v.get(KEY_VALUE) : "";
         JSONObject ct = v.get("ct") instanceof Map ? v.getJSONObject("ct") : null;
@@ -1022,10 +1022,10 @@ public final class AjXlsExportUtil {
             }
             return;
         }
-        // 3. 按值类型 t 写入值，格式 fa 是内置格式时用内置编号，否则作为自定义格式
+        // 3. 按值型別 t 寫入值，格式 fa 是內建格式時用內建編號，否則作為自定義格式
         Integer builtin = NUMBER_FORMAT_MAP.get(fa.toLowerCase());
         switch (t) {
-            case "s": // 字符串：数字也转成文本
+            case "s": // 字串：數字也轉成文字
                 if (hasValue) {
                     cell.setCellValue(value instanceof Number
                             ? NumberToTextConverter.toText(((Number) value).doubleValue()) : value.toString());
@@ -1045,19 +1045,19 @@ public final class AjXlsExportUtil {
                 }
                 break;
             }
-            case "b": // 逻辑
+            case "b": // 邏輯
                 if (hasValue) {
                     cell.setCellValue(toBoolean(value));
                 }
                 setFormat(spec, builtin, fa);
                 break;
-            case "e": // 错误：值是错误文本（如 #N/A）时写成对应的错误，认不出的写 #VALUE!
+            case "e": // 錯誤：值是錯誤文字（如 #N/A）時寫成對應的錯誤，認不出的寫 #VALUE!
                 if (hasValue) {
                     cell.setCellErrorValue(toFormulaError(value).getCode());
                 }
                 setFormat(spec, builtin, fa);
                 break;
-            case "n": // 数值：数字、以及数据集展开出来的数字文本写成数值（源写成文本，公式无法对其求和），其他保持文本
+            case "n": // 數值：數字、以及資料集展開出來的數字文字寫成數值（源寫成文字，公式無法對其求和），其他保持文字
                 if (hasValue) {
                     Double number = value instanceof String ? toNumber((String) value) : null;
                     if (number != null) {
@@ -1069,7 +1069,7 @@ public final class AjXlsExportUtil {
                 setFormat(spec, builtin, fa);
                 break;
             case "u":
-            case "g": // 常规
+            case "g": // 常規
                 if (hasValue) {
                     writeDefault(cell, value);
                 }
@@ -1084,10 +1084,10 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 获取富文本的各段：只在 v.v 缺省、为 null 或空白时取 ct.s（形如 {"ct":{"s":[{"v":"文本","bl":1}],"t":"inlineStr"}}），
-     * 跳过不是对象的段
+     * 取得富文字的各段：只在 v.v 預設、為 null 或空白時取 ct.s（形如 {"ct":{"s":[{"v":"文字","bl":1}],"t":"inlineStr"}}），
+     * 跳過不是物件的段
      *
-     * @return 各段；有值或不是富文本时为空列表
+     * @return 各段；有值或不是富文字時為空列表
      */
     private static List<JSONObject> getInlineRuns(JSONObject v) {
         Object ct = v.get(KEY_CELL_TYPE);
@@ -1106,10 +1106,10 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 富文本各段拼成的文字；各段字体按单元格字体叠加该段的 ff、fc、fs、bl、it、cl、ul，复用样式规格的字体缓存
+     * 富文字各段拼成的文字；各段字型按單元格字型疊加該段的 ff、fc、fs、bl、it、cl、ul，複用樣式規格的字型快取
      */
     private static XSSFRichTextString buildRichText(Context ctx, JSONObject v, List<JSONObject> runs) {
-        // 1. 拼接文字，记下各段的起止位置
+        // 1. 拼接文字，記下各段的起止位置
         StringBuilder text = new StringBuilder();
         int[] ends = new int[runs.size()];
         for (int i = 0; i < runs.size(); i++) {
@@ -1119,7 +1119,7 @@ public final class AjXlsExportUtil {
             }
             ends[i] = text.length();
         }
-        // 2. 各段设置字体
+        // 2. 各段設定字型
         XSSFRichTextString richText = new XSSFRichTextString(text.toString());
         int start = 0;
         for (int i = 0; i < runs.size(); i++) {
@@ -1135,7 +1135,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * @return 纯十进制数字文本（最多 15 位有效数字，不会丢精度）对应的数值；其他返回 null
+     * @return 純十進位制數字文字（最多 15 位有效數字，不會丟精度）對應的數值；其他返回 null
      */
     private static Double toNumber(String text) {
         String trimmed = text.trim();
@@ -1172,7 +1172,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 解析日期：优先取显示值 m，其次取 v；含 "-" 按日期时间或日期解析，否则按 Excel 序列值解析，同源
+     * 解析日期：優先取顯示值 m，其次取 v；含 "-" 按日期時間或日期解析，否則按 Excel 序列值解析，同源
      */
     private static Date parseDate(JSONObject v, Object value) {
         String text = v.get(KEY_DISPLAY) instanceof String ? (String) v.get(KEY_DISPLAY) : "";
@@ -1206,7 +1206,7 @@ public final class AjXlsExportUtil {
         int wholeDays = (int) Math.floor(serial);
         int millisInDay = (int) ((serial - wholeDays) * 24 * 60 * 60 * 1000L + 0.5);
         Calendar calendar = new GregorianCalendar();
-        // Excel 认为 1900-02-29 存在：3 月 1 日之前要调整
+        // Excel 認為 1900-02-29 存在：3 月 1 日之前要調整
         int dayAdjust = wholeDays < 61 ? 0 : -1;
         calendar.set(1900, 0, wholeDays + dayAdjust, 0, 0, 0);
         calendar.set(Calendar.MILLISECOND, millisInDay);
@@ -1214,7 +1214,7 @@ public final class AjXlsExportUtil {
     }
 
     private static void setFont(StyleSpec spec, JSONObject v) {
-        // ff 字体：数字编号或名称
+        // ff 字型：數字編號或名稱
         Object ff = v.get("ff");
         if (ff instanceof Number) {
             spec.fontName = FONT_NAMES.get(((Number) ff).intValue());
@@ -1222,7 +1222,7 @@ public final class AjXlsExportUtil {
             Integer index = NumberUtil.isInteger((String) ff) ? Integer.valueOf((String) ff) : null;
             spec.fontName = index != null && FONT_NAMES.containsKey(index) ? FONT_NAMES.get(index) : (String) ff;
         }
-        // fc 字体颜色
+        // fc 字型顏色
         if (v.containsKey("fc")) {
             int rgb = parseColor(getString(v, "fc"));
             if (rgb >= 0) {
@@ -1270,13 +1270,13 @@ public final class AjXlsExportUtil {
         }
     }
 
-    // ========== 边框 ==========
+    // ========== 邊框 ==========
 
     /**
-     * 处理 config.borderInfo：rangeType 为 cell 是单个单元格，为 range 是选区
+     * 處理 config.borderInfo：rangeType 為 cell 是單個單元格，為 range 是選區
      */
     private static void applyBorders(Sheet sheet, JSONArray borderInfo, Map<Long, Slot> slots) {
-        // 单条边框信息不合法时跳过，不影响其他
+        // 單條邊框資訊不合法時跳過，不影響其他
         for (int i = 0; i < borderInfo.size(); i++) {
             JSONObject info = toJson(borderInfo.get(i));
             if (info != null) {
@@ -1286,9 +1286,9 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 叠加一条边框信息；不合法时跳过并记日志
+     * 疊加一條邊框資訊；不合法時跳過並記日誌
      *
-     * @param onlyRow 只处理这一行（流式写出逐行叠加）；为 -1 时处理全部行
+     * @param onlyRow 只處理這一行（流式寫出逐行疊加）；為 -1 時處理全部行
      */
     private static void applyBorder(Sheet sheet, JSONObject info, Map<Long, Slot> slots, int onlyRow) {
         String rangeType = String.valueOf(info.get("rangeType"));
@@ -1298,16 +1298,16 @@ public final class AjXlsExportUtil {
             } else if ("range".equals(rangeType)) {
                 applyRangeBorder(sheet, info, slots, onlyRow);
             }
-        } catch (RuntimeException ex) { // 边框信息不合法，跳过
-            log.warn("[applyBorders][边框信息({}) 不合法，已忽略：{}]", info, ex.getMessage());
+        } catch (RuntimeException ex) { // 邊框資訊不合法，跳過
+            log.warn("[applyBorders][邊框資訊({}) 不合法，已忽略：{}]", info, ex.getMessage());
         }
     }
 
     /**
-     * 单个单元格的边框：value 里分别给出左（l）、右（r）、上（t）、下（b）四条边的样式和颜色
+     * 單個單元格的邊框：value 裡分別給出左（l）、右（r）、上（t）、下（b）四條邊的樣式和顏色
      */
     private static void applyCellBorder(Sheet sheet, JSONObject info, Map<Long, Slot> slots, int onlyRow) {
-        // 1. 定位单元格，必要时创建
+        // 1. 定位單元格，必要時建立
         JSONObject value = info.getJSONObject("value");
         if (value == null) {
             return;
@@ -1321,7 +1321,7 @@ public final class AjXlsExportUtil {
         if (slot == null) {
             return;
         }
-        // 2. 四条边依次设置；样式编号非法的边跳过
+        // 2. 四條邊依次設定；樣式編號非法的邊跳過
         String[] sides = {"l", "r", "t", "b"};
         for (int side = 0; side < sides.length; side++) {
             JSONObject border = value.get(sides[side]) instanceof Map ? value.getJSONObject(sides[side]) : null;
@@ -1341,11 +1341,11 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 选区边框：对选区第一个范围内的每个单元格，按 borderType（全部、外框、内部、左右上下、清除）设置相应的边；
-     * 选区不限大小（同源），只截取在 xlsx 行列范围内的部分
+     * 選區邊框：對選區第一個範圍內的每個單元格，按 borderType（全部、外框、內部、左右上下、清除）設定相應的邊；
+     * 選區不限大小（同源），只擷取在 xlsx 行列範圍內的部分
      */
     private static void applyRangeBorder(Sheet sheet, JSONObject info, Map<Long, Slot> slots, int onlyRow) {
-        // 1. 解析样式、颜色和选区范围
+        // 1. 解析樣式、顏色和選區範圍
         BorderStyle style = borderStyle(getInt(info, "style"));
         String borderType = info.getString("borderType");
         int color = parseColor(info.getString("color"));
@@ -1360,8 +1360,8 @@ public final class AjXlsExportUtil {
         int lastRow = rowList.getIntValue(rowList.size() - 1);
         int firstCol = columnList.getIntValue(0);
         int lastCol = columnList.getIntValue(columnList.size() - 1);
-        // 2. 逐个单元格设置边：外框只设在选区边缘，内部横竖线只设在非最后一行、一列；超出 xlsx 行列范围的部分不遍历；
-        //    只处理一行时只遍历这一行
+        // 2. 逐個單元格設定邊：外框只設在選區邊緣，內部橫豎線只設在非最後一行、一列；超出 xlsx 行列範圍的部分不遍歷；
+        //    只處理一行時只遍歷這一行
         int startRow = Math.max(firstRow, 0);
         int endRow = Math.min(lastRow, MAX_ROW_INDEX);
         if (onlyRow >= 0) {
@@ -1403,10 +1403,10 @@ public final class AjXlsExportUtil {
                     }
                 }
                 if (("border-horizontal".equals(borderType) || "border-inside".equals(borderType)) && row < lastRow) {
-                    borders[3].set(style, color); // 内部横线
+                    borders[3].set(style, color); // 內部橫線
                 }
                 if (("border-vertical".equals(borderType) || "border-inside".equals(borderType)) && col < lastCol) {
-                    borders[1].set(style, color); // 内部竖线
+                    borders[1].set(style, color); // 內部豎線
                 }
                 if ("border-none".equals(borderType)) {
                     for (Border border : borders) {
@@ -1418,10 +1418,10 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 取得（必要时创建）指定位置的单元格和样式规格；源会直接改单元格的共用样式，这里改单元格自己的规格
+     * 取得（必要時建立）指定位置的單元格和樣式規格；源會直接改單元格的共用樣式，這裡改單元格自己的規格
      */
     private static Slot ensureSlot(Sheet sheet, Integer rowIndex, Integer colIndex, Map<Long, Slot> slots) {
-        // 1. 超界返回 null；已登记过的直接返回
+        // 1. 超界返回 null；已登記過的直接返回
         if (rowIndex == null || colIndex == null || rowIndex < 0 || rowIndex > MAX_ROW_INDEX
                 || colIndex < 0 || colIndex > MAX_COLUMN_INDEX) {
             return null;
@@ -1431,7 +1431,7 @@ public final class AjXlsExportUtil {
         if (slot != null) {
             return slot;
         }
-        // 2. 边框落在没有内容的位置：创建行、单元格，登记一个空的样式规格
+        // 2. 邊框落在沒有內容的位置：建立行、單元格，登記一個空的樣式規格
         Row row = sheet.getRow(rowIndex);
         if (row == null) {
             row = sheet.createRow(rowIndex);
@@ -1446,9 +1446,9 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * Luckysheet 的边框样式编号与 POI 的 BorderStyle 编号一致，直接转换
+     * Luckysheet 的邊框樣式編號與 POI 的 BorderStyle 編號一致，直接轉換
      *
-     * @return 边框样式；为空或编号非法时返回 null
+     * @return 邊框樣式；為空或編號非法時返回 null
      */
     private static BorderStyle borderStyle(Integer code) {
         if (code == null) {
@@ -1461,15 +1461,15 @@ public final class AjXlsExportUtil {
         }
     }
 
-    // ========== 列宽、行高 ==========
+    // ========== 列寬、行高 ==========
 
     /**
-     * 列宽、行高：config.columnlen、config.rowlen 是「列号或行号 -> 像素」
+     * 列寬、行高：config.columnlen、config.rowlen 是「列號或行號 -> 畫素」
      */
     private static void setColumnAndRow(JSONObject config, Sheet sheet) {
-        // 1. 列宽，不超过 POI 上限
+        // 1. 列寬，不超過 POI 上限
         setColumnWidths(config, sheet);
-        // 2. 行高，只设置已有的行，不超过 Excel 上限 409 磅
+        // 2. 行高，只設定已有的行，不超過 Excel 上限 409 磅
         if (config.get("rowlen") instanceof Map) {
             JSONObject rowLen = config.getJSONObject("rowlen");
             for (String k : rowLen.keySet()) {
@@ -1483,7 +1483,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 列宽：config.columnlen 是「列号 -> 像素」，同源像素值乘以 32 近似为列宽单位，不超过 POI 上限
+     * 列寬：config.columnlen 是「列號 -> 畫素」，同源畫素值乘以 32 近似為列寬單位，不超過 POI 上限
      */
     private static void setColumnWidths(JSONObject config, Sheet sheet) {
         if (config.get("columnlen") instanceof Map) {
@@ -1499,7 +1499,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 行高：config.rowlen 里这一行的像素值为正数时设置，不超过 Excel 上限 409 磅
+     * 行高：config.rowlen 裡這一行的畫素值為正數時設定，不超過 Excel 上限 409 磅
      */
     private static void setRowHeight(Row row, Object rawLen) {
         Integer len = toInt(rawLen);
@@ -1509,8 +1509,8 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 流式写出用：config.rowlen 按行号归一，口径同 {@link #setColumnAndRow}：键按 toInt 解析（兼容 "0.0"、"00"、"4px" 等旧存法），
-     * 只收正数的行高；同一行号有多个键时取遍历顺序上最后一个有效值，同内存写出逐个设置、后设的覆盖先设的
+     * 流式寫出用：config.rowlen 按行號歸一，口徑同 {@link #setColumnAndRow}：鍵按 toInt 解析（相容 "0.0"、"00"、"4px" 等舊存法），
+     * 只收正數的行高；同一行號有多個鍵時取遍歷順序上最後一個有效值，同記憶體寫出逐個設定、後設的覆蓋先設的
      */
     private static Map<Integer, Integer> rowHeights(JSONObject config) {
         Map<Integer, Integer> heights = new HashMap<>();
@@ -1528,26 +1528,26 @@ public final class AjXlsExportUtil {
         return heights;
     }
 
-    // ========== 图片 ==========
+    // ========== 圖片 ==========
 
     /**
-     * 写入各工作表插入的图片（上游跟进 UP-06；源导出 xlsx、PDF 都不写图片，与预览不一致）。图片在工作表 JSON 的 images 里，
-     * 位置、大小是预览里的像素，与单元格的展开无关，预览也按这个像素位置显示
+     * 寫入各工作表插入的圖片（上游跟進 UP-06；源匯出 xlsx、PDF 都不寫圖片，與預覽不一致）。圖片在工作表 JSON 的 images 裡，
+     * 位置、大小是預覽裡的畫素，與單元格的展開無關，預覽也按這個畫素位置顯示
      *
-     * 1. 来源：data: 嵌入的 base64（设计器插入、导入 xlsx 时 Luckysheet 的默认存法）直接解码；其他地址只交给 imageReader
-     *    （服务端传入宿主文件服务登记过的文件，见 AjDashboardImageUtils），这里不按地址发起任何下载。按文件头只认 PNG、JPEG、GIF
-     * 2. 位置：左上角按预览的列宽、行高（每格另加 1 像素网格线，隐藏的行列不占位，同 Luckysheet）换算成所在单元格及格内的比例，
-     *    再落到 xlsx 的列宽、行高上；大小按预览的像素原样换算，不随 xlsx 列宽、行高与预览的差别拉伸。
-     *    裁剪过的图片（crop 与 default 大小不同）按可见区域摆放，并写入裁剪比例，同 Luckysheet 的显示
-     * 3. 单张图片读不到、格式不支持或位置数据有误时跳过并记日志，不中断导出
+     * 1. 來源：data: 嵌入的 base64（設計器插入、匯入 xlsx 時 Luckysheet 的預設存法）直接解碼；其他地址只交給 imageReader
+     *    （服務端傳入宿主檔案服務登記過的檔案，見 AjDashboardImageUtils），這裡不按地址發起任何下載。按檔案頭只認 PNG、JPEG、GIF
+     * 2. 位置：左上角按預覽的列寬、行高（每格另加 1 畫素網格線，隱藏的行列不佔位，同 Luckysheet）換算成所在單元格及格內的比例，
+     *    再落到 xlsx 的列寬、行高上；大小按預覽的畫素原樣換算，不隨 xlsx 列寬、行高與預覽的差別拉伸。
+     *    裁剪過的圖片（crop 與 default 大小不同）按可見區域擺放，並寫入裁剪比例，同 Luckysheet 的顯示
+     * 3. 單張圖片讀不到、格式不支援或位置資料有誤時跳過並記日誌，不中斷匯出
      *
-     * PDF 不画图片，同源与已验收的 PDF 版面
+     * PDF 不畫圖片，同源與已驗收的 PDF 版面
      */
     private static void writeImages(XSSFWorkbook workbook, List<JSONObject> sheets, Function<String, byte[]> imageReader) {
         if (sheets == null) {
             return;
         }
-        // 第 i 个工作表 JSON 对应工作簿的第 i 个工作表，见 buildWorkbook
+        // 第 i 個工作表 JSON 對應工作簿的第 i 個工作表，見 buildWorkbook
         for (int i = 0; i < sheets.size() && i < workbook.getNumberOfSheets(); i++) {
             JSONObject sheetObj = sheets.get(i);
             JSONObject images = sheetObj == null ? null : toJson(sheetObj.get(KEY_IMAGES));
@@ -1564,18 +1564,18 @@ public final class AjXlsExportUtil {
                 try {
                     writeImage(workbook, sheet, columns, rows, toJson(entry.getValue()), imageReader);
                 } catch (RuntimeException ex) {
-                    log.warn("[writeImages][工作表({}) 图片({}) 写入失败，已跳过：{}]", sheet.getSheetName(), entry.getKey(), ex.getMessage());
+                    log.warn("[writeImages][工作表({}) 圖片({}) 寫入失敗，已跳過：{}]", sheet.getSheetName(), entry.getKey(), ex.getMessage());
                 }
             }
         }
     }
 
     /**
-     * 写入一张图片，见 {@link #writeImages}；数据不完整、读不到或格式不支持时跳过
+     * 寫入一張圖片，見 {@link #writeImages}；資料不完整、讀不到或格式不支援時跳過
      */
     private static void writeImage(XSSFWorkbook workbook, XSSFSheet sheet, PreviewAxis columns, PreviewAxis rows,
                                    JSONObject image, Function<String, byte[]> imageReader) {
-        // 1. 位置、大小：默认是整张图片；裁剪过时取可见区域，同 Luckysheet 的 getImgItemParam
+        // 1. 位置、大小：預設是整張圖片；裁剪過時取可見區域，同 Luckysheet 的 getImgItemParam
         JSONObject box = image == null ? null : toJson(image.get("default"));
         JSONObject crop = image == null ? null : toJson(image.get("crop"));
         Double left = box == null ? null : toDouble(box.get("left"));
@@ -1599,15 +1599,15 @@ public final class AjXlsExportUtil {
             visibleWidth = cropWidth;
             visibleHeight = cropHeight;
         }
-        // 2. 图片内容：嵌入的直接解码，其他地址交给 imageReader；按文件头判断格式
+        // 2. 圖片內容：嵌入的直接解碼，其他地址交給 imageReader；按檔案頭判斷格式
         byte[] content = readImage(image.getString("src"), imageReader);
         int pictureType = content == null ? -1 : pictureType(content);
         if (pictureType < 0) {
-            log.warn("[writeImage][工作表({}) 的图片读不到或格式不支持（只写 PNG、JPEG、GIF），已跳过]", sheet.getSheetName());
+            log.warn("[writeImage][工作表({}) 的圖片讀不到或格式不支援（只寫 PNG、JPEG、GIF），已跳過]", sheet.getSheetName());
             return;
         }
 
-        // 3. 锚点：左上角落在预览的哪一格、格内比例，换算到 xlsx 的单元格；右下角按像素大小在 xlsx 的列宽、行高上走出
+        // 3. 錨點：左上角落在預覽的哪一格、格內比例，換算到 xlsx 的單元格；右下角按畫素大小在 xlsx 的列寬、行高上走出
         double x = Math.max(0, left + cropLeft);
         double y = Math.max(0, top + cropTop);
         int col1 = columns.indexOf(x);
@@ -1619,7 +1619,7 @@ public final class AjXlsExportUtil {
         XSSFClientAnchor anchor = new XSSFClientAnchor((int) dx1, (int) dy1, (int) colEnd[1], (int) rowEnd[1],
                 col1, row1, (int) colEnd[0], (int) rowEnd[0]);
         XSSFPicture picture = sheet.createDrawingPatriarch().createPicture(anchor, workbook.addPicture(content, pictureType));
-        // 4. 裁剪比例：单位是 1/1000 个百分点，分别是左、上、右、下被裁掉的部分占原图的比例
+        // 4. 裁剪比例：單位是 1/1000 個百分點，分別是左、上、右、下被裁掉的部分佔原圖的比例
         if (cropped) {
             CTRelativeRect rect = picture.getCTPicture().getBlipFill().addNewSrcRect();
             rect.setL((int) Math.round(cropLeft / width * 100_000));
@@ -1630,9 +1630,9 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 图片内容：data:...;base64, 嵌入的直接解码；其他地址交给 imageReader，没有时不读
+     * 圖片內容：data:...;base64, 嵌入的直接解碼；其他地址交給 imageReader，沒有時不讀
      *
-     * @return 内容；读不到返回 null
+     * @return 內容；讀不到返回 null
      */
     private static byte[] readImage(String src, Function<String, byte[]> imageReader) {
         if (StrUtil.isBlank(src)) {
@@ -1654,7 +1654,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * @return 按文件头判断的 POI 图片类型；不是 PNG、JPEG、GIF 时返回 -1
+     * @return 按檔案頭判斷的 POI 圖片型別；不是 PNG、JPEG、GIF 時返回 -1
      */
     private static int pictureType(byte[] content) {
         if (content.length >= 4 && (content[0] & 0xFF) == 0x89 && content[1] == 'P' && content[2] == 'N' && content[3] == 'G') {
@@ -1670,8 +1670,8 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 预览里的像素位置、大小换算成 xlsx 的锚点，同 {@link #writeImage}：左上角按预览的列宽、行高找到所在单元格及格内比例，
-     * 右下角按像素大小在 xlsx 的列宽、行高上走出
+     * 預覽裡的畫素位置、大小換算成 xlsx 的錨點，同 {@link #writeImage}：左上角按預覽的列寬、行高找到所在單元格及格內比例，
+     * 右下角按畫素大小在 xlsx 的列寬、行高上走出
      */
     static XSSFClientAnchor previewAnchor(XSSFSheet sheet, JSONObject sheetObj, double left, double top, double width, double height) {
         JSONObject config = sheetObj.get(KEY_CONFIG) instanceof Map ? sheetObj.getJSONObject(KEY_CONFIG) : new JSONObject();
@@ -1701,9 +1701,9 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 从 col 列的起点向右走过 length（EMU），列宽为 0 的列跳过
+     * 從 col 列的起點向右走過 length（EMU），列寬為 0 的列跳過
      *
-     * @return {结束列, 结束列内的偏移}
+     * @return {結束列, 結束列內的偏移}
      */
     private static long[] walkColumns(Sheet sheet, int col, long length) {
         while (col < MAX_COLUMN_INDEX && length > columnWidthEmu(sheet, col)) {
@@ -1714,9 +1714,9 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 从 row 行的起点向下走过 length（EMU）
+     * 從 row 行的起點向下走過 length（EMU）
      *
-     * @return {结束行, 结束行内的偏移}
+     * @return {結束行, 結束行內的偏移}
      */
     private static long[] walkRows(Sheet sheet, int row, long length) {
         while (row < MAX_ROW_INDEX && length > rowHeightEmu(sheet, row)) {
@@ -1727,31 +1727,31 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 预览（Luckysheet）里一个方向上的格子尺寸：列宽或行高取 columnlen/rowlen，没有时取默认值（不是数字的 auto 等也按默认值），
-     * 每格另占 1 像素网格线；隐藏的行列（colhidden/rowhidden）不占位
+     * 預覽（Luckysheet）裡一個方向上的格子尺寸：列寬或行高取 columnlen/rowlen，沒有時取預設值（不是數字的 auto 等也按預設值），
+     * 每格另佔 1 畫素網格線；隱藏的行列（colhidden/rowhidden）不佔位
      */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class PreviewAxis {
 
         /**
-         * 各格的列宽或行高（columnlen、rowlen），「下标 -> 像素」；为 null 时都取默认值
+         * 各格的列寬或行高（columnlen、rowlen），「下標 -> 畫素」；為 null 時都取預設值
          */
         private final JSONObject lengths;
         /**
-         * 隐藏的列或行（colhidden、rowhidden），「下标 -> 0」；为 null 时没有隐藏
+         * 隱藏的列或行（colhidden、rowhidden），「下標 -> 0」；為 null 時沒有隱藏
          */
         private final JSONObject hidden;
         /**
-         * 没有设置时的列宽或行高，单位：像素，不含网格线
+         * 沒有設定時的列寬或行高，單位：畫素，不含網格線
          */
         private final int defaultLength;
         /**
-         * 最大下标（xlsx 的最大列、行下标），按位置找格子时不超过它
+         * 最大下標（xlsx 的最大列、行下標），按位置找格子時不超過它
          */
         private final int maxIndex;
 
         /**
-         * @return 第 index 格占的像素（含网格线），隐藏时为 0
+         * @return 第 index 格佔的畫素（含網格線），隱藏時為 0
          */
         private int size(int index) {
             String key = String.valueOf(index);
@@ -1764,7 +1764,7 @@ public final class AjXlsExportUtil {
         }
 
         /**
-         * @return 像素位置所在的格子
+         * @return 畫素位置所在的格子
          */
         private int indexOf(double position) {
             int index = 0;
@@ -1777,7 +1777,7 @@ public final class AjXlsExportUtil {
         }
 
         /**
-         * @return 像素位置在第 index 格里的比例，0 ~ 1
+         * @return 畫素位置在第 index 格里的比例，0 ~ 1
          */
         private double fraction(double position, int index) {
             double start = 0;
@@ -1793,14 +1793,14 @@ public final class AjXlsExportUtil {
     // ========== 取值工具 ==========
 
     /**
-     * 转小数：只认数字，其他返回 null
+     * 轉小數：只認數字，其他返回 null
      */
     private static Double toDouble(Object value) {
         return value instanceof Number ? ((Number) value).doubleValue() : null;
     }
 
     /**
-     * @return 颜色的 RGB 值；无法解析返回 -1。支持 #rgb、#rrggbb、#aarrggbb、rrggbb、rgb(r, g, b)、rgba(r, g, b, a)
+     * @return 顏色的 RGB 值；無法解析返回 -1。支援 #rgb、#rrggbb、#aarrggbb、rrggbb、rgb(r, g, b)、rgba(r, g, b, a)
      */
     static int parseColor(String text) {
         if (StrUtil.isBlank(text)) {
@@ -1808,7 +1808,7 @@ public final class AjXlsExportUtil {
         }
         String s = text.trim().toLowerCase();
         try {
-            // 1. rgb(r, g, b)、rgba(r, g, b, a)：取前三个分量，透明度忽略
+            // 1. rgb(r, g, b)、rgba(r, g, b, a)：取前三個分量，透明度忽略
             if (s.startsWith("rgb")) {
                 String[] parts = s.substring(s.indexOf('(') + 1, s.indexOf(')')).split(",");
                 if (parts.length < 3) {
@@ -1822,7 +1822,7 @@ public final class AjXlsExportUtil {
                 }
                 return (r << 16) | (g << 8) | b;
             }
-            // 2. 十六进制：#rgb 展开成 6 位，#aarrggbb 去掉透明度
+            // 2. 十六進位制：#rgb 展開成 6 位，#aarrggbb 去掉透明度
             if (s.startsWith("#")) {
                 s = s.substring(1);
             }
@@ -1838,7 +1838,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * @return JSONObject；是普通 Map 时包装成 JSONObject，其他类型返回 null
+     * @return JSONObject；是普通 Map 時包裝成 JSONObject，其他型別返回 null
      */
     private static JSONObject toJson(Object obj) {
         if (obj instanceof JSONObject) {
@@ -1851,7 +1851,7 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * @return 值是字符串时返回它，其他类型（含数字）返回 null；不同于 fastjson 的 getString 会把数字转成字符串
+     * @return 值是字串時返回它，其他型別（含數字）返回 null；不同於 fastjson 的 getString 會把數字轉成字串
      */
     private static String getString(JSONObject object, String key) {
         Object value = object.get(key);
@@ -1859,14 +1859,14 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 没有、无法转换返回 null；兼容 "12px"、"12.0"
+     * 沒有、無法轉換返回 null；相容 "12px"、"12.0"
      */
     private static Integer getInt(JSONObject object, String key) {
         return toInt(object.get(key));
     }
 
     /**
-     * 转整数：数字取整；文本去掉 px 后按小数解析再取整；无法转换返回 null
+     * 轉整數：數字取整；文字去掉 px 後按小數解析再取整；無法轉換返回 null
      */
     private static Integer toInt(Object value) {
         if (value == null) {
@@ -1883,47 +1883,47 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 单元格位置的键：行号 * 16384 + 列号，Excel 最多 16384 列，不会冲突
+     * 單元格位置的鍵：行號 * 16384 + 列號，Excel 最多 16384 列，不會衝突
      */
     private static long slotKey(int row, int col) {
         return row * 16384L + col;
     }
 
-    // ========== 样式 ==========
+    // ========== 樣式 ==========
 
     /**
-     * 一个单元格与它的样式规格；规格在边框处理完之后才转成 POI 样式
+     * 一個單元格與它的樣式規格；規格在邊框處理完之後才轉成 POI 樣式
      */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class Slot {
 
         /**
-         * 单元格
+         * 單元格
          */
         private final Cell cell;
         /**
-         * 样式规格，边框处理完之后转成 POI 样式
+         * 樣式規格，邊框處理完之後轉成 POI 樣式
          */
         private final StyleSpec spec;
 
     }
 
     /**
-     * 一条边：样式为 null 表示未设置，颜色 -1 表示未设置
+     * 一條邊：樣式為 null 表示未設定，顏色 -1 表示未設定
      */
     private static final class Border {
 
         /**
-         * 边框样式；null 表示未设置
+         * 邊框樣式；null 表示未設定
          */
         private BorderStyle style;
         /**
-         * 边框颜色（RGB）；-1 表示未设置
+         * 邊框顏色（RGB）；-1 表示未設定
          */
         private int color = -1;
 
         /**
-         * 叠加设置：样式、颜色只在给出时覆盖，选区边框多次叠加到同一条边时不会被空值清掉
+         * 疊加設定：樣式、顏色只在給出時覆蓋，選區邊框多次疊加到同一條邊時不會被空值清掉
          */
         private void set(BorderStyle style, int color) {
             if (style != null) {
@@ -1937,29 +1937,29 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 一个单元格的样式规格；规格相同的单元格共用一个 POI 样式
+     * 一個單元格的樣式規格；規格相同的單元格共用一個 POI 樣式
      */
     private static final class StyleSpec {
 
         /**
-         * 共用的 4 条未设置的边，见 {@link #bordersOrUnset()}
+         * 共用的 4 條未設定的邊，見 {@link #bordersOrUnset()}
          */
         private static final Border[] UNSET_BORDERS = {new Border(), new Border(), new Border(), new Border()};
 
         /**
-         * 内置的值格式编号（ct.fa 是内置格式时，0 为常规）；customFormat 有值时以 customFormat 为准
+         * 內建的值格式編號（ct.fa 是內建格式時，0 為常規）；customFormat 有值時以 customFormat 為準
          */
         private Integer builtinFormat;
         /**
-         * 自定义的值格式（ct.fa 不是内置格式、日期等）；为 null 时用 builtinFormat
+         * 自定義的值格式（ct.fa 不是內建格式、日期等）；為 null 時用 builtinFormat
          */
         private String customFormat;
         /**
-         * 字体名称（ff）；为 null 时用 POI 默认字体
+         * 字型名稱（ff）；為 null 時用 POI 預設字型
          */
         private String fontName;
         /**
-         * 字体颜色（fc，RGB）；-1 表示未设置
+         * 字型顏色（fc，RGB）；-1 表示未設定
          */
         private int fontColor = -1;
         /**
@@ -1967,50 +1967,50 @@ public final class AjXlsExportUtil {
          */
         private boolean bold;
         /**
-         * 是否斜体（it）
+         * 是否斜體（it）
          */
         private boolean italic;
         /**
-         * 是否删除线（cl）
+         * 是否刪除線（cl）
          */
         private boolean strike;
         /**
-         * 是否下划线（ul）
+         * 是否下劃線（ul）
          */
         private boolean underline;
         /**
-         * 字号（fs）；为 null 时用 Context#implicitFontSize，再没有时用 POI 默认字号
+         * 字號（fs）；為 null 時用 Context#implicitFontSize，再沒有時用 POI 預設字號
          */
         private Short fontSize;
         /**
-         * 背景颜色（bg，RGB）；-1 表示未设置
+         * 背景顏色（bg，RGB）；-1 表示未設定
          */
         private int bg = -1;
         /**
-         * 垂直对齐（vt），没有 vt 时居中；vt 不合法时为 null
+         * 垂直對齊（vt），沒有 vt 時居中；vt 不合法時為 null
          */
         private VerticalAlignment vertical;
         /**
-         * 水平对齐（ht），没有 ht 时为 Context#implicitHorizontal
+         * 水平對齊（ht），沒有 ht 時為 Context#implicitHorizontal
          */
         private HorizontalAlignment horizontal;
         /**
-         * 文字旋转角度（tr，见 rotation）；null 表示未设置
+         * 文字旋轉角度（tr，見 rotation）；null 表示未設定
          */
         private Short rotation;
         /**
-         * 是否自动换行（tb，或文字里带换行，见类注释的差异 13）；null 表示未设置
+         * 是否自動換行（tb，或文字裡帶換行，見類註解的差異 13）；null 表示未設定
          */
         private Boolean wrap;
         /**
-         * 四条边：左、右、上、下；没有设置边框时为 null，用到时才创建，见 {@link #borders()}
+         * 四條邊：左、右、上、下；沒有設定邊框時為 null，用到時才建立，見 {@link #borders()}
          *
-         * 大表（数十万个单元格）的样式规格在边框处理完之前都留在内存里，多数单元格没有边框，不为每个单元格都建 4 条边（上游 I9AKF7）
+         * 大表（數十萬個單元格）的樣式規格在邊框處理完之前都留在記憶體裡，多數單元格沒有邊框，不為每個單元格都建 4 條邊（上游 I9AKF7）
          */
         private Border[] borders;
 
         /**
-         * @return 四条边，没有时创建；只读时用 {@link #bordersOrUnset()}
+         * @return 四條邊，沒有時建立；只讀時用 {@link #bordersOrUnset()}
          */
         private Border[] borders() {
             if (borders == null) {
@@ -2020,14 +2020,14 @@ public final class AjXlsExportUtil {
         }
 
         /**
-         * @return 四条边；没有设置时返回共用的 4 条未设置的边，只读、不能修改
+         * @return 四條邊；沒有設定時返回共用的 4 條未設定的邊，只讀、不能修改
          */
         private Border[] bordersOrUnset() {
             return borders != null ? borders : UNSET_BORDERS;
         }
 
         /**
-         * @return 样式去重的键：值格式、字体、背景、对齐、旋转、换行、四条边
+         * @return 樣式去重的鍵：值格式、字型、背景、對齊、旋轉、換行、四條邊
          */
         private String key() {
             StringBuilder sb = new StringBuilder();
@@ -2041,7 +2041,7 @@ public final class AjXlsExportUtil {
         }
 
         /**
-         * @return 字体去重的键，只含字体相关的字段
+         * @return 字型去重的鍵，只含字型相關的欄位
          */
         private String fontKey() {
             return fontName + "," + fontColor + "," + bold + "," + italic + "," + strike + "," + underline + "," + fontSize;
@@ -2050,37 +2050,37 @@ public final class AjXlsExportUtil {
     }
 
     /**
-     * 一次导出的上下文：工作簿，以及按规格去重后的样式、字体缓存
+     * 一次匯出的上下文：工作簿，以及按規格去重後的樣式、字型快取
      */
     private static final class Context {
 
         /**
-         * 正在写的工作簿
+         * 正在寫的工作簿
          */
         private final XSSFWorkbook wb;
         /**
-         * 工作簿的值格式表，自定义格式按文本登记
+         * 工作簿的值格式表，自定義格式按文字登記
          */
         private final DataFormat dataFormat;
         /**
-         * 已创建的字体，key 为 StyleSpec#fontKey
+         * 已建立的字型，key 為 StyleSpec#fontKey
          */
         private final Map<String, XSSFFont> fonts = new HashMap<>();
         /**
-         * 已创建的样式，key 为 StyleSpec#key
+         * 已建立的樣式，key 為 StyleSpec#key
          */
         private final Map<String, XSSFCellStyle> styles = new HashMap<>();
         /**
-         * 单元格没有指定水平对齐时使用的对齐方式
+         * 單元格沒有指定水平對齊時使用的對齊方式
          */
         private HorizontalAlignment implicitHorizontal = HorizontalAlignment.LEFT;
         /**
-         * 单元格没有指定字号时使用的字号；为空时用 POI 默认字号
+         * 單元格沒有指定字號時使用的字號；為空時用 POI 預設字號
          */
         private Short implicitFontSize;
         /**
-         * 是否只为公式单元格设置样式、不叠加边框：预览重算公式用，计算只用到值，写回的显示文本只按公式单元格自己的值格式，
-         * 见 {@link #recalculateFormulas}
+         * 是否只為公式單元格設定樣式、不疊加邊框：預覽重算公式用，計算只用到值，寫回的顯示文字只按公式單元格自己的值格式，
+         * 見 {@link #recalculateFormulas}
          */
         private boolean formulaStylesOnly;
 
@@ -2090,14 +2090,14 @@ public final class AjXlsExportUtil {
         }
 
         /**
-         * @return 规格对应的 POI 样式，相同规格只创建一次
+         * @return 規格對應的 POI 樣式，相同規格只建立一次
          */
         private XSSFCellStyle getStyle(StyleSpec spec) {
             return styles.computeIfAbsent(spec.key(), k -> createStyle(spec));
         }
 
         private XSSFCellStyle createStyle(StyleSpec spec) {
-            // 1. 字体、值格式
+            // 1. 字型、值格式
             XSSFCellStyle style = wb.createCellStyle();
             style.setFont(getFont(spec));
             if (spec.customFormat != null) {
@@ -2105,7 +2105,7 @@ public final class AjXlsExportUtil {
             } else if (spec.builtinFormat != null) {
                 style.setDataFormat(spec.builtinFormat.shortValue());
             }
-            // 2. 背景、对齐、旋转、换行
+            // 2. 背景、對齊、旋轉、換行
             if (spec.bg >= 0) {
                 style.setFillForegroundColor(color(spec.bg));
                 style.setFillPattern(FillPatternType.SOLID_FOREGROUND);
@@ -2122,7 +2122,7 @@ public final class AjXlsExportUtil {
             if (spec.wrap != null) {
                 style.setWrapText(spec.wrap);
             }
-            // 3. 四条边：左、右、上、下
+            // 3. 四條邊：左、右、上、下
             Border[] borders = spec.bordersOrUnset();
             if (borders[0].style != null) {
                 style.setBorderLeft(borders[0].style);
@@ -2152,7 +2152,7 @@ public final class AjXlsExportUtil {
         }
 
         /**
-         * @return 规格里字体部分对应的 POI 字体，相同字体只创建一次
+         * @return 規格里字型部分對應的 POI 字型，相同字型只建立一次
          */
         private XSSFFont getFont(StyleSpec spec) {
             return fonts.computeIfAbsent(spec.fontKey(), k -> createFont(spec));

@@ -1,5 +1,5 @@
-#set ($datePickerEnable = false)## 搜索：日期查询（范围、非范围都使用 ElDatePicker）
-#set ($formatDateTimeEnable = false)## 列表：日期时间字段
+#set ($datePickerEnable = false)## 搜尋：日期查詢（範圍、非範圍都使用 ElDatePicker）
+#set ($formatDateTimeEnable = false)## 列表：日期時間欄位
 #foreach ($column in $columns)
   #if ($column.listOperation && $column.htmlType == "datetime")
     #set ($datePickerEnable = true)
@@ -23,7 +23,7 @@ import ${simpleClassName}Form from './modules/form.vue';
 import { Download, Plus#if ($table.templateType != 2 && $deleteBatchEnable), Trash2#end } from '@vben/icons';
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 11 || $table.templateType == 12 )
     #foreach ($subSimpleClassName in $subSimpleClassNames)
     #set ($index = $foreach.count - 1)
@@ -33,10 +33,10 @@ import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
 #end
 
 import { $t } from '#/locales';
-#if (${table.templateType} == 2)## 树表接口
+#if (${table.templateType} == 2)## 樹表介面
 import { isEmpty } from '@vben/utils';
 import { get${simpleClassName}List, delete${simpleClassName}, export${simpleClassName} } from '#/api/${table.moduleName}/${table.businessName}';
-#else## 标准表接口
+#else## 標準表介面
 import { isEmpty } from '@vben/utils';
 import { get${simpleClassName}Page, delete${simpleClassName},#if ($deleteBatchEnable) delete${simpleClassName}List,#end export${simpleClassName} } from '#/api/${table.moduleName}/${table.businessName}';
 #end
@@ -44,7 +44,7 @@ import { get${simpleClassName}Page, delete${simpleClassName},#if ($deleteBatchEn
 import ${simpleClassName}Import from './modules/import-form.vue';
 #end
 
-#if ($table.templateType == 12 || $table.templateType == 11) ## 内嵌和erp情况
+#if ($table.templateType == 12 || $table.templateType == 11) ## 內嵌和erp情況
 /** 子表的列表 */
 const subTabsName = ref('$subClassNameVars.get(0)')
 #if ($table.templateType == 11)
@@ -55,19 +55,19 @@ async function onCellClick({ row }: { row: ${simpleClassName}Api.${simpleClassNa
 #end
 #end
 
-const loading = ref(true) // 列表的加载中
+const loading = ref(true) // 列表的載入中
 #if ( $table.templateType == 2 )
-const list = ref<any[]>([]) // 树列表的数据
+const list = ref<any[]>([]) // 樹列表的資料
 #else
-const list = ref<${simpleClassName}Api.${simpleClassName}[]>([]) // 列表的数据
+const list = ref<${simpleClassName}Api.${simpleClassName}[]>([]) // 列表的資料
 #end
 
-## 特殊：树表专属逻辑（树不需要分页接口）
+## 特殊：樹表專屬邏輯（樹不需要分頁介面）
 #if ( $table.templateType != 2 )
-const total = ref(0) // 列表的总页数
+const total = ref(0) // 列表的總頁數
 #end
 const queryParams = reactive({
-## 特殊：树表专属逻辑（树不需要分页接口）
+## 特殊：樹表專屬邏輯（樹不需要分頁介面）
 #if ( $table.templateType != 2 )
   pageNo: 1,
   pageSize: 10,
@@ -78,10 +78,10 @@ const queryParams = reactive({
     #end
 #end
 })
-const queryFormRef = ref() // 搜索的表单
-const exportLoading = ref(false) // 导出的加载中
+const queryFormRef = ref() // 搜尋的表單
+const exportLoading = ref(false) // 匯出的載入中
 
-/** 查询列表 */
+/** 查詢列表 */
 const getList = async () => {
   loading.value = true
   try {
@@ -95,7 +95,7 @@ const getList = async () => {
               #end
           #end
       #end
-      ## 特殊：树表专属逻辑（树不需要分页接口）
+      ## 特殊：樹表專屬邏輯（樹不需要分頁介面）
       #if ( $table.templateType == 2 )
         list.value = await get${simpleClassName}List(params);
       #else
@@ -108,7 +108,7 @@ const getList = async () => {
   }
 }
 
-/** 搜索按钮操作 */
+/** 搜尋按鈕操作 */
 function handleQuery() {
 #if ( $table.templateType != 2 )
   queryParams.pageNo = 1
@@ -116,7 +116,7 @@ function handleQuery() {
   getList()
 }
 
-/** 重置按钮操作 */
+/** 重設按鈕操作 */
 function resetQuery() {
   queryFormRef.value.resetFields()
   handleQuery()
@@ -132,30 +132,30 @@ const [ImportFormModal, importFormModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 导入${table.classComment} */
+/** 匯入${table.classComment} */
 function handleImport() {
   importFormModalApi.open();
 }
 #end
 
-/** 创建${table.classComment} */
+/** 建立${table.classComment} */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 编辑${table.classComment} */
+/** 編輯${table.classComment} */
 function handleEdit(row: ${simpleClassName}Api.${simpleClassName}) {
   formModalApi.setData(row).open();
 }
 
-#if (${table.templateType} == 2)## 树表特有：新增下级
-/** 新增下级${table.classComment} */
+#if (${table.templateType} == 2)## 樹表特有：新增下級
+/** 新增下級${table.classComment} */
 function handleAppend(row: ${simpleClassName}Api.${simpleClassName}) {
   formModalApi.setData({ ${treeParentColumn.javaField}: row.id }).open();
 }
 #end
 
-/** 删除${table.classComment} */
+/** 刪除${table.classComment} */
 async function handleDelete(row: ${simpleClassName}Api.${simpleClassName}) {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting', [row.id]),
@@ -170,7 +170,7 @@ async function handleDelete(row: ${simpleClassName}Api.${simpleClassName}) {
 }
 
 #if ($table.templateType != 2 && $deleteBatchEnable)
-/** 批量删除${table.classComment} */
+/** 批次刪除${table.classComment} */
 async function handleDeleteBatch() {
   const loadingInstance = ElLoading.service({
     text: $t('ui.actionMessage.deleting'),
@@ -195,7 +195,7 @@ function handleRowCheckboxChange({
 }
 #end
 
-/** 导出表格 */
+/** 匯出表格 */
 async function handleExport() {
 try {
   exportLoading.value = true;
@@ -218,7 +218,7 @@ try {
 
 
 #if (${table.templateType} == 2)
-/** 切换树形展开/收缩状态 */
+/** 切換樹形展開/收縮狀態 */
 const isExpanded = ref(true);
 function handleExpand() {
   isExpanded.value = !isExpanded.value;
@@ -247,7 +247,7 @@ onMounted(() => {
 #end
 
     <ContentWrap v-if="!hiddenSearchBar">
-      <!-- 搜索工作栏 -->
+      <!-- 搜尋工作列 -->
       <ElForm
           :model="queryParams"
           ref="queryFormRef"
@@ -259,7 +259,7 @@ onMounted(() => {
                   #set ($javaField = $column.javaField)
                   #set ($javaType = $column.javaType)
                   #set ($comment = $column.columnComment)
-                  #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+                  #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
                       #set ($dictMethod = "string")
                   #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
                       #set ($dictMethod = "number")
@@ -272,7 +272,7 @@ onMounted(() => {
                     <ElFormItem label="${comment}">
                       <ElInput
                           v-model="queryParams.${javaField}"
-                          placeholder="请输入${comment}"
+                          placeholder="請輸入${comment}"
                           clearable
                           @keyup.enter="handleQuery"
                            class="!w-[240px]"
@@ -282,42 +282,42 @@ onMounted(() => {
                     <ElFormItem label="${comment}">
                       <ElSelect
                           v-model="queryParams.${javaField}"
-                          placeholder="请选择${comment}"
+                          placeholder="請選擇${comment}"
                           clearable
                            class="!w-[240px]"
                       >
-                          #if ("" != $dictType)## 设置了 dictType 数据字典的情况
+                          #if ("" != $dictType)## 設定了 dictType 資料字典的情況
                             <ElOption
                                 v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                                 :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
                                 :value="dict.value"
                                 :label="dict.label"
                             />
-                          #else## 未设置 dictType 数据字典的情况
-                            <ElOption label="请选择字典生成" value="" />
+                          #else## 未設定 dictType 資料字典的情況
+                            <ElOption label="請選擇字典生成" value="" />
                           #end
                       </ElSelect>
                     </ElFormItem>
                   #elseif($column.htmlType == "datetime")
-                      #if ($column.listOperationCondition != "BETWEEN")## 非范围
+                      #if ($column.listOperationCondition != "BETWEEN")## 非範圍
                         <ElFormItem label="${comment}">
                           <ElDatePicker
                               v-model="queryParams.${javaField}"
                               value-format="YYYY-MM-DD"
-                              placeholder="选择${comment}"
+                              placeholder="選擇${comment}"
                               clearable
                                class="!w-[240px]"
                           />
                         </ElFormItem>
-                      #else## 范围
+                      #else## 範圍
                         <ElFormItem label="${comment}">
                           <ElDatePicker
                               v-model="queryParams.${javaField}"
                               type="daterange"
                               value-format="YYYY-MM-DD"
                               range-separator="至"
-                              start-placeholder="开始日期"
-                              end-placeholder="结束日期"
+                              start-placeholder="開始日期"
+                              end-placeholder="結束日期"
                               class="!w-[240px]"
                           />
                         </ElFormItem>
@@ -326,9 +326,9 @@ onMounted(() => {
               #end
           #end
         <ElFormItem>
-          <ElButton class="ml-2" @click="resetQuery"> 重置 </ElButton>
+          <ElButton class="ml-2" @click="resetQuery"> 重設 </ElButton>
           <ElButton class="ml-2" @click="handleQuery" type="primary">
-            搜索
+            搜尋
           </ElButton>
         </ElFormItem>
       </ElForm>
@@ -343,7 +343,7 @@ onMounted(() => {
         >
         #if (${table.templateType} == 2)
           <ElButton @click="handleExpand" class="mr-2">
-            {{ isExpanded ? '收缩' : '展开' }}
+            {{ isExpanded ? '收縮' : '展開' }}
           </ElButton>
         #end
           <ElButton
@@ -362,7 +362,7 @@ onMounted(() => {
               @click="handleImport"
               v-access:code="['${permissionPrefix}:import']"
           >
-            导入
+            匯入
           </ElButton>
 #end
           <ElButton
@@ -384,7 +384,7 @@ onMounted(() => {
               @click="handleDeleteBatch"
               v-access:code="['${table.moduleName}:${simpleClassName_strikeCase}:delete']"
           >
-            批量删除
+            批次刪除
           </ElButton>
         #end
         </VbenVxeTableToolbar>
@@ -401,7 +401,7 @@ onMounted(() => {
           reserve: true,
         }"
         #end
-#if ($table.templateType == 11) ## erp情况
+#if ($table.templateType == 11) ## erp情況
           @cell-click="onCellClick"
           :row-config="{
             keyField: 'id',
@@ -419,12 +419,12 @@ onMounted(() => {
 #if ($table.templateType != 2 && $deleteBatchEnable)
         <VxeColumn type="checkbox" width="40"></VxeColumn>
 #end
-          ## 特殊：主子表专属逻辑
+          ## 特殊：主子表專屬邏輯
           #if ( $table.templateType == 12 && $subTables && $subTables.size() > 0 )
             <!-- 子表的列表 -->
             <VxeColumn type="expand" width="60">
               <template #content="{ row }">
-                <!-- 子表的表单 -->
+                <!-- 子表的表單 -->
                 <ElTabs v-model="subTabsName" class="mx-8">
                     #foreach ($subTable in $subTables)
                         #set ($index = $foreach.count - 1)
@@ -445,16 +445,16 @@ onMounted(() => {
                   #set ($javaField = $column.javaField)
                   #set ($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
                   #set ($comment=$column.columnComment)
-                  #if ($column.javaType == "LocalDateTime")## 时间类型
+                  #if ($column.javaType == "LocalDateTime")## 時間型別
                     <VxeColumn field="${javaField}" title="${comment}" align="center">
                       <template #default="{row}">
                         {{formatDateTime(row.${javaField})}}
                       </template>
                     </VxeColumn>
-                  #elseif($column.dictType && "" != $column.dictType)## 数据字典
+                  #elseif($column.dictType && "" != $column.dictType)## 資料字典
                     <VxeColumn field="${javaField}" title="${comment}" align="center">
                       <template #default="{row}">
-                        #if ($codegenHelper.isCollection($column))## 集合字段：逐个展示字典标签
+                        #if ($codegenHelper.isCollection($column))## 集合欄位：逐個展示字典標籤
                         <dict-tag v-for="item in row.${javaField} || []" :key="item" :type="DICT_TYPE.$dictType.toUpperCase()" :value="item" />
                         #else
                         <dict-tag :type="DICT_TYPE.$dictType.toUpperCase()" :value="row.${javaField}" />
@@ -478,7 +478,7 @@ onMounted(() => {
       @click="handleAppend(row as any)"
       v-access:code="['${permissionPrefix}:create']"
   >
-    新增下级
+    新增下級
   </ElButton>
 #end
             <ElButton
@@ -507,7 +507,7 @@ onMounted(() => {
         </VxeColumn>
       </VxeTable>
 #if ( $table.templateType != 2 )
-      <!-- 分页 -->
+      <!-- 分頁 -->
       <div class="mt-2 flex justify-end">
         <ElPagination
             :total="total"
@@ -521,9 +521,9 @@ onMounted(() => {
       </div>
 #end
     </ContentWrap>
-#if ($table.templateType == 11) ## erp情况
+#if ($table.templateType == 11) ## erp情況
   <ContentWrap>
-    <!-- 子表的表单 -->
+    <!-- 子表的表單 -->
     <ElTabs v-model="subTabsName">
         #foreach ($subTable in $subTables)
             #set ($index = $foreach.count - 1)

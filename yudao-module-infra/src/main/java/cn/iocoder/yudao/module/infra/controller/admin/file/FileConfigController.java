@@ -21,7 +21,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 文件配置")
+@Tag(name = "管理後台 - 檔案設定")
 @RestController
 @RequestMapping("/infra/file-config")
 @Validated
@@ -31,14 +31,14 @@ public class FileConfigController {
     private FileConfigService fileConfigService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建文件配置")
+    @Operation(summary = "建立檔案設定")
     @PreAuthorize("@ss.hasPermission('infra:file-config:create')")
     public CommonResult<Long> createFileConfig(@Valid @RequestBody FileConfigSaveReqVO createReqVO) {
         return success(fileConfigService.createFileConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新文件配置")
+    @Operation(summary = "更新檔案設定")
     @PreAuthorize("@ss.hasPermission('infra:file-config:update')")
     public CommonResult<Boolean> updateFileConfig(@Valid @RequestBody FileConfigSaveReqVO updateReqVO) {
         fileConfigService.updateFileConfig(updateReqVO);
@@ -46,7 +46,7 @@ public class FileConfigController {
     }
 
     @PutMapping("/update-master")
-    @Operation(summary = "更新文件配置为 Master")
+    @Operation(summary = "更新檔案設定為 Master")
     @PreAuthorize("@ss.hasPermission('infra:file-config:update')")
     public CommonResult<Boolean> updateFileConfigMaster(@RequestParam("id") Long id) {
         fileConfigService.updateFileConfigMaster(id);
@@ -54,8 +54,8 @@ public class FileConfigController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除文件配置")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "刪除檔案設定")
+    @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('infra:file-config:delete')")
     public CommonResult<Boolean> deleteFileConfig(@RequestParam("id") Long id) {
         fileConfigService.deleteFileConfig(id);
@@ -63,8 +63,8 @@ public class FileConfigController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除文件配置")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "批次刪除檔案設定")
+    @Parameter(name = "ids", description = "編號列表", required = true)
     @PreAuthorize("@ss.hasPermission('infra:file-config:delete')")
     public CommonResult<Boolean> deleteFileConfigList(@RequestParam("ids") List<Long> ids) {
         fileConfigService.deleteFileConfigList(ids);
@@ -72,8 +72,8 @@ public class FileConfigController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得文件配置")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得檔案設定")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:file-config:query')")
     public CommonResult<FileConfigRespVO> getFileConfig(@RequestParam("id") Long id) {
         FileConfigDO config = fileConfigService.getFileConfig(id);
@@ -81,7 +81,7 @@ public class FileConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得文件配置分页")
+    @Operation(summary = "獲得檔案設定分頁")
     @PreAuthorize("@ss.hasPermission('infra:file-config:query')")
     public CommonResult<PageResult<FileConfigRespVO>> getFileConfigPage(@Valid FileConfigPageReqVO pageVO) {
         PageResult<FileConfigDO> pageResult = fileConfigService.getFileConfigPage(pageVO);
@@ -89,7 +89,7 @@ public class FileConfigController {
     }
 
     @GetMapping("/test")
-    @Operation(summary = "测试文件配置是否正确")
+    @Operation(summary = "測試檔案設定是否正確")
     @PreAuthorize("@ss.hasPermission('infra:file-config:query')")
     public CommonResult<String> testFileConfig(@RequestParam("id") Long id) throws Exception {
         String url = fileConfigService.testFileConfig(id);

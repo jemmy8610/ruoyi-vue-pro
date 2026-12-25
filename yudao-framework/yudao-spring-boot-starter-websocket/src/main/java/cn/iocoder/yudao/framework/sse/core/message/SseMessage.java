@@ -3,47 +3,47 @@ package cn.iocoder.yudao.framework.sse.core.message;
 import lombok.Data;
 
 /**
- * SSE 的消息
+ * SSE 的訊息
  *
- * 本节点投递，以及 RocketMQ、Kafka、RabbitMQ 广播时使用；Redis 广播时包装为 RedisSseMessage
+ * 本節點投遞，以及 RocketMQ、Kafka、RabbitMQ 廣播時使用；Redis 廣播時包裝為 RedisSseMessage
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class SseMessage {
 
     /**
-     * SSE 连接编号，以 sse: 开头
+     * SSE 連線編號，以 sse: 開頭
      */
     private String connectionId;
     /**
-     * 用户类型
+     * 使用者型別
      */
     private Integer userType;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
 
     /**
-     * 消息类型，作为 SSE 的 event 名
+     * 訊息型別，作為 SSE 的 event 名
      */
     private String messageType;
     /**
-     * 消息内容
+     * 訊息內容
      */
     private String messageContent;
 
     /**
-     * 事件编号，发送端生成一次，集群各节点共用，用于日志排查、前端识别
+     * 事件編號，傳送端生成一次，叢集各節點共用，用於日誌排查、前端識別
      */
     private String eventId;
     /**
-     * 租户编号，为空表示系统级消息，不按租户过滤
+     * 租戶編號，為空表示系統級訊息，不按租戶過濾
      */
     private Long tenantId;
     /**
-     * 发送时间，单位：毫秒
+     * 傳送時間，單位：毫秒
      */
     private Long timestamp;
 

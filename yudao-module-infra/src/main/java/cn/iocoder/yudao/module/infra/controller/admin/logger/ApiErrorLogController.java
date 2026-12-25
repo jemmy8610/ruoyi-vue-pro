@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理后台 - API 错误日志")
+@Tag(name = "管理後台 - API 錯誤日誌")
 @RestController
 @RequestMapping("/infra/api-error-log")
 @Validated
@@ -38,10 +38,10 @@ public class ApiErrorLogController {
     private ApiErrorLogService apiErrorLogService;
 
     @PutMapping("/update-status")
-    @Operation(summary = "更新 API 错误日志的状态")
+    @Operation(summary = "更新 API 錯誤日誌的狀態")
     @Parameters({
-            @Parameter(name = "id", description = "编号", required = true, example = "1024"),
-            @Parameter(name = "processStatus", description = "处理状态", required = true, example = "1")
+            @Parameter(name = "id", description = "編號", required = true, example = "1024"),
+            @Parameter(name = "processStatus", description = "處理狀態", required = true, example = "1")
     })
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:update-status')")
     public CommonResult<Boolean> updateApiErrorLogProcess(@RequestParam("id") Long id,
@@ -51,8 +51,8 @@ public class ApiErrorLogController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 API 错误日志")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得 API 錯誤日誌")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:query')")
     public CommonResult<ApiErrorLogRespVO> getApiErrorLog(@RequestParam("id") Long id) {
         ApiErrorLogDO apiErrorLog = apiErrorLogService.getApiErrorLog(id);
@@ -60,7 +60,7 @@ public class ApiErrorLogController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 API 错误日志分页")
+    @Operation(summary = "獲得 API 錯誤日誌分頁")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:query')")
     public CommonResult<PageResult<ApiErrorLogRespVO>> getApiErrorLogPage(@Valid ApiErrorLogPageReqVO pageReqVO) {
         PageResult<ApiErrorLogDO> pageResult = apiErrorLogService.getApiErrorLogPage(pageReqVO);
@@ -68,15 +68,15 @@ public class ApiErrorLogController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出 API 错误日志 Excel")
+    @Operation(summary = "匯出 API 錯誤日誌 Excel")
     @PreAuthorize("@ss.hasPermission('infra:api-error-log:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportApiErrorLogExcel(@Valid ApiErrorLogPageReqVO exportReqVO,
                                        HttpServletResponse response) throws IOException {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<ApiErrorLogDO> list = apiErrorLogService.getApiErrorLogPage(exportReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "API 错误日志.xls", "数据", ApiErrorLogRespVO.class,
+        // 匯出 Excel
+        ExcelUtils.write(response, "API 錯誤日誌.xls", "資料", ApiErrorLogRespVO.class,
                 BeanUtils.toBean(list, ApiErrorLogRespVO.class));
     }
 

@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import java.util.Collections;
 import java.util.Set;
 
-@Schema(description = "管理後臺 - 賦予使用者角色 Request VO")
+@Schema(description = "管理後台 - 賦予使用者角色 Request VO")
 @Data
 public class PermissionAssignUserRoleReqVO {
 

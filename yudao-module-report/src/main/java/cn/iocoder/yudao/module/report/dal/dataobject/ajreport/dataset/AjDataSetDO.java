@@ -11,12 +11,12 @@ import com.baomidou.mybatisplus.annotation.Version;
 import lombok.*;
 
 /**
- * AJ 数据集 DO
+ * AJ 資料集 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("report_aj_data_set")
-@KeySequence("report_aj_data_set_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("report_aj_data_set_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -24,59 +24,59 @@ import lombok.*;
 public class AjDataSetDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 数据集编码，唯一，创建后不可修改
+     * 資料集編碼，唯一，建立後不可修改
      */
     private String code;
     /**
-     * 数据集名称
+     * 資料集名稱
      */
     private String name;
     /**
-     * 数据集描述
+     * 資料集描述
      */
     private String description;
     /**
-     * 数据集类型
+     * 資料集型別
      *
-     * 枚举 {@link AjDataSetTypeEnum}；决定 {@link #query} 的格式和取数方式
+     * 列舉 {@link AjDataSetTypeEnum}；決定 {@link #query} 的格式和取數方式
      */
     private String type;
     /**
-     * 数据源编码，http 类型为空
+     * 資料來源編碼，http 型別為空
      *
-     * 关联 {@link AjDataSourceDO#getCode()}
+     * 關聯 {@link AjDataSourceDO#getCode()}
      */
     private String sourceCode;
     /**
-     * 查询内容
+     * 查詢內容
      *
-     * sql 类型为查询 SQL，可含 ${参数名}；
-     * http 类型为请求信息 JSON（apiUrl、method、header、body）
+     * sql 型別為查詢 SQL，可含 ${引數名}；
+     * http 型別為請求資訊 JSON（apiUrl、method、header、body）
      */
     private String query;
     /**
-     * 结果样例 JSON，只保留第一行，用于设计器列出可选字段
+     * 結果樣例 JSON，只保留第一行，用於設計器列出可選欄位
      */
     private String sampleResult;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}；关闭的数据集不出现在精简列表里
+     * 列舉 {@link CommonStatusEnum}；關閉的資料集不出現在精簡列表裡
      */
     private Integer status;
     /**
-     * 结果缓存时长，单位：秒；0 表示不缓存（默认）
+     * 結果快取時長，單位：秒；0 表示不快取（預設）
      *
-     * 对应 AJ-Report Pro 的 cache_time（Pro 只有字段、取数链没有使用）。生效范围见 AjDataSetResultCache
+     * 對應 AJ-Report Pro 的 cache_time（Pro 只有欄位、取數鏈沒有使用）。生效範圍見 AjDataSetResultCache
      */
     private Integer cacheTime;
     /**
-     * 版本号，乐观锁
+     * 版本號，樂觀鎖
      */
     @Version
     private Integer version;

@@ -78,7 +78,7 @@ public interface PermissionService {
     Set<Long> getMenuIdListByRoleIds(Collection<Long> roleIds);
 
     /**
-     * 獲得擁有指定選單的角色編號陣列，從快取中獲取
+     * 獲得擁有指定選單的角色編號陣列，從快取中取得
      *
      * @param menuId 選單編號
      * @return 角色編號陣列
@@ -119,7 +119,7 @@ public interface PermissionService {
     Set<Long> getUserRoleIdListByUserId(Long userId);
 
     /**
-     * 獲得使用者擁有的角色編號集合，從快取中獲取
+     * 獲得使用者擁有的角色編號集合，從快取中取得
      *
      * @param userId 使用者編號
      * @return 角色編號集合
@@ -127,7 +127,7 @@ public interface PermissionService {
     Set<Long> getUserRoleIdListByUserIdFromCache(Long userId);
 
     /**
-     * 獲得使用者擁有的角色，並且這些角色是開啟狀態的，從快取中獲取
+     * 獲得使用者擁有的角色，並且這些角色是開啟狀態的，從快取中取得
      *
      * @param userId 使用者編號
      * @return 使用者擁有的角色

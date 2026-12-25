@@ -68,7 +68,7 @@ public class QiniuSmsClient extends AbstractSmsClient {
     /**
      * 請求七牛雲簡訊
      *
-     * @see <a href="https://developer.qiniu.com/sms/5842/sms-api-authentication">鑑權認證</a>
+     * @see <a href="https://developer.qiniu.com/sms/5842/sms-api-authentication">權限驗證認證</a>
      * @param httpMethod http請求方法
      * @param body http請求訊息體
      * @param path URL path
@@ -126,7 +126,7 @@ public class QiniuSmsClient extends AbstractSmsClient {
                 return new SmsReceiveRespDTO()
                         .setSuccess("DELIVRD".equals(statusObj.getStr("status"))) // 是否接收成功
                         .setErrorMsg(statusObj.getStr("status")) // 狀態報告編碼
-                        .setMobile(statusObj.getStr("mobile")) // 手機號
+                        .setMobile(statusObj.getStr("mobile")) // 手機號碼
                         .setReceiveTime(LocalDateTimeUtils.ofEpochSecond(statusObj.getLong("delivrd_at"))) // 狀態報告時間
                         .setSerialNo(statusObj.getStr("message_id")) // 傳送序列號
                         .setLogId(statusObj.getLong("seq")); // 使用者序列號

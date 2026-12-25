@@ -53,9 +53,9 @@ public class DeptServiceImpl implements DeptService {
         if (createReqVO.getParentId() == null) {
             createReqVO.setParentId(DeptDO.PARENT_ID_ROOT);
         }
-        // 校驗父部門的有效性
+        // 驗證父部門的有效性
         validateParentDept(null, createReqVO.getParentId());
-        // 校驗部門名的唯一性
+        // 驗證部門名的唯一性
         validateDeptNameUnique(null, createReqVO.getParentId(), createReqVO.getName());
 
         // 插入部門
@@ -71,11 +71,11 @@ public class DeptServiceImpl implements DeptService {
         if (updateReqVO.getParentId() == null) {
             updateReqVO.setParentId(DeptDO.PARENT_ID_ROOT);
         }
-        // 校驗自己存在
+        // 驗證自己存在
         validateDeptExists(updateReqVO.getId());
-        // 校驗父部門的有效性
+        // 驗證父部門的有效性
         validateParentDept(updateReqVO.getId(), updateReqVO.getParentId());
-        // 校驗部門名的唯一性
+        // 驗證部門名的唯一性
         validateDeptNameUnique(updateReqVO.getId(), updateReqVO.getParentId(), updateReqVO.getName());
 
         // 更新部門
@@ -87,9 +87,9 @@ public class DeptServiceImpl implements DeptService {
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
             allEntries = true) // allEntries 清空所有快取，因為操作一個部門，涉及到多個快取
     public void deleteDept(Long id) {
-        // 校驗是否存在
+        // 驗證是否存在
         validateDeptExists(id);
-        // 校驗是否有子部門
+        // 驗證是否有子部門
         if (deptMapper.selectCountByParentId(id) > 0) {
             throw exception(DEPT_EXITS_CHILDREN);
         }
@@ -101,9 +101,9 @@ public class DeptServiceImpl implements DeptService {
     @CacheEvict(cacheNames = RedisKeyConstants.DEPT_CHILDREN_ID_LIST,
             allEntries = true) // allEntries 清空所有快取，因為操作一個部門，涉及到多個快取
     public void deleteDeptList(List<Long> ids, Long userId) {
-        // 校驗資料許可權
+        // 驗證資料許可權
         validateDeptListDataScope(ids, userId);
-        // 校驗是否有子部門
+        // 驗證是否有子部門
         for (Long id : ids) {
             if (deptMapper.selectCountByParentId(id) > 0) {
                 throw exception(DEPT_EXITS_CHILDREN);
@@ -115,7 +115,7 @@ public class DeptServiceImpl implements DeptService {
     }
 
     /**
-     * 校驗部門們是否都在使用者的資料許可權範圍內，任一不在則整體拒絕
+     * 驗證部門們是否都在使用者的資料許可權範圍內，任一不在則整體拒絕
      *
      * 原因：資料許可權外掛只會刪除範圍內的部門，導致批次刪除時“部分成功”
      * 相關 PR：https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1582
@@ -128,7 +128,7 @@ public class DeptServiceImpl implements DeptService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 特殊：跨租戶訪問、忽略資料許可權時，與資料許可權外掛保持一致，無需校驗
+        // 特殊：跨租戶訪問、忽略資料許可權時，與資料許可權外掛保持一致，無需驗證
         if (skipPermissionCheck()) {
             return;
         }
@@ -137,7 +137,7 @@ public class DeptServiceImpl implements DeptService {
             return;
         }
 
-        // 校驗每個部門：與 DeptDataPermissionRule 對部門表的過濾保持一致
+        // 驗證每個部門：與 DeptDataPermissionRule 對部門表的過濾保持一致
         DeptDataPermissionRespDTO deptDataPermission = permissionService.getDeptDataPermission(userId);
         if (Boolean.TRUE.equals(deptDataPermission.getAll())) {
             return;
@@ -174,12 +174,12 @@ public class DeptServiceImpl implements DeptService {
         if (parentDept == null) {
             throw exception(DEPT_PARENT_NOT_EXITS);
         }
-        // 3. 遞迴校驗父部門，如果父部門是自己的子部門，則報錯，避免形成環路
+        // 3. 遞迴驗證父部門，如果父部門是自己的子部門，則報錯，避免形成環路
         if (id == null) { // id 為空，說明新增，不需要考慮環路
             return;
         }
         for (int i = 0; i < Short.MAX_VALUE; i++) {
-            // 3.1 校驗環路
+            // 3.1 驗證環路
             parentId = parentDept.getParentId();
             if (ObjUtil.equals(id, parentId)) {
                 throw exception(DEPT_PARENT_IS_CHILD);
@@ -236,7 +236,7 @@ public class DeptServiceImpl implements DeptService {
         // 遍歷每一層
         Collection<Long> parentIds = ids;
         for (int i = 0; i < Short.MAX_VALUE; i++) { // 使用 Short.MAX_VALUE 避免 bug 場景下，存在死迴圈
-            // 查詢當前層，所有的子部門
+            // 查詢目前層，所有的子部門
             List<DeptDO> depts = deptMapper.selectListByParentId(parentIds);
             // 1. 如果沒有子部門，則結束遍歷
             if (CollUtil.isEmpty(depts)) {
@@ -291,7 +291,7 @@ public class DeptServiceImpl implements DeptService {
         }
         // 獲得科室資訊
         Map<Long, DeptDO> deptMap = getDeptMap(ids);
-        // 校驗
+        // 驗證
         ids.forEach(id -> {
             DeptDO dept = deptMap.get(id);
             if (dept == null) {

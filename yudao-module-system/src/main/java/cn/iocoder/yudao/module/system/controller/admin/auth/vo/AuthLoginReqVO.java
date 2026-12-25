@@ -14,7 +14,7 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Pattern;
 
-@Schema(description = "管理後臺 - 帳號密碼登入 Request VO，如果登入並繫結社交使用者，需要傳遞 social 開頭的引數")
+@Schema(description = "管理後台 - 帳號密碼登入 Request VO，如果登入並繫結社交使用者，需要傳遞 social 開頭的引數")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -34,7 +34,7 @@ public class AuthLoginReqVO extends CaptchaVerificationReqVO {
 
     // ========== 繫結社交登入時，需要傳遞如下引數 ==========
 
-    @Schema(description = "社交平臺的型別，參見 SocialTypeEnum 列舉值", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
+    @Schema(description = "社交平台的型別，參見 SocialTypeEnum 列舉值", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     @InEnum(SocialTypeEnum.class)
     private Integer socialType;
 

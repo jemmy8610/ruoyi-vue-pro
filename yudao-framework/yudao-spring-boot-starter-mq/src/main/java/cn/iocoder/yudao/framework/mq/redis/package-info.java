@@ -1,6 +1,6 @@
 /**
- * 消息队列，基于 Redis 提供：
- * 1. 基于 Pub/Sub 实现广播消费
- * 2. 基于 Stream 实现集群消费
+ * 訊息佇列，基於 Redis 提供：
+ * 1. 基於 Pub/Sub 實現廣播消費
+ * 2. 基於 Stream 實現叢集消費
  */
 package cn.iocoder.yudao.framework.mq.redis;

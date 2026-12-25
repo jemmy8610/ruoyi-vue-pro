@@ -12,7 +12,7 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-@Schema(description = "管理後臺 - 簡訊日誌 Response VO")
+@Schema(description = "管理後台 - 簡訊日誌 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class SmsLogRespVO {
@@ -29,12 +29,12 @@ public class SmsLogRespVO {
     @ExcelProperty("簡訊渠道編碼")
     private String channelCode;
 
-    @Schema(description = "模板編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "20")
-    @ExcelProperty("模板編號")
+    @Schema(description = "範本編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "20")
+    @ExcelProperty("範本編號")
     private Long templateId;
 
-    @Schema(description = "模板編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "test-01")
-    @ExcelProperty("模板編碼")
+    @Schema(description = "範本編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "test-01")
+    @ExcelProperty("範本編碼")
     private String templateCode;
 
     @Schema(description = "簡訊型別，參見 SmsTemplateTypeEnum 列舉類", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
@@ -50,12 +50,12 @@ public class SmsLogRespVO {
     @ExcelProperty(value = "簡訊引數", converter = JsonConvert.class)
     private Map<String, Object> templateParams;
 
-    @Schema(description = "簡訊 API 的模板編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "SMS_207945135")
-    @ExcelProperty("簡訊 API 的模板編號")
+    @Schema(description = "簡訊 API 的範本編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "SMS_207945135")
+    @ExcelProperty("簡訊 API 的範本編號")
     private String apiTemplateId;
 
-    @Schema(description = "手機號", requiredMode = Schema.RequiredMode.REQUIRED, example = "15601691300")
-    @ExcelProperty("手機號")
+    @Schema(description = "手機號碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "15601691300")
+    @ExcelProperty("手機號碼")
     private String mobile;
 
     @Schema(description = "使用者編號", example = "10")

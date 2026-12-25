@@ -1,0 +1,6 @@
+// TODO 待辦：請將下面的錯誤碼複製到 yudao-module-infra 模組的 ErrorCodeConstants 類中。注意，請給“TODO 補充編號”設定一個錯誤碼編號！！！
+// ========== 學生 TODO 補充編號 ==========
+ErrorCode STUDENT_NOT_EXISTS = new ErrorCode(TODO 補充編號, "學生不存在");
+ErrorCode STUDENT_CONTACT_NOT_EXISTS = new ErrorCode(TODO 補充編號, "學生聯絡人不存在");
+ErrorCode STUDENT_TEACHER_NOT_EXISTS = new ErrorCode(TODO 補充編號, "學生班主任不存在");
+ErrorCode STUDENT_TEACHER_EXISTS = new ErrorCode(TODO 補充編號, "學生班主任已存在");

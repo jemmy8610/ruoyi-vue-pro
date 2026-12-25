@@ -15,12 +15,12 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.skipPermissionCheck;
 
 /**
- * 基于 {@link DataPermissionRule} 的数据权限处理器
+ * 基於 {@link DataPermissionRule} 的資料許可權處理器
  *
- * 它的底层，是基于 MyBatis Plus 的 <a href="https://baomidou.com/plugins/data-permission/">数据权限插件</a>
- * 核心原理：它会在 SQL 执行前拦截 SQL 语句，并根据用户权限动态添加权限相关的 SQL 片段。这样，只有用户有权限访问的数据才会被查询出来
+ * 它的底層，是基於 MyBatis Plus 的 <a href="https://baomidou.com/plugins/data-permission/">資料許可權外掛</a>
+ * 核心原理：它會在 SQL 執行前攔截 SQL 語句，並根據使用者許可權動態新增許可權相關的 SQL 片段。這樣，只有使用者有許可權訪問的資料才會被查詢出來
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @RequiredArgsConstructor
 public class DataPermissionRuleHandler implements MultiDataPermissionHandler {
@@ -29,27 +29,27 @@ public class DataPermissionRuleHandler implements MultiDataPermissionHandler {
 
     @Override
     public Expression getSqlSegment(Table table, Expression where, String mappedStatementId) {
-        // 特殊：跨租户访问
+        // 特殊：跨租戶訪問
         if (skipPermissionCheck()) {
             return null;
         }
 
-        // 获得 Mapper 对应的数据权限的规则
+        // 獲得 Mapper 對應的資料許可權的規則
         List<DataPermissionRule> rules = ruleFactory.getDataPermissionRule(mappedStatementId);
         if (CollUtil.isEmpty(rules)) {
             return null;
         }
 
-        // 生成条件
+        // 生成條件
         Expression allExpression = null;
         for (DataPermissionRule rule : rules) {
-            // 判断表名是否匹配
+            // 判斷表名是否匹配
             String tableName = MyBatisUtils.getTableName(table);
             if (!rule.getTableNames().contains(tableName)) {
                 continue;
             }
 
-            // 单条规则的条件
+            // 單條規則的條件
             Expression oneExpress = rule.getExpression(tableName, table.getAlias());
             if (oneExpress == null) {
                 continue;

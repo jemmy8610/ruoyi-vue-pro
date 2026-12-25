@@ -18,69 +18,69 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_DATA_SO
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_PARAM_REQUIRED;
 
 /**
- * AJ-Report Redis 数据源的连接配置：单实例
+ * AJ-Report Redis 資料來源的連線配置：單例項
  *
- * 由 {@link #of} 从连接配置 JSON（{@code AjDataSourceDO.config}，或保存、测试连接时提交的配置）转换并校验，交给 {@link AjRedisExecutor}。
- * 只在内存里使用，{@link #toString()} 不输出口令
+ * 由 {@link #of} 從連線配置 JSON（{@code AjDataSourceDO.config}，或儲存、測試連線時提交的配置）轉換並驗證，交給 {@link AjRedisExecutor}。
+ * 只在記憶體裡使用，{@link #toString()} 不輸出口令
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @AllArgsConstructor
 public class AjRedisConnectionConfig {
 
     /**
-     * Redis 主机：域名、IPv4、IPv6
+     * Redis 主機：域名、IPv4、IPv6
      */
     private static final Pattern HOST_PATTERN = Pattern.compile("[\\w.\\-:\\[\\]]+");
 
     /**
-     * 主机
+     * 主機
      */
     private String host;
     /**
-     * 端口
+     * 埠
      */
     private Integer port;
     /**
-     * 库编号
+     * 庫編號
      */
     private Integer database;
     /**
-     * 用户名（Redis 6 起的 ACL）；为空时只用口令认证
+     * 使用者名稱（Redis 6 起的 ACL）；為空時只用口令認證
      */
     private String username;
     /**
-     * 口令明文；为空时不认证
+     * 口令明文；為空時不認證
      */
     private String password;
     /**
-     * 是否 SSL：校验服务端证书，同 Lettuce 的默认
+     * 是否 SSL：驗證服務端證書，同 Lettuce 的預設
      */
     private Boolean ssl;
 
     /**
-     * 由连接配置 JSON 转换并校验：保存、测试连接、取数都按同一规则。
-     * 主机必填；端口 1 ~ 65535；库编号为空时为 0；ssl 为空时为 false，否则只能是 true、false
+     * 由連線配置 JSON 轉換並驗證：儲存、測試連線、取數都按同一規則。
+     * 主機必填；埠 1 ~ 65535；庫編號為空時為 0；ssl 為空時為 false，否則只能是 true、false
      *
-     * @param config 连接配置 JSON
-     * @return 连接配置
+     * @param config 連線配置 JSON
+     * @return 連線配置
      */
     public static AjRedisConnectionConfig of(JSONObject config) {
         String host = StrUtil.trim(config.getString(CONFIG_KEY_HOST));
         if (StrUtil.isBlank(host)) {
             throw exception(AJ_PARAM_REQUIRED, CONFIG_KEY_HOST);
         }
-        if (!HOST_PATTERN.matcher(host).matches()) { // 主机会拼进 redis:// 地址，不能带用户名、路径等
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "主机只能是域名或 IP");
+        if (!HOST_PATTERN.matcher(host).matches()) { // 主機會拼進 redis:// 地址，不能帶使用者名稱、路徑等
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "主機只能是域名或 IP");
         }
         Integer port = parseInteger(config.getString(CONFIG_KEY_PORT), null);
         if (port == null || port < 1 || port > 65535) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "端口须是 1 ~ 65535 的整数");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "埠須是 1 ~ 65535 的整數");
         }
         Integer database = parseInteger(config.getString(CONFIG_KEY_DATABASE), 0);
         if (database == null || database < 0) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "数据库编号须是不小于 0 的整数");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "資料庫編號須是不小於 0 的整數");
         }
         String ssl = StrUtil.trim(config.getString(CONFIG_KEY_SSL));
         if (StrUtil.isNotEmpty(ssl) && !"true".equals(ssl) && !"false".equals(ssl)) {
@@ -91,7 +91,7 @@ public class AjRedisConnectionConfig {
     }
 
     /**
-     * 解析整数：为空时返回默认值，不是整数时返回 null
+     * 解析整數：為空時返回預設值，不是整數時返回 null
      */
     private static Integer parseInteger(String text, Integer defaultValue) {
         String value = StrUtil.trim(text);
@@ -106,7 +106,7 @@ public class AjRedisConnectionConfig {
     }
 
     @Override
-    public String toString() { // 不输出口令
+    public String toString() { // 不輸出口令
         return "AjRedisConnectionConfig(host=" + host + ", port=" + port + ", database=" + database + ", ssl=" + ssl + ")";
     }
 

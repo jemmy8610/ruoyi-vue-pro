@@ -13,7 +13,7 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 簡訊模板 DO
+ * 簡訊範本 DO
  *
  * @author zzf
  * @since 2021-01-25
@@ -29,7 +29,7 @@ public class SmsTemplateDO extends BaseDO {
      */
     private Long id;
 
-    // ========= 模板相關欄位 =========
+    // ========= 範本相關欄位 =========
 
     /**
      * 簡訊型別
@@ -44,15 +44,15 @@ public class SmsTemplateDO extends BaseDO {
      */
     private Integer status;
     /**
-     * 模板編碼，保證唯一
+     * 範本編碼，保證唯一
      */
     private String code;
     /**
-     * 模板名稱
+     * 範本名稱
      */
     private String name;
     /**
-     * 模板內容
+     * 範本內容
      *
      * 內容的引數，使用 {} 包括，例如說 {name}
      */
@@ -67,7 +67,7 @@ public class SmsTemplateDO extends BaseDO {
      */
     private String remark;
     /**
-     * 簡訊 API 的模板編號
+     * 簡訊 API 的範本編號
      */
     private String apiTemplateId;
 

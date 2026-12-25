@@ -8,9 +8,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Xss 配置属性
+ * Xss 配置屬性
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @ConfigurationProperties(prefix = "yudao.xss")
 @Validated
@@ -18,11 +18,11 @@ import java.util.List;
 public class XssProperties {
 
     /**
-     * 是否开启，默认为 true
+     * 是否開啟，預設為 true
      */
     private boolean enable = true;
     /**
-     * 需要排除的 URL，默认为空
+     * 需要排除的 URL，預設為空
      */
     private List<String> excludeUrls = Collections.emptyList();
 

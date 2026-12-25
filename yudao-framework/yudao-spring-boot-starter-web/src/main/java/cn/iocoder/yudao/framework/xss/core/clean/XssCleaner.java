@@ -1,15 +1,15 @@
 package cn.iocoder.yudao.framework.xss.core.clean;
 
 /**
- * 对 html 文本中的有 Xss 风险的数据进行清理
+ * 對 html 文字中的有 Xss 風險的資料進行清理
  */
 public interface XssCleaner {
 
     /**
-     * 清理有 Xss 风险的文本
+     * 清理有 Xss 風險的文字
      *
      * @param html 原 html
-     * @return 清理后的 html
+     * @return 清理後的 html
      */
     String clean(String html);
 

@@ -29,7 +29,7 @@ public class AppAreaController {
     @PermitAll
     public CommonResult<List<AppAreaNodeRespVO>> getAreaTree() {
         Area area = AreaUtils.getArea(Area.ID_CHINA);
-        Assert.notNull(area, "獲取不到中國");
+        Assert.notNull(area, "取得不到中國");
         return success(BeanUtils.toBean(area.getChildren(), AppAreaNodeRespVO.class));
     }
 

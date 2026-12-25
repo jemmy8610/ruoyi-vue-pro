@@ -25,225 +25,225 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 /**
- * 日期统计、逗号分隔列表关联、JSON 数组匹配、JSON 字段取值与比较、行数限制、分批删除、HTML 标签去除、布尔判断、日期运算 SQL 片段，以及 LIKE 参数转义的方言工具类
+ * 日期統計、逗號分隔列表關聯、JSON 陣列匹配、JSON 欄位取值與比較、行數限制、分批刪除、HTML 標籤去除、布林判斷、日期運算 SQL 片段，以及 LIKE 引數轉義的方言工具類
  *
- * 1. 每次生成 SQL 时，按当前执行时路由到的数据源选择方言（按数据源实例缓存），不使用启动时固定的 databaseId 或主库
- * 2. 只有明确识别的 PostgreSQL（含人大金仓、openGauss、GaussDB、瀚高、MogDB 等兼容 PostgreSQL 的数据库）、Oracle、
- *    SQL Server 2012+ 输出新片段；MySQL、MariaDB、OceanBase、H2 保持原有 SQL 片段；达梦、神通单独识别，
- *    只有原有片段经实库确认不可用的片段单独处理，其它仍为原有片段，见 {@link Dialect#DM}、{@link Dialect#OSCAR}；
- *    SQL Server 2012 以下（原有的 DATE_FORMAT、LIMIT 等无法执行）与完全未识别的数据库抛出异常，见 {@link #resolveDialect(DatabaseMetaData)}。
- *    例外：JSON 数组匹配单独识别，只有 PostgreSQL 官方驱动、瀚高原生驱动、人大金仓、openGauss、GaussDB（含 MogDB）使用 PostgreSQL 片段，
- *    产品名为 PostgreSQL 的人大金仓原生驱动等仍保持原有片段，H2 使用严格的平面 Long 数组片段，见 {@link #resolveJsonDialect(DatabaseMetaData)}；
- *    JSON 字段取值与比较（{@link #jsonText(String, String)} 等）按 {@link #resolveJsonValueDialect(DatabaseMetaData)} 输出：兼容 PostgreSQL 的数据库在 PostgreSQL 兼容模式下
- *    没有 JSON_EXTRACT 等 MySQL JSON 函数，原有片段明知不可用，因此统一使用 jsonb 写法（openGauss、GaussDB、MogDB 待实库验收）；
- *    JSON 片段的识别结果不随普通片段的达梦、神通、SQL Server 2012 以下调整而变化；
- *    布尔判断、日期运算按数据库类型输出，
- *    见 {@link #isTrue(String)}、{@link #dateDecayScore(String)}、{@link #setMillisVersion(String)}
- * 3. 参数只能是代码中固定的列名，经过白名单校验；JSON 对象的键只能是校验格式后的模型字段编码或 Long 编号（见 {@link #JSON_KEY_PATTERN}）；
- *    格式均为常量，业务值必须继续使用 #{} 或 Wrapper 的编号参数绑定
+ * 1. 每次生成 SQL 時，按目前執行時路由到的資料來源選擇方言（按資料來源例項快取），不使用啟動時固定的 databaseId 或主庫
+ * 2. 只有明確識別的 PostgreSQL（含人大金倉、openGauss、GaussDB、瀚高、MogDB 等相容 PostgreSQL 的資料庫）、Oracle、
+ *    SQL Server 2012+ 輸出新片段；MySQL、MariaDB、OceanBase、H2 保持原有 SQL 片段；達夢、神通單獨識別，
+ *    只有原有片段經實庫確認不可用的片段單獨處理，其它仍為原有片段，見 {@link Dialect#DM}、{@link Dialect#OSCAR}；
+ *    SQL Server 2012 以下（原有的 DATE_FORMAT、LIMIT 等無法執行）與完全未識別的資料庫丟擲異常，見 {@link #resolveDialect(DatabaseMetaData)}。
+ *    例外：JSON 陣列匹配單獨識別，只有 PostgreSQL 官方驅動、瀚高原生驅動、人大金倉、openGauss、GaussDB（含 MogDB）使用 PostgreSQL 片段，
+ *    產品名為 PostgreSQL 的人大金倉原生驅動等仍保持原有片段，H2 使用嚴格的平面 Long 陣列片段，見 {@link #resolveJsonDialect(DatabaseMetaData)}；
+ *    JSON 欄位取值與比較（{@link #jsonText(String, String)} 等）按 {@link #resolveJsonValueDialect(DatabaseMetaData)} 輸出：相容 PostgreSQL 的資料庫在 PostgreSQL 相容模式下
+ *    沒有 JSON_EXTRACT 等 MySQL JSON 函式，原有片段明知不可用，因此統一使用 jsonb 寫法（openGauss、GaussDB、MogDB 待實庫驗收）；
+ *    JSON 片段的識別結果不隨普通片段的達夢、神通、SQL Server 2012 以下調整而變化；
+ *    布林判斷、日期運算按資料庫型別輸出，
+ *    見 {@link #isTrue(String)}、{@link #dateDecayScore(String)}、{@link #setMillisVersion(String)}
+ * 3. 引數只能是程式碼中固定的列名，經過白名單驗證；JSON 物件的鍵只能是驗證格式後的模型欄位編碼或 Long 編號（見 {@link #JSON_KEY_PATTERN}）；
+ *    格式均為常量，業務值必須繼續使用 #{} 或 Wrapper 的編號引數繫結
  *
- * 在 XML 或注解中使用：${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@formatDate('create_time')}
+ * 在 XML 或註解中使用：${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@formatDate('create_time')}
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @SuppressWarnings("EnhancedSwitchMigration")
 public class SqlDialectUtils {
 
     /**
-     * SQL Server 2012 的主版本号
+     * SQL Server 2012 的主版本號
      */
     private static final int SQL_SERVER_2012_MAJOR_VERSION = 11;
 
     /**
-     * 按原有 SQL 片段识别的数据库类型；普通片段再单独识别达梦、神通，拒绝 SQL Server 2012 以下，见 {@link #resolveDialect(DatabaseMetaData)}
+     * 按原有 SQL 片段識別的資料庫型別；普通片段再單獨識別達夢、神通，拒絕 SQL Server 2012 以下，見 {@link #resolveDialect(DatabaseMetaData)}
      */
     private static final Set<DbType> ORIGINAL_DB_TYPES = EnumSet.of(DbType.MYSQL, DbType.MARIADB, DbType.OCEAN_BASE,
             DbType.H2, DbType.DM, DbType.OSCAR, DbType.SQL_SERVER2005);
 
     /**
-     * 兼容 PostgreSQL、按 PostgreSQL 片段处理的数据库类型；openGauss、GaussDB 需要使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）创建的数据库
+     * 相容 PostgreSQL、按 PostgreSQL 片段處理的資料庫型別；openGauss、GaussDB 需要使用 PG 相容模式（DBCOMPATIBILITY = 'PG'）建立的資料庫
      */
     private static final Set<DbType> POSTGRESQL_VARIANT_DB_TYPES = EnumSet.of(DbType.KINGBASE_ES,
             DbType.OPENGAUSS, DbType.GAUSS_DB);
 
     /**
-     * 兼容 PostgreSQL 的原生驱动 URL：瀚高、openGauss、GaussDB、MogDB、人大金仓；产品名为 PostgreSQL 或未登记时，按 PostgreSQL 片段处理
+     * 相容 PostgreSQL 的原生驅動 URL：瀚高、openGauss、GaussDB、MogDB、人大金倉；產品名為 PostgreSQL 或未登記時，按 PostgreSQL 片段處理
      *
-     * 只匹配 URL 开头的 JDBC 协议（允许 p6spy 包装），库名、路径、参数、fragment 中出现的 :highgo: 等不参与识别
+     * 只匹配 URL 開頭的 JDBC 協議（允許 p6spy 包裝），庫名、路徑、引數、fragment 中出現的 :highgo: 等不參與識別
      */
     private static final Pattern POSTGRESQL_VARIANT_URL_PATTERN =
             Pattern.compile("^jdbc:(p6spy:)?(highgo|opengauss|gaussdb|mogdb|kingbase\\d*):");
 
     /**
-     * MyBatis 参数名：参数或其属性路径，例如 limit、reqVO.limit
+     * MyBatis 引數名：引數或其屬性路徑，例如 limit、reqVO.limit
      */
     private static final Pattern PARAM_NAME_PATTERN =
             Pattern.compile("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-Za-z0-9_]*)*");
 
     /**
-     * 数据源与方言的缓存；弱引用数据源，动态移除的数据源可被回收
+     * 資料來源與方言的快取；弱引用資料來源，動態移除的資料來源可被回收
      */
     private static final Map<DataSource, Dialect> DIALECT_CACHE =
             new ConcurrentReferenceHashMap<>(16, ConcurrentReferenceHashMap.ReferenceType.WEAK);
 
     /**
-     * 数据源与 JSON 方言的缓存；与 {@link #DIALECT_CACHE} 分开，H2、产品名为 PostgreSQL 的人大金仓原生驱动等的 JSON 片段使用单独的写法
+     * 資料來源與 JSON 方言的快取；與 {@link #DIALECT_CACHE} 分開，H2、產品名為 PostgreSQL 的人大金倉原生驅動等的 JSON 片段使用單獨的寫法
      */
     private static final Map<DataSource, Dialect> JSON_DIALECT_CACHE =
             new ConcurrentReferenceHashMap<>(16, ConcurrentReferenceHashMap.ReferenceType.WEAK);
 
     /**
-     * 数据源与 JSON 字段值方言的缓存；与 {@link #DIALECT_CACHE} 分开，普通片段单独识别神通、拒绝 SQL Server 2012 以下时，
-     * JSON 字段值保持原有的识别结果
+     * 資料來源與 JSON 欄位值方言的快取；與 {@link #DIALECT_CACHE} 分開，普通片段單獨識別神通、拒絕 SQL Server 2012 以下時，
+     * JSON 欄位值保持原有的識別結果
      */
     private static final Map<DataSource, Dialect> JSON_VALUE_DIALECT_CACHE =
             new ConcurrentReferenceHashMap<>(16, ConcurrentReferenceHashMap.ReferenceType.WEAK);
 
     /**
-     * 神通日期衰减得分的数值类型：NUMERIC 缺省标度为 0（0.5 转为 1），NUMBER 将 1E-300 转为 0，FLOAT8 的 POWER 下溢时报错；
-     * NUMERIC(1000, 500) 可保留 Double 参数 1E-300，POWER(0.5, 2000) 仍为正数
+     * 神通日期衰減得分的數值型別：NUMERIC 預設標度為 0（0.5 轉為 1），NUMBER 將 1E-300 轉為 0，FLOAT8 的 POWER 下溢時報錯；
+     * NUMERIC(1000, 500) 可保留 Double 引數 1E-300，POWER(0.5, 2000) 仍為正數
      */
     private static final String OSCAR_SCORE_DECIMAL = "NUMERIC(1000, 500)";
 
     /**
-     * MySQL DOUBLE 的下溢边界：ln(2^-1075) = -1075 * ln 2。衰减部分不大于 2^-1075 时，MySQL 的 POWER 舍入为 0，
-     * 大于时至少为最小正数 2^-1074（Math.pow(0.5, 1075) 为 0，Math.pow(0.5, 1074.9999) 为 4.9E-324）
+     * MySQL DOUBLE 的下溢邊界：ln(2^-1075) = -1075 * ln 2。衰減部分不大於 2^-1075 時，MySQL 的 POWER 舍入為 0，
+     * 大於時至少為最小正數 2^-1074（Math.pow(0.5, 1075) 為 0，Math.pow(0.5, 1074.9999) 為 4.9E-324）
      */
     private static final String DOUBLE_UNDERFLOW_LN = "-745.1332191019412";
 
     /**
-     * Double.MIN_NORMAL（2^-1022）：神通的 FLOAT8 不接受次正规数（4.9E-324 转换时报错），LN(NUMERIC) 内部也转为 FLOAT8，
-     * 小于该值的衰减系数需先乘以 1E300 归一化再取对数
+     * Double.MIN_NORMAL（2^-1022）：神通的 FLOAT8 不接受次正規數（4.9E-324 轉換時報錯），LN(NUMERIC) 內部也轉為 FLOAT8，
+     * 小於該值的衰減係數需先乘以 1E300 歸一化再取對數
      */
     private static final String DOUBLE_MIN_NORMAL = "2.2250738585072014E-308";
 
     /**
-     * ln(2^1074) = 1074 * ln 2：衰减部分除以 Double 最小单位 2^-1074 的比值为 EXP(对数积 + 该值)
+     * ln(2^1074) = 1074 * ln 2：衰減部分除以 Double 最小單位 2^-1074 的比值為 EXP(對數積 + 該值)
      */
     private static final String DOUBLE_MIN_UNIT_SHIFT_LN = "744.4400719213812";
 
     /**
-     * 神通日期衰减按 Double 最小单位舍入的对数积边界：EXP(-708) 约 3.3E-308，为 FLOAT8 可表示的正规数，且小于 2^-1021，
-     * 对数积小于该值时 Double 的间隔与次正规数相同，均为 2^-1074
+     * 神通日期衰減按 Double 最小單位舍入的對數積邊界：EXP(-708) 約 3.3E-308，為 FLOAT8 可表示的正規數，且小於 2^-1021，
+     * 對數積小於該值時 Double 的間隔與次正規數相同，均為 2^-1074
      */
     private static final int OSCAR_UNIT_GRID_LN = -708;
 
     /**
-     * 2^52：比值不大于 2^52 时，FLOAT8 的 (比值 + 2^52) - 2^52 按 IEEE 就近舍入为整数，平分时取偶数（神通实库 2.5 为 2）；
-     * CAST(FLOAT8 AS BIGINT) 平分时远离零（2.5 为 3），不用于舍入
+     * 2^52：比值不大於 2^52 時，FLOAT8 的 (比值 + 2^52) - 2^52 按 IEEE 就近舍入為整數，平分時取偶數（神通實庫 2.5 為 2）；
+     * CAST(FLOAT8 AS BIGINT) 平分時遠離零（2.5 為 3），不用於舍入
      */
     private static final String DOUBLE_TIES_EVEN_SHIFT = "4503599627370496";
 
     /**
-     * 瀚高原生驱动 URL 的前缀
+     * 瀚高原生驅動 URL 的字首
      */
     private static final String HIGHGO_URL_PREFIX = "jdbc:highgo:";
 
     /**
-     * 仅 JSON 片段按 PostgreSQL 处理的数据库类型：人大金仓，以及使用 PG 兼容模式（DBCOMPATIBILITY = 'PG'）的 openGauss、GaussDB；
-     * MogDB 使用 openGauss 原生驱动时，产品名同为 openGauss
+     * 僅 JSON 片段按 PostgreSQL 處理的資料庫型別：人大金倉，以及使用 PG 相容模式（DBCOMPATIBILITY = 'PG'）的 openGauss、GaussDB；
+     * MogDB 使用 openGauss 原生驅動時，產品名同為 openGauss
      */
     private static final Set<DbType> JSON_POSTGRESQL_DB_TYPES = EnumSet.of(DbType.KINGBASE_ES,
             DbType.OPENGAUSS, DbType.GAUSS_DB);
 
     /**
-     * openGauss、GaussDB、MogDB 原生驱动 URL 的前缀；产品名为 PostgreSQL 或未登记时，仅 JSON 片段按 PostgreSQL 处理
+     * openGauss、GaussDB、MogDB 原生驅動 URL 的字首；產品名為 PostgreSQL 或未登記時，僅 JSON 片段按 PostgreSQL 處理
      */
     private static final String[] OPENGAUSS_URL_PREFIXES = {"jdbc:opengauss:", "jdbc:gaussdb:", "jdbc:mogdb:"};
 
     /**
-     * Oracle 平面 Long / null 数组的整体格式，TAB、LF、CR 需先替换为空格：
-     * 元素为 0、不含前导零的 1~19 位整数或小写 null，元素两侧可有空格；字符串、嵌套数组、对象、小数、指数、空元素均不匹配
+     * Oracle 平面 Long / null 陣列的整體格式，TAB、LF、CR 需先替換為空格：
+     * 元素為 0、不含前導零的 1~19 位整數或小寫 null，元素兩側可有空格；字串、巢狀陣列、物件、小數、指數、空元素均不匹配
      */
     static final String ORACLE_LONG_ARRAY_PATTERN =
             "^ *\\[ *((0|-?[1-9][0-9]{0,18}|null) *(, *(0|-?[1-9][0-9]{0,18}|null) *)*)?\\] *$";
 
     /**
-     * H2 平面 Long / null 数组的整体格式，规则同 {@link #ORACLE_LONG_ARRAY_PATTERN}
+     * H2 平面 Long / null 陣列的整體格式，規則同 {@link #ORACLE_LONG_ARRAY_PATTERN}
      *
-     * 注意：H2 的 REGEXP_LIKE 使用 Java 正则，重复的捕获组按递归匹配，长数组（例如 1400 个元素）会栈溢出，
-     * 因此使用占有量词（*+）与非捕获组；Oracle 的 POSIX 正则不支持该语法，两者不能混用
+     * 注意：H2 的 REGEXP_LIKE 使用 Java 正則，重複的捕獲組按遞迴匹配，長陣列（例如 1400 個元素）會棧溢位，
+     * 因此使用佔有量詞（*+）與非捕獲組；Oracle 的 POSIX 正則不支援該語法，兩者不能混用
      */
     static final String H2_LONG_ARRAY_PATTERN =
             "^ *+\\[ *+(?:(?:0|-?[1-9][0-9]{0,18}|null) *+(?:, *+(?:0|-?[1-9][0-9]{0,18}|null) *+)*+)?\\] *+$";
 
     /**
-     * 超出 Long 范围的 19 位整数：负数超过 -9223372036854775808，或正数超过 9223372036854775807
+     * 超出 Long 範圍的 19 位整數：負數超過 -9223372036854775808，或正數超過 9223372036854775807
      *
-     * 只使用分组、字符类与固定次数，Oracle 的 POSIX 正则与 H2 的 Java 正则语义一致，两者共用
+     * 只使用分組、字元類與固定次數，Oracle 的 POSIX 正則與 H2 的 Java 正則語義一致，兩者共用
      */
     static final String LONG_OVERFLOW_PATTERN = "(^|[^0-9])" + greaterDigitsPattern("9223372036854775808")
             + "|(^|[^-0-9])9223372036854775808";
 
     /**
-     * SQL Server 校验整个 XML（&lt;r&gt;&lt;i&gt;元素&lt;/i&gt;...&lt;/r&gt;）为平面 Long / null 数组的 XQuery：
-     * 存在元素，且每个元素去掉两侧空白后非空，并且为 null，或转为 xs:long 再转回文本与原文完全相同（拒绝前导零、溢出等）。
-     * 转换失败时 cast as xs:long? 返回空序列，string() 后为空串，与原文不等，因此非法元素会使整体不匹配
+     * SQL Server 驗證整個 XML（&lt;r&gt;&lt;i&gt;元素&lt;/i&gt;...&lt;/r&gt;）為平面 Long / null 陣列的 XQuery：
+     * 存在元素，且每個元素去掉兩側空白後非空，並且為 null，或轉為 xs:long 再轉回文字與原文完全相同（拒絕前導零、溢位等）。
+     * 轉換失敗時 cast as xs:long? 返回空序列，string() 後為空串，與原文不等，因此非法元素會使整體不匹配
      */
     private static final String SQL_SERVER_LONG_ARRAY_XQUERY = "/r[i and not(i[string-length(string(xs:token(string(.)))) = 0"
             + " or (string(xs:token(string(.))) != \"null\""
             + " and string(xs:token(string(.))) != string((string(xs:token(string(.))) cast as xs:long?)))])]";
 
     /**
-     * JSON 对象的键：模型字段编码（与 CMS 模型字段编码的校验一致：字母或下划线开头，只含字母、数字、下划线，最长 64 位），
-     * 或 Long 编号的十进制文本（例如问卷题目编号）。键会拼接为 JSON 路径字面量，只允许这两种格式
+     * JSON 物件的鍵：模型欄位編碼（與 CMS 模型欄位編碼的驗證一致：字母或下劃線開頭，只含字母、數字、下劃線，最長 64 位），
+     * 或 Long 編號的十進位制文字（例如問卷題目編號）。鍵會拼接為 JSON 路徑字面量，只允許這兩種格式
      */
     private static final Pattern JSON_KEY_PATTERN = Pattern.compile("[A-Za-z_][A-Za-z0-9_]{0,63}|-?[0-9]{1,19}");
 
     /**
-     * 可比较的 JSON 数字文本：十进制数，或尾数只有一位整数（或以小数点开头）、指数最多两位的科学计数法，
-     * 例如 -5、99.99、.5、1.0E+7（BigDecimal 负标度的序列化结果）、1e-7；JSON 数字与数字字符串均按此格式识别
+     * 可比較的 JSON 數字文字：十進位制數，或尾數只有一位整數（或以小數點開頭）、指數最多兩位的科學計數法，
+     * 例如 -5、99.99、.5、1.0E+7（BigDecimal 負標度的序列化結果）、1e-7；JSON 數字與數字字串均按此格式識別
      *
-     * 配合长度不超过 {@link #JSON_NUMBER_MAX_LENGTH}，绝对值小于 1E+100，各数据库转换时不会溢出报错（Oracle NUMBER 上限约 1E+126）。
-     * 只使用分组、字符类与 ?、+ 量词，MySQL、PostgreSQL、Oracle 的正则语义一致；不含 {n} 量词，避免被 Wrapper 当作编号参数
+     * 配合長度不超過 {@link #JSON_NUMBER_MAX_LENGTH}，絕對值小於 1E+100，各資料庫轉換時不會溢位報錯（Oracle NUMBER 上限約 1E+126）。
+     * 只使用分組、字元類與 ?、+ 量詞，MySQL、PostgreSQL、Oracle 的正則語義一致；不含 {n} 量詞，避免被 Wrapper 當作編號引數
      */
     static final String JSON_NUMBER_PATTERN =
             "^-?([0-9]+([.][0-9]+)?|[.][0-9]+|([0-9]([.][0-9]+)?|[.][0-9]+)[eE][-+]?[0-9][0-9]?)$";
 
     /**
-     * JSON 数字文本的最大长度
+     * JSON 數字文字的最大長度
      */
     private static final int JSON_NUMBER_MAX_LENGTH = 64;
 
     /**
-     * JSON 数组参数中数字按十进制文本写入的最大长度，与 CMS 字典项值的最大长度一致；超过时写为科学计数法
+     * JSON 陣列引數中數字按十進位制文字寫入的最大長度，與 CMS 字典項值的最大長度一致；超過時寫為科學計數法
      */
     private static final int JSON_NUMBER_PLAIN_MAX_LENGTH = 100;
 
     /**
-     * 可比较的 JSON 日期时间文本：yyyy-MM-dd，可带 [ T]HH:mm、:ss 与 1~9 位小数秒；年份 0001~9999，按公历校验月份天数与闰年 2 月 29 日，
-     * 时 00~23、分秒 00~59；不接受时区偏移（例如 +08:00、Z）
+     * 可比較的 JSON 日期時間文字：yyyy-MM-dd，可帶 [ T]HH:mm、:ss 與 1~9 位小數秒；年份 0001~9999，按公曆驗證月份天數與閏年 2 月 29 日，
+     * 時 00~23、分秒 00~59；不接受時區偏移（例如 +08:00、Z）
      *
-     * 格式与日历均在正则中校验，转换前即可排除 2026-02-30、25:00 等非法值，PostgreSQL、Oracle 的转换不会报错；
-     * 只使用分组、字符类与 ? 量词，不含 {n} 量词，长度小于 Oracle 正则的 512 字节上限
+     * 格式與日曆均在正則中驗證，轉換前即可排除 2026-02-30、25:00 等非法值，PostgreSQL、Oracle 的轉換不會報錯；
+     * 只使用分組、字元類與 ? 量詞，不含 {n} 量詞，長度小於 Oracle 正則的 512 位元組上限
      */
     static final String JSON_DATE_TIME_PATTERN = "^("
             // 年-月-日：大月 31 天、小月 30 天、2 月 28 天
             + "([1-9][0-9][0-9][0-9]|0[1-9][0-9][0-9]|00[1-9][0-9]|000[1-9])"
             + "-((0[13578]|1[02])-(0[1-9]|[12][0-9]|3[01])|(0[469]|11)-(0[1-9]|[12][0-9]|30)|02-(0[1-9]|1[0-9]|2[0-8]))"
-            // 闰年 2 月 29 日：能被 4 整除且不能被 100 整除，或能被 400 整除，不含 0000 年
+            // 閏年 2 月 29 日：能被 4 整除且不能被 100 整除，或能被 400 整除，不含 0000 年
             + "|([0-9][0-9](0[48]|[2468][048]|[13579][26])|(0[48]|[2468][048]|[13579][26])00)-02-29)"
             + "([ T]([01][0-9]|2[0-3]):[0-5][0-9](:[0-5][0-9]([.][0-9][0-9]?[0-9]?[0-9]?[0-9]?[0-9]?[0-9]?[0-9]?[0-9]?)?)?)?$";
 
     /**
-     * 达梦可转换为 DECIMAL(30, 10) 的 JSON 数字文本：在 {@link #JSON_NUMBER_PATTERN} 的基础上，十进制数的整数部分最多 20 位，
-     * 科学计数法的正指数最多为 19（尾数只有一位整数），即绝对值小于 1E+20。
-     * 达梦转换溢出时报错（MySQL 截断为最大值），超出范围的值按非法值处理为 NULL；同样不含 {n} 量词
+     * 達夢可轉換為 DECIMAL(30, 10) 的 JSON 數字文字：在 {@link #JSON_NUMBER_PATTERN} 的基礎上，十進位制數的整數部分最多 20 位，
+     * 科學計數法的正指數最多為 19（尾數只有一位整數），即絕對值小於 1E+20。
+     * 達夢轉換溢位時報錯（MySQL 截斷為最大值），超出範圍的值按非法值處理為 NULL；同樣不含 {n} 量詞
      */
     static final String DM_NUMBER_PATTERN = "^-?([0-9]" + StrUtil.repeat("[0-9]?", 19) + "([.][0-9]+)?|[.][0-9]+"
             + "|([0-9]([.][0-9]+)?|[.][0-9]+)[eE]([-][0-9][0-9]?|[+]?1?[0-9]))$";
 
     /**
-     * 达梦 DECIMAL(30, 10) 的范围：绝对值小于 1E+20，使用整数字面量，比较不经过浮点数
+     * 達夢 DECIMAL(30, 10) 的範圍：絕對值小於 1E+20，使用整數字面量，比較不經過浮點數
      */
     private static final String DM_NUMBER_LIMIT = "100000000000000000000";
 
     /**
-     * 问答文本的空白字符：Unicode White_Space 的 25 个字符（含空格），与 MySQL 8 的 ICU [[:space:]] 一致；
-     * SQL Server、PostgreSQL、达梦直接写入字面量的字符类，各数据库口径相同，不依赖 locale 的 POSIX [:space:]
+     * 問答文字的空白字元：Unicode White_Space 的 25 個字元（含空格），與 MySQL 8 的 ICU [[:space:]] 一致；
+     * SQL Server、PostgreSQL、達夢直接寫入字面量的字元類，各資料庫口徑相同，不依賴 locale 的 POSIX [:space:]
      *
-     * 直接写入字面量：JSqlParser 5.4 将 CHAR(n)、NCHAR(n) 解析为数据类型的隐式转换，不能拼接函数调用；
-     * 字符中没有单引号、反斜杠与字符类的特殊字符（]、^、-），无需转义。按码位生成，源码中不出现不可见字符与 U+2028、U+2029
+     * 直接寫入字面量：JSqlParser 5.4 將 CHAR(n)、NCHAR(n) 解析為資料型別的隱式轉換，不能拼接函式呼叫；
+     * 字元中沒有單引號、反斜槓與字元類的特殊字元（]、^、-），無需轉義。按碼位生成，原始碼中不出現不可見字元與 U+2028、U+2029
      */
     private static final String JSON_WHITE_SPACES = new String(new int[]{
             0x20, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x85, 0xA0, 0x1680,
@@ -251,26 +251,26 @@ public class SqlDialectUtils {
             0x2028, 0x2029, 0x202F, 0x205F, 0x3000}, 0, 25);
 
     /**
-     * Oracle JSON 路径中的空白字符：同 {@link #JSON_WHITE_SPACES}，空格以外的字符写为 JSON 字符串的 Unicode 转义
-     * （反斜杠、u 与 4 位十六进制），路径字符串的控制字符必须转义，SQL 文本也只含 ASCII；
-     * 转义在 JSON 路径中还原为字符后再按 like_regex 匹配，正则为 25 个字符，远小于 512 字节上限
+     * Oracle JSON 路徑中的空白字元：同 {@link #JSON_WHITE_SPACES}，空格以外的字元寫為 JSON 字串的 Unicode 轉義
+     * （反斜槓、u 與 4 位十六進位制），路徑字串的控制字元必須轉義，SQL 文字也只含 ASCII；
+     * 轉義在 JSON 路徑中還原為字元後再按 like_regex 匹配，正則為 25 個字元，遠小於 512 位元組上限
      */
     private static final String ORACLE_JSON_WHITE_SPACES = JSON_WHITE_SPACES.codePoints()
             .mapToObj(codePoint -> codePoint == ' ' ? " " : "\\" + 'u' + String.format("%04X", codePoint))
             .collect(Collectors.joining());
 
     /**
-     * Oracle JSON_TABLE 的列：t 为元素的 type()（string、number、boolean、null、array、object），
-     * v 为 VARCHAR2(4000) 文本（超过 4000 字节、数组与对象为 NULL），r 为 FORMAT JSON WITH WRAPPER 的原文（例如 [1.00E0]），
-     * 数字按 r 的原文比较，不经过 NUMBER，见 {@link #oracleJsonNumberKey(String)}
+     * Oracle JSON_TABLE 的列：t 為元素的 type()（string、number、boolean、null、array、object），
+     * v 為 VARCHAR2(4000) 文字（超過 4000 位元組、陣列與物件為 NULL），r 為 FORMAT JSON WITH WRAPPER 的原文（例如 [1.00E0]），
+     * 數字按 r 的原文比較，不經過 NUMBER，見 {@link #oracleJsonNumberKey(String)}
      */
     private static final String ORACLE_JSON_TABLE_COLUMNS = "t VARCHAR2(16) PATH '$.type()', v VARCHAR2(4000) PATH '$',"
             + " r VARCHAR2(4000) FORMAT JSON WITH WRAPPER PATH '$'";
 
     /**
-     * Oracle 包装为数组的 JSON 数字原文，例如 [-12.50e+3]：分组 1 为符号，2 为整数部分，4 为小数部分，6 为指数（可带符号）；
-     * 只用于 type() 为 number 的元素，整数与小数部分不会同时为空；整数部分为空（例如 [.5]）时按 0 位整数计算。
-     * 方括号用反斜杠转义（Oracle 与 Java 正则语义一致），只使用分组、字符类与 ?、*、+ 量词，不含 {n} 量词，避免被 Wrapper 当作编号参数
+     * Oracle 包裝為陣列的 JSON 數字原文，例如 [-12.50e+3]：分組 1 為符號，2 為整數部分，4 為小數部分，6 為指數（可帶符號）；
+     * 只用於 type() 為 number 的元素，整數與小數部分不會同時為空；整數部分為空（例如 [.5]）時按 0 位整數計算。
+     * 方括號用反斜槓轉義（Oracle 與 Java 正則語義一致），只使用分組、字元類與 ?、*、+ 量詞，不含 {n} 量詞，避免被 Wrapper 當作編號引數
      */
     static final String ORACLE_JSON_NUMBER_RAW_PATTERN = "^\\[ *(-?)([0-9]*)([.]([0-9]+))?([eE]([-+]?[0-9]+))? *\\]$";
 
@@ -287,30 +287,30 @@ public class SqlDialectUtils {
         ORACLE,
         SQLSERVER,
         /**
-         * H2：仅 JSON 片段使用，见 {@link #resolveJsonDialect(DatabaseMetaData)}；其它片段的 H2 仍为 {@link #ORIGINAL}
+         * H2：僅 JSON 片段使用，見 {@link #resolveJsonDialect(DatabaseMetaData)}；其它片段的 H2 仍為 {@link #ORIGINAL}
          */
         H2,
         /**
-         * 达梦：JSON 字段值（见 {@link #resolveJsonValueDialect(DatabaseMetaData)}）与普通片段使用，JSON 数组匹配仍为 {@link #ORIGINAL}；
-         * 普通片段只单独处理 {@link #findInSetColumn(String, String)}（JOIN ON 中按 &lt;&gt; 0 判断），其它与原有片段相同；
-         * 达梦 8.1.3 实库中，原有的 DATE_FORMAT、CAST AS DATE、YEAR、MONTH、DAYOFMONTH、HOUR、TIMESTAMPDIFF、TIMESTAMPADD、
-         * TRUNCATE、REGEXP_REPLACE、LIMIT（含绑定参数）、DELETE ... LIMIT、LIKE ... ESCAPE 均可执行
+         * 達夢：JSON 欄位值（見 {@link #resolveJsonValueDialect(DatabaseMetaData)}）與普通片段使用，JSON 陣列匹配仍為 {@link #ORIGINAL}；
+         * 普通片段只單獨處理 {@link #findInSetColumn(String, String)}（JOIN ON 中按 &lt;&gt; 0 判斷），其它與原有片段相同；
+         * 達夢 8.1.3 實庫中，原有的 DATE_FORMAT、CAST AS DATE、YEAR、MONTH、DAYOFMONTH、HOUR、TIMESTAMPDIFF、TIMESTAMPADD、
+         * TRUNCATE、REGEXP_REPLACE、LIMIT（含繫結引數）、DELETE ... LIMIT、LIKE ... ESCAPE 均可執行
          */
         DM,
         /**
-         * 神通：仅普通片段使用。没有 DATE_FORMAT、TIMESTAMPDIFF、FIND_IN_SET、DAY 函数，CAST AS DATE 保留时分秒，DELETE 不支持 LIMIT，
-         * 这些片段单独处理；HOUR、无 FROM 的 SELECT、SELECT 的 LIMIT（含 0 与绑定参数）、REGEXP_REPLACE（三参数默认全局替换）与原有片段相同。
-         * JSON 片段仍为 {@link #ORIGINAL}（未验收）。
-         * 本组原生验证的是神通 7.0.14、oscarJDBC8-4.1.152（元数据中的驱动版本为 7.20），其它版本、兼容模式仍需验收
+         * 神通：僅普通片段使用。沒有 DATE_FORMAT、TIMESTAMPDIFF、FIND_IN_SET、DAY 函式，CAST AS DATE 保留時分秒，DELETE 不支援 LIMIT，
+         * 這些片段單獨處理；HOUR、無 FROM 的 SELECT、SELECT 的 LIMIT（含 0 與繫結引數）、REGEXP_REPLACE（三引數預設全域性替換）與原有片段相同。
+         * JSON 片段仍為 {@link #ORIGINAL}（未驗收）。
+         * 本組原生驗證的是神通 7.0.14、oscarJDBC8-4.1.152（後設資料中的驅動版本為 7.20），其它版本、相容模式仍需驗收
          */
         OSCAR
 
     }
 
-    // ========== 日期字符串 ==========
+    // ========== 日期字串 ==========
 
     /**
-     * 按天格式化为 yyyy-MM-dd 字符串；原有片段为 DATE_FORMAT(column, '%Y-%m-%d')
+     * 按天格式化為 yyyy-MM-dd 字串；原有片段為 DATE_FORMAT(column, '%Y-%m-%d')
      *
      * @param column 列名
      * @return SQL 片段
@@ -320,10 +320,10 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言生成 yyyy-MM-dd 字符串，保留各分支原有格式。
+     * 按指定方言生成 yyyy-MM-dd 字串，保留各分支原有格式。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
      * @return SQL 片段
      */
     static String formatDate(Dialect dialect, String column) {
@@ -331,7 +331,7 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按月格式化为 yyyyMM 字符串；原有片段为 DATE_FORMAT(column, '%Y%m')
+     * 按月格式化為 yyyyMM 字串；原有片段為 DATE_FORMAT(column, '%Y%m')
      *
      * @param column 列名
      * @return SQL 片段
@@ -341,10 +341,10 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言生成 yyyyMM 字符串，供 CRM 按月统计使用。
+     * 按指定方言生成 yyyyMM 字串，供 CRM 按月統計使用。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
      * @return SQL 片段
      */
     static String formatYearMonth(Dialect dialect, String column) {
@@ -352,9 +352,9 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按月格式化为 yyyy-MM 字符串；原有片段为 DATE_FORMAT(column, '%Y-%m')，与 {@link #formatYearMonth(String)} 同族，月份补零，列为 NULL 时为 NULL
+     * 按月格式化為 yyyy-MM 字串；原有片段為 DATE_FORMAT(column, '%Y-%m')，與 {@link #formatYearMonth(String)} 同族，月份補零，列為 NULL 時為 NULL
      *
-     * 注意：此前的 CONCAT(EXTRACT(YEAR ...), '-', LPAD(CONCAT(EXTRACT(MONTH ...)), 2, '0')) 中，单参数的 CONCAT 在达梦无法解析
+     * 注意：此前的 CONCAT(EXTRACT(YEAR ...), '-', LPAD(CONCAT(EXTRACT(MONTH ...)), 2, '0')) 中，單引數的 CONCAT 在達夢無法解析
      *
      * @param column 列名
      * @return SQL 片段
@@ -364,10 +364,10 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言生成 yyyy-MM 字符串，供交易统计月份标签使用。
+     * 按指定方言生成 yyyy-MM 字串，供交易統計月份標籤使用。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
      * @return SQL 片段
      */
     static String formatYearDashMonth(Dialect dialect, String column) {
@@ -375,13 +375,13 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按日期格式生成日期字符串：PostgreSQL、Oracle、神通直接 TO_CHAR；SQL Server 按样式 CONVERT，并截取为格式的长度；
-     * 原有片段将格式中的 YYYY、MM、DD 换为 DATE_FORMAT 的 %Y、%m、%d
+     * 按日期格式生成日期字串：PostgreSQL、Oracle、神通直接 TO_CHAR；SQL Server 按樣式 CONVERT，並擷取為格式的長度；
+     * 原有片段將格式中的 YYYY、MM、DD 換為 DATE_FORMAT 的 %Y、%m、%d
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
-     * @param pattern 由 YYYY、MM、DD 与分隔符组成的格式，例如 YYYY-MM-DD
-     * @param sqlServerStyle SQL Server CONVERT 的样式，其结果截取格式的长度后与格式一致
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
+     * @param pattern 由 YYYY、MM、DD 與分隔符組成的格式，例如 YYYY-MM-DD
+     * @param sqlServerStyle SQL Server CONVERT 的樣式，其結果擷取格式的長度後與格式一致
      * @return SQL 片段
      */
     private static String formatDatePattern(Dialect dialect, String column, String pattern, int sqlServerStyle) {
@@ -400,11 +400,11 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按天分组；原有片段为 CAST(column AS DATE)，新方言输出 yyyy-MM-dd 字符串
+     * 按天分組；原有片段為 CAST(column AS DATE)，新方言輸出 yyyy-MM-dd 字串
      *
-     * 适用于同时兼容日期值与 yyyy-MM-dd 字符串的消费者
+     * 適用於同時相容日期值與 yyyy-MM-dd 字串的消費者
      *
-     * 注意：此前原有片段为 DATE(column)，达梦不支持 DATE 函数；MySQL 中两者等价
+     * 注意：此前原有片段為 DATE(column)，達夢不支援 DATE 函式；MySQL 中兩者等價
      *
      * @param column 列名
      * @return SQL 片段
@@ -414,10 +414,10 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 生成按天分组表达式；与 {@link #castDateText(Dialect, String)} 相同，原路径为 CAST AS DATE，新分支返回日期文本。
+     * 生成按天分組表示式；與 {@link #castDateText(Dialect, String)} 相同，原路徑為 CAST AS DATE，新分支返回日期文字。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
      * @return SQL 片段
      */
     static String date(Dialect dialect, String column) {
@@ -425,9 +425,9 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按天分组；原有片段为 CAST(column AS DATE)，新方言输出 yyyy-MM-dd 字符串
+     * 按天分組；原有片段為 CAST(column AS DATE)，新方言輸出 yyyy-MM-dd 字串
      *
-     * 适用于 String 类型的消费者
+     * 適用於 String 型別的消費者
      *
      * @param column 列名
      * @return SQL 片段
@@ -437,10 +437,10 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 生成 String 日期消费者所需的转换表达式，保留原路径 CAST AS DATE。
+     * 生成 String 日期消費者所需的轉換表示式，保留原路徑 CAST AS DATE。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
      * @return SQL 片段
      */
     static String castDateText(Dialect dialect, String column) {
@@ -454,9 +454,9 @@ public class SqlDialectUtils {
     // ========== 日期值 ==========
 
     /**
-     * 按天截断为日期值；原有片段为 CAST(column AS DATE)
+     * 按天截斷為日期值；原有片段為 CAST(column AS DATE)
      *
-     * 适用于 LocalDate 类型的消费者
+     * 適用於 LocalDate 型別的消費者
      *
      * @param column 列名
      * @return SQL 片段
@@ -466,25 +466,25 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 生成 LocalDate 消费者所需的日期值；Oracle 用 TRUNC 去掉时分秒。
+     * 生成 LocalDate 消費者所需的日期值；Oracle 用 TRUNC 去掉時分秒。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
      * @return SQL 片段
      */
     static String castDate(Dialect dialect, String column) {
         checkColumn(column);
         if (dialect == Dialect.ORACLE || dialect == Dialect.OSCAR) {
-            // Oracle、神通的 DATE 包含时分秒，CAST AS DATE 不会截断
+            // Oracle、神通的 DATE 包含時分秒，CAST AS DATE 不會截斷
             return "TRUNC(" + column + ")";
         }
         return "CAST(" + column + " AS DATE)";
     }
 
     /**
-     * 按天截断为当天零点的日期时间值；原有片段为 CAST(column AS DATE)
+     * 按天截斷為當天零點的日期時間值；原有片段為 CAST(column AS DATE)
      *
-     * 适用于 LocalDateTime 类型的消费者
+     * 適用於 LocalDateTime 型別的消費者
      *
      * @param column 列名
      * @return SQL 片段
@@ -494,11 +494,11 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 生成 LocalDateTime 消费者所需的当天零点：新方言截断后再转为时间戳类型，避免驱动无法将 DATE 映射为 LocalDateTime；
-     * 原有路径沿用 CAST AS DATE，由原有驱动处理映射。
+     * 生成 LocalDateTime 消費者所需的當天零點：新方言截斷後再轉為時間戳型別，避免驅動無法將 DATE 對映為 LocalDateTime；
+     * 原有路徑沿用 CAST AS DATE，由原有驅動處理對映。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
      * @return SQL 片段
      */
     static String dayStart(Dialect dialect, String column) {
@@ -519,7 +519,7 @@ public class SqlDialectUtils {
     // ========== 日期部件 ==========
 
     /**
-     * 月份（1-12）；原有片段为 MONTH(column)
+     * 月份（1-12）；原有片段為 MONTH(column)
      *
      * @param column 列名
      * @return SQL 片段
@@ -531,16 +531,16 @@ public class SqlDialectUtils {
     /**
      * 按指定方言提取月份。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
-     * @return 月份 SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
+     * @return 月份 SQL 表示式
      */
     static String month(Dialect dialect, String column) {
         return datePart(dialect, column, "MONTH");
     }
 
     /**
-     * 年份；原有片段为 YEAR(column)
+     * 年份；原有片段為 YEAR(column)
      *
      * @param column 列名
      * @return SQL 片段
@@ -550,18 +550,18 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言提取年份，供 CRM 业绩目标筛选使用。
+     * 按指定方言提取年份，供 CRM 業績目標篩選使用。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
-     * @return 年份 SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
+     * @return 年份 SQL 表示式
      */
     static String year(Dialect dialect, String column) {
         return datePart(dialect, column, "YEAR");
     }
 
     /**
-     * 日（1-31）；原有片段为 DAYOFMONTH(column)
+     * 日（1-31）；原有片段為 DAYOFMONTH(column)
      *
      * @param column 列名
      * @return SQL 片段
@@ -571,11 +571,11 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言提取月内日，原路径保留 DAYOFMONTH。
+     * 按指定方言提取月內日，原路徑保留 DAYOFMONTH。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
-     * @return 日 SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
+     * @return 日 SQL 表示式
      */
     static String dayOfMonth(Dialect dialect, String column) {
         checkColumn(column);
@@ -586,9 +586,9 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 小时（0-23）；原有片段为 HOUR(column)
+     * 小時（0-23）；原有片段為 HOUR(column)
      *
-     * 仅适用于不带时区的日期时间列（LocalDateTime 契约）
+     * 僅適用於不帶時區的日期時間列（LocalDateTime 契約）
      *
      * @param column 列名
      * @return SQL 片段
@@ -598,12 +598,12 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言提取小时：Oracle 的 DATE 不支持 EXTRACT(HOUR)，需先转为 TIMESTAMP(9)，避免默认精度 6 将小数秒进位到下一小时；
-     * SQL Server 没有 HOUR 函数。
+     * 按指定方言提取小時：Oracle 的 DATE 不支援 EXTRACT(HOUR)，需先轉為 TIMESTAMP(9)，避免預設精度 6 將小數秒進位到下一小時；
+     * SQL Server 沒有 HOUR 函式。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
-     * @return 小时 SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
+     * @return 小時 SQL 表示式
      */
     static String hour(Dialect dialect, String column) {
         checkColumn(column);
@@ -620,13 +620,13 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 日期部件：PostgreSQL 的 EXTRACT 返回 numeric，需要转为整数；神通没有 DAY 函数，与 Oracle 一致使用 EXTRACT；
-     * 原有片段与 SQL Server 均为 field(column)
+     * 日期部件：PostgreSQL 的 EXTRACT 返回 numeric，需要轉為整數；神通沒有 DAY 函式，與 Oracle 一致使用 EXTRACT；
+     * 原有片段與 SQL Server 均為 field(column)
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
-     * @param field 代码中固定的 YEAR、MONTH 或 DAY
-     * @return 日期部件 SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
+     * @param field 程式碼中固定的 YEAR、MONTH 或 DAY
+     * @return 日期部件 SQL 表示式
      */
     private static String datePart(Dialect dialect, String column, String field) {
         checkColumn(column);
@@ -644,20 +644,20 @@ public class SqlDialectUtils {
     // ========== 聚合 ==========
 
     /**
-     * 平均成交周期（天）：两个时间之间的完整天数（向零截断）求平均，保留 1 位小数（截断），无数据时为 0
+     * 平均成交週期（天）：兩個時間之間的完整天數（向零截斷）求平均，保留 1 位小數（截斷），無資料時為 0
      *
-     * 原有片段为 COALESCE(TRUNCATE(AVG(TIMESTAMPDIFF(DAY, begin, end)), 1), 0)。
-     * 仅适用于不带时区的日期时间列（LocalDateTime 契约）；带时区的 TIMESTAMP WITH TIME ZONE、datetimeoffset 不在适用范围内
+     * 原有片段為 COALESCE(TRUNCATE(AVG(TIMESTAMPDIFF(DAY, begin, end)), 1), 0)。
+     * 僅適用於不帶時區的日期時間列（LocalDateTime 契約）；帶時區的 TIMESTAMP WITH TIME ZONE、datetimeoffset 不在適用範圍內
      *
-     * 1. Oracle：两列均升格为 TIMESTAMP(9)，DATE、TIMESTAMP(0~9) 均不丢失小数秒，INTERVAL 的 DAY 部分即向零截断的完整天数
-     * 2. SQL Server 2012+：DATEDIFF(DAY) 按日期边界计数，按时刻修正为完整天数；先转 datetime2(7) 再取 time(7)，
-     *    兼容 date、datetime、datetime2；AVG 使用 DECIMAL 避免整数平均，ROUND(..., 1, 1) 为截断
-     * 3. 神通：没有 TIMESTAMPDIFF，INTERVAL 不支持 EXTRACT；同 SQL Server 按日期差、time(6) 的时刻修正为完整天数，
-     *    日期差取 TRUNC 后两个零点之间的 DATEDIFF('DAY')，与其按边界还是按完整天数计数无关；AVG 使用 NUMBER
-     *    （NUMERIC 缺省标度为 0），TRUNC(..., 1) 为截断
+     * 1. Oracle：兩列均升格為 TIMESTAMP(9)，DATE、TIMESTAMP(0~9) 均不丟失小數秒，INTERVAL 的 DAY 部分即向零截斷的完整天數
+     * 2. SQL Server 2012+：DATEDIFF(DAY) 按日期邊界計數，按時刻修正為完整天數；先轉 datetime2(7) 再取 time(7)，
+     *    相容 date、datetime、datetime2；AVG 使用 DECIMAL 避免整數平均，ROUND(..., 1, 1) 為截斷
+     * 3. 神通：沒有 TIMESTAMPDIFF，INTERVAL 不支援 EXTRACT；同 SQL Server 按日期差、time(6) 的時刻修正為完整天數，
+     *    日期差取 TRUNC 後兩個零點之間的 DATEDIFF('DAY')，與其按邊界還是按完整天數計數無關；AVG 使用 NUMBER
+     *    （NUMERIC 預設標度為 0），TRUNC(..., 1) 為截斷
      *
-     * @param beginColumn 开始时间列名
-     * @param endColumn   结束时间列名
+     * @param beginColumn 開始時間列名
+     * @param endColumn   結束時間列名
      * @return SQL 片段
      */
     public static String customerDealCycle(String beginColumn, String endColumn) {
@@ -665,12 +665,12 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按指定方言生成平均完整天数；原有路径继续使用原表达式。
+     * 按指定方言生成平均完整天數；原有路徑繼續使用原表示式。
      *
-     * @param dialect 已识别的数据库方言
-     * @param beginColumn 代码中固定的开始时间列名
-     * @param endColumn 代码中固定的结束时间列名
-     * @return 平均成交周期 SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param beginColumn 程式碼中固定的開始時間列名
+     * @param endColumn 程式碼中固定的結束時間列名
+     * @return 平均成交週期 SQL 表示式
      */
     static String customerDealCycle(Dialect dialect, String beginColumn, String endColumn) {
         checkColumn(beginColumn);
@@ -686,7 +686,7 @@ public class SqlDialectUtils {
                 String beginTime = "CAST(CAST(" + beginColumn + " AS datetime2(7)) AS time(7))";
                 String endTime = "CAST(CAST(" + endColumn + " AS datetime2(7)) AS time(7))";
                 String days = "DATEDIFF(DAY, " + beginColumn + ", " + endColumn + ")";
-                // 正向时，结束时刻早于开始时刻说明最后一天不完整；反向时同理，均向零修正 1 天
+                // 正向時，結束時刻早於開始時刻說明最後一天不完整；反向時同理，均向零修正 1 天
                 return "COALESCE(ROUND(AVG(CAST((CASE WHEN " + endColumn + " >= " + beginColumn
                         + " THEN " + days + " - CASE WHEN " + endTime + " < " + beginTime + " THEN 1 ELSE 0 END"
                         + " ELSE " + days + " + CASE WHEN " + endTime + " > " + beginTime + " THEN 1 ELSE 0 END END)"
@@ -709,7 +709,7 @@ public class SqlDialectUtils {
     // ========== 其它 ==========
 
     /**
-     * 顶层 SELECT 无 FROM 时的补充：Oracle 为 FROM DUAL，其它为空
+     * 頂層 SELECT 無 FROM 時的補充：Oracle 為 FROM DUAL，其它為空
      *
      * @return SQL 片段
      */
@@ -718,88 +718,88 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 为无顶层 FROM 的标量汇总补充 Oracle DUAL，其他分支保持空文本。
+     * 為無頂層 FROM 的標量彙總補充 Oracle DUAL，其他分支保持空文字。
      *
-     * @param dialect 已识别的数据库方言
-     * @return Oracle 为 FROM DUAL，其他为空字符串
+     * @param dialect 已識別的資料庫方言
+     * @return Oracle 為 FROM DUAL，其他為空字串
      */
     static String fromDual(Dialect dialect) {
         return dialect == Dialect.ORACLE ? "FROM DUAL" : "";
     }
 
-    // TODO @AI：后续 creator 和 updater 改成 Long 后，移除用户编号转换及相关适配。
+    // TODO @AI：後續 creator 和 updater 改成 Long 後，移除使用者編號轉換及相關適配。
     /**
-     * 创建者、更新者等文本列中的用户编号，用于与用户主键等值关联，例如 u.id = auditUserId("t.creator")
+     * 建立者、更新者等文字列中的使用者編號，用於與使用者主鍵等值關聯，例如 u.id = auditUserId("t.creator")
      *
-     * 1. 只转换全为数字的文本，前导零按数值匹配（0030 为 30）；NULL、空串、含非数字字符时为 NULL，不与任何用户匹配
-     * 2. 结果与主键同为整数类型，主键保持裸列比较，可按主键查找：PostgreSQL、SQL Server、达梦、神通为 BIGINT，
-     *    Oracle 为 NUMBER(20)；原有片段为 DECIMAL(20, 0)（MySQL 没有 CAST AS BIGINT，H2 的 SIGNED 为 INT）
-     * 3. CAST 写在 CASE 之外，CASE 只返回校验后的文本：达梦会提前计算 CASE 分支中的 CAST
-     * 4. 超出 BIGINT 的数字文本不在支持范围：PostgreSQL、达梦、神通、H2 及 Oracle（超过 20 位）报错，其它不匹配；
-     *    SQL Server 的 TRY_CAST 允许首尾空格与正负号，例如 ' 30'、'+30' 匹配 30
+     * 1. 只轉換全為數字的文字，前導零按數值匹配（0030 為 30）；NULL、空串、含非數字字元時為 NULL，不與任何使用者匹配
+     * 2. 結果與主鍵同為整數型別，主鍵保持裸列比較，可按主鍵查詢：PostgreSQL、SQL Server、達夢、神通為 BIGINT，
+     *    Oracle 為 NUMBER(20)；原有片段為 DECIMAL(20, 0)（MySQL 沒有 CAST AS BIGINT，H2 的 SIGNED 為 INT）
+     * 3. CAST 寫在 CASE 之外，CASE 只返回驗證後的文字：達夢會提前計算 CASE 分支中的 CAST
+     * 4. 超出 BIGINT 的數字文字不在支援範圍：PostgreSQL、達夢、神通、H2 及 Oracle（超過 20 位）報錯，其它不匹配；
+     *    SQL Server 的 TRY_CAST 允許首尾空格與正負號，例如 ' 30'、'+30' 匹配 30
      *
-     * @param column 代码中固定的文本列名，例如 t.creator
-     * @return 用户编号的 SQL 片段，非用户编号时为 NULL
+     * @param column 程式碼中固定的文字列名，例如 t.creator
+     * @return 使用者編號的 SQL 片段，非使用者編號時為 NULL
      */
     public static String auditUserId(String column) {
         return auditUserId(getDialect(), column);
     }
 
     /**
-     * 按指定方言生成文本列中的用户编号
+     * 按指定方言生成文字列中的使用者編號
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的文本列名
-     * @return 用户编号的 SQL 片段
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的文字列名
+     * @return 使用者編號的 SQL 片段
      */
     static String auditUserId(Dialect dialect, String column) {
         checkColumn(column);
         switch (dialect) {
             case POSTGRESQL:
-                // PostgreSQL 的 $ 只匹配文本末尾；转换为 NUMERIC 与 BIGINT 主键比较时不能按主键查找
+                // PostgreSQL 的 $ 只匹配文字末尾；轉換為 NUMERIC 與 BIGINT 主鍵比較時不能按主鍵查詢
                 return "CAST(CASE WHEN " + column + " ~ '^[0-9]+$' THEN " + column + " END AS BIGINT)";
             case ORACLE:
                 // Oracle 的空串即 NULL
                 return "CAST(CASE WHEN NOT REGEXP_LIKE(" + column + ", '[^0-9]') THEN " + column + " END AS NUMBER(20))";
             case SQLSERVER:
-                // TRY_CAST 的空串为 0，先转为 NULL；比较时忽略尾部空格，空白串同样为 NULL
+                // TRY_CAST 的空串為 0，先轉為 NULL；比較時忽略尾部空格，空白串同樣為 NULL
                 return "TRY_CAST(NULLIF(" + column + ", '') AS BIGINT)";
             case DM:
             case OSCAR:
                 return "CAST(CASE WHEN NOT REGEXP_LIKE(" + column + ", '[^0-9]') THEN NULLIF(" + column + ", '') END AS BIGINT)";
             default:
-                // 按“不含非数字”判断，避免 MySQL 的 $ 匹配末尾换行之前的位置
+                // 按“不含非數字”判斷，避免 MySQL 的 $ 匹配末尾換行之前的位置
                 return "CAST(CASE WHEN " + column + " NOT REGEXP '[^0-9]' THEN NULLIF(" + column + ", '') END AS DECIMAL(20, 0))";
         }
     }
 
-    // ========== 逗号分隔列表 ==========
+    // ========== 逗號分隔列表 ==========
 
     /**
-     * 两列之间的 FIND_IN_SET 关联条件：数值 ID 列的值是否为逗号分隔列表列中的一个元素；原有片段为 FIND_IN_SET(valueColumn, listColumn)
+     * 兩列之間的 FIND_IN_SET 關聯條件：數值 ID 列的值是否為逗號分隔列表列中的一個元素；原有片段為 FIND_IN_SET(valueColumn, listColumn)
      *
-     * 1. 列表按英文逗号分隔、元素两侧不含空格，与 FIND_IN_SET 一致；元素重复时，同一行仍只匹配一次
-     * 2. 任一列为 NULL 时不匹配
-     * 3. 原有片段在 MySQL 的 ON / WHERE 中按非 0 为真；达梦不把数值当作条件，与 {@link DbTypeEnum#DM} 的模板一致追加 &lt;&gt; 0；
-     *    神通没有 FIND_IN_SET 函数，使用 POSITION，ID 转为 TEXT 拼接（不指定长度的 VARCHAR 为 VARCHAR(1)，大编号溢出报错）
+     * 1. 列表按英文逗號分隔、元素兩側不含空格，與 FIND_IN_SET 一致；元素重複時，同一行仍只匹配一次
+     * 2. 任一列為 NULL 時不匹配
+     * 3. 原有片段在 MySQL 的 ON / WHERE 中按非 0 為真；達夢不把數值當作條件，與 {@link DbTypeEnum#DM} 的範本一致追加 &lt;&gt; 0；
+     *    神通沒有 FIND_IN_SET 函式，使用 POSITION，ID 轉為 TEXT 拼接（不指定長度的 VARCHAR 為 VARCHAR(1)，大編號溢位報錯）
      *
-     * 列与参数值比较时，使用 {@link MyBatisUtils#findInSet(String, java.util.Collection)}
+     * 列與引數值比較時，使用 {@link MyBatisUtils#findInSet(String, java.util.Collection)}
      *
-     * @param valueColumn 数值类型的 ID 列名，例如 cc.id、contact_id
-     * @param listColumn  逗号分隔的列表列名，例如 cfur.contact_ids
-     * @return SQL 条件片段
+     * @param valueColumn 數值型別的 ID 列名，例如 cc.id、contact_id
+     * @param listColumn  逗號分隔的列表列名，例如 cfur.contact_ids
+     * @return SQL 條件片段
      */
     public static String findInSetColumn(String valueColumn, String listColumn) {
         return findInSetColumn(getDialect(), valueColumn, listColumn);
     }
 
     /**
-     * 按指定方言生成两列之间的 FIND_IN_SET 关联条件；两侧补充逗号，避免 1 匹配到 11、21 等相邻 ID。
+     * 按指定方言生成兩列之間的 FIND_IN_SET 關聯條件；兩側補充逗號，避免 1 匹配到 11、21 等相鄰 ID。
      *
-     * @param dialect 已识别的数据库方言
-     * @param valueColumn 代码中固定的数值 ID 列名，SQL Server 按 varchar(20) 转换，可容纳 bigint
-     * @param listColumn 代码中固定的逗号分隔列表列名
-     * @return SQL 条件片段
+     * @param dialect 已識別的資料庫方言
+     * @param valueColumn 程式碼中固定的數值 ID 列名，SQL Server 按 varchar(20) 轉換，可容納 bigint
+     * @param listColumn 程式碼中固定的逗號分隔列表列名
+     * @return SQL 條件片段
      */
     static String findInSetColumn(Dialect dialect, String valueColumn, String listColumn) {
         checkIdColumn(valueColumn);
@@ -808,17 +808,17 @@ public class SqlDialectUtils {
             case POSTGRESQL:
                 return "POSITION(',' || CAST(" + valueColumn + " AS VARCHAR) || ',' IN ',' || " + listColumn + " || ',') > 0";
             case ORACLE:
-                // Oracle 拼接时 NULL 按空串处理，需要排除 NULL，否则会匹配到列表中的空元素
+                // Oracle 拼接時 NULL 按空串處理，需要排除 NULL，否則會匹配到列表中的空元素
                 return "(" + valueColumn + " IS NOT NULL AND INSTR(',' || " + listColumn + " || ',', ',' || "
                         + valueColumn + " || ',') > 0)";
             case SQLSERVER:
-                // SQL Server 2012–2016 可关闭 CONCAT_NULL_YIELDS_NULL，显式排除 NULL ID，避免匹配列表中的空元素
+                // SQL Server 2012–2016 可關閉 CONCAT_NULL_YIELDS_NULL，顯式排除 NULL ID，避免匹配列表中的空元素
                 return "(" + valueColumn + " IS NOT NULL AND CHARINDEX(',' + CAST(" + valueColumn
                         + " AS varchar(20)) + ',', ',' + " + listColumn + " + ',') > 0)";
             case DM:
                 return "FIND_IN_SET(" + valueColumn + ", " + listColumn + ") <> 0";
             case OSCAR:
-                // 拼接 NULL 的结果未验收，与 Oracle 一致显式排除 NULL ID，避免匹配列表中的空元素
+                // 拼接 NULL 的結果未驗收，與 Oracle 一致顯式排除 NULL ID，避免匹配列表中的空元素
                 return "(" + valueColumn + " IS NOT NULL AND POSITION(',' || CAST(" + valueColumn + " AS TEXT) || ',' IN ',' || "
                         + listColumn + " || ',') > 0)";
             default:
@@ -826,40 +826,40 @@ public class SqlDialectUtils {
         }
     }
 
-    // ========== JSON 数组 ==========
+    // ========== JSON 陣列 ==========
 
     /**
-     * JSON 数组列是否包含 {0} 绑定的数值 ID，供 Wrapper 的 apply 使用，ID 必须作为 apply 的参数绑定
+     * JSON 陣列列是否包含 {0} 繫結的數值 ID，供 Wrapper 的 apply 使用，ID 必須作為 apply 的引數繫結
      *
-     * 1. 原有片段：wrapArray 为 false 时为 JSON_CONTAINS(column, {0})，参数为 ID 的数字文本；
-     *    为 true 时为 JSON_CONTAINS(column, JSON_ARRAY({0}))，参数为 Long
-     * 2. PostgreSQL、瀚高（原生驱动 jdbc:highgo:）、人大金仓、openGauss、GaussDB（含 MogDB）：
+     * 1. 原有片段：wrapArray 為 false 時為 JSON_CONTAINS(column, {0})，引數為 ID 的數字文字；
+     *    為 true 時為 JSON_CONTAINS(column, JSON_ARRAY({0}))，引數為 Long
+     * 2. PostgreSQL、瀚高（原生驅動 jdbc:highgo:）、人大金倉、openGauss、GaussDB（含 MogDB）：
      *    CAST(column AS jsonb) @&gt; CAST(CONCAT('[', COALESCE(CAST(CAST({0} AS BIGINT) AS TEXT), 'null'), ']') AS jsonb)，
-     *    兼容 jsonb、json 与 JSON 文本列；参数先转为 BIGINT（非整数文本报错），再拼成单元素 JSON 数组，按数字匹配，
-     *    数组中的字符串 "1" 不匹配 1，超出 2^53 的相邻编号不会互相匹配；
-     *    参数为 null 时拼成 [null]，匹配数组中的 null 元素，与原有 JSON_CONTAINS(column, JSON_ARRAY(NULL)) 一致；列为 NULL 时不匹配。
-     *    不使用 jsonb_build_array：openGauss、GaussDB 没有该函数；不使用 || 拼接：openGauss 的 A、B 兼容模式下，
-     *    || 会忽略 NULL 或作为逻辑或，因此使用 CONCAT，并由 COALESCE 保证拼接的值不为 NULL
-     * 3. Oracle、SQL Server 2012+、H2：仅支持平面 Long / null 数组（应用以 List&lt;Long&gt; 写入的数据），元素两侧允许空白；
-     *    整个数组含字符串、嵌套数组、对象、小数、空元素、超出 Long 范围等非法元素时整体不匹配，不等价于通用 JSON_CONTAINS。
-     *    参数为 null 时匹配数组中的 null 元素，与原有 JSON_CONTAINS(column, JSON_ARRAY(NULL)) 一致；列为 NULL 时不匹配
-     * 4. 达梦、神通等其它数据库保持原有片段
+     *    相容 jsonb、json 與 JSON 文字列；引數先轉為 BIGINT（非整數文字報錯），再拼成單元素 JSON 陣列，按數字匹配，
+     *    陣列中的字串 "1" 不匹配 1，超出 2^53 的相鄰編號不會互相匹配；
+     *    引數為 null 時拼成 [null]，匹配陣列中的 null 元素，與原有 JSON_CONTAINS(column, JSON_ARRAY(NULL)) 一致；列為 NULL 時不匹配。
+     *    不使用 jsonb_build_array：openGauss、GaussDB 沒有該函式；不使用 || 拼接：openGauss 的 A、B 相容模式下，
+     *    || 會忽略 NULL 或作為邏輯或，因此使用 CONCAT，並由 COALESCE 保證拼接的值不為 NULL
+     * 3. Oracle、SQL Server 2012+、H2：僅支援平面 Long / null 陣列（應用以 List&lt;Long&gt; 寫入的資料），元素兩側允許空白；
+     *    整個陣列含字串、巢狀陣列、物件、小數、空元素、超出 Long 範圍等非法元素時整體不匹配，不等價於通用 JSON_CONTAINS。
+     *    引數為 null 時匹配陣列中的 null 元素，與原有 JSON_CONTAINS(column, JSON_ARRAY(NULL)) 一致；列為 NULL 時不匹配
+     * 4. 達夢、神通等其它資料庫保持原有片段
      *
-     * @param column    JSON 数组列名，元素为数值 ID
-     * @param wrapArray 原有片段是否使用 JSON_ARRAY 包装参数
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param column    JSON 陣列列名，元素為數值 ID
+     * @param wrapArray 原有片段是否使用 JSON_ARRAY 包裝引數
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     public static String jsonArrayContains(String column, boolean wrapArray) {
         return jsonArrayContains(getJsonDialect(), column, wrapArray);
     }
 
     /**
-     * 按指定方言生成 JSON 数组包含数值 ID 的条件；原有路径保持 JSON_CONTAINS 片段，{0} 在片段中只出现一次。
+     * 按指定方言生成 JSON 陣列包含數值 ID 的條件；原有路徑保持 JSON_CONTAINS 片段，{0} 在片段中只出現一次。
      *
-     * @param dialect 已识别的 JSON 方言
-     * @param column 代码中固定的 JSON 数组列名
-     * @param wrapArray 原有片段是否使用 JSON_ARRAY 包装参数
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param dialect 已識別的 JSON 方言
+     * @param column 程式碼中固定的 JSON 陣列列名
+     * @param wrapArray 原有片段是否使用 JSON_ARRAY 包裝引數
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     static String jsonArrayContains(Dialect dialect, String column, boolean wrapArray) {
         checkColumn(column);
@@ -867,7 +867,7 @@ public class SqlDialectUtils {
             case POSTGRESQL:
                 return "CAST(" + column + " AS jsonb) @> CAST(CONCAT('[', COALESCE(CAST(CAST({0} AS BIGINT) AS TEXT), 'null'), ']') AS jsonb)";
             case ORACLE:
-                // 数值按 TM9 格式与固定小数点字符转为文本，不受 NLS 影响
+                // 數值按 TM9 格式與固定小數點字元轉為文字，不受 NLS 影響
                 return longArrayContains(column, ORACLE_LONG_ARRAY_PATTERN,
                         "TO_CHAR(CAST({0} AS NUMBER(19, 0)), 'TM9', 'NLS_NUMERIC_CHARACTERS = ''.,''')");
             case SQLSERVER:
@@ -880,16 +880,16 @@ public class SqlDialectUtils {
     }
 
     /**
-     * Oracle、H2：先用 REGEXP_LIKE 校验整个值为平面 Long / null 数组，再去掉空白、将首尾括号换为逗号，按 ,元素, 精确匹配。
-     * 参数为 null 时匹配 null 元素，避免 Oracle 空串即 NULL 的拼接陷阱
+     * Oracle、H2：先用 REGEXP_LIKE 驗證整個值為平面 Long / null 陣列，再去掉空白、將首尾括號換為逗號，按 ,元素, 精確匹配。
+     * 引數為 null 時匹配 null 元素，避免 Oracle 空串即 NULL 的拼接陷阱
      *
-     * @param column 代码中固定的 JSON 数组列名
-     * @param arrayPattern 整体格式的正则：{@link #ORACLE_LONG_ARRAY_PATTERN} 或 H2 专用的 {@link #H2_LONG_ARRAY_PATTERN}
-     * @param idText {0} 绑定的编号转为十进制文本的表达式
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param column 程式碼中固定的 JSON 陣列列名
+     * @param arrayPattern 整體格式的正則：{@link #ORACLE_LONG_ARRAY_PATTERN} 或 H2 專用的 {@link #H2_LONG_ARRAY_PATTERN}
+     * @param idText {0} 繫結的編號轉為十進位制文字的表示式
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     private static String longArrayContains(String column, String arrayPattern, String idText) {
-        // 注意：不能使用 TRANSLATE，Oracle 的 CLOB 列超过 4000 字节时会报 ORA-22835；REPLACE 对 CLOB 返回 CLOB
+        // 注意：不能使用 TRANSLATE，Oracle 的 CLOB 列超過 4000 位元組時會報 ORA-22835；REPLACE 對 CLOB 返回 CLOB
         String text = "REPLACE(REPLACE(REPLACE(" + column + ", CHR(9), ' '), CHR(10), ' '), CHR(13), ' ')";
         return "(REGEXP_LIKE(" + text + ", '" + arrayPattern + "')"
                 + " AND NOT REGEXP_LIKE(" + column + ", '" + LONG_OVERFLOW_PATTERN + "')"
@@ -898,20 +898,20 @@ public class SqlDialectUtils {
     }
 
     /**
-     * SQL Server 2012+：不使用 OPENJSON（要求 2016+ 且兼容级别 130+），用 XML 校验元素
+     * SQL Server 2012+：不使用 OPENJSON（要求 2016+ 且相容層級 130+），用 XML 驗證元素
      *
-     * 1. TAB、LF、CR 替换为空格后修剪整个值，要求首尾为 [ ]；括号内只允许数字、-、逗号、空格及 null 的小写字母（BIN2 比较），
-     *    此时不含 XML 元字符，按逗号拆成 &lt;r&gt;&lt;i&gt;...&lt;/i&gt;&lt;/r&gt;，其它值拆成空的 &lt;r/&gt;
-     * 2. 用 .query('.') 物化一份 XML 副本，再对整个文档执行一次 exist 校验（见 {@link #SQL_SERVER_LONG_ARRAY_XQUERY}）：
-     *    直接对内联 CAST 的 XML 执行时可能重复解析，本次验证中 1400 个元素的数组会明显变慢
-     * 3. 校验通过后，去掉空格、首尾补逗号，按 ,元素, 用 CHARINDEX 匹配；参数在 SQL 内转为 bigint 再转文本，
-     *    兼容 String、Long 参数；为 null 时匹配 null 元素
+     * 1. TAB、LF、CR 替換為空格後修剪整個值，要求首尾為 [ ]；括號內只允許數字、-、逗號、空格及 null 的小寫字母（BIN2 比較），
+     *    此時不含 XML 元字元，按逗號拆成 &lt;r&gt;&lt;i&gt;...&lt;/i&gt;&lt;/r&gt;，其它值拆成空的 &lt;r/&gt;
+     * 2. 用 .query('.') 物化一份 XML 副本，再對整個文件執行一次 exist 驗證（見 {@link #SQL_SERVER_LONG_ARRAY_XQUERY}）：
+     *    直接對內聯 CAST 的 XML 執行時可能重複解析，本次驗證中 1400 個元素的陣列會明顯變慢
+     * 3. 驗證透過後，去掉空格、首尾補逗號，按 ,元素, 用 CHARINDEX 匹配；引數在 SQL 內轉為 bigint 再轉文字，
+     *    相容 String、Long 引數；為 null 時匹配 null 元素
      *
-     * 注意：最低按 SQL Server 2012 的语法编写，实际只在 SQL Server 2017（兼容级别 110）上验收。
-     * 表别名使用 yd_j 前缀，避免遮蔽外层查询的别名
+     * 注意：最低按 SQL Server 2012 的語法編寫，實際只在 SQL Server 2017（相容層級 110）上驗收。
+     * 表別名使用 yd_j 字首，避免遮蔽外層查詢的別名
      *
-     * @param column 代码中固定的 JSON 数组列名
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param column 程式碼中固定的 JSON 陣列列名
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     private static String sqlServerJsonLongArrayContains(String column) {
         return "EXISTS (SELECT 1"
@@ -931,10 +931,10 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 生成与 max 位数相同、数值更大的十进制数字串的正则，例如 max 为 18 时为 (1[9-9]|[2-9][0-9]{1})
+     * 生成與 max 位數相同、數值更大的十進位制數字串的正則，例如 max 為 18 時為 (1[9-9]|[2-9][0-9]{1})
      *
-     * @param max 不含符号的十进制数字串
-     * @return 正则片段，不含 {0} 这样会被 Wrapper 当作占位符的文本
+     * @param max 不含符號的十進位制數字串
+     * @return 正則片段，不含 {0} 這樣會被 Wrapper 當作佔位符的文字
      */
     static String greaterDigitsPattern(String max) {
         String pattern = null;
@@ -953,47 +953,47 @@ public class SqlDialectUtils {
         return pattern;
     }
 
-    // ========== JSON 字段值 ==========
+    // ========== JSON 欄位值 ==========
     //
-    // 1. 列为 JSON 对象文本（例如 CMS 模型的 model_values、问卷的 answer_json），按键取标量值后比较或排序；
-    //    键只允许 {@link #JSON_KEY_PATTERN} 的格式，拼接为路径字面量（Oracle、SQL Server 2016 的 JSON 路径必须是字面量），业务值均为编号参数
-    // 2. 统一语义：键缺失、JSON null、列为 NULL 均为 SQL NULL，比较不命中、排序归入空值；数字、日期按格式识别，非法值为 NULL，不报错
-    // 3. 方言按 {@link #resolveJsonValueDialect(DatabaseMetaData)} 识别：在数据库产品方言的基础上单独识别达梦，神通、SQL Server 2012 以下仍为原有片段；
-    //    H2 输出原有片段，仅用于单元测试校验 SQL 文本
-    // 4. 原有片段：MySQL 8.0 待实库验收；MariaDB 没有 CAST(... AS JSON)，神通、OceanBase、TiDB 未验收
-    // 5. 达梦：没有 MySQL 的中缀 REGEXP，JSON_UNQUOTE 的结果不能直接转为 DECIMAL，绑定的 Long 不能 CAST(... AS JSON)，
-    //    数字、日期改用 JSON_VALUE 与 REGEXP_LIKE，编号、数组改用 JSON_OVERLAPS，其它与原有片段相同；
-    //    达梦可能先于 CASE 条件执行转换，格式校验放在 CAST 的输入中（非法值先成为 NULL），不依赖 AND、CASE 的短路
-    // 6. Oracle：使用 JSON_VALUE、JSON_EXISTS 与路径中的 type() 方法，文本使用 RETURNING CLOB（不截断），数组逐元素按类型比较使用 JSON_TABLE，
-    //    需要 Oracle 18c+；RETURNING 与 JSON_TABLE 需要 JSqlParser 5.4+（租户、数据权限插件解析 SQL），不使用 ON ERROR、PASSING 子句
-    // 7. SQL Server：JSON_VALUE 需要 2016+；按类型比较的片段使用 OPENJSON，还需要数据库兼容级别 130+，见各方法说明
+    // 1. 列為 JSON 物件文字（例如 CMS 模型的 model_values、問卷的 answer_json），按鍵取標量值後比較或排序；
+    //    鍵只允許 {@link #JSON_KEY_PATTERN} 的格式，拼接為路徑字面量（Oracle、SQL Server 2016 的 JSON 路徑必須是字面量），業務值均為編號引數
+    // 2. 統一語義：鍵缺失、JSON null、列為 NULL 均為 SQL NULL，比較不命中、排序歸入空值；數字、日期按格式識別，非法值為 NULL，不報錯
+    // 3. 方言按 {@link #resolveJsonValueDialect(DatabaseMetaData)} 識別：在資料庫產品方言的基礎上單獨識別達夢，神通、SQL Server 2012 以下仍為原有片段；
+    //    H2 輸出原有片段，僅用於單元測試驗證 SQL 文字
+    // 4. 原有片段：MySQL 8.0 待實庫驗收；MariaDB 沒有 CAST(... AS JSON)，神通、OceanBase、TiDB 未驗收
+    // 5. 達夢：沒有 MySQL 的中綴 REGEXP，JSON_UNQUOTE 的結果不能直接轉為 DECIMAL，繫結的 Long 不能 CAST(... AS JSON)，
+    //    數字、日期改用 JSON_VALUE 與 REGEXP_LIKE，編號、陣列改用 JSON_OVERLAPS，其它與原有片段相同；
+    //    達夢可能先於 CASE 條件執行轉換，格式驗證放在 CAST 的輸入中（非法值先成為 NULL），不依賴 AND、CASE 的短路
+    // 6. Oracle：使用 JSON_VALUE、JSON_EXISTS 與路徑中的 type() 方法，文字使用 RETURNING CLOB（不截斷），陣列逐元素按型別比較使用 JSON_TABLE，
+    //    需要 Oracle 18c+；RETURNING 與 JSON_TABLE 需要 JSqlParser 5.4+（租戶、資料許可權外掛解析 SQL），不使用 ON ERROR、PASSING 子句
+    // 7. SQL Server：JSON_VALUE 需要 2016+；按型別比較的片段使用 OPENJSON，還需要資料庫相容層級 130+，見各方法說明
 
     /**
-     * JSON 对象列中键对应的标量文本：字符串为原文，数字、布尔为其 JSON 文本；键缺失、JSON null、数组、对象均为 NULL
+     * JSON 物件列中鍵對應的標量文字：字串為原文，數字、布林為其 JSON 文字；鍵缺失、JSON null、陣列、物件均為 NULL
      *
      * 1. 原有片段：CASE WHEN JSON_TYPE(...) NOT IN ('NULL', 'ARRAY', 'OBJECT') THEN JSON_UNQUOTE(JSON_EXTRACT(...)) END，
-     *    排除原 JSON_UNQUOTE 将 JSON null 转为的文本 'null'
-     * 2. PostgreSQL：jsonb_typeof 为 string、number、boolean 时取 jsonb_extract_path_text
-     * 3. Oracle：JSON_VALUE(... RETURNING CLOB)，长文本不截断；CLOB 可以 LIKE，但不能直接排序，排序见 {@link #jsonOrderBy(String, String, Class)}
-     * 4. SQL Server：OPENJSON 按键取值（nvarchar(max)，不截断），需要兼容级别 130+
+     *    排除原 JSON_UNQUOTE 將 JSON null 轉為的文字 'null'
+     * 2. PostgreSQL：jsonb_typeof 為 string、number、boolean 時取 jsonb_extract_path_text
+     * 3. Oracle：JSON_VALUE(... RETURNING CLOB)，長文字不截斷；CLOB 可以 LIKE，但不能直接排序，排序見 {@link #jsonOrderBy(String, String, Class)}
+     * 4. SQL Server：OPENJSON 按鍵取值（nvarchar(max)，不截斷），需要相容層級 130+
      *
-     * 比较、排序使用各数据库的默认排序规则，例如 SQL Server 默认不区分大小写，与 MySQL 的 utf8mb4_bin 不同
+     * 比較、排序使用各資料庫的預設排序規則，例如 SQL Server 預設不區分大小寫，與 MySQL 的 utf8mb4_bin 不同
      *
-     * @param column JSON 对象列名
-     * @param key    键
-     * @return SQL 表达式，不含编号参数
+     * @param column JSON 物件列名
+     * @param key    鍵
+     * @return SQL 表示式，不含編號引數
      */
     public static String jsonText(String column, String key) {
         return jsonText(getJsonValueDialect(), column, key);
     }
 
     /**
-     * 按指定方言生成 JSON 标量文本表达式。
+     * 按指定方言生成 JSON 標量文字表示式。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return SQL 表示式
      */
     static String jsonText(Dialect dialect, String column, String key) {
         checkColumn(column);
@@ -1013,32 +1013,32 @@ public class SqlDialectUtils {
     }
 
     /**
-     * JSON 对象列中键对应的数值：JSON 数字或数字字符串，文本符合 {@link #JSON_NUMBER_PATTERN} 且不超过 64 个字符时转为数值，其它为 NULL
+     * JSON 物件列中鍵對應的數值：JSON 數字或數字字串，文字符合 {@link #JSON_NUMBER_PATTERN} 且不超過 64 個字元時轉為數值，其它為 NULL
      *
-     * 1. 原有片段：DECIMAL(30, 10)，与原有精度一致，整数部分超过 20 位时按 MySQL 规则截断为最大值；JSON null、布尔、
-     *    非数字字符串不再被转为 0
-     * 2. PostgreSQL：NUMERIC；Oracle：TO_NUMBER，小数点替换为会话的小数点字符，不受 NLS_NUMERIC_CHARACTERS 影响
-     * 3. SQL Server：JSON_VALUE（2016+，不要求兼容级别 130），按首字符与字符集初筛后转为 DECIMAL(38, 10)，
-     *    科学计数法按文本精确展开，见 {@link #sqlServerDecimal(String)}；十进制数的 TRY_CAST 比正则宽松，例如 1. 也能转换，
-     *    整数部分超过 28 位时为 NULL
-     * 4. 达梦：JSON_VALUE 的文本按 REGEXP_LIKE（{@link #DM_NUMBER_PATTERN}）校验后转为 DECIMAL(30, 10)，校验在 CAST 的输入中，
-     *    绝对值不小于 1E+20 的值为 NULL
+     * 1. 原有片段：DECIMAL(30, 10)，與原有精度一致，整數部分超過 20 位時按 MySQL 規則截斷為最大值；JSON null、布林、
+     *    非數字字串不再被轉為 0
+     * 2. PostgreSQL：NUMERIC；Oracle：TO_NUMBER，小數點替換為會話的小數點字元，不受 NLS_NUMERIC_CHARACTERS 影響
+     * 3. SQL Server：JSON_VALUE（2016+，不要求相容層級 130），按首字元與字符集初篩後轉為 DECIMAL(38, 10)，
+     *    科學計數法按文字精確展開，見 {@link #sqlServerDecimal(String)}；十進位制數的 TRY_CAST 比正則寬鬆，例如 1. 也能轉換，
+     *    整數部分超過 28 位時為 NULL
+     * 4. 達夢：JSON_VALUE 的文字按 REGEXP_LIKE（{@link #DM_NUMBER_PATTERN}）驗證後轉為 DECIMAL(30, 10)，驗證在 CAST 的輸入中，
+     *    絕對值不小於 1E+20 的值為 NULL
      *
-     * @param column JSON 对象列名
-     * @param key    键
-     * @return SQL 表达式，不含编号参数
+     * @param column JSON 物件列名
+     * @param key    鍵
+     * @return SQL 表示式，不含編號引數
      */
     public static String jsonNumber(String column, String key) {
         return jsonNumber(getJsonValueDialect(), column, key);
     }
 
     /**
-     * 按指定方言生成 JSON 数值表达式；转换只在格式校验通过后执行，非法历史数据不会使查询报错。
+     * 按指定方言生成 JSON 數值表示式；轉換隻在格式驗證透過後執行，非法歷史資料不會使查詢報錯。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return SQL 表示式
      */
     static String jsonNumber(Dialect dialect, String column, String key) {
         checkColumn(column);
@@ -1064,9 +1064,9 @@ public class SqlDialectUtils {
                         + " THEN " + sqlServerDecimal(text) + " END";
             }
             case DM: {
-                // 先转为 DECIMAL(38, 10)（格式校验后不会溢出），按范围校验后再转为 DECIMAL(30, 10)：
-                // 例如 99999999999999999999.99999999995 舍入到 10 位小数后为 1E+20，直接转 DECIMAL(30, 10) 会溢出报错；
-                // 两次校验都在 CAST 的输入中，比较使用精确的整数字面量，不经过浮点数
+                // 先轉為 DECIMAL(38, 10)（格式驗證後不會溢位），按範圍驗證後再轉為 DECIMAL(30, 10)：
+                // 例如 99999999999999999999.99999999995 舍入到 10 位小數後為 1E+20，直接轉 DECIMAL(30, 10) 會溢位報錯；
+                // 兩次驗證都在 CAST 的輸入中，比較使用精確的整數字面量，不經過浮點數
                 String text = dmJsonValue(column, key);
                 String decimal = "CAST(CASE WHEN REGEXP_LIKE(" + text + ", '" + DM_NUMBER_PATTERN + "') AND LENGTH(" + text + ") <= "
                         + JSON_NUMBER_MAX_LENGTH + " THEN " + text + " END AS DECIMAL(38, 10))";
@@ -1082,28 +1082,28 @@ public class SqlDialectUtils {
     }
 
     /**
-     * JSON 对象列中键对应的日期时间：字符串符合 {@link #JSON_DATE_TIME_PATTERN} 时转为日期时间，其它（含带时区偏移的文本）为 NULL
+     * JSON 物件列中鍵對應的日期時間：字串符合 {@link #JSON_DATE_TIME_PATTERN} 時轉為日期時間，其它（含帶時區偏移的文字）為 NULL
      *
-     * 1. 原有片段：DATETIME(6)，原有的 DATETIME 会把小数秒进位到下一秒；PostgreSQL：TIMESTAMP（6 位小数秒）
-     * 2. Oracle：按长度选择 TO_TIMESTAMP 的格式（9 位小数秒），格式不受 NLS 影响
-     * 3. SQL Server：JSON_VALUE（2016+），按 LIKE 校验格式后 TRY_CAST 为 datetime2(7)，日历由 TRY_CAST 校验；小数秒超过 7 位时截断
-     * 4. 达梦：JSON_VALUE 的文本按 REGEXP_LIKE 校验后转为 DATETIME(6)，校验在 CAST 的输入中；小数秒超过 6 位时截断
+     * 1. 原有片段：DATETIME(6)，原有的 DATETIME 會把小數秒進位到下一秒；PostgreSQL：TIMESTAMP（6 位小數秒）
+     * 2. Oracle：按長度選擇 TO_TIMESTAMP 的格式（9 位小數秒），格式不受 NLS 影響
+     * 3. SQL Server：JSON_VALUE（2016+），按 LIKE 驗證格式後 TRY_CAST 為 datetime2(7)，日曆由 TRY_CAST 驗證；小數秒超過 7 位時截斷
+     * 4. 達夢：JSON_VALUE 的文字按 REGEXP_LIKE 驗證後轉為 DATETIME(6)，驗證在 CAST 的輸入中；小數秒超過 6 位時截斷
      *
-     * @param column JSON 对象列名
-     * @param key    键
-     * @return SQL 表达式，不含编号参数
+     * @param column JSON 物件列名
+     * @param key    鍵
+     * @return SQL 表示式，不含編號引數
      */
     public static String jsonDateTime(String column, String key) {
         return jsonDateTime(getJsonValueDialect(), column, key);
     }
 
     /**
-     * 按指定方言生成 JSON 日期时间表达式；转换只在格式与日历校验通过后执行，非法历史数据不会使查询报错。
+     * 按指定方言生成 JSON 日期時間表示式；轉換隻在格式與日曆驗證透過後執行，非法歷史資料不會使查詢報錯。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return SQL 表示式
      */
     static String jsonDateTime(Dialect dialect, String column, String key) {
         checkColumn(column);
@@ -1145,35 +1145,35 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 按 JSON 对象列中键对应的值排序的 ORDER BY 表达式，依次追加，方向相同：
-     * 第一个表达式为空值分组（值为 NULL 时为 0），使空值（含非法值）在升序时排在最前、降序时排在最后，与 MySQL 的 NULL 顺序一致
-     * （PostgreSQL、Oracle 默认 NULL 排在最后）；第二个表达式为值本身
+     * 按 JSON 物件列中鍵對應的值排序的 ORDER BY 表示式，依次追加，方向相同：
+     * 第一個表示式為空值分組（值為 NULL 時為 0），使空值（含非法值）在升序時排在最前、降序時排在最後，與 MySQL 的 NULL 順序一致
+     * （PostgreSQL、Oracle 預設 NULL 排在最後）；第二個表示式為值本身
      *
-     * 1. valueType 为 BigDecimal：按 {@link #jsonNumber(String, String)} 分组与排序；非法值（JSON null、布尔、非数字字符串）为 NULL，
-     *    不被转为 0，与空值组一致
-     * 2. valueType 为 LocalDateTime：按 {@link #jsonDateTime(String, String)}
-     * 3. valueType 为 String：按 {@link #jsonText(String, String)}，排序规则见该方法；
-     *    Oracle 的 CLOB 不能排序，分组与值均为 JSON_VALUE ... RETURNING VARCHAR2(32767)（MAX_STRING_SIZE 为 STANDARD 时也可用），
-     *    完整比较 32767 字节以内的文本；超过 32767 字节时 JSON_VALUE 为 NULL（默认 NULL ON ERROR），归入空值组，不按文本排序；
-     *    Oracle 的空字符串即 NULL，同样归入空值组。筛选（LIKE）仍使用完整的 CLOB
+     * 1. valueType 為 BigDecimal：按 {@link #jsonNumber(String, String)} 分組與排序；非法值（JSON null、布林、非數字字串）為 NULL，
+     *    不被轉為 0，與空值組一致
+     * 2. valueType 為 LocalDateTime：按 {@link #jsonDateTime(String, String)}
+     * 3. valueType 為 String：按 {@link #jsonText(String, String)}，排序規則見該方法；
+     *    Oracle 的 CLOB 不能排序，分組與值均為 JSON_VALUE ... RETURNING VARCHAR2(32767)（MAX_STRING_SIZE 為 STANDARD 時也可用），
+     *    完整比較 32767 位元組以內的文字；超過 32767 位元組時 JSON_VALUE 為 NULL（預設 NULL ON ERROR），歸入空值組，不按文字排序；
+     *    Oracle 的空字串即 NULL，同樣歸入空值組。篩選（LIKE）仍使用完整的 CLOB
      *
-     * @param column    JSON 对象列名
-     * @param key       键
-     * @param valueType 值类型：String、BigDecimal、LocalDateTime
-     * @return 两个 ORDER BY 表达式
+     * @param column    JSON 物件列名
+     * @param key       鍵
+     * @param valueType 值型別：String、BigDecimal、LocalDateTime
+     * @return 兩個 ORDER BY 表示式
      */
     public static List<String> jsonOrderBy(String column, String key, Class<?> valueType) {
         return jsonOrderBy(getJsonValueDialect(), column, key, valueType);
     }
 
     /**
-     * 按指定方言生成 JSON 值排序表达式。
+     * 按指定方言生成 JSON 值排序表示式。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @param valueType 值类型
-     * @return 空值分组与值两个 ORDER BY 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @param valueType 值型別
+     * @return 空值分組與值兩個 ORDER BY 表示式
      */
     static List<String> jsonOrderBy(Dialect dialect, String column, String key, Class<?> valueType) {
         String value;
@@ -1182,7 +1182,7 @@ public class SqlDialectUtils {
         } else if (valueType == LocalDateTime.class) {
             value = jsonDateTime(dialect, column, key);
         } else if (valueType == String.class && dialect == Dialect.ORACLE) {
-            // CLOB 不能排序：改为 VARCHAR2(32767)，空值分组使用同一表达式，空字符串、超长文本与 NULL 一致
+            // CLOB 不能排序：改為 VARCHAR2(32767)，空值分組使用同一表示式，空字串、超長文字與 NULL 一致
             checkColumn(column);
             checkJsonKey(key);
             value = "JSON_VALUE(" + column + ", " + jsonPathLiteral(key, "") + " RETURNING VARCHAR2(32767))";
@@ -1196,42 +1196,42 @@ public class SqlDialectUtils {
     }
 
     /**
-     * ORDER BY 表达式中正则的 ? 量词改为等价的 {0,1}
+     * ORDER BY 表示式中正則的 ? 量詞改為等價的 {0,1}
      *
-     * MyBatis Plus 分页的 count 优化（PaginationInnerInterceptor#autoCountSql）把 toString() 含 ? 的排序表达式当作带绑定参数，
-     * 保留 ORDER BY 后将查询列替换为 COUNT(*)，PostgreSQL 因此报 GROUP BY 错误。排序表达式不含编号参数（{0} 等），
-     * 其中的 ? 只能是数字、日期正则的量词；Wrapper 的 orderBy 不解析编号参数，{0,1} 原样输出。
-     * 只用于排序表达式，筛选条件经 Wrapper.apply 解析编号参数，仍使用原正则
+     * MyBatis Plus 分頁的 count 最佳化（PaginationInnerInterceptor#autoCountSql）把 toString() 含 ? 的排序表示式當作帶繫結引數，
+     * 保留 ORDER BY 後將查詢列替換為 COUNT(*)，PostgreSQL 因此報 GROUP BY 錯誤。排序表示式不含編號引數（{0} 等），
+     * 其中的 ? 只能是數字、日期正則的量詞；Wrapper 的 orderBy 不解析編號引數，{0,1} 原樣輸出。
+     * 只用於排序表示式，篩選條件經 Wrapper.apply 解析編號引數，仍使用原正則
      *
-     * @param expression 排序表达式
-     * @return 不含 ? 的排序表达式
+     * @param expression 排序表示式
+     * @return 不含 ? 的排序表示式
      */
     private static String orderByExpression(String expression) {
         return expression.replace("?", "{0,1}");
     }
 
     /**
-     * JSON 对象列中键对应的值是否为 {0} 绑定的布尔值，参数为 "true" 或 "false"；按 JSON 布尔类型比较，字符串 "true" 不匹配
+     * JSON 物件列中鍵對應的值是否為 {0} 繫結的布林值，引數為 "true" 或 "false"；按 JSON 布林型別比較，字串 "true" 不匹配
      *
      * 1. 原有片段：JSON_EXTRACT(...) = CAST({0} AS JSON)；PostgreSQL：jsonb_extract_path(...) = CAST({0} AS jsonb)
-     * 2. Oracle：路径方法 type() 为 boolean，且 JSON_VALUE 等于参数
-     * 3. SQL Server：OPENJSON 的 type 为 3（true、false），需要兼容级别 130+
+     * 2. Oracle：路徑方法 type() 為 boolean，且 JSON_VALUE 等於引數
+     * 3. SQL Server：OPENJSON 的 type 為 3（true、false），需要相容層級 130+
      *
-     * @param column JSON 对象列名
-     * @param key    键
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param column JSON 物件列名
+     * @param key    鍵
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     public static String jsonBooleanEquals(String column, String key) {
         return jsonBooleanEquals(getJsonValueDialect(), column, key);
     }
 
     /**
-     * 按指定方言生成 JSON 布尔值相等条件。
+     * 按指定方言生成 JSON 布林值相等條件。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     static String jsonBooleanEquals(Dialect dialect, String column, String key) {
         checkColumn(column);
@@ -1250,33 +1250,33 @@ public class SqlDialectUtils {
     }
 
     /**
-     * JSON 对象列中键对应的标量值是否等于 {0} 绑定的 JSON 数组中的任一元素，按 JSON 类型比较；
-     * 参数为 {@link #toJsonArrayParam(Class, Collection)} 的结果，空数组不匹配。存储值为数组、对象时不匹配
+     * JSON 物件列中鍵對應的標量值是否等於 {0} 繫結的 JSON 陣列中的任一元素，按 JSON 型別比較；
+     * 引數為 {@link #toJsonArrayParam(Class, Collection)} 的結果，空陣列不匹配。儲存值為陣列、物件時不匹配
      *
-     * 1. 原有片段与达梦：JSON_CONTAINS({0}, JSON_EXTRACT(...))，JSON 数组参数直接作为 JSON 文本消费，不 CAST
-     *    （MariaDB 的 CAST 不支持 JSON 类型；MariaDB 待实库验证）
-     * 2. PostgreSQL：jsonb_array_elements 展开参数后按 jsonb 相等比较
-     * 3. Oracle：JSON_TABLE 展开参数（CLOB 绑定，见 {@link OracleClobTypeHandler}），按 type() 比较；字符串、布尔比较文本，
-     *    数字比较 JSON_QUERY ... WITH WRAPPER 原文的规范键（见 {@link #oracleJsonNumberKey(String)}），不经过 NUMBER
-     * 4. SQL Server：OPENJSON 展开参数，按 type 与值比较，见 {@link #sqlServerJsonParamMatch(String, Class)}；需要兼容级别 130+
+     * 1. 原有片段與達夢：JSON_CONTAINS({0}, JSON_EXTRACT(...))，JSON 陣列引數直接作為 JSON 文字消費，不 CAST
+     *    （MariaDB 的 CAST 不支援 JSON 型別；MariaDB 待實庫驗證）
+     * 2. PostgreSQL：jsonb_array_elements 展開引數後按 jsonb 相等比較
+     * 3. Oracle：JSON_TABLE 展開引數（CLOB 繫結，見 {@link OracleClobTypeHandler}），按 type() 比較；字串、布林比較文字，
+     *    數字比較 JSON_QUERY ... WITH WRAPPER 原文的規範鍵（見 {@link #oracleJsonNumberKey(String)}），不經過 NUMBER
+     * 4. SQL Server：OPENJSON 展開引數，按 type 與值比較，見 {@link #sqlServerJsonParamMatch(String, Class)}；需要相容層級 130+
      *
-     * @param column    JSON 对象列名
-     * @param key       键
-     * @param valueType 值类型：String、BigDecimal、Boolean
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param column    JSON 物件列名
+     * @param key       鍵
+     * @param valueType 值型別：String、BigDecimal、Boolean
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     public static String jsonIn(String column, String key, Class<?> valueType) {
         return jsonIn(getJsonValueDialect(), column, key, valueType);
     }
 
     /**
-     * 按指定方言生成 JSON 标量值 IN 条件，{0} 为 JSON 数组参数。
+     * 按指定方言生成 JSON 標量值 IN 條件，{0} 為 JSON 陣列引數。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @param valueType 值类型
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @param valueType 值型別
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     static String jsonIn(Dialect dialect, String column, String key, Class<?> valueType) {
         checkColumn(column);
@@ -1287,7 +1287,7 @@ public class SqlDialectUtils {
                 return "EXISTS (SELECT 1 FROM " + postgreSQLJsonArrayParam() + " WHERE yd_jc.\"value\" = "
                         + postgreSQLJsonNode(column, key) + ")";
             case ORACLE: {
-                // 数字按原文的规范键比较，不经过 NUMBER（42 位的相邻整数会舍入相等）；字符串、布尔按文本比较
+                // 數字按原文的規範鍵比較，不經過 NUMBER（42 位的相鄰整數會舍入相等）；字串、布林按文字比較
                 String type = oracleJsonType(valueType);
                 String match = valueType == BigDecimal.class
                         ? oracleJsonNumberKey("yd_jc.r") + " = " + oracleJsonNumberKey("JSON_QUERY(" + column + ", "
@@ -1297,11 +1297,11 @@ public class SqlDialectUtils {
                         + oracleJsonArrayParam() + " WHERE yd_jc.t = '" + type + "' AND " + match + "))";
             }
             case SQLSERVER:
-                // 参数只展开一次；存储值只匹配标量（type 1 ~ 3），数组、对象、null 不匹配
+                // 引數只展開一次；儲存值只匹配標量（type 1 ~ 3），陣列、物件、null 不匹配
                 return "EXISTS (SELECT 1" + sqlServerJsonMember(column, key) + " AND EXISTS (SELECT 1 FROM "
                         + sqlServerJsonArrayParam() + " WHERE " + sqlServerJsonParamMatch("yd_jo", valueType) + "))";
             default: {
-                // 原有片段与达梦相同：JSON_CONTAINS 直接消费绑定的 JSON 文本，不 CAST（MariaDB 的 CAST 不支持 JSON 类型，待实库验证）
+                // 原有片段與達夢相同：JSON_CONTAINS 直接消費繫結的 JSON 文字，不 CAST（MariaDB 的 CAST 不支援 JSON 型別，待實庫驗證）
                 String extract = mysqlJsonExtract(column, key);
                 return "(JSON_TYPE(" + extract + ") <> 'ARRAY' AND JSON_CONTAINS({0}, " + extract + "))";
             }
@@ -1309,34 +1309,34 @@ public class SqlDialectUtils {
     }
 
     /**
-     * JSON 对象列中键对应的数组是否包含 {0} 绑定的 JSON 数组中的任一元素；存储值为标量时按单元素数组处理，
-     * 只比较直接元素（嵌套数组不展开），按 JSON 类型比较；参数为 {@link #toJsonArrayParam(Class, Collection)} 的结果，空数组不匹配
+     * JSON 物件列中鍵對應的陣列是否包含 {0} 繫結的 JSON 陣列中的任一元素；儲存值為標量時按單元素陣列處理，
+     * 只比較直接元素（巢狀陣列不展開），按 JSON 型別比較；引數為 {@link #toJsonArrayParam(Class, Collection)} 的結果，空陣列不匹配
      *
-     * 1. 原有片段与达梦：JSON_OVERLAPS(JSON_EXTRACT(...), {0})，需要 MySQL 8.0.17+；JSON 数组参数直接作为 JSON 文本消费，不 CAST
-     *    （MariaDB 的 CAST 不支持 JSON 类型；MariaDB 待实库验证）
-     * 2. PostgreSQL：存储值为数组时展开一层，否则包装为单元素数组，与 jsonb_array_elements 展开的参数按 jsonb 相等比较
-     * 3. Oracle：JSON_TABLE 分别展开存储值与参数（CLOB 绑定），按 type() 比较；字符串、布尔比较文本，数字比较原文 r 的规范键，
-     *    不经过 NUMBER；字符串元素超过 4000 字节时不匹配
-     * 4. SQL Server：OPENJSON 展开参数一次，存储值的标量与数组直接元素分别比较；只有数组才再次 OPENJSON，
-     *    见 {@link #sqlServerJsonArrayElements()}；需要兼容级别 130+
+     * 1. 原有片段與達夢：JSON_OVERLAPS(JSON_EXTRACT(...), {0})，需要 MySQL 8.0.17+；JSON 陣列引數直接作為 JSON 文字消費，不 CAST
+     *    （MariaDB 的 CAST 不支援 JSON 型別；MariaDB 待實庫驗證）
+     * 2. PostgreSQL：儲存值為陣列時展開一層，否則包裝為單元素陣列，與 jsonb_array_elements 展開的引數按 jsonb 相等比較
+     * 3. Oracle：JSON_TABLE 分別展開儲存值與引數（CLOB 繫結），按 type() 比較；字串、布林比較文字，數字比較原文 r 的規範鍵，
+     *    不經過 NUMBER；字串元素超過 4000 位元組時不匹配
+     * 4. SQL Server：OPENJSON 展開引數一次，儲存值的標量與陣列直接元素分別比較；只有陣列才再次 OPENJSON，
+     *    見 {@link #sqlServerJsonArrayElements()}；需要相容層級 130+
      *
-     * @param column    JSON 对象列名
-     * @param key       键
-     * @param valueType 值类型：String、BigDecimal、Boolean
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param column    JSON 物件列名
+     * @param key       鍵
+     * @param valueType 值型別：String、BigDecimal、Boolean
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     public static String jsonArrayOverlaps(String column, String key, Class<?> valueType) {
         return jsonArrayOverlaps(getJsonValueDialect(), column, key, valueType);
     }
 
     /**
-     * 按指定方言生成 JSON 数组任一匹配条件，{0} 为 JSON 数组参数。
+     * 按指定方言生成 JSON 陣列任一匹配條件，{0} 為 JSON 陣列引數。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @param valueType 值类型
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @param valueType 值型別
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     static String jsonArrayOverlaps(Dialect dialect, String column, String key, Class<?> valueType) {
         checkColumn(column);
@@ -1344,14 +1344,14 @@ public class SqlDialectUtils {
         checkJsonValueType(valueType);
         switch (dialect) {
             case POSTGRESQL: {
-                // 存储值为 SQL NULL、对象等时包装为 [null]、[{...}]，与标量参数均不相等
+                // 儲存值為 SQL NULL、物件等時包裝為 [null]、[{...}]，與標量引數均不相等
                 String node = postgreSQLJsonNode(column, key);
                 return "EXISTS (SELECT 1 FROM jsonb_array_elements(CASE WHEN jsonb_typeof(" + node + ") = 'array' THEN " + node
                         + " ELSE jsonb_build_array(" + node + ") END) yd_je, " + postgreSQLJsonArrayParam()
                         + " WHERE yd_je.\"value\" = yd_jc.\"value\")";
             }
             case ORACLE: {
-                // 数字按原文的规范键比较，不经过 NUMBER；字符串、布尔按文本比较
+                // 數字按原文的規範鍵比較，不經過 NUMBER；字串、布林按文字比較
                 String type = oracleJsonType(valueType);
                 String match = valueType == BigDecimal.class
                         ? oracleJsonNumberKey("yd_jt.r") + " = " + oracleJsonNumberKey("yd_jc.r") : "yd_jt.v = yd_jc.v";
@@ -1359,31 +1359,31 @@ public class SqlDialectUtils {
                         + " WHERE yd_jt.t = '" + type + "' AND yd_jc.t = '" + type + "' AND " + match + ")";
             }
             case SQLSERVER:
-                // 参数只展开一次，标量与数组两个分支共用；数组只展开一层，嵌套数组、对象元素的 type 不匹配
+                // 引數只展開一次，標量與陣列兩個分支共用；陣列只展開一層，巢狀陣列、物件元素的 type 不匹配
                 return "EXISTS (SELECT 1" + sqlServerJsonMember(column, key) + " AND EXISTS (SELECT 1 FROM "
                         + sqlServerJsonArrayParam() + " WHERE " + sqlServerJsonParamMatch("yd_jo", valueType)
                         + " OR (yd_jo.\"type\" = 4 AND EXISTS (SELECT 1 FROM " + sqlServerJsonArrayElements() + " WHERE "
                         + sqlServerJsonParamMatch("yd_je", valueType) + "))))";
             default:
-                // 原有片段与达梦相同：JSON_OVERLAPS 直接消费绑定的 JSON 文本，不 CAST（MariaDB 的 CAST 不支持 JSON 类型）
+                // 原有片段與達夢相同：JSON_OVERLAPS 直接消費繫結的 JSON 文字，不 CAST（MariaDB 的 CAST 不支援 JSON 型別）
                 return "JSON_OVERLAPS(" + mysqlJsonExtract(column, key) + ", {0})";
         }
     }
 
     /**
-     * PostgreSQL：展开 {0} 绑定的 JSON 数组参数，每个元素为一行，列为 value。
+     * PostgreSQL：展開 {0} 繫結的 JSON 陣列引數，每個元素為一行，列為 value。
      *
-     * @return FROM 之后的表片段，表别名为 yd_jc
+     * @return FROM 之後的表片段，表別名為 yd_jc
      */
     private static String postgreSQLJsonArrayParam() {
         return "jsonb_array_elements(CAST({0} AS jsonb)) yd_jc";
     }
 
     /**
-     * Oracle：JSON_TABLE 展开 {0} 绑定的 JSON 数组参数，列同 {@link #oracleJsonElements(String, String)}；
-     * 参数按 CLOB 绑定（{@link OracleClobTypeHandler}），超过 32767 字符的数组也不报 ORA-01460
+     * Oracle：JSON_TABLE 展開 {0} 繫結的 JSON 陣列引數，列同 {@link #oracleJsonElements(String, String)}；
+     * 引數按 CLOB 繫結（{@link OracleClobTypeHandler}），超過 32767 字元的陣列也不報 ORA-01460
      *
-     * @return FROM 之后的表片段，表别名为 yd_jc
+     * @return FROM 之後的表片段，表別名為 yd_jc
      */
     private static String oracleJsonArrayParam() {
         return "JSON_TABLE({0,jdbcType=CLOB,typeHandler=" + OracleClobTypeHandler.class.getName() + "}, '$[*]'"
@@ -1391,25 +1391,25 @@ public class SqlDialectUtils {
     }
 
     /**
-     * Oracle：JSON 数字原文的规范键，数值相等时键相同，不限精度与小数位数，不经过 NUMBER（NUMBER 最多约 40 位有效数字，
-     * 42 位的相邻整数会舍入相等）：符号、去掉前导与末尾 0 的有效数字、十进制指数（原指数 + 整数位数 - 去掉末尾 0 后的数字位数），
-     * 例如 1、1.0、10e-1、1e0 均为 1e0，-0、0、0.0 均为 0；1e-11 与 2e-11、相邻的大整数不会相同
+     * Oracle：JSON 數字原文的規範鍵，數值相等時鍵相同，不限精度與小數位數，不經過 NUMBER（NUMBER 最多約 40 位有效數字，
+     * 42 位的相鄰整數會舍入相等）：符號、去掉前導與末尾 0 的有效數字、十進位制指數（原指數 + 整數位數 - 去掉末尾 0 後的數字位數），
+     * 例如 1、1.0、10e-1、1e0 均為 1e0，-0、0、0.0 均為 0；1e-11 與 2e-11、相鄰的大整數不會相同
      *
-     * 1. 输入为 FORMAT JSON WITH WRAPPER 的原文，例如 [1.00E0]，按 {@link #ORACLE_JSON_NUMBER_RAW_PATTERN} 校验；
-     *    字符串、对象、数组、NULL 等不符合时为 NULL，不匹配
-     * 2. 格式校验通过后才按分组 REGEXP_REPLACE 取符号、数字与指数；指数不超过 20 个字符时才 TO_NUMBER
-     *    （整数文本不含小数点，不受 NLS_NUMERIC_CHARACTERS 影响），否则为 NULL；不按指数补零，不生成超长文本
-     * 3. Oracle 的空字符串即 NULL：数字全为 0 时去掉末尾 0 后为 NULL，统一为 '0'
+     * 1. 輸入為 FORMAT JSON WITH WRAPPER 的原文，例如 [1.00E0]，按 {@link #ORACLE_JSON_NUMBER_RAW_PATTERN} 驗證；
+     *    字串、物件、陣列、NULL 等不符合時為 NULL，不匹配
+     * 2. 格式驗證透過後才按分組 REGEXP_REPLACE 取符號、數字與指數；指數不超過 20 個字元時才 TO_NUMBER
+     *    （整數文字不含小數點，不受 NLS_NUMERIC_CHARACTERS 影響），否則為 NULL；不按指數補零，不生成超長文字
+     * 3. Oracle 的空字串即 NULL：數字全為 0 時去掉末尾 0 後為 NULL，統一為 '0'
      *
-     * @param raw 数字原文的表达式，只能为内部固定的列或表达式
-     * @return SQL 表达式
+     * @param raw 數字原文的表示式，只能為內部固定的列或表示式
+     * @return SQL 表示式
      */
     private static String oracleJsonNumberKey(String raw) {
         String pattern = "'" + ORACLE_JSON_NUMBER_RAW_PATTERN + "'";
-        // digits 为去掉小数点与末尾 0 的数字（可含前导 0），exponent 为指数文本（没有时为 NULL）
+        // digits 為去掉小數點與末尾 0 的數字（可含前導 0），exponent 為指數文字（沒有時為 NULL）
         String digits = "RTRIM(REGEXP_REPLACE(" + raw + ", " + pattern + ", '\\2\\4'), '0')";
         String exponent = "REGEXP_REPLACE(" + raw + ", " + pattern + ", '\\6')";
-        // 尾数至少有一位数字（[]、[-]、[e5] 不是数字）：Oracle 的空字符串即 NULL
+        // 尾數至少有一位數字（[]、[-]、[e5] 不是數字）：Oracle 的空字串即 NULL
         return "CASE WHEN REGEXP_LIKE(" + raw + ", " + pattern + ") AND REGEXP_REPLACE(" + raw + ", " + pattern + ", '\\2\\4') IS NOT NULL"
                 + " AND NVL(LENGTH(" + exponent + "), 0) <= 20"
                 + " THEN CASE WHEN " + digits + " IS NULL THEN '0'"
@@ -1419,23 +1419,23 @@ public class SqlDialectUtils {
     }
 
     /**
-     * SQL Server：OPENJSON 展开 {0} 绑定的 JSON 数组参数，每个元素为一行。
+     * SQL Server：OPENJSON 展開 {0} 繫結的 JSON 陣列引數，每個元素為一行。
      *
-     * @return FROM 之后的表片段，表别名为 yd_jc
+     * @return FROM 之後的表片段，表別名為 yd_jc
      */
     private static String sqlServerJsonArrayParam() {
         return "OPENJSON(CAST({0} AS nvarchar(max))) yd_jc";
     }
 
     /**
-     * SQL Server：OPENJSON 的一行与参数元素 yd_jc 按类型与值匹配；type 为 1 字符串、2 数字、3 布尔，两侧类型相同才比较。
+     * SQL Server：OPENJSON 的一行與引數元素 yd_jc 按型別與值匹配；type 為 1 字串、2 數字、3 布林，兩側型別相同才比較。
      *
-     * 1. 字符串：BIN2 排序规则，两侧追加同一个字符 N'.'，大小写与尾部空格均参与比较
-     * 2. 数字：按 {@link #sqlServerJsonNumberKey(String)} 的规范键比较，不经过固定精度的 DECIMAL 与 FLOAT
+     * 1. 字串：BIN2 排序規則，兩側追加同一個字元 N'.'，大小寫與尾部空格均參與比較
+     * 2. 數字：按 {@link #sqlServerJsonNumberKey(String)} 的規範鍵比較，不經過固定精度的 DECIMAL 與 FLOAT
      *
-     * @param alias OPENJSON 的表别名，只能为内部固定的别名
-     * @param valueType 值类型
-     * @return SQL 条件片段，带括号
+     * @param alias OPENJSON 的表別名，只能為內部固定的別名
+     * @param valueType 值型別
+     * @return SQL 條件片段，帶括號
      */
     private static String sqlServerJsonParamMatch(String alias, Class<?> valueType) {
         String value = alias + ".\"value\"";
@@ -1451,15 +1451,15 @@ public class SqlDialectUtils {
     }
 
     /**
-     * SQL Server：OPENJSON 的一行与 Long 编号 yd_ji 匹配，用于 {@link #jsonLongContains(String, String)}。
+     * SQL Server：OPENJSON 的一行與 Long 編號 yd_ji 匹配，用於 {@link #jsonLongContains(String, String)}。
      *
-     * 1. 字符串（type 1）：与编号的十进制文本按原文精确相等；BIN2 排序规则（全角数字不当作编号），两侧追加 N'.'
-     *    （尾部空格参与比较，"123 " 不当作编号 123）；"11.0"、"1.1e1" 不匹配
-     * 2. 数字（type 2）：按 {@link #sqlServerJsonNumberKey(String)} 的规范键与 yd_jk.k 比较，11.0、1.1e1 匹配编号 11，
-     *    11.00000000001 不匹配；不经过固定精度的 DECIMAL、FLOAT 与 BIGINT 转换
+     * 1. 字串（type 1）：與編號的十進位制文字按原文精確相等；BIN2 排序規則（全形數字不當作編號），兩側追加 N'.'
+     *    （尾部空格參與比較，"123 " 不當作編號 123）；"11.0"、"1.1e1" 不匹配
+     * 2. 數字（type 2）：按 {@link #sqlServerJsonNumberKey(String)} 的規範鍵與 yd_jk.k 比較，11.0、1.1e1 匹配編號 11，
+     *    11.00000000001 不匹配；不經過固定精度的 DECIMAL、FLOAT 與 BIGINT 轉換
      *
-     * @param alias OPENJSON 的表别名，只能为内部固定的别名
-     * @return SQL 条件片段，带括号
+     * @param alias OPENJSON 的表別名，只能為內部固定的別名
+     * @return SQL 條件片段，帶括號
      */
     private static String sqlServerJsonLongMatch(String alias) {
         String value = alias + ".\"value\"";
@@ -1469,22 +1469,22 @@ public class SqlDialectUtils {
     }
 
     /**
-     * SQL Server：JSON 数字原文的规范键，数值相等时键相同，不限精度与小数位数：
-     * 符号、去掉前导与末尾 0 的有效数字、十进制指数（原指数 - 小数位数 + 去掉的末尾 0 个数），例如 1、1.0、10e-1、1e0 均为 1e0，
-     * -0、0、0.0 均为 0；1e-11 与 2e-11、相邻的大 Long 不会相同
+     * SQL Server：JSON 數字原文的規範鍵，數值相等時鍵相同，不限精度與小數位數：
+     * 符號、去掉前導與末尾 0 的有效數字、十進位制指數（原指數 - 小數位數 + 去掉的末尾 0 個數），例如 1、1.0、10e-1、1e0 均為 1e0，
+     * -0、0、0.0 均為 0；1e-11 與 2e-11、相鄰的大 Long 不會相同
      *
-     * 1. 文本先 COALESCE 为空串并转小写，BIN2 排序规则，键按二进制精确比较
-     * 2. 各级 CROSS APPLY 只做取子串等不会报错的计算：SUBSTRING、LEFT 的长度均不为负数，PATINDEX 追加非 0 字符，
-     *    即使优化器对其它类型的值提前计算也不会报错；不按指数补零，不生成超长文本
-     * 3. 指数按 TRY_CAST(... AS INT) 转换后再转为 BIGINT 计算位移，超出 INT 时为 NULL，不匹配；
-     *    使用 TRY_CAST 而不是 TRY_CONVERT，与 {@link #sqlServerDecimal(String)} 一致，便于 JSqlParser 解析
+     * 1. 文字先 COALESCE 為空串並轉小寫，BIN2 排序規則，鍵按二進位制精確比較
+     * 2. 各級 CROSS APPLY 只做取子串等不會報錯的計算：SUBSTRING、LEFT 的長度均不為負數，PATINDEX 追加非 0 字元，
+     *    即使最佳化器對其它型別的值提前計算也不會報錯；不按指數補零，不生成超長文字
+     * 3. 指數按 TRY_CAST(... AS INT) 轉換後再轉為 BIGINT 計算位移，超出 INT 時為 NULL，不匹配；
+     *    使用 TRY_CAST 而不是 TRY_CONVERT，與 {@link #sqlServerDecimal(String)} 一致，便於 JSqlParser 解析
      *
-     * @param alias OPENJSON 的表别名，只能为内部固定的别名
-     * @return 标量子查询，表别名使用 yd_nk 前缀
+     * @param alias OPENJSON 的表別名，只能為內部固定的別名
+     * @return 標量子查詢，表別名使用 yd_nk 字首
      */
     private static String sqlServerJsonNumberKey(String alias) {
-        // t 为小写文本，e 为指数符号的位置，n 为是否负数；m 为不含符号的尾数，x 为指数；
-        // d 为去掉小数点的数字，f 为小数位数；r 为去掉前导 0 的数字，z 为 r 末尾 0 的个数
+        // t 為小寫文字，e 為指數符號的位置，n 為是否負數；m 為不含符號的尾數，x 為指數；
+        // d 為去掉小數點的數字，f 為小數位數；r 為去掉前導 0 的數字，z 為 r 末尾 0 的個數
         String r = "yd_nk5.r";
         return "(SELECT CASE WHEN LEN(" + r + ") = 0 THEN N'0' WHEN yd_nk3.x IS NOT NULL"
                 + " THEN CASE WHEN yd_nk2.n = 1 THEN N'-' ELSE N'' END"
@@ -1504,19 +1504,19 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 将选项值集合转为一个 JSON 数组字符串，作为 JSON 选项条件的单个绑定参数
+     * 將選項值集合轉為一個 JSON 陣列字串，作為 JSON 選項條件的單個繫結引數
      *
-     * 1. BigDecimal：接受数值或合法的数字文本，去掉末尾的 0 后按十进制文本写为 JSON 数字（不经过全局 ObjectMapper，
-     *    避免大 Long 等被序列化为字符串），例如 2.50 为 2.5、1E+3 为 1000；十进制文本超过
-     *    {@link #JSON_NUMBER_PLAIN_MAX_LENGTH} 个字符时（例如 1e999999999）写为科学计数法，不展开为超长文本
-     * 2. Boolean：接受 Boolean 或严格的 true、false 文本，写为 JSON 布尔
-     * 3. String：接受字符串、数值、布尔，按 JSON 字符串转义；对象、数组、集合等非标量拒绝
+     * 1. BigDecimal：接受數值或合法的數字文字，去掉末尾的 0 後按十進位制文字寫為 JSON 數字（不經過全域性 ObjectMapper，
+     *    避免大 Long 等被序列化為字串），例如 2.50 為 2.5、1E+3 為 1000；十進位制文字超過
+     *    {@link #JSON_NUMBER_PLAIN_MAX_LENGTH} 個字元時（例如 1e999999999）寫為科學計數法，不展開為超長文字
+     * 2. Boolean：接受 Boolean 或嚴格的 true、false 文字，寫為 JSON 布林
+     * 3. String：接受字串、數值、布林，按 JSON 字串轉義；物件、陣列、集合等非標量拒絕
      *
-     * 空集合为 []，不匹配任何值；不限制数量，也不截断
+     * 空集合為 []，不匹配任何值；不限制數量，也不截斷
      *
-     * @param valueType 值类型：String、BigDecimal、Boolean
-     * @param values    选项值，集合与元素均不能为 null
-     * @return JSON 数组字符串
+     * @param valueType 值型別：String、BigDecimal、Boolean
+     * @param values    選項值，集合與元素均不能為 null
+     * @return JSON 陣列字串
      */
     public static String toJsonArrayParam(Class<?> valueType, Collection<?> values) {
         checkJsonValueType(valueType);
@@ -1528,11 +1528,11 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 将单个选项值转为 JSON 数组的元素文本，规则见 {@link #toJsonArrayParam(Class, Collection)}
+     * 將單個選項值轉為 JSON 陣列的元素文字，規則見 {@link #toJsonArrayParam(Class, Collection)}
      *
-     * @param valueType 值类型：String、BigDecimal、Boolean
-     * @param value     选项值
-     * @return JSON 元素文本
+     * @param valueType 值型別：String、BigDecimal、Boolean
+     * @param value     選項值
+     * @return JSON 元素文字
      */
     private static String toJsonArrayElement(Class<?> valueType, Object value) {
         if (value == null) {
@@ -1545,7 +1545,7 @@ public class SqlDialectUtils {
             try {
                 BigDecimal number = (value instanceof BigDecimal ? (BigDecimal) value : new BigDecimal(value.toString()))
                         .stripTrailingZeros();
-                // 先计算十进制文本的长度，不实际展开：例如 1e999999999 展开后约 1GB，超长时改用科学计数法
+                // 先計算十進位制文字的長度，不實際展開：例如 1e999999999 展開後約 1GB，超長時改用科學計數法
                 return NumberUtils.getPlainStringLength(number) <= JSON_NUMBER_PLAIN_MAX_LENGTH
                         ? number.toPlainString() : number.toString();
             } catch (NumberFormatException | ArithmeticException ex) {
@@ -1565,34 +1565,34 @@ public class SqlDialectUtils {
     }
 
     /**
-     * JSON 对象列中键对应的值是否为 {0} 绑定的 Long 编号，或包含该编号的数组；编号可以是 JSON 数字，也可以是十进制文本的字符串
-     * （主 ObjectMapper 将绝对值不小于 2^53 - 1 的 Long 序列化为字符串），用于问卷选项等编号答案
+     * JSON 物件列中鍵對應的值是否為 {0} 繫結的 Long 編號，或包含該編號的陣列；編號可以是 JSON 數字，也可以是十進位制文字的字串
+     * （主 ObjectMapper 將絕對值不小於 2^53 - 1 的 Long 序列化為字串），用於問卷選項等編號答案
      *
-     * 1. 原有片段：JSON_OVERLAPS 与数字、字符串两种形式的编号比较，只比较直接元素，需要 MySQL 8.0.17+；
-     *    原 JSON_CONTAINS(..., CAST({0} AS JSON)) 会递归匹配嵌套数组，[[11]] 也会命中
-     * 2. PostgreSQL：jsonb 的 @&gt;，分别按数字、字符串匹配
-     * 3. Oracle：JSON_TABLE 逐个元素（标量作为单个元素）按 type() 比较，编号只绑定一次，数字按原文的规范键比较（不经过 NUMBER），
-     *    字符串与编号的十进制文本精确比较；
-     *    不依赖 JSON 的序列化格式与数组长度，需要 JSqlParser 5.4+
-     * 4. SQL Server：OPENJSON 逐个元素比较，需要兼容级别 130+；只有数组才再次 OPENJSON，见 {@link #sqlServerJsonArrayElements()}；
-     *    编号只绑定一次，数字按规范键比较，字符串按十进制文本精确比较，见 {@link #sqlServerJsonLongMatch(String)}
-     * 5. 达梦：JSON_OVERLAPS 与数字、字符串两种形式的编号比较；达梦的 CAST(? AS JSON) 不接受 Long 参数，因此不复用原有片段
+     * 1. 原有片段：JSON_OVERLAPS 與數字、字串兩種形式的編號比較，只比較直接元素，需要 MySQL 8.0.17+；
+     *    原 JSON_CONTAINS(..., CAST({0} AS JSON)) 會遞迴匹配巢狀陣列，[[11]] 也會命中
+     * 2. PostgreSQL：jsonb 的 @&gt;，分別按數字、字串匹配
+     * 3. Oracle：JSON_TABLE 逐個元素（標量作為單個元素）按 type() 比較，編號只繫結一次，數字按原文的規範鍵比較（不經過 NUMBER），
+     *    字串與編號的十進位制文字精確比較；
+     *    不依賴 JSON 的序列化格式與陣列長度，需要 JSqlParser 5.4+
+     * 4. SQL Server：OPENJSON 逐個元素比較，需要相容層級 130+；只有陣列才再次 OPENJSON，見 {@link #sqlServerJsonArrayElements()}；
+     *    編號只繫結一次，數字按規範鍵比較，字串按十進位制文字精確比較，見 {@link #sqlServerJsonLongMatch(String)}
+     * 5. 達夢：JSON_OVERLAPS 與數字、字串兩種形式的編號比較；達夢的 CAST(? AS JSON) 不接受 Long 引數，因此不復用原有片段
      *
-     * @param column JSON 对象列名
-     * @param key    键
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param column JSON 物件列名
+     * @param key    鍵
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     public static String jsonLongContains(String column, String key) {
         return jsonLongContains(getJsonValueDialect(), column, key);
     }
 
     /**
-     * 按指定方言生成 JSON Long 编号包含条件。
+     * 按指定方言生成 JSON Long 編號包含條件。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return 包含 {0} 占位符的 SQL 条件片段
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return 包含 {0} 佔位符的 SQL 條件片段
      */
     static String jsonLongContains(Dialect dialect, String column, String key) {
         checkColumn(column);
@@ -1604,15 +1604,15 @@ public class SqlDialectUtils {
                         + " @> to_jsonb(CAST(CAST({0} AS BIGINT) AS VARCHAR)))";
             }
             case ORACLE:
-                // 编号只绑定一次：yd_ji.v 为编号的十进制文本，参数为 NULL 时不匹配；
-                // 数字按原文的规范键比较（不经过 NUMBER），字符串与十进制文本精确比较
+                // 編號只繫結一次：yd_ji.v 為編號的十進位制文字，引數為 NULL 時不匹配；
+                // 數字按原文的規範鍵比較（不經過 NUMBER），字串與十進位制文字精確比較
                 return "EXISTS (SELECT 1" + oracleJsonElements(column, key) + ", (SELECT TO_CHAR(CAST({0} AS NUMBER(19, 0)), 'TM9',"
                         + " 'NLS_NUMERIC_CHARACTERS = ''.,''') AS v FROM DUAL) yd_ji"
                         + " WHERE yd_ji.v IS NOT NULL AND ((yd_jt.t = 'number' AND " + oracleJsonNumberKey("yd_jt.r") + " = "
                         + oracleJsonNumberKey("'[' || yd_ji.v || ']'") + ") OR (yd_jt.t = 'string' AND yd_jt.v = yd_ji.v)))";
             case SQLSERVER:
-                // 编号只绑定一次：yd_ji 为编号的十进制文本，yd_jk 为其数字规范键，标量与数组两个分支共用；
-                // 参数为 NULL 时不匹配（规范键会把 NULL 当作 0）
+                // 編號只繫結一次：yd_ji 為編號的十進位制文字，yd_jk 為其數字規範鍵，標量與陣列兩個分支共用；
+                // 引數為 NULL 時不匹配（規範鍵會把 NULL 當作 0）
                 return "EXISTS (SELECT 1 FROM (SELECT CONVERT(nvarchar(20), CAST({0} AS BIGINT)) AS \"value\") yd_ji"
                         + " CROSS APPLY (SELECT " + sqlServerJsonNumberKey("yd_ji") + " AS k) yd_jk"
                         + " WHERE yd_ji.\"value\" IS NOT NULL AND EXISTS (SELECT 1" + sqlServerJsonMember(column, key)
@@ -1622,40 +1622,40 @@ public class SqlDialectUtils {
                 return "JSON_OVERLAPS(" + mysqlJsonExtract(column, key) + ", JSON_ARRAY(CAST({0} AS BIGINT),"
                         + " CAST(CAST({0} AS BIGINT) AS VARCHAR(20))))";
             default:
-                // JSON_OVERLAPS 只比较直接元素（JSON_CONTAINS 会递归匹配嵌套数组 [[11]]），数字与字符串两种形式的编号
+                // JSON_OVERLAPS 只比較直接元素（JSON_CONTAINS 會遞迴匹配巢狀陣列 [[11]]），數字與字串兩種形式的編號
                 return "JSON_OVERLAPS(" + mysqlJsonExtract(column, key) + ", JSON_ARRAY(CAST({0} AS SIGNED),"
                         + " CAST(CAST({0} AS SIGNED) AS CHAR)))";
         }
     }
 
     /**
-     * JSON 对象列中键对应的值是否为含非空白字符的字符串，用于问答题的回答筛选
+     * JSON 物件列中鍵對應的值是否為含非空白字元的字串，用於問答題的回答篩選
      *
      * 1. 原有片段：JSON_TYPE(...) = 'STRING' AND JSON_UNQUOTE(...) REGEXP '[^[:space:]]'
-     * 2. PostgreSQL：jsonb_typeof 为 string，且 ~ 列举 {@link #JSON_WHITE_SPACES} 的字符类（[:space:] 取决于 locale，
-     *    实库漏 U+0085、U+00A0、U+2007、U+202F）
-     * 3. Oracle：路径方法 type() 为 string，且 JSON_EXISTS 的过滤条件 like_regex 命中，不受 4000 字节限制；
-     *    只用 like_regex 时，宽松模式会把数字转为文本、把数组展开为元素，数字 123、数组 ["回答"] 也会命中，因此需要 type() 限定；
-     *    空白字符见 {@link #ORACLE_JSON_WHITE_SPACES}
-     * 4. SQL Server：OPENJSON 的 type 为 1（字符串），按 {@link #JSON_WHITE_SPACES} 列举空白字符，需要兼容级别 130+
-     * 5. 达梦：不支持中缀 REGEXP，改为 REGEXP_LIKE，同样列举 {@link #JSON_WHITE_SPACES}（[:space:] 实库漏 19 个字符）；
-     *    文本使用 JSON_UNQUOTE（CLOB，长文本不截断），JSON_VALUE 会截断长文本
+     * 2. PostgreSQL：jsonb_typeof 為 string，且 ~ 列舉 {@link #JSON_WHITE_SPACES} 的字元類（[:space:] 取決於 locale，
+     *    實庫漏 U+0085、U+00A0、U+2007、U+202F）
+     * 3. Oracle：路徑方法 type() 為 string，且 JSON_EXISTS 的過濾條件 like_regex 命中，不受 4000 位元組限制；
+     *    只用 like_regex 時，寬鬆模式會把數字轉為文字、把陣列展開為元素，數字 123、陣列 ["回答"] 也會命中，因此需要 type() 限定；
+     *    空白字元見 {@link #ORACLE_JSON_WHITE_SPACES}
+     * 4. SQL Server：OPENJSON 的 type 為 1（字串），按 {@link #JSON_WHITE_SPACES} 列舉空白字元，需要相容層級 130+
+     * 5. 達夢：不支援中綴 REGEXP，改為 REGEXP_LIKE，同樣列舉 {@link #JSON_WHITE_SPACES}（[:space:] 實庫漏 19 個字元）；
+     *    文字使用 JSON_UNQUOTE（CLOB，長文字不截斷），JSON_VALUE 會截斷長文字
      *
-     * @param column JSON 对象列名
-     * @param key    键
-     * @return SQL 条件片段，不含编号参数
+     * @param column JSON 物件列名
+     * @param key    鍵
+     * @return SQL 條件片段，不含編號引數
      */
     public static String jsonTextNotBlank(String column, String key) {
         return jsonTextNotBlank(getJsonValueDialect(), column, key);
     }
 
     /**
-     * 按指定方言生成 JSON 字符串非空白条件。
+     * 按指定方言生成 JSON 字串非空白條件。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return SQL 条件片段
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return SQL 條件片段
      */
     static String jsonTextNotBlank(Dialect dialect, String column, String key) {
         checkColumn(column);
@@ -1680,21 +1680,21 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 达梦：JSON_VALUE 取标量的文本，对象、数组返回 NULL。
+     * 達夢：JSON_VALUE 取標量的文字，物件、陣列返回 NULL。
      *
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return SQL 表达式
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return SQL 表示式
      */
     private static String dmJsonValue(String column, String key) {
         return "JSON_VALUE(" + column + ", " + mysqlJsonPath(key) + ")";
     }
 
     /**
-     * 原有片段的 JSON 路径：字段编码不加引号，与原有片段一致；编号需加引号。
+     * 原有片段的 JSON 路徑：欄位編碼不加引號，與原有片段一致；編號需加引號。
      *
-     * @param key 已校验格式的键
-     * @return SQL 字符串字面量
+     * @param key 已驗證格式的鍵
+     * @return SQL 字串字面量
      */
     private static String mysqlJsonPath(String key) {
         char first = key.charAt(0);
@@ -1718,11 +1718,11 @@ public class SqlDialectUtils {
     }
 
     /**
-     * Oracle、SQL Server 的 JSON 路径字面量：键加双引号，可选追加路径方法或过滤条件。
+     * Oracle、SQL Server 的 JSON 路徑字面量：鍵加雙引號，可選追加路徑方法或過濾條件。
      *
-     * @param key 已校验格式的键
-     * @param suffix 追加在键后的路径片段
-     * @return SQL 字符串字面量
+     * @param key 已驗證格式的鍵
+     * @param suffix 追加在鍵後的路徑片段
+     * @return SQL 字串字面量
      */
     private static String jsonPathLiteral(String key, String suffix) {
         return "'$.\"" + key + "\"" + suffix + "'";
@@ -1733,12 +1733,12 @@ public class SqlDialectUtils {
     }
 
     /**
-     * Oracle：JSON_TABLE 展开键对应的值，每个数组元素为一行；路径为宽松模式，标量（含对象）作为单个元素，键缺失时没有行。
-     * 列见 {@link #ORACLE_JSON_TABLE_COLUMNS}；只按 t 校验类型后比较 v，或按 r 的规范键比较数字
+     * Oracle：JSON_TABLE 展開鍵對應的值，每個陣列元素為一行；路徑為寬鬆模式，標量（含物件）作為單個元素，鍵缺失時沒有行。
+     * 列見 {@link #ORACLE_JSON_TABLE_COLUMNS}；只按 t 驗證型別後比較 v，或按 r 的規範鍵比較數字
      *
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return FROM 片段，以空格开头，表别名为 yd_jt
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return FROM 片段，以空格開頭，表別名為 yd_jt
      */
     private static String oracleJsonElements(String column, String key) {
         return " FROM JSON_TABLE(" + column + ", " + jsonPathLiteral(key, "[*]") + " COLUMNS (" + ORACLE_JSON_TABLE_COLUMNS + ")) yd_jt";
@@ -1753,46 +1753,46 @@ public class SqlDialectUtils {
     }
 
     /**
-     * SQL Server：OPENJSON 展开 JSON 对象的直接成员并按键过滤；键列为 BIN2 排序规则，区分大小写。
-     * 表别名使用 yd_j 前缀，避免遮蔽外层查询的别名
+     * SQL Server：OPENJSON 展開 JSON 物件的直接成員並按鍵過濾；鍵列為 BIN2 排序規則，區分大小寫。
+     * 表別名使用 yd_j 字首，避免遮蔽外層查詢的別名
      *
-     * @param column 代码中固定的 JSON 对象列名
-     * @param key 已校验格式的键
-     * @return FROM ... WHERE 片段，以空格开头
+     * @param column 程式碼中固定的 JSON 物件列名
+     * @param key 已驗證格式的鍵
+     * @return FROM ... WHERE 片段，以空格開頭
      */
     private static String sqlServerJsonMember(String column, String key) {
         return " FROM OPENJSON(CAST(" + column + " AS nvarchar(max))) yd_jo WHERE yd_jo.\"key\" = N'" + key + "'";
     }
 
     /**
-     * SQL Server：OPENJSON 展开外层 yd_jo 行的数组元素，表别名为 yd_je。
-     * 只有 yd_jo 的 type 为 4（数组）时才展开其值，其它输入替换为空数组：优化器可能先于外层的 type 条件执行 OPENJSON，
-     * 标量文本（例如数字 9007199254740992）作为 OPENJSON 的输入会报 JSON 格式错误
+     * SQL Server：OPENJSON 展開外層 yd_jo 行的陣列元素，表別名為 yd_je。
+     * 只有 yd_jo 的 type 為 4（陣列）時才展開其值，其它輸入替換為空陣列：最佳化器可能先於外層的 type 條件執行 OPENJSON，
+     * 標量文字（例如數字 9007199254740992）作為 OPENJSON 的輸入會報 JSON 格式錯誤
      *
-     * @return FROM 之后的表片段
+     * @return FROM 之後的表片段
      */
     private static String sqlServerJsonArrayElements() {
         return "OPENJSON(CASE WHEN yd_jo.\"type\" = 4 THEN yd_jo.\"value\" ELSE N'[]' END) yd_je";
     }
 
     /**
-     * SQL Server：数字文本转为 DECIMAL(38, 10)，不经过 FLOAT；精度为 DECIMAL(38, 10)，超过 10 位的小数按其转换规则舍入，
-     * 整数部分超过 28 位时为 NULL。
+     * SQL Server：數字文字轉為 DECIMAL(38, 10)，不經過 FLOAT；精度為 DECIMAL(38, 10)，超過 10 位的小數按其轉換規則舍入，
+     * 整數部分超過 28 位時為 NULL。
      *
-     * 1. 不含 e、E 的十进制文本：TRY_CAST
-     * 2. 科学计数法：尾数为一位整数（可带小数）或以小数点开头、指数最多两位（与 {@link #JSON_NUMBER_PATTERN} 一致），
-     *    去掉尾数的小数点后按指数移动小数点、补零，展开为十进制文本再 TRY_CAST，例如 9.007199254740993e15 为 9007199254740993，
-     *    1e-7 为 0.0000001；格式不符时为 NULL
-     * 3. 各级 CROSS APPLY 只做取子串等不会报错的计算；LEFT、SUBSTRING 的长度参数均不为负数（REPLICATE 为负数时返回 NULL），
-     *    即使优化器提前计算 CASE 的分支也不会报错
+     * 1. 不含 e、E 的十進位制文字：TRY_CAST
+     * 2. 科學計數法：尾數為一位整數（可帶小數）或以小數點開頭、指數最多兩位（與 {@link #JSON_NUMBER_PATTERN} 一致），
+     *    去掉尾數的小數點後按指數移動小數點、補零，展開為十進位制文字再 TRY_CAST，例如 9.007199254740993e15 為 9007199254740993，
+     *    1e-7 為 0.0000001；格式不符時為 NULL
+     * 3. 各級 CROSS APPLY 只做取子串等不會報錯的計算；LEFT、SUBSTRING 的長度引數均不為負數（REPLICATE 為負數時返回 NULL），
+     *    即使最佳化器提前計算 CASE 的分支也不會報錯
      *
-     * 注意：极小的值（例如 1e-99）展开后的小数位多于 10 位，按 DECIMAL(38, 10) 的转换规则舍入，待实库验证
+     * 注意：極小的值（例如 1e-99）展開後的小數位多於 10 位，按 DECIMAL(38, 10) 的轉換規則舍入，待實庫驗證
      *
-     * @param text 数字文本表达式
-     * @return 标量子查询，表别名使用 yd_jn 前缀
+     * @param text 數字文字表示式
+     * @return 標量子查詢，表別名使用 yd_jn 字首
      */
     private static String sqlServerDecimal(String text) {
-        // 尾数 m（不含符号）、指数 xt；d 为去掉小数点的数字，i 为小数点前的位数，p 为展开后小数点前的位数
+        // 尾數 m（不含符號）、指數 xt；d 為去掉小數點的數字，i 為小數點前的位數，p 為展開後小數點前的位數
         String m = "yd_jns.m";
         String xt = "yd_jns.xt";
         String d = "yd_jnd.d";
@@ -1814,19 +1814,19 @@ public class SqlDialectUtils {
                 + " ELSE CHARINDEX(N'.', yd_jns.m) - 1 END AS i, TRY_CAST(yd_jns.xt AS INT) AS x) yd_jnd)";
     }
 
-    // ========== 行数限制 ==========
+    // ========== 行數限制 ==========
 
     /**
-     * 只返回前 rows 行，追加在语句末尾（ORDER BY 之后）；原有片段为 LIMIT rows
+     * 只返回前 rows 行，追加在語句末尾（ORDER BY 之後）；原有片段為 LIMIT rows
      *
-     * 仅用于 XML 或注解中手写的 SQL；使用 Wrapper 查询时，使用 BaseMapperX 的 selectListLimitN(queryWrapper, limit) 分页查询
+     * 僅用於 XML 或註解中手寫的 SQL；使用 Wrapper 查詢時，使用 BaseMapperX 的 selectListLimitN(queryWrapper, limit) 分頁查詢
      *
      * 1. Oracle：FETCH FIRST rows ROWS ONLY，要求 Oracle 12c+
-     * 2. SQL Server 2012+：OFFSET 0 ROWS FETCH NEXT rows ROWS ONLY；OFFSET 必须跟在 ORDER BY 之后，
-     *    语句没有排序时补充 ORDER BY (SELECT NULL)，即不保证返回哪几行，与原有 LIMIT 无排序时一致
+     * 2. SQL Server 2012+：OFFSET 0 ROWS FETCH NEXT rows ROWS ONLY；OFFSET 必須跟在 ORDER BY 之後，
+     *    語句沒有排序時補充 ORDER BY (SELECT NULL)，即不保證返回哪幾行，與原有 LIMIT 無排序時一致
      *
-     * @param rows    行数，不能为负数；SQL Server 的 FETCH 不支持 0 行
-     * @param ordered 语句是否已有 ORDER BY
+     * @param rows    行數，不能為負數；SQL Server 的 FETCH 不支援 0 行
+     * @param ordered 語句是否已有 ORDER BY
      * @return SQL 片段
      */
     public static String limitRows(int rows, boolean ordered) {
@@ -1834,30 +1834,30 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 生成固定行数限制；负数拒绝，SQL Server 的 FETCH 不接受 0 行。
+     * 生成固定行數限制；負數拒絕，SQL Server 的 FETCH 不接受 0 行。
      *
-     * @param dialect 已识别的数据库方言
-     * @param rows 固定行数
-     * @param ordered 原查询是否已有排序
-     * @return 追加在查询末尾的 SQL 片段
+     * @param dialect 已識別的資料庫方言
+     * @param rows 固定行數
+     * @param ordered 原查詢是否已有排序
+     * @return 追加在查詢末尾的 SQL 片段
      */
     static String limitRows(Dialect dialect, int rows, boolean ordered) {
         if (rows < 0) {
-            throw new IllegalArgumentException("行数不能为负数：" + rows);
+            throw new IllegalArgumentException("行數不能為負數：" + rows);
         }
         if (rows == 0 && dialect == Dialect.SQLSERVER) {
-            throw new IllegalArgumentException("SQL Server 的 FETCH 行数必须大于 0");
+            throw new IllegalArgumentException("SQL Server 的 FETCH 行數必須大於 0");
         }
         return limit(dialect, String.valueOf(rows), ordered);
     }
 
     /**
-     * 只返回前 #{param} 行，行数使用 #{} 绑定；规则同 {@link #limitRows(int, boolean)}
+     * 只返回前 #{param} 行，行數使用 #{} 繫結；規則同 {@link #limitRows(int, boolean)}
      *
-     * 在 XML 或注解中使用：${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@limitParam('limit', true)}
+     * 在 XML 或註解中使用：${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@limitParam('limit', true)}
      *
-     * @param param   行数的参数名，例如 limit
-     * @param ordered 语句是否已有 ORDER BY
+     * @param param   行數的引數名，例如 limit
+     * @param ordered 語句是否已有 ORDER BY
      * @return SQL 片段
      */
     public static String limitParam(String param, boolean ordered) {
@@ -1865,12 +1865,12 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 生成绑定参数的行数限制，参数名通过白名单校验。
+     * 生成繫結引數的行數限制，引數名透過白名單驗證。
      *
-     * @param dialect 已识别的数据库方言
-     * @param param 行数参数名或属性路径
-     * @param ordered 原查询是否已有排序
-     * @return 包含 MyBatis 参数占位的 SQL 片段
+     * @param dialect 已識別的資料庫方言
+     * @param param 行數引數名或屬性路徑
+     * @param ordered 原查詢是否已有排序
+     * @return 包含 MyBatis 引數佔位的 SQL 片段
      */
     static String limitParam(Dialect dialect, String param, boolean ordered) {
         checkParam(param);
@@ -1878,12 +1878,12 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 拼装行数限制；rows 仅来自已校验的整数或 MyBatis 参数占位。
+     * 拼裝行數限制；rows 僅來自已驗證的整數或 MyBatis 引數佔位。
      *
-     * @param dialect 已识别的数据库方言
-     * @param rows 固定整数文本或已校验的参数占位
-     * @param ordered 原查询是否已有排序
-     * @return 行数限制 SQL 片段
+     * @param dialect 已識別的資料庫方言
+     * @param rows 固定整數文字或已驗證的引數佔位
+     * @param ordered 原查詢是否已有排序
+     * @return 行數限制 SQL 片段
      */
     private static String limit(Dialect dialect, String rows, boolean ordered) {
         switch (dialect) {
@@ -1896,40 +1896,40 @@ public class SqlDialectUtils {
         }
     }
 
-    // ========== 分批删除 ==========
+    // ========== 分批刪除 ==========
 
     /**
-     * 分批删除 column &lt; #{valueParam} 的记录，每次最多删除 #{limitParam} 行；
-     * 原有语句为 DELETE FROM table WHERE column &lt; #{valueParam} LIMIT #{limitParam}
+     * 分批刪除 column &lt; #{valueParam} 的記錄，每次最多刪除 #{limitParam} 行；
+     * 原有語句為 DELETE FROM table WHERE column &lt; #{valueParam} LIMIT #{limitParam}
      *
-     * 1. PostgreSQL、神通：DELETE 不支持 LIMIT（神通报语法错误），按主键 id 的子查询选出一批
+     * 1. PostgreSQL、神通：DELETE 不支援 LIMIT（神通報語法錯誤），按主鍵 id 的子查詢選出一批
      * 2. Oracle：ROWNUM &lt;= #{limitParam}
-     * 3. SQL Server 2012+：按主键 id 的子查询 SELECT TOP (#{limitParam})。
-     *    不使用 DELETE TOP (n)，因为 JSqlParser 无法解析，租户、数据权限插件解析 DELETE 时会失败
+     * 3. SQL Server 2012+：按主鍵 id 的子查詢 SELECT TOP (#{limitParam})。
+     *    不使用 DELETE TOP (n)，因為 JSqlParser 無法解析，租戶、資料許可權外掛解析 DELETE 時會失敗
      *
-     * 要求表的主键列为 id；表名、列名只能是代码中固定的常量，值均使用 #{} 绑定
+     * 要求表的主鍵列為 id；表名、列名只能是程式碼中固定的常量，值均使用 #{} 繫結
      *
-     * 在注解中使用：${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('infra_job_log', 'create_time', 'createTime', 'limit')}
+     * 在註解中使用：${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('infra_job_log', 'create_time', 'createTime', 'limit')}
      *
      * @param table      表名
-     * @param column     比较的列名
-     * @param valueParam 比较值的参数名
-     * @param limitParam 每批行数的参数名
-     * @return SQL 语句
+     * @param column     比較的列名
+     * @param valueParam 比較值的引數名
+     * @param limitParam 每批行數的引數名
+     * @return SQL 語句
      */
     public static String deleteBatchByLessThan(String table, String column, String valueParam, String limitParam) {
         return deleteBatchByLessThan(getDialect(), table, column, valueParam, limitParam);
     }
 
     /**
-     * 按方言生成主键为 id 的分批物理删除；当前用于忽略租户的全局清理任务。
+     * 按方言生成主鍵為 id 的分批物理刪除；目前用於忽略租戶的全域性清理任務。
      *
-     * @param dialect 已识别的数据库方言
-     * @param table 代码中固定的表名
-     * @param column 代码中固定的时间列名
-     * @param valueParam 时间阈值参数名
-     * @param limitParam 每批行数参数名
-     * @return 参数绑定的 DELETE 语句
+     * @param dialect 已識別的資料庫方言
+     * @param table 程式碼中固定的表名
+     * @param column 程式碼中固定的時間列名
+     * @param valueParam 時間閾值引數名
+     * @param limitParam 每批行數引數名
+     * @return 引數繫結的 DELETE 語句
      */
     static String deleteBatchByLessThan(Dialect dialect, String table, String column,
                                         String valueParam, String limitParam) {
@@ -1954,35 +1954,35 @@ public class SqlDialectUtils {
         }
     }
 
-    // ========== HTML 标签 ==========
+    // ========== HTML 標籤 ==========
 
     /**
-     * 去除 HTML 标签：删除每一处 &lt;[^&gt;]*&gt;（不跨越 &gt;），未闭合的 &lt; 及其后文本保持原样，column 为 NULL 时结果为 NULL；
-     * 原有片段为 REGEXP_REPLACE(column, '&lt;[^&gt;]*&gt;', '')
+     * 去除 HTML 標籤：刪除每一處 &lt;[^&gt;]*&gt;（不跨越 &gt;），未閉合的 &lt; 及其後文字保持原樣，column 為 NULL 時結果為 NULL；
+     * 原有片段為 REGEXP_REPLACE(column, '&lt;[^&gt;]*&gt;', '')
      *
-     * 1. PostgreSQL（含人大金仓、openGauss、GaussDB、瀚高、MogDB 等兼容 PostgreSQL 的数据库）：REGEXP_REPLACE 默认只替换第一处，
-     *    传 'g' 全局替换（openGauss、GaussDB、MogDB 待实库验收）
-     * 2. Oracle、神通、原有片段：默认全局替换，且第 4 个参数含义不同（MySQL、Oracle、达梦为起始位置，H2 为匹配选项，神通不接受 'g'），
-     *    保持原有写法
-     * 3. SQL Server：没有 REGEXP_REPLACE，按 &gt; 拆分为 JSON 数组，OPENJSON 逐段处理后用 STRING_AGG 按段序拼接。
-     *    仅适用于 SQL Server 2017+ 且数据库兼容级别 130+（STRING_AGG、OPENJSON），2012 ~ 2016 及兼容级别更低的数据库执行时报错；
-     *    column 需为 nvarchar(max) 等字符类型，不支持 ntext、text。
-     *    拆分与截取统一使用二进制排序规则，按 UTF-16 码元定位，不受全角 ＜＞、增补字符影响；拼接结果恢复为数据库默认排序规则，
-     *    外层 LIKE 的大小写语义同数据库默认。列自定义排序规则与数据库默认不同时，比较按数据库默认排序规则进行
+     * 1. PostgreSQL（含人大金倉、openGauss、GaussDB、瀚高、MogDB 等相容 PostgreSQL 的資料庫）：REGEXP_REPLACE 預設只替換第一處，
+     *    傳 'g' 全域性替換（openGauss、GaussDB、MogDB 待實庫驗收）
+     * 2. Oracle、神通、原有片段：預設全域性替換，且第 4 個引數含義不同（MySQL、Oracle、達夢為起始位置，H2 為匹配選項，神通不接受 'g'），
+     *    保持原有寫法
+     * 3. SQL Server：沒有 REGEXP_REPLACE，按 &gt; 拆分為 JSON 陣列，OPENJSON 逐段處理後用 STRING_AGG 按段序拼接。
+     *    僅適用於 SQL Server 2017+ 且資料庫相容層級 130+（STRING_AGG、OPENJSON），2012 ~ 2016 及相容層級更低的資料庫執行時報錯；
+     *    column 需為 nvarchar(max) 等字元型別，不支援 ntext、text。
+     *    拆分與擷取統一使用二進位制排序規則，按 UTF-16 碼元定位，不受全形 ＜＞、增補字元影響；拼接結果恢復為資料庫預設排序規則，
+     *    外層 LIKE 的大小寫語義同資料庫預設。列自定義排序規則與資料庫預設不同時，比較按資料庫預設排序規則進行
      *
      * @param column 列名
-     * @return SQL 表达式
+     * @return SQL 表示式
      */
     public static String stripHtmlTags(String column) {
         return stripHtmlTags(getDialect(), column);
     }
 
     /**
-     * 按指定方言生成去除 HTML 标签的表达式。
+     * 按指定方言生成去除 HTML 標籤的表示式。
      *
-     * @param dialect 已识别的数据库方言
-     * @param column 代码中固定的安全列名
-     * @return SQL 表达式
+     * @param dialect 已識別的資料庫方言
+     * @param column 程式碼中固定的安全列名
+     * @return SQL 表示式
      */
     static String stripHtmlTags(Dialect dialect, String column) {
         checkColumn(column);
@@ -1990,16 +1990,16 @@ public class SqlDialectUtils {
             case POSTGRESQL:
                 return "REGEXP_REPLACE(" + column + ", '<[^>]*>', '', 'g')";
             case SQLSERVER: {
-                // 1. STRING_ESCAPE 转为 JSON 字符串内容（不转义 < 和 >），再以 > 为分隔符拼成 JSON 数组；OPENJSON 的 key 为段序号
+                // 1. STRING_ESCAPE 轉為 JSON 字串內容（不轉義 < 和 >），再以 > 為分隔符拼成 JSON 陣列；OPENJSON 的 key 為段序號
                 String segments = "OPENJSON(N'[\"' + REPLACE(STRING_ESCAPE(" + column + ", 'json')"
                         + " COLLATE Latin1_General_100_BIN2, N'>', N'\",\"') + N'\"]')";
-                // 2. 非最后一段：标签始于段内第一个 <，保留其之前的文本；没有 < 时整段保留并补回分隔的 >。
-                // 最后一段之后没有 >，原样保留。CHARINDEX 与 LEFT 使用同一个二进制排序规则，位置均按 UTF-16 码元计算
+                // 2. 非最後一段：標籤始於段內第一個 <，保留其之前的文字；沒有 < 時整段保留並補回分隔的 >。
+                // 最後一段之後沒有 >，原樣保留。CHARINDEX 與 LEFT 使用同一個二進位制排序規則，位置均按 UTF-16 碼元計算
                 String value = "yd_h.value COLLATE Latin1_General_100_BIN2";
                 String part = "CASE WHEN yd_h.idx = yd_h.cnt - 1 THEN yd_h.value"
                         + " WHEN CHARINDEX(N'<', " + value + ") > 0 THEN LEFT(" + value + ", CHARINDEX(N'<', " + value + ") - 1)"
                         + " ELSE yd_h.value + N'>' END";
-                // 3. 按段序拼接为 nvarchar(max)，避免 8000 字节截断；拼接结果恢复为数据库默认排序规则
+                // 3. 按段序拼接為 nvarchar(max)，避免 8000 位元組截斷；拼接結果恢復為資料庫預設排序規則
                 return "CAST((SELECT STRING_AGG(CAST(" + part + " AS nvarchar(max)), N'') WITHIN GROUP (ORDER BY yd_h.idx)"
                         + " FROM (SELECT CAST([key] AS int) AS idx, value, COUNT(*) OVER () AS cnt FROM " + segments + ") yd_h)"
                         + " AS nvarchar(max)) COLLATE DATABASE_DEFAULT";
@@ -2009,61 +2009,61 @@ public class SqlDialectUtils {
         }
     }
 
-    // ========== LIKE 转义 ==========
+    // ========== LIKE 轉義 ==========
 
-    // DONE @AI：应该放到 sql utils 里？（处理：已从 CmsCommonUtils 移到本类，与其它按当前数据库类型处理的 SQL 方言工具放在一起，调用方直接使用本方法）
+    // DONE @AI：應該放到 sql utils 裡？（處理：已從 CmsCommonUtils 移到本類，與其它按目前資料庫型別處理的 SQL 方言工具放在一起，呼叫方直接使用本方法）
     /**
-     * 转义 SQL LIKE 的通配符，使文本按字面量匹配
+     * 轉義 SQL LIKE 的萬用字元，使文字按字面量匹配
      *
-     * 以 ! 作为转义符，依次转义 !、%、_；SQL 中需配合 ESCAPE '!' 使用。
-     * SQL Server 的 LIKE 还会将 [...] 解释为字符类，文本含 [ 时按当前数据库类型再将 [ 转义为 ![；
-     * 其它数据库的 [ 本身就是字面量，不转义（Oracle 的转义符后只能跟 %、_ 或转义符本身）
+     * 以 ! 作為轉義符，依次轉義 !、%、_；SQL 中需配合 ESCAPE '!' 使用。
+     * SQL Server 的 LIKE 還會將 [...] 解釋為字元類，文字含 [ 時按目前資料庫型別再將 [ 轉義為 ![；
+     * 其它資料庫的 [ 本身就是字面量，不轉義（Oracle 的轉義符後只能跟 %、_ 或轉義符本身）
      *
-     * @param value 原始文本
-     * @return 转义后的文本
+     * @param value 原始文字
+     * @return 轉義後的文字
      */
     public static String escapeLike(String value) {
         String escaped = value.replace("!", "!!").replace("%", "!%").replace("_", "!_");
-        // 不含 [ 时无需识别数据库类型
+        // 不含 [ 時無需識別資料庫型別
         if (escaped.indexOf('[') < 0 || !JdbcUtils.isSQLServer(JdbcUtils.getDbType())) {
             return escaped;
         }
         return escaped.replace("[", "![");
     }
 
-    // ========== 布尔 ==========
+    // ========== 布林 ==========
 
     /**
-     * 布尔列为真的条件：PostgreSQL、人大金仓、openGauss、GaussDB、神通、H2 为 column = TRUE，
-     * MySQL、MariaDB、OceanBase、Oracle、SQL Server、达梦为 column = 1
+     * 布林列為真的條件：PostgreSQL、人大金倉、openGauss、GaussDB、神通、H2 為 column = TRUE，
+     * MySQL、MariaDB、OceanBase、Oracle、SQL Server、達夢為 column = 1
      *
-     * 1. 仅适用于按项目标准 DDL 映射的 Boolean 业务字段：MySQL 为 BIT(1)，经 sql/tools/convertor.py 转换后
-     *    PostgreSQL 为 bool、Oracle 为 NUMBER(1, 0)、SQL Server 与达梦为 bit，人大金仓、openGauss、瀚高复用 PostgreSQL 的类型，
-     *    神通按 openGauss 脚本导入；不适用于 used、deleted 等数值列，或自定义类型的列
-     * 2. 按 {@link JdbcUtils#getDbType()} 识别：事务内复用已绑定连接，其它按当前路由到的数据源缓存；
-     *    瀚高、通过 PostgreSQL 驱动连接的 MogDB 归为 PostgreSQL；未识别的数据库抛出异常，不按 MySQL 处理
-     * 3. 只输出常量片段、不绑定参数，同一查询的 SELECT、GROUP BY 多次使用时表达式一致
+     * 1. 僅適用於按專案標準 DDL 對映的 Boolean 業務欄位：MySQL 為 BIT(1)，經 sql/tools/convertor.py 轉換後
+     *    PostgreSQL 為 bool、Oracle 為 NUMBER(1, 0)、SQL Server 與達夢為 bit，人大金倉、openGauss、瀚高複用 PostgreSQL 的型別，
+     *    神通按 openGauss 指令碼匯入；不適用於 used、deleted 等數值列，或自定義型別的列
+     * 2. 按 {@link JdbcUtils#getDbType()} 識別：事務內複用已繫結連線，其它按目前路由到的資料來源快取；
+     *    瀚高、透過 PostgreSQL 驅動連線的 MogDB 歸為 PostgreSQL；未識別的資料庫丟擲異常，不按 MySQL 處理
+     * 3. 只輸出常量片段、不繫結引數，同一查詢的 SELECT、GROUP BY 多次使用時表示式一致
      *
-     * 在 XML 或注解中使用：${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@isTrue('t.new_visitor')}
+     * 在 XML 或註解中使用：${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@isTrue('t.new_visitor')}
      *
      * @param column 列名
-     * @return SQL 条件片段
+     * @return SQL 條件片段
      */
     public static String isTrue(String column) {
         return isTrue(JdbcUtils.getDbType(), column);
     }
 
     /**
-     * 按指定数据库类型生成布尔列为真的条件。
+     * 按指定資料庫型別生成布林列為真的條件。
      *
-     * @param dbType {@link JdbcUtils#getDbType()} 识别的数据库类型
-     * @param column 代码中固定的安全列名
-     * @return SQL 条件片段
+     * @param dbType {@link JdbcUtils#getDbType()} 識別的資料庫型別
+     * @param column 程式碼中固定的安全列名
+     * @return SQL 條件片段
      */
     static String isTrue(DbType dbType, String column) {
         checkColumn(column);
         if (dbType == null) {
-            throw new IllegalStateException("布尔判断不支持的数据库类型：null");
+            throw new IllegalStateException("布林判斷不支援的資料庫型別：null");
         }
         switch (dbType) {
             case POSTGRE_SQL:
@@ -2082,71 +2082,71 @@ public class SqlDialectUtils {
             case DM:
                 return column + " = 1";
             default:
-                throw new IllegalStateException("布尔判断不支持的数据库类型：" + dbType);
+                throw new IllegalStateException("布林判斷不支援的資料庫型別：" + dbType);
         }
     }
 
-    // ========== 日期运算 ==========
+    // ========== 日期運算 ==========
 
     /**
-     * 日期衰减得分：{0} 权重 * {1} 衰减系数 ^ (max(|{2} 评分时间 - column| 的天数 - {3} 偏移天数, 0) / {4} 衰减半径天数)；
-     * 原有片段为 {0} * POWER({1}, GREATEST(ABS(TIMESTAMPDIFF(SECOND, column, {2})) / 86400E0 - {3}, 0) / {4})
+     * 日期衰減得分：{0} 權重 * {1} 衰減係數 ^ (max(|{2} 評分時間 - column| 的天數 - {3} 偏移天數, 0) / {4} 衰減半徑天數)；
+     * 原有片段為 {0} * POWER({1}, GREATEST(ABS(TIMESTAMPDIFF(SECOND, column, {2})) / 86400E0 - {3}, 0) / {4})
      *
-     * 1. {1} 需在 (0, 1) 之间，{4} 需大于 0；五个参数均须作为 Wrapper 的编号参数绑定传入，{2} 在片段中会出现多次。
-     *    天数为向零截断的整秒（同 MySQL 的 TIMESTAMPDIFF）除以 86400 的浮点数，未来日期同样按距离衰减；column 为 NULL 时得分为 NULL
-     * 2. MySQL、MariaDB、OceanBase、H2：原有片段。H2 仅用于单元测试，其 TIMESTAMPDIFF 按秒的边界计数，亚秒差与 MySQL 不同
-     * 3. 达梦：TIMESTAMPDIFF 与 MySQL 一致，但除以 86400E0 按整数除法，需显式转为 DOUBLE；浮点运算的极小结果（约 1E-38 以下）为 0
-     * 4. PostgreSQL（含瀚高、MogDB）、人大金仓、openGauss、GaussDB：EXTRACT(EPOCH) 后 TRUNC 截断；GREATEST 忽略 NULL，
-     *    需显式保留 NULL；FLOAT8 的 POWER、乘法下溢时报错（MySQL 返回 0），因此权重、衰减系数、天数均转为 NUMERIC 计算，
-     *    极远日期的得分仍保持大小次序，不按阈值压平
-     * 5. Oracle：两列均升格为 TIMESTAMP(9) 相减，按 INTERVAL 的各部分求秒，不丢失小数秒；按 BINARY_DOUBLE 计算
-     * 6. SQL Server 2012+：DATEDIFF(SECOND) 超过约 68 年会溢出，按天数差、日内秒差求整秒，再按小数秒向零修正；
-     *    没有 GREATEST，用 CASE 保留 NULL；按 FLOAT 计算
-     * 7. 神通：没有 TIMESTAMPDIFF，INTERVAL 不支持 EXTRACT，TIMESTAMP 最大精度为 6。同 SQL Server 按日期差、日内整秒差求整秒，
-     *    日期差取 TRUNC 后两个零点之间的 DATEDIFF('DAY')，再按 TO_CHAR(..., 'US') 的六位微秒文本向零修正；column 为 NULL 时显式为 NULL。
-     *    指数按 FLOAT8 计算，与 MySQL 的 DOUBLE 一致：宽 NUMERIC 的除法只保留约 9 位小数（1 / 86400 为 0.000011574），
-     *    1 秒的得分即与 MySQL 相差约 5E-11。
-     *    衰减部分按对数计算：神通的 POWER 在指数为 NUMERIC、BIGINT 时内部转为 FLOAT8，结果低于 FLOAT8 的正规数范围
-     *    （例如 0.5 的 1074 次方）即报下溢错误，因此不对衰减系数直接 POWER。
-     *    对数积 = 指数 * LN(衰减系数)；衰减系数小于 {@link #DOUBLE_MIN_NORMAL}（次正规数）时 FLOAT8 无法表示，
-     *    按 {@link #OSCAR_SCORE_DECIMAL} 乘以 1E300 归一化后取对数，正规数仍按 LN(FLOAT8)，不损失精度。
-     *    神通对未执行的 CASE 分支也会先转换参数，因此衰减系数只转为宽 NUMERIC，不直接转为 FLOAT8：
-     *    正规数分支转换的是“次正规数取 1，否则取原值”的 CASE 结果，提前求值时也不会转换次正规数。
-     *    同 MySQL 的 POWER 先得到 Double，衰减部分先舍入为 Double，再乘以权重：
-     *    对数积不大于 {@link #DOUBLE_UNDERFLOW_LN}（MySQL DOUBLE 舍入为 0）时得分为 0，与 MySQL 一致，该边界以上的远日期仍按大小区分；
-     *    小于 {@link #OSCAR_UNIT_GRID_LN} 时，衰减部分与 Double 最小单位 2^-1074 的比值 EXP(对数积 + {@link #DOUBLE_MIN_UNIT_SHIFT_LN})
-     *    按 {@link #DOUBLE_TIES_EVEN_SHIFT} 就近舍入（平分取偶）为整数，乘以宽 NUMERIC 的 POWER(0.5, 1074)（整数常量指数，精确到
-     *    500 位小数，不用 4.9E-324 的近似值）；否则衰减部分为 FLOAT8 的 EXP(对数积)。
-     *    例如 0.5 的 1074.5 次方约为 0.707 个最小单位，与 MySQL 同为 1 个最小单位，再乘以权重。
-     *    各分支 EXP 的参数先以 GREATEST 限定（次正规区为 -0.7 ~ 36.5，正规区不小于 -708），神通提前求值未执行的分支时也不会上溢或下溢。
-     *    权重与乘积按 {@link #OSCAR_SCORE_DECIMAL} 计算，极小的权重、衰减系数（例如 4.9E-324）不丢失（NUMBER 将极小值转为 0），
-     *    乘积不再舍入，读取为 Double 时舍入一次，与 MySQL 的 DOUBLE 乘法一致；
-     *    精度：对数积按 FLOAT8 计算，衰减部分与 MySQL 的相对误差约为 |对数积| * 1E-16 量级（不超过约 1E-13）；
-     *    次正规区先有该相对误差（不超过约 3E-13），再按最小单位舍入，因此可能多差 1 个最小单位；平分点只在比值准确为 0.5 的整数倍时与 MySQL 一致，
-     *    比值超过 2^52（衰减部分为 2^-1022 ~ 3.3E-308）时取偶的间隔为 2，可能多差 1 个最小单位（相对误差不超过 2^-52）。
-     *    本组原生验证的是神通 7.0.14、oscarJDBC8-4.1.152（元数据中的驱动版本为 7.20），其它版本、兼容模式仍需验收
-     * 8. SQL Server 2005 等其它数据库未验收，抛出异常，不按 MySQL 处理
+     * 1. {1} 需在 (0, 1) 之間，{4} 需大於 0；五個引數均須作為 Wrapper 的編號引數繫結傳入，{2} 在片段中會出現多次。
+     *    天數為向零截斷的整秒（同 MySQL 的 TIMESTAMPDIFF）除以 86400 的浮點數，未來日期同樣按距離衰減；column 為 NULL 時得分為 NULL
+     * 2. MySQL、MariaDB、OceanBase、H2：原有片段。H2 僅用於單元測試，其 TIMESTAMPDIFF 按秒的邊界計數，亞秒差與 MySQL 不同
+     * 3. 達夢：TIMESTAMPDIFF 與 MySQL 一致，但除以 86400E0 按整數除法，需顯式轉為 DOUBLE；浮點運算的極小結果（約 1E-38 以下）為 0
+     * 4. PostgreSQL（含瀚高、MogDB）、人大金倉、openGauss、GaussDB：EXTRACT(EPOCH) 後 TRUNC 截斷；GREATEST 忽略 NULL，
+     *    需顯式保留 NULL；FLOAT8 的 POWER、乘法下溢時報錯（MySQL 返回 0），因此權重、衰減係數、天數均轉為 NUMERIC 計算，
+     *    極遠日期的得分仍保持大小次序，不按閾值壓平
+     * 5. Oracle：兩列均升格為 TIMESTAMP(9) 相減，按 INTERVAL 的各部分求秒，不丟失小數秒；按 BINARY_DOUBLE 計算
+     * 6. SQL Server 2012+：DATEDIFF(SECOND) 超過約 68 年會溢位，按天數差、日內秒差求整秒，再按小數秒向零修正；
+     *    沒有 GREATEST，用 CASE 保留 NULL；按 FLOAT 計算
+     * 7. 神通：沒有 TIMESTAMPDIFF，INTERVAL 不支援 EXTRACT，TIMESTAMP 最大精度為 6。同 SQL Server 按日期差、日內整秒差求整秒，
+     *    日期差取 TRUNC 後兩個零點之間的 DATEDIFF('DAY')，再按 TO_CHAR(..., 'US') 的六位微秒文字向零修正；column 為 NULL 時顯式為 NULL。
+     *    指數按 FLOAT8 計算，與 MySQL 的 DOUBLE 一致：寬 NUMERIC 的除法只保留約 9 位小數（1 / 86400 為 0.000011574），
+     *    1 秒的得分即與 MySQL 相差約 5E-11。
+     *    衰減部分按對數計算：神通的 POWER 在指數為 NUMERIC、BIGINT 時內部轉為 FLOAT8，結果低於 FLOAT8 的正規數範圍
+     *    （例如 0.5 的 1074 次方）即報下溢錯誤，因此不對衰減係數直接 POWER。
+     *    對數積 = 指數 * LN(衰減係數)；衰減係數小於 {@link #DOUBLE_MIN_NORMAL}（次正規數）時 FLOAT8 無法表示，
+     *    按 {@link #OSCAR_SCORE_DECIMAL} 乘以 1E300 歸一化後取對數，正規數仍按 LN(FLOAT8)，不損失精度。
+     *    神通對未執行的 CASE 分支也會先轉換引數，因此衰減係數只轉為寬 NUMERIC，不直接轉為 FLOAT8：
+     *    正規數分支轉換的是“次正規數取 1，否則取原值”的 CASE 結果，提前求值時也不會轉換次正規數。
+     *    同 MySQL 的 POWER 先得到 Double，衰減部分先舍入為 Double，再乘以權重：
+     *    對數積不大於 {@link #DOUBLE_UNDERFLOW_LN}（MySQL DOUBLE 舍入為 0）時得分為 0，與 MySQL 一致，該邊界以上的遠日期仍按大小區分；
+     *    小於 {@link #OSCAR_UNIT_GRID_LN} 時，衰減部分與 Double 最小單位 2^-1074 的比值 EXP(對數積 + {@link #DOUBLE_MIN_UNIT_SHIFT_LN})
+     *    按 {@link #DOUBLE_TIES_EVEN_SHIFT} 就近舍入（平分取偶）為整數，乘以寬 NUMERIC 的 POWER(0.5, 1074)（整數常量指數，精確到
+     *    500 位小數，不用 4.9E-324 的近似值）；否則衰減部分為 FLOAT8 的 EXP(對數積)。
+     *    例如 0.5 的 1074.5 次方約為 0.707 個最小單位，與 MySQL 同為 1 個最小單位，再乘以權重。
+     *    各分支 EXP 的引數先以 GREATEST 限定（次正規區為 -0.7 ~ 36.5，正規區不小於 -708），神通提前求值未執行的分支時也不會上溢或下溢。
+     *    權重與乘積按 {@link #OSCAR_SCORE_DECIMAL} 計算，極小的權重、衰減係數（例如 4.9E-324）不丟失（NUMBER 將極小值轉為 0），
+     *    乘積不再舍入，讀取為 Double 時舍入一次，與 MySQL 的 DOUBLE 乘法一致；
+     *    精度：對數積按 FLOAT8 計算，衰減部分與 MySQL 的相對誤差約為 |對數積| * 1E-16 量級（不超過約 1E-13）；
+     *    次正規區先有該相對誤差（不超過約 3E-13），再按最小單位舍入，因此可能多差 1 個最小單位；平分點只在比值準確為 0.5 的整數倍時與 MySQL 一致，
+     *    比值超過 2^52（衰減部分為 2^-1022 ~ 3.3E-308）時取偶的間隔為 2，可能多差 1 個最小單位（相對誤差不超過 2^-52）。
+     *    本組原生驗證的是神通 7.0.14、oscarJDBC8-4.1.152（後設資料中的驅動版本為 7.20），其它版本、相容模式仍需驗收
+     * 8. SQL Server 2005 等其它資料庫未驗收，丟擲異常，不按 MySQL 處理
      *
-     * 片段不含 %，可用于 MPJ 的 selectFunc（其模板会再经过 String.format）
+     * 片段不含 %，可用於 MPJ 的 selectFunc（其範本會再經過 String.format）
      *
-     * @param column 日期时间列名，例如 t.publish_time
-     * @return 包含 {0} ~ {4} 占位符的 SQL 片段
+     * @param column 日期時間列名，例如 t.publish_time
+     * @return 包含 {0} ~ {4} 佔位符的 SQL 片段
      */
     public static String dateDecayScore(String column) {
         return dateDecayScore(JdbcUtils.getDbType(), column);
     }
 
     /**
-     * 按指定数据库类型生成日期衰减得分。
+     * 按指定資料庫型別生成日期衰減得分。
      *
-     * @param dbType {@link JdbcUtils#getDbType()} 识别的数据库类型
-     * @param column 代码中固定的日期时间列名
-     * @return 包含 {0} ~ {4} 占位符的 SQL 片段
+     * @param dbType {@link JdbcUtils#getDbType()} 識別的資料庫型別
+     * @param column 程式碼中固定的日期時間列名
+     * @return 包含 {0} ~ {4} 佔位符的 SQL 片段
      */
     static String dateDecayScore(DbType dbType, String column) {
         checkColumn(column);
         if (dbType == null) {
-            throw new IllegalStateException("日期运算不支持的数据库类型：null");
+            throw new IllegalStateException("日期運算不支援的資料庫型別：null");
         }
         switch (dbType) {
             case MYSQL:
@@ -2161,8 +2161,8 @@ public class SqlDialectUtils {
             case KINGBASE_ES:
             case OPENGAUSS:
             case GAUSS_DB: {
-                // PostgreSQL 14 以下、openGauss 等的 EXTRACT 返回 FLOAT8，整秒截断后再转为 NUMERIC；
-                // 权重也转为 NUMERIC，避免 Double 参数把乘积重新提升为 FLOAT8
+                // PostgreSQL 14 以下、openGauss 等的 EXTRACT 返回 FLOAT8，整秒截斷後再轉為 NUMERIC；
+                // 權重也轉為 NUMERIC，避免 Double 引數把乘積重新提升為 FLOAT8
                 String days = "CAST(ABS(TRUNC(EXTRACT(EPOCH FROM (CAST({2} AS TIMESTAMP) - CAST(" + column
                         + " AS TIMESTAMP))))) AS NUMERIC) / 86400";
                 return "CASE WHEN " + column + " IS NOT NULL THEN CAST({0} AS NUMERIC) * POWER(CAST({1} AS NUMERIC),"
@@ -2178,7 +2178,7 @@ public class SqlDialectUtils {
             case SQL_SERVER: {
                 String begin = "CAST(" + column + " AS datetime2(7))";
                 String end = "CAST({2} AS datetime2(7))";
-                // column 为 NULL 时比较结果未知，走 ELSE 分支得到 NULL
+                // column 為 NULL 時比較結果未知，走 ELSE 分支得到 NULL
                 String days = "CAST(CASE WHEN " + end + " >= " + begin + " THEN " + sqlServerWholeSeconds(begin, end)
                         + " ELSE " + sqlServerWholeSeconds(end, begin) + " END AS FLOAT) / 86400 - {3}";
                 return "{0} * POWER(CAST({1} AS FLOAT), (CASE WHEN " + days + " < 0 THEN 0 ELSE " + days + " END) / {4})";
@@ -2186,29 +2186,29 @@ public class SqlDialectUtils {
             case OSCAR: {
                 String begin = "CAST(" + column + " AS TIMESTAMP(6))";
                 String end = "CAST({2} AS TIMESTAMP(6))";
-                // 指数按 FLOAT8 计算：宽 NUMERIC 的除法只保留约 9 位小数；整秒为整数，FLOAT8 可准确表示
+                // 指數按 FLOAT8 計算：寬 NUMERIC 的除法只保留約 9 位小數；整秒為整數，FLOAT8 可準確表示
                 String exponent = "GREATEST(CAST(CASE WHEN " + end + " >= " + begin + " THEN " + oscarWholeSeconds(begin, end)
                         + " ELSE " + oscarWholeSeconds(end, begin) + " END AS FLOAT8) / 86400 - CAST({3} AS FLOAT8), 0)"
                         + " / CAST({4} AS FLOAT8)";
-                // 衰减系数的自然对数：次正规数不能转为 FLOAT8，按宽 NUMERIC 乘以 1E300 归一化后再取对数
-                // 神通即使不执行 ELSE 分支也会先转换其中的参数，{1} 只转为宽 NUMERIC：ELSE 分支对次正规数改为转换 1
+                // 衰減係數的自然對數：次正規數不能轉為 FLOAT8，按寬 NUMERIC 乘以 1E300 歸一化後再取對數
+                // 神通即使不執行 ELSE 分支也會先轉換其中的引數，{1} 只轉為寬 NUMERIC：ELSE 分支對次正規數改為轉換 1
                 String decay = "CAST({1} AS " + OSCAR_SCORE_DECIMAL + ")";
                 String subnormal = decay + " < CAST(" + DOUBLE_MIN_NORMAL + " AS " + OSCAR_SCORE_DECIMAL + ")";
                 String lnDecay = "CASE WHEN " + subnormal
                         + " THEN LN(" + decay + " * CAST(1E300 AS " + OSCAR_SCORE_DECIMAL + ")) - LN(CAST(1E300 AS FLOAT8))"
                         + " ELSE LN(CAST(CASE WHEN " + subnormal + " THEN 1 ELSE " + decay + " END AS FLOAT8)) END";
                 String lnScore = "(" + exponent + ") * (" + lnDecay + ")";
-                // 同 MySQL 先将衰减部分舍入为 Double，再乘以权重。各分支的 EXP 参数均先限定在安全范围内，提前求值时也不会上溢、下溢
-                // 1. 正规区：EXP 的 FLOAT8 结果即为舍入后的 Double
+                // 同 MySQL 先將衰減部分舍入為 Double，再乘以權重。各分支的 EXP 引數均先限定在安全範圍內，提前求值時也不會上溢、下溢
+                // 1. 正規區：EXP 的 FLOAT8 結果即為舍入後的 Double
                 String normal = "CAST(EXP(GREATEST(" + lnScore + ", CAST(" + OSCAR_UNIT_GRID_LN + " AS FLOAT8))) AS "
                         + OSCAR_SCORE_DECIMAL + ")";
-                // 2. 次正规区：FLOAT8 无法表示，按与最小单位 2^-1074 的比值就近舍入（平分取偶）为整数，再乘以宽 NUMERIC 的 2^-1074
+                // 2. 次正規區：FLOAT8 無法表示，按與最小單位 2^-1074 的比值就近舍入（平分取偶）為整數，再乘以寬 NUMERIC 的 2^-1074
                 String ratio = "EXP(CAST(" + DOUBLE_MIN_UNIT_SHIFT_LN + " AS FLOAT8) - GREATEST(CAST(" + -OSCAR_UNIT_GRID_LN
                         + " AS FLOAT8), 0 - GREATEST(" + lnScore + ", CAST(" + DOUBLE_UNDERFLOW_LN + " AS FLOAT8))))";
                 String tiesEven = "CAST(" + DOUBLE_TIES_EVEN_SHIFT + " AS FLOAT8)";
                 String units = "CAST(CAST((" + ratio + " + " + tiesEven + ") - " + tiesEven + " AS BIGINT) AS "
                         + OSCAR_SCORE_DECIMAL + ") * POWER(CAST(0.5 AS " + OSCAR_SCORE_DECIMAL + "), 1074)";
-                // column 为 NULL 时显式为 NULL，不依赖 GREATEST 的 NULL 语义；按 MySQL DOUBLE 下溢为 0 时不计算 EXP
+                // column 為 NULL 時顯式為 NULL，不依賴 GREATEST 的 NULL 語義；按 MySQL DOUBLE 下溢為 0 時不計算 EXP
                 return "CASE WHEN " + column + " IS NULL THEN NULL"
                         + " WHEN " + lnScore + " <= " + DOUBLE_UNDERFLOW_LN + " THEN 0"
                         + " WHEN " + lnScore + " < " + OSCAR_UNIT_GRID_LN
@@ -2216,17 +2216,17 @@ public class SqlDialectUtils {
                         + " ELSE CAST({0} AS " + OSCAR_SCORE_DECIMAL + ") * " + normal + " END";
             }
             default:
-                throw new IllegalStateException("日期运算不支持的数据库类型：" + dbType);
+                throw new IllegalStateException("日期運算不支援的資料庫型別：" + dbType);
         }
     }
 
     /**
-     * SQL Server：begin 不晚于 end 时，两者之间向零截断的整秒数，不受 DATEDIFF(SECOND) 的 int 范围限制。
-     * 天数差、time(7) 的日内秒差均按边界计数，合计为两者整秒部分之差；end 的小数秒小于 begin 时，最后一秒不完整，减 1
+     * SQL Server：begin 不晚於 end 時，兩者之間向零截斷的整秒數，不受 DATEDIFF(SECOND) 的 int 範圍限制。
+     * 天數差、time(7) 的日內秒差均按邊界計數，合計為兩者整秒部分之差；end 的小數秒小於 begin 時，最後一秒不完整，減 1
      *
-     * @param begin 较早的 datetime2(7) 表达式
-     * @param end   较晚的 datetime2(7) 表达式
-     * @return bigint 整秒 SQL 表达式
+     * @param begin 較早的 datetime2(7) 表示式
+     * @param end   較晚的 datetime2(7) 表示式
+     * @return bigint 整秒 SQL 表示式
      */
     private static String sqlServerWholeSeconds(String begin, String end) {
         return "(CAST(DATEDIFF(DAY, " + begin + ", " + end + ") AS BIGINT) * 86400"
@@ -2235,13 +2235,13 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 神通：begin 不晚于 end 时，两者之间向零截断的整秒数。
-     * 两个零点之间的 DATEDIFF('DAY') 为准确的日期差，加上时、分、整秒之差，合计为两者整秒部分之差；
-     * end 的微秒小于 begin 时，最后一秒不完整，减 1。微秒按 TO_CHAR 的六位文本比较，不使用 EXTRACT(SECOND) 的浮点小数
+     * 神通：begin 不晚於 end 時，兩者之間向零截斷的整秒數。
+     * 兩個零點之間的 DATEDIFF('DAY') 為準確的日期差，加上時、分、整秒之差，合計為兩者整秒部分之差；
+     * end 的微秒小於 begin 時，最後一秒不完整，減 1。微秒按 TO_CHAR 的六位文字比較，不使用 EXTRACT(SECOND) 的浮點小數
      *
-     * @param begin 较早的 TIMESTAMP(6) 表达式
-     * @param end   较晚的 TIMESTAMP(6) 表达式
-     * @return 整秒 SQL 表达式
+     * @param begin 較早的 TIMESTAMP(6) 表示式
+     * @param end   較晚的 TIMESTAMP(6) 表示式
+     * @return 整秒 SQL 表示式
      */
     private static String oscarWholeSeconds(String begin, String end) {
         return "(CAST(DATEDIFF('DAY', TRUNC(" + begin + "), TRUNC(" + end + ")) AS BIGINT) * 86400"
@@ -2252,42 +2252,42 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 毫秒递增版本的 UPDATE 赋值片段：column = max({0}, column + 1 毫秒)，column 为 NULL 时为 {0}，供 UpdateWrapper 的 setSql 使用；
-     * 原有片段为 column = GREATEST(CAST({0} AS DATETIME(3)), COALESCE(TIMESTAMPADD(MICROSECOND, 1000, column), CAST({0} AS DATETIME(3))))
+     * 毫秒遞增版本的 UPDATE 賦值片段：column = max({0}, column + 1 毫秒)，column 為 NULL 時為 {0}，供 UpdateWrapper 的 setSql 使用；
+     * 原有片段為 column = GREATEST(CAST({0} AS DATETIME(3)), COALESCE(TIMESTAMPADD(MICROSECOND, 1000, column), CAST({0} AS DATETIME(3))))
      *
-     * 1. {0} 为截断到毫秒的当前时间，须作为编号参数绑定传入，在片段中会出现多次；在单条 UPDATE 内基于原值计算，
-     *    时钟回拨、同一毫秒内的并发更新，版本仍严格递增
-     * 2. MySQL、MariaDB、OceanBase、H2、达梦：原有片段
-     * 3. PostgreSQL（含瀚高、MogDB）、人大金仓、openGauss、GaussDB：参数显式转为 TIMESTAMP(3)，加 INTERVAL '0.001' SECOND
-     * 4. Oracle：转为 TIMESTAMP(9) 计算，兼容 DATE、TIMESTAMP 列；注意 DATE 列只保存到秒，无法严格递增，需使用 TIMESTAMP(3) 及以上精度的列
-     * 5. SQL Server 2012+：没有 GREATEST，用 CASE 与 DATEADD(MILLISECOND) 计算；需使用 datetime2 列，datetime 的精度约为 3.33 毫秒
-     * 6. 神通：没有 TIMESTAMPADD；同 SQL Server 用 CASE 计算，不依赖 GREATEST 的 NULL 语义，加 INTERVAL '0.001' SECOND
-     * 7. SQL Server 2005 等其它数据库未验收，抛出异常，不按 MySQL 处理
+     * 1. {0} 為截斷到毫秒的目前時間，須作為編號引數繫結傳入，在片段中會出現多次；在單條 UPDATE 內基於原值計算，
+     *    時鐘回撥、同一毫秒內的併發更新，版本仍嚴格遞增
+     * 2. MySQL、MariaDB、OceanBase、H2、達夢：原有片段
+     * 3. PostgreSQL（含瀚高、MogDB）、人大金倉、openGauss、GaussDB：引數顯式轉為 TIMESTAMP(3)，加 INTERVAL '0.001' SECOND
+     * 4. Oracle：轉為 TIMESTAMP(9) 計算，相容 DATE、TIMESTAMP 列；注意 DATE 列只儲存到秒，無法嚴格遞增，需使用 TIMESTAMP(3) 及以上精度的列
+     * 5. SQL Server 2012+：沒有 GREATEST，用 CASE 與 DATEADD(MILLISECOND) 計算；需使用 datetime2 列，datetime 的精度約為 3.33 毫秒
+     * 6. 神通：沒有 TIMESTAMPADD；同 SQL Server 用 CASE 計算，不依賴 GREATEST 的 NULL 語義，加 INTERVAL '0.001' SECOND
+     * 7. SQL Server 2005 等其它資料庫未驗收，丟擲異常，不按 MySQL 處理
      *
-     * 注意：严格递增依赖列能保存毫秒，片段不改变列的精度。MySQL 需为 DATETIME(3) 及以上精度（DATETIME 会舍入到秒）；
-     * Oracle 的 DATE、SQL Server 的 datetime 列写回时按列的精度舍弃或舍入毫秒，同一秒（或 3.33 毫秒）内的更新不再递增，
-     * 需将列迁移为 TIMESTAMP(3)、datetime2(3) 及以上精度，已有的旧表不会因本片段而升级
+     * 注意：嚴格遞增依賴列能儲存毫秒，片段不改變列的精度。MySQL 需為 DATETIME(3) 及以上精度（DATETIME 會舍入到秒）；
+     * Oracle 的 DATE、SQL Server 的 datetime 列寫回時按列的精度捨棄或舍入毫秒，同一秒（或 3.33 毫秒）內的更新不再遞增，
+     * 需將列遷移為 TIMESTAMP(3)、datetime2(3) 及以上精度，已有的舊表不會因本片段而升級
      *
      * 在 Wrapper 中使用：setSql(SqlDialectUtils.setMillisVersion("live_update_time"), now)
      *
-     * @param column 日期时间列名
-     * @return 包含 {0} 占位符的 SET 片段
+     * @param column 日期時間列名
+     * @return 包含 {0} 佔位符的 SET 片段
      */
     public static String setMillisVersion(String column) {
         return setMillisVersion(JdbcUtils.getDbType(), column);
     }
 
     /**
-     * 按指定数据库类型生成毫秒递增版本的 UPDATE 赋值片段。
+     * 按指定資料庫型別生成毫秒遞增版本的 UPDATE 賦值片段。
      *
-     * @param dbType {@link JdbcUtils#getDbType()} 识别的数据库类型
-     * @param column 代码中固定的日期时间列名
-     * @return 包含 {0} 占位符的 SET 片段
+     * @param dbType {@link JdbcUtils#getDbType()} 識別的資料庫型別
+     * @param column 程式碼中固定的日期時間列名
+     * @return 包含 {0} 佔位符的 SET 片段
      */
     static String setMillisVersion(DbType dbType, String column) {
         checkColumn(column);
         if (dbType == null) {
-            throw new IllegalStateException("日期运算不支持的数据库类型：null");
+            throw new IllegalStateException("日期運算不支援的資料庫型別：null");
         }
         switch (dbType) {
             case MYSQL:
@@ -2317,24 +2317,24 @@ public class SqlDialectUtils {
                         + " THEN CAST({0} AS TIMESTAMP(3)) ELSE " + next + " END";
             }
             default:
-                throw new IllegalStateException("日期运算不支持的数据库类型：" + dbType);
+                throw new IllegalStateException("日期運算不支援的資料庫型別：" + dbType);
         }
     }
 
-    // ========== 方言识别 ==========
+    // ========== 方言識別 ==========
 
     /**
-     * 是否输出原有普通片段：原有方言，以及只在个别片段单独处理的 H2、达梦
+     * 是否輸出原有普通片段：原有方言，以及只在個別片段單獨處理的 H2、達夢
      *
-     * @param dialect 已识别的数据库方言
-     * @return 是否为原有片段
+     * @param dialect 已識別的資料庫方言
+     * @return 是否為原有片段
      */
     private static boolean isOriginal(Dialect dialect) {
         return dialect == Dialect.ORIGINAL || dialect == Dialect.H2 || dialect == Dialect.DM;
     }
 
     /**
-     * 按数据库元数据识别方言的规则：{@link #resolveDialect(DatabaseMetaData)}、{@link #resolveJsonDialect(DatabaseMetaData)}
+     * 按資料庫後設資料識別方言的規則：{@link #resolveDialect(DatabaseMetaData)}、{@link #resolveJsonDialect(DatabaseMetaData)}
      * 或 {@link #resolveJsonValueDialect(DatabaseMetaData)}
      */
     @FunctionalInterface
@@ -2345,26 +2345,26 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 取得当前执行方言；连接与缓存规则见 {@link #getDialect(Map, DialectResolver)}
+     * 取得目前執行方言；連線與快取規則見 {@link #getDialect(Map, DialectResolver)}
      *
-     * @return 当前执行方言
+     * @return 目前執行方言
      */
     static Dialect getDialect() {
         return getDialect(DIALECT_CACHE, SqlDialectUtils::resolveDialect);
     }
 
     /**
-     * 按数据源实例缓存方言；识别失败时不写入缓存。
+     * 按資料來源例項快取方言；識別失敗時不寫入快取。
      *
-     * @param dataSource 实际路由到的数据源
-     * @return 数据库方言
+     * @param dataSource 實際路由到的資料來源
+     * @return 資料庫方言
      */
     static Dialect getDialect(DataSource dataSource) {
         return DIALECT_CACHE.computeIfAbsent(dataSource, key -> detectDialect(key, SqlDialectUtils::resolveDialect));
     }
 
     /**
-     * 取得当前执行的 JSON 方言，仅 JSON 数组片段使用；连接与缓存规则见 {@link #getDialect(Map, DialectResolver)}
+     * 取得目前執行的 JSON 方言，僅 JSON 陣列片段使用；連線與快取規則見 {@link #getDialect(Map, DialectResolver)}
      *
      * @return JSON 方言
      */
@@ -2373,21 +2373,21 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 取得当前执行的 JSON 字段值方言；连接与缓存规则见 {@link #getDialect(Map, DialectResolver)}
+     * 取得目前執行的 JSON 欄位值方言；連線與快取規則見 {@link #getDialect(Map, DialectResolver)}
      *
-     * @return JSON 字段值方言
+     * @return JSON 欄位值方言
      */
     private static Dialect getJsonValueDialect() {
         return getDialect(JSON_VALUE_DIALECT_CACHE, SqlDialectUtils::resolveJsonValueDialect);
     }
 
     /**
-     * 按规则识别当前执行方言：事务内复用已绑定连接，不缓存；非事务按路由后的数据源实例缓存，识别失败（含规则拒绝的数据库）时不写入缓存。
-     * 各规则使用各自的缓存，同一数据源的普通片段、JSON 片段可以识别为不同方言
+     * 按規則識別目前執行方言：事務內複用已繫結連線，不快取；非事務按路由後的資料來源例項快取，識別失敗（含規則拒絕的資料庫）時不寫入快取。
+     * 各規則使用各自的快取，同一資料來源的普通片段、JSON 片段可以識別為不同方言
      *
-     * @param cache 该规则的方言缓存
-     * @param resolver 识别规则
-     * @return 数据库方言
+     * @param cache 該規則的方言快取
+     * @param resolver 識別規則
+     * @return 資料庫方言
      */
     private static Dialect getDialect(Map<DataSource, Dialect> cache, DialectResolver resolver) {
         Connection connection = JdbcUtils.getTransactionalConnection();
@@ -2395,41 +2395,41 @@ public class SqlDialectUtils {
             return cache.computeIfAbsent(JdbcUtils.getDataSource(), dataSource -> detectDialect(dataSource, resolver));
         }
         try {
-            // 使用真正执行 SQL 的事务连接；不能将其方言缓存到事务内新切换的路由键上
+            // 使用真正執行 SQL 的事務連線；不能將其方言快取到事務內新切換的路由鍵上
             return resolver.resolve(connection.getMetaData());
         } catch (SQLException e) {
-            throw new IllegalStateException("获取数据库方言失败", e);
+            throw new IllegalStateException("取得資料庫方言失敗", e);
         }
     }
 
     /**
-     * 借用一个连接识别数据源方言，并关闭该次自行获取的连接。
+     * 借用一個連線識別資料來源方言，並關閉該次自行取得的連線。
      *
-     * @param dataSource 待识别的数据源
-     * @param resolver 识别规则
-     * @return 数据库方言
+     * @param dataSource 待識別的資料來源
+     * @param resolver 識別規則
+     * @return 資料庫方言
      */
     private static Dialect detectDialect(DataSource dataSource, DialectResolver resolver) {
         try (Connection conn = dataSource.getConnection()) {
             return resolver.resolve(conn.getMetaData());
         } catch (SQLException e) {
-            throw new IllegalStateException("获取数据库方言失败", e);
+            throw new IllegalStateException("取得資料庫方言失敗", e);
         }
     }
 
     /**
-     * 识别 JSON 方言，其它与 {@link #resolveProductDialect(DatabaseMetaData)} 一致：
-     * 1. 兼容 PostgreSQL 的数据库（见 {@link #isPostgreSQLVariant(DbType, String)}）的普通片段按 PostgreSQL 处理，
-     *    JSON 片段只有以下数据库按 PostgreSQL 处理，其它（例如产品名为 PostgreSQL 的人大金仓原生驱动）未验收，保持原有片段：
-     *    1.1 瀚高原生驱动（jdbc:highgo:）、人大金仓（产品名 KingbaseES）：已验收 jsonb 写法、且不支持 JSON_CONTAINS
-     *    1.2 openGauss、GaussDB（产品名 openGauss、GaussDB，或产品名为 PostgreSQL、未登记时的原生驱动 jdbc:opengauss:、jdbc:gaussdb:、
-     *        jdbc:mogdb:）：项目要求 PG 兼容模式，原有 JSON_CONTAINS 不存在、或对超出 2^53 的相邻编号匹配不精确
-     * 2. H2：不支持 JSON_CONTAINS，使用 {@link Dialect#H2} 的严格平面 Long 数组片段
-     * 3. 达梦、神通、SQL Server 2012 以下：保持原有片段，不随 {@link #resolveDialect(DatabaseMetaData)} 的单独识别变化
+     * 識別 JSON 方言，其它與 {@link #resolveProductDialect(DatabaseMetaData)} 一致：
+     * 1. 相容 PostgreSQL 的資料庫（見 {@link #isPostgreSQLVariant(DbType, String)}）的普通片段按 PostgreSQL 處理，
+     *    JSON 片段只有以下資料庫按 PostgreSQL 處理，其它（例如產品名為 PostgreSQL 的人大金倉原生驅動）未驗收，保持原有片段：
+     *    1.1 瀚高原生驅動（jdbc:highgo:）、人大金倉（產品名 KingbaseES）：已驗收 jsonb 寫法、且不支援 JSON_CONTAINS
+     *    1.2 openGauss、GaussDB（產品名 openGauss、GaussDB，或產品名為 PostgreSQL、未登記時的原生驅動 jdbc:opengauss:、jdbc:gaussdb:、
+     *        jdbc:mogdb:）：專案要求 PG 相容模式，原有 JSON_CONTAINS 不存在、或對超出 2^53 的相鄰編號匹配不精確
+     * 2. H2：不支援 JSON_CONTAINS，使用 {@link Dialect#H2} 的嚴格平面 Long 陣列片段
+     * 3. 達夢、神通、SQL Server 2012 以下：保持原有片段，不隨 {@link #resolveDialect(DatabaseMetaData)} 的單獨識別變化
      *
-     * @param metaData 数据库元数据
+     * @param metaData 資料庫後設資料
      * @return JSON 方言
-     * @throws SQLException 读取元数据失败
+     * @throws SQLException 讀取後設資料失敗
      */
     static Dialect resolveJsonDialect(DatabaseMetaData metaData) throws SQLException {
         Dialect dialect = resolveProductDialect(metaData);
@@ -2452,13 +2452,13 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 识别 JSON 字段值的方言：在 {@link #resolveProductDialect(DatabaseMetaData)} 的基础上，单独识别达梦。
-     * 达梦不支持中缀 REGEXP，CAST(JSON_UNQUOTE(...) AS DECIMAL) 报错，CAST(? AS JSON) 不接受 Long 参数，不能使用原有片段；
-     * 神通、SQL Server 2012 以下保持原有片段，不随 {@link #resolveDialect(DatabaseMetaData)} 的单独识别变化
+     * 識別 JSON 欄位值的方言：在 {@link #resolveProductDialect(DatabaseMetaData)} 的基礎上，單獨識別達夢。
+     * 達夢不支援中綴 REGEXP，CAST(JSON_UNQUOTE(...) AS DECIMAL) 報錯，CAST(? AS JSON) 不接受 Long 引數，不能使用原有片段；
+     * 神通、SQL Server 2012 以下保持原有片段，不隨 {@link #resolveDialect(DatabaseMetaData)} 的單獨識別變化
      *
-     * @param metaData 数据库元数据
-     * @return JSON 字段值方言
-     * @throws SQLException 读取元数据失败
+     * @param metaData 資料庫後設資料
+     * @return JSON 欄位值方言
+     * @throws SQLException 讀取後設資料失敗
      */
     static Dialect resolveJsonValueDialect(DatabaseMetaData metaData) throws SQLException {
         Dialect dialect = resolveProductDialect(metaData);
@@ -2467,15 +2467,15 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 根据数据库元数据识别普通片段的方言：在 {@link #resolveProductDialect(DatabaseMetaData)} 的基础上
+     * 根據資料庫後設資料識別普通片段的方言：在 {@link #resolveProductDialect(DatabaseMetaData)} 的基礎上
      *
-     * 1. 达梦、神通单独识别为 {@link Dialect#DM}、{@link Dialect#OSCAR}，未单独处理的片段与原有片段相同
-     * 2. SQL Server 2012 以下（含产品名为 Microsoft SQL Server 2005 的驱动）：原有的 DATE_FORMAT、LIMIT、FIND_IN_SET 等
-     *    MySQL 片段无法执行，未验收，抛出异常，不按 MySQL 处理
+     * 1. 達夢、神通單獨識別為 {@link Dialect#DM}、{@link Dialect#OSCAR}，未單獨處理的片段與原有片段相同
+     * 2. SQL Server 2012 以下（含產品名為 Microsoft SQL Server 2005 的驅動）：原有的 DATE_FORMAT、LIMIT、FIND_IN_SET 等
+     *    MySQL 片段無法執行，未驗收，丟擲異常，不按 MySQL 處理
      *
-     * @param metaData 数据库元数据
+     * @param metaData 資料庫後設資料
      * @return 方言
-     * @throws SQLException 读取元数据失败
+     * @throws SQLException 讀取後設資料失敗
      */
     static Dialect resolveDialect(DatabaseMetaData metaData) throws SQLException {
         Dialect dialect = resolveProductDialect(metaData);
@@ -2491,26 +2491,26 @@ public class SqlDialectUtils {
             return Dialect.OSCAR;
         }
         if (JdbcUtils.isSQLServer(dbType)) {
-            throw new IllegalStateException("SQL 方言不支持 SQL Server 2012 以下的版本：" + productName
-                    + "，主版本号 " + metaData.getDatabaseMajorVersion());
+            throw new IllegalStateException("SQL 方言不支援 SQL Server 2012 以下的版本：" + productName
+                    + "，主版本號 " + metaData.getDatabaseMajorVersion());
         }
         return dialect;
     }
 
     /**
-     * 根据数据库元数据识别数据库产品对应的方言，JSON 片段以此为准，普通片段见 {@link #resolveDialect(DatabaseMetaData)}
+     * 根據資料庫後設資料識別資料庫產品對應的方言，JSON 片段以此為準，普通片段見 {@link #resolveDialect(DatabaseMetaData)}
      *
-     * 1. 兼容 PostgreSQL 的数据库（见 {@link #isPostgreSQLVariant(DbType, String)}）按 PostgreSQL 处理；
-     *    与 {@link JdbcUtils#getDbType(String)} 将瀚高、openGauss、GaussDB 原生驱动归为 PostgreSQL 一致，人大金仓按产品名、原生驱动 URL 识别
-     * 2. 产品名为 PostgreSQL 时，URL 需为 PostgreSQL 官方驱动或已登记的原生驱动，其它（例如 Vastbase）未验收，抛出异常
-     * 3. MySQL、MariaDB、OceanBase、H2、达梦、神通，以及 SQL Server 2012 以下为 {@link Dialect#ORIGINAL}
+     * 1. 相容 PostgreSQL 的資料庫（見 {@link #isPostgreSQLVariant(DbType, String)}）按 PostgreSQL 處理；
+     *    與 {@link JdbcUtils#getDbType(String)} 將瀚高、openGauss、GaussDB 原生驅動歸為 PostgreSQL 一致，人大金倉按產品名、原生驅動 URL 識別
+     * 2. 產品名為 PostgreSQL 時，URL 需為 PostgreSQL 官方驅動或已登記的原生驅動，其它（例如 Vastbase）未驗收，丟擲異常
+     * 3. MySQL、MariaDB、OceanBase、H2、達夢、神通，以及 SQL Server 2012 以下為 {@link Dialect#ORIGINAL}
      *
-     * 注意：使用 PostgreSQL 官方驱动（jdbc:postgresql:）连接 openGauss、瀚高等兼容 PostgreSQL 的数据库时，
-     * 产品名与 URL 均与 PostgreSQL 相同，无法区分，会按 PostgreSQL 处理
+     * 注意：使用 PostgreSQL 官方驅動（jdbc:postgresql:）連線 openGauss、瀚高等相容 PostgreSQL 的資料庫時，
+     * 產品名與 URL 均與 PostgreSQL 相同，無法區分，會按 PostgreSQL 處理
      *
-     * @param metaData 数据库元数据
+     * @param metaData 資料庫後設資料
      * @return 方言
-     * @throws SQLException 读取元数据失败
+     * @throws SQLException 讀取後設資料失敗
      */
     private static Dialect resolveProductDialect(DatabaseMetaData metaData) throws SQLException {
         String productName = metaData.getDatabaseProductName();
@@ -2535,7 +2535,7 @@ public class SqlDialectUtils {
         if (ORIGINAL_DB_TYPES.contains(dbType)) {
             return Dialect.ORIGINAL;
         }
-        // 产品名未登记时，仅按明确的原生驱动 URL 识别 MariaDB（与 JdbcUtils 一致）；瀚高、MogDB 等见 isPostgreSQLVariant
+        // 產品名未登記時，僅按明確的原生驅動 URL 識別 MariaDB（與 JdbcUtils 一致）；瀚高、MogDB 等見 isPostgreSQLVariant
         if (dbType == null && url.contains(":mariadb:")) {
             return Dialect.ORIGINAL;
         }
@@ -2543,14 +2543,14 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 判断是否为兼容 PostgreSQL 的数据库（不含 PostgreSQL 官方驱动连接的 PostgreSQL 本身）：
-     * 产品名为人大金仓、openGauss、GaussDB；或产品名为 PostgreSQL、未登记时，URL 的 JDBC 协议为已登记的原生驱动（瀚高、openGauss、GaussDB、MogDB、人大金仓），
-     * 见 {@link #POSTGRESQL_VARIANT_URL_PATTERN}。
-     * 其它产品名（例如 MySQL、达梦）即使 URL 命中，也不按 PostgreSQL 处理
+     * 判斷是否為相容 PostgreSQL 的資料庫（不含 PostgreSQL 官方驅動連線的 PostgreSQL 本身）：
+     * 產品名為人大金倉、openGauss、GaussDB；或產品名為 PostgreSQL、未登記時，URL 的 JDBC 協議為已登記的原生驅動（瀚高、openGauss、GaussDB、MogDB、人大金倉），
+     * 見 {@link #POSTGRESQL_VARIANT_URL_PATTERN}。
+     * 其它產品名（例如 MySQL、達夢）即使 URL 命中，也不按 PostgreSQL 處理
      *
-     * @param dbType 按产品名识别的数据库类型，未登记时为 null
-     * @param url 转为小写的 JDBC URL
-     * @return 是否兼容 PostgreSQL
+     * @param dbType 按產品名識別的資料庫型別，未登記時為 null
+     * @param url 轉為小寫的 JDBC URL
+     * @return 是否相容 PostgreSQL
      */
     private static boolean isPostgreSQLVariant(DbType dbType, String url) {
         if (POSTGRESQL_VARIANT_DB_TYPES.contains(dbType)) {
@@ -2560,19 +2560,19 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 创建未识别产品的异常，不将完整 JDBC URL 写入消息。
+     * 建立未識別產品的異常，不將完整 JDBC URL 寫入訊息。
      *
-     * @param productName 数据库产品名
-     * @return 不支持该产品的异常
+     * @param productName 資料庫產品名
+     * @return 不支援該產品的異常
      */
     private static IllegalStateException unsupported(String productName) {
-        return new IllegalStateException("SQL 方言不支持的数据库产品：" + productName);
+        return new IllegalStateException("SQL 方言不支援的資料庫產品：" + productName);
     }
 
     /**
-     * 校验代码中固定的表名或列名，拒绝表达式与语句片段。
+     * 驗證程式碼中固定的表名或列名，拒絕表示式與語句片段。
      *
-     * @param column 待校验的表名或列名
+     * @param column 待驗證的表名或列名
      */
     private static void checkColumn(String column) {
         if (!MyBatisUtils.isSafeColumnName(column)) {
@@ -2581,9 +2581,9 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 校验 JSON 对象的键，见 {@link #JSON_KEY_PATTERN}；键会拼接为 JSON 路径字面量，拒绝引号、点号等路径与 SQL 字符。
+     * 驗證 JSON 物件的鍵，見 {@link #JSON_KEY_PATTERN}；鍵會拼接為 JSON 路徑字面量，拒絕引號、點號等路徑與 SQL 字元。
      *
-     * @param key 待校验的键
+     * @param key 待驗證的鍵
      */
     private static void checkJsonKey(String key) {
         if (key == null || !JSON_KEY_PATTERN.matcher(key).matches()) {
@@ -2592,9 +2592,9 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 校验 JSON 值比较的值类型。
+     * 驗證 JSON 值比較的值型別。
      *
-     * @param valueType 值类型：String、BigDecimal、Boolean
+     * @param valueType 值型別：String、BigDecimal、Boolean
      */
     private static void checkJsonValueType(Class<?> valueType) {
         if (valueType != String.class && valueType != BigDecimal.class && valueType != Boolean.class) {
@@ -2603,9 +2603,9 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 校验代码中固定的 ID 列名：在列名校验的基础上，最后一段需要为 id 或以 _id 结尾，避免用于任意业务字符串列。
+     * 驗證程式碼中固定的 ID 列名：在列名驗證的基礎上，最後一段需要為 id 或以 _id 結尾，避免用於任意業務字串列。
      *
-     * @param column 待校验的列名，可带表别名前缀
+     * @param column 待驗證的列名，可帶表別名字首
      */
     private static void checkIdColumn(String column) {
         checkColumn(column);
@@ -2616,9 +2616,9 @@ public class SqlDialectUtils {
     }
 
     /**
-     * 校验 MyBatis 参数名或属性路径，拒绝占位符逃逸与 SQL 片段。
+     * 驗證 MyBatis 引數名或屬性路徑，拒絕佔位符逃逸與 SQL 片段。
      *
-     * @param param 待校验的参数名
+     * @param param 待驗證的引數名
      */
     private static void checkParam(String param) {
         if (param == null || !PARAM_NAME_PATTERN.matcher(param).matches()) {

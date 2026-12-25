@@ -4,27 +4,27 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-@Schema(description = "管理后台 - 数据源配置创建/修改 Request VO")
+@Schema(description = "管理後台 - 資料來源設定建立/修改 Request VO")
 @Data
 public class DataSourceConfigSaveReqVO {
 
-    @Schema(description = "主键编号", example = "1024")
+    @Schema(description = "主鍵編號", example = "1024")
     private Long id;
 
-    @Schema(description = "数据源名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
-    @NotNull(message = "数据源名称不能为空")
+    @Schema(description = "資料來源名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
+    @NotNull(message = "資料來源名稱不能為空")
     private String name;
 
-    @Schema(description = "数据源连接", requiredMode = Schema.RequiredMode.REQUIRED, example = "jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro")
-    @NotNull(message = "数据源连接不能为空")
+    @Schema(description = "資料來源連線", requiredMode = Schema.RequiredMode.REQUIRED, example = "jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro")
+    @NotNull(message = "資料來源連線不能為空")
     private String url;
 
-    @Schema(description = "用户名", requiredMode = Schema.RequiredMode.REQUIRED, example = "root")
-    @NotNull(message = "用户名不能为空")
+    @Schema(description = "使用者名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "root")
+    @NotNull(message = "使用者名稱不能為空")
     private String username;
 
-    @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
-    @NotNull(message = "密码不能为空")
+    @Schema(description = "密碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
+    @NotNull(message = "密碼不能為空")
     private String password;
 
 }

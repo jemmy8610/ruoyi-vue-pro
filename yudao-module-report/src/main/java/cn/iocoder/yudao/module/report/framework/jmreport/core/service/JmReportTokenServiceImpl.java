@@ -18,80 +18,80 @@ import org.jeecg.modules.jmreport.api.JmReportTokenServiceI;
 import org.springframework.http.HttpHeaders;
 
 /**
- * {@link JmReportTokenServiceI} 实现类，提供积木报表的 Token 校验、用户信息的查询等功能
+ * {@link JmReportTokenServiceI} 實現類，提供積木報表的 Token 驗證、使用者資訊的查詢等功能
  *
- * @author 随心
+ * @author 隨心
  */
 @RequiredArgsConstructor
 public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
 
     /**
-     * 积木 token head 头
+     * 積木 token head 頭
      */
     private static final String JM_TOKEN_HEADER = "X-Access-Token";
     /**
-     * auth 相关格式
+     * auth 相關格式
      */
     private static final String AUTHORIZATION_FORMAT = SecurityFrameworkUtils.AUTHORIZATION_BEARER + " %s";
     /**
-     * 超级管理员在积木报表（仪表盘/大屏设计器、报表设计器）的所有权限指令
+     * 超級管理員在積木報表（儀表盤/大屏設計器、報表設計器）的所有許可權指令
      *
-     * 使用时，需要返回副本，避免积木修改该数组
+     * 使用時，需要返回副本，避免積木修改該陣列
      */
     private static final String[] SUPER_ADMIN_PERMISSIONS = new String[]{
-            // ========== 第一块：大屏（仪表盘 BI）按钮权限 ==========
-            "drag:datasource:testConnection",       // 数据源连接测试
-            "drag:datasource:saveOrUpate",          // 数据源新增/编辑
-            "drag:datasource:delete",               // 数据源删除
-            "drag:datasource:deleteBatch",          // 数据源批量删除
-            "drag:datasource:queryById",            // 数据源详情查询
-            "drag:dataset:save",                    // 数据集保存
-            "drag:dataset:delete",                  // 数据集删除
+            // ========== 第一塊：大屏（儀表盤 BI）按鈕許可權 ==========
+            "drag:datasource:testConnection",       // 資料來源連線測試
+            "drag:datasource:saveOrUpate",          // 資料來源新增/編輯
+            "drag:datasource:delete",               // 資料來源刪除
+            "drag:datasource:deleteBatch",          // 資料來源批次刪除
+            "drag:datasource:queryById",            // 資料來源詳情查詢
+            "drag:dataset:save",                    // 資料集儲存
+            "drag:dataset:delete",                  // 資料集刪除
             "drag:analysis:sql",                    // SQL解析
-            "drag:design:getTotalData",             // 仪表盘对Online表单展示数据
-            "drag:iconlib:config",                  // 图标库配置
+            "drag:design:getTotalData",             // 儀表盤對Online表單展示資料
+            "drag:iconlib:config",                  // 圖示庫配置
             "onl:drag:clear:recovery",              // 清空回收站
-            "onl:drag:page:delete",                 // 仪表盘页面删除
-            "onl:drag:category:delete",             // 仪表盘分类删除
-            "onl:drag:comp:add",                    // 组件新增
-            "onl:drag:comp:edit",                   // 组件编辑
-            "onl:drag:comp:delete",                 // 组件删除
-            "onl:drag:comp:deleteBatch",            // 组件批量删除
-            "onl:drag:getRawTableData",             // 获取原始表数据
-            // ========== 第二块：积木报表按钮权限 ==========
-            "jmreport:exportJob:plugin",            // 导出任务-插件
-            "jmreport:exportJob:list",              // 导出任务-列表
-            "jmreport:exportJob:save",              // 导出任务-保存
-            "jmreport:exportJob:detail",            // 导出任务-详情
-            "jmreport:exportJob:delete",            // 导出任务-删除
-            "jmreport:exportJob:status",            // 导出任务-状态变更
-            "jmreport:exportJob:run",               // 导出任务-执行
-            "jmreport:exportJob:export",            // 导出任务-导出
-            "jmreport:map:add",                     // 地图-新增
-            "jmreport:map:delete",                  // 地图-删除
-            "jmreport:reportGroup:list",            // 报表分组-列表
-            "jmreport:reportGroup:detail",          // 报表分组-详情
-            "jmreport:reportGroup:save",            // 报表分组-保存
-            "jmreport:reportGroup:delete",          // 报表分组-删除
-            "jmreport:category:add",                // 报表分类-新增
-            "jmreport:category:edit",               // 报表分类-编辑
-            "jmreport:category:delete",             // 报表分类-删除
-            "jmreport:category:reduction",          // 报表分类-还原
-            "jmreport:category:completelyDelete",   // 报表分类-彻底删除
-            "jmreport:category:batchMove",          // 报表分类-批量移动
-            "jmreport:category:folderSort",         // 报表分类-文件夹排序
-            "jmreport:datasource:testConnection",   // 数据源-连接测试
-            "jmreport:datasource:saveOrUpate",      // 数据源-新增/编辑
-            "jmreport:datasource:delete",           // 数据源-删除
-            "jmreport:datasource:query",            // 数据源-查询(列表/详情)
-            "jmreport:design:loadTableData",        // 设计器-加载表数据
-            "jmreport:design:parseField",           // 设计器-解析字段(SQL/API/JavaBean/填报处理器)
-            "jmreport:design:loadTable",            // 设计器-库表/字段元数据查询
-            "jmreport:design:saveDb",               // 设计器-数据集保存
-            "jmreport:design:filesDataset",         // 设计器-文件数据集
-            "jmreport:design:editEnhance",          // 设计器-增强代码(JS/CSS/Python)
-            "jmreport:ai:tableMeta",                // AI-表元数据管理
-            "jimu:chat2bi:permEdit"                 // Chat2BI-权限编辑
+            "onl:drag:page:delete",                 // 儀表盤頁面刪除
+            "onl:drag:category:delete",             // 儀表盤分類刪除
+            "onl:drag:comp:add",                    // 元件新增
+            "onl:drag:comp:edit",                   // 元件編輯
+            "onl:drag:comp:delete",                 // 元件刪除
+            "onl:drag:comp:deleteBatch",            // 元件批次刪除
+            "onl:drag:getRawTableData",             // 取得原始表資料
+            // ========== 第二塊：積木報表按鈕許可權 ==========
+            "jmreport:exportJob:plugin",            // 匯出任務-外掛
+            "jmreport:exportJob:list",              // 匯出任務-列表
+            "jmreport:exportJob:save",              // 匯出任務-儲存
+            "jmreport:exportJob:detail",            // 匯出任務-詳情
+            "jmreport:exportJob:delete",            // 匯出任務-刪除
+            "jmreport:exportJob:status",            // 匯出任務-狀態變更
+            "jmreport:exportJob:run",               // 匯出任務-執行
+            "jmreport:exportJob:export",            // 匯出任務-匯出
+            "jmreport:map:add",                     // 地圖-新增
+            "jmreport:map:delete",                  // 地圖-刪除
+            "jmreport:reportGroup:list",            // 報表分組-列表
+            "jmreport:reportGroup:detail",          // 報表分組-詳情
+            "jmreport:reportGroup:save",            // 報表分組-儲存
+            "jmreport:reportGroup:delete",          // 報表分組-刪除
+            "jmreport:category:add",                // 報表分類-新增
+            "jmreport:category:edit",               // 報表分類-編輯
+            "jmreport:category:delete",             // 報表分類-刪除
+            "jmreport:category:reduction",          // 報表分類-還原
+            "jmreport:category:completelyDelete",   // 報表分類-徹底刪除
+            "jmreport:category:batchMove",          // 報表分類-批次移動
+            "jmreport:category:folderSort",         // 報表分類-資料夾排序
+            "jmreport:datasource:testConnection",   // 資料來源-連線測試
+            "jmreport:datasource:saveOrUpate",      // 資料來源-新增/編輯
+            "jmreport:datasource:delete",           // 資料來源-刪除
+            "jmreport:datasource:query",            // 資料來源-查詢(列表/詳情)
+            "jmreport:design:loadTableData",        // 設計器-載入表資料
+            "jmreport:design:parseField",           // 設計器-解析欄位(SQL/API/JavaBean/填報處理器)
+            "jmreport:design:loadTable",            // 設計器-庫表/欄位後設資料查詢
+            "jmreport:design:saveDb",               // 設計器-資料集儲存
+            "jmreport:design:filesDataset",         // 設計器-檔案資料集
+            "jmreport:design:editEnhance",          // 設計器-增強程式碼(JS/CSS/Python)
+            "jmreport:ai:tableMeta",                // AI-表後設資料管理
+            "jimu:chat2bi:permEdit"                 // Chat2BI-許可權編輯
     };
 
     private final OAuth2TokenCommonApi oauth2TokenApi;
@@ -100,20 +100,20 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
     private final SecurityProperties securityProperties;
 
     /**
-     * 自定义 API 数据集appian自定义 Header，解决 Token 传递。
-     * 参考 <a href="http://report.jeecg.com/2222224">api数据集token机制详解</a> 文档
+     * 自定義 API 資料集appian自定義 Header，解決 Token 傳遞。
+     * 參考 <a href="http://report.jeecg.com/2222224">api資料集token機制詳解</a> 文件
      *
-     * 无请求上下文、或者 X-Access-Token 为空白时，返回空的 Header，交给下游按未认证处理
+     * 無請求上下文、或者 X-Access-Token 為空白時，返回空的 Header，交給下游按未認證處理
      *
      * @return 新 head
      */
     @Override
     public HttpHeaders customApiHeader() {
-        // 读取积木报表系统的 token
+        // 讀取積木報表系統的 token
         HttpServletRequest request = ServletUtils.getRequest();
         String token = request != null ? request.getHeader(JM_TOKEN_HEADER) : null;
 
-        // 设置到 yudao 系统的 token
+        // 設定到 yudao 系統的 token
         HttpHeaders headers = new HttpHeaders();
         if (StrUtil.isNotBlank(token)) {
             headers.add(securityProperties.getTokenHeader(), String.format(AUTHORIZATION_FORMAT, token));
@@ -122,10 +122,10 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
     }
 
     /**
-     * 校验 Token 是否有效，即验证通过
+     * 驗證 Token 是否有效，即驗證透過
      *
-     * @param token JmReport 前端传递的 token
-     * @return 是否认证通过
+     * @param token JmReport 前端傳遞的 token
+     * @return 是否認證透過
      */
     @Override
     public Boolean verifyToken(String token) {
@@ -137,12 +137,12 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
     }
 
     /**
-     * 获得用户编号
+     * 獲得使用者編號
      * <p>
-     * 虽然方法名获得的是 username，实际对应到项目中是用户编号
+     * 雖然方法名獲得的是 username，實際對應到專案中是使用者編號
      *
-     * @param token JmReport 前端传递的 token
-     * @return 用户编号
+     * @param token JmReport 前端傳遞的 token
+     * @return 使用者編號
      */
     @Override
     public String getUsername(String token) {
@@ -155,19 +155,19 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
     }
 
     /**
-     * 基于 token 构建登录用户
+     * 基於 token 構建登入使用者
      *
      * @param token token
-     * @return 返回 token 对应的用户信息
+     * @return 返回 token 對應的使用者資訊
      */
     private LoginUser buildLoginUserByToken(String token) {
         if (StrUtil.isEmpty(token)) {
             return null;
         }
-        // ① 参考 TokenAuthenticationFilter 的认证逻辑（Security 的上下文清理，交给 Spring Security 完成）
-        // 目的：实现基于 JmReport 前端传递的 token，实现认证
+        // ① 參考 TokenAuthenticationFilter 的認證邏輯（Security 的上下文清理，交給 Spring Security 完成）
+        // 目的：實現基於 JmReport 前端傳遞的 token，實現認證
         boolean oldIgnore = TenantContextHolder.isIgnore();
-        TenantContextHolder.setIgnore(true); // 忽略租户，保证可查询到 token 信息
+        TenantContextHolder.setIgnore(true); // 忽略租戶，保證可查詢到 token 資訊
         LoginUser user = null;
         try {
             OAuth2AccessTokenCheckRespDTO accessToken = oauth2TokenApi.checkAccessToken(token);
@@ -177,9 +177,9 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
             user = new LoginUser().setId(accessToken.getUserId()).setUserType(accessToken.getUserType())
                     .setTenantId(accessToken.getTenantId()).setScopes(accessToken.getScopes());
         } catch (ServiceException ignored) {
-            // do nothing：如果报错，说明认证失败，则返回 false 即可
+            // do nothing：如果報錯，說明認證失敗，則返回 false 即可
         } finally {
-            // 恢复进入前的忽略租户状态，避免认证失败、抛出异常时残留；认证成功时，下面的 ② 会重新设置
+            // 恢復進入前的忽略租戶狀態，避免認證失敗、丟擲異常時殘留；認證成功時，下面的 ② 會重新設定
             TenantContextHolder.setIgnore(oldIgnore);
         }
         if (user == null) {
@@ -187,8 +187,8 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
         }
         SecurityFrameworkUtils.setLoginUser(user, WebFrameworkUtils.getRequest());
 
-        // ② 参考 TenantContextWebFilter 实现（Tenant 的上下文清理，交给 TenantContextWebFilter 完成）
-        // 目的：基于 LoginUser 获得到的租户编号，设置到 Tenant 上下文，避免查询数据库时的报错
+        // ② 參考 TenantContextWebFilter 實現（Tenant 的上下文清理，交給 TenantContextWebFilter 完成）
+        // 目的：基於 LoginUser 獲得到的租戶編號，設定到 Tenant 上下文，避免查詢資料庫時的報錯
         TenantContextHolder.setIgnore(false);
         TenantContextHolder.setTenantId(user.getTenantId());
         return user;
@@ -196,21 +196,21 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
 
     @Override
     public String[] getRoles(String token) {
-        // 设置租户上下文。原因是：/jmreport/** 纯前端地址，不会走 buildLoginUserByToken 逻辑
+        // 設定租戶上下文。原因是：/jmreport/** 純前端地址，不會走 buildLoginUserByToken 邏輯
         LoginUser loginUser = getLoginUserAndSetTenant();
         if (loginUser == null) {
             return null;
         }
 
-        // 参见文档 https://help.jeecg.com/jimureport/prodSafe.html 文档
-        // 适配：如果是本系统的管理员，则转换成 jimu 报表的管理员
+        // 參見文件 https://help.jeecg.com/jimureport/prodSafe.html 文件
+        // 適配：如果是本系統的管理員，則轉換成 jimu 報表的管理員
         return permissionApi.hasAnyRoles(loginUser.getId(), RoleCodeEnum.SUPER_ADMIN.getCode())
                 ? new String[]{"admin"} : null;
     }
 
     @Override
     public String getTenantId() {
-        // 补充说明：不能直接通过 TenantContext 获取，因为 jimu 报表前端请求时，没有带上 tenant-id Header
+        // 補充說明：不能直接透過 TenantContext 取得，因為 jimu 報表前端請求時，沒有帶上 tenant-id Header
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         if (loginUser == null) {
             return null;
@@ -220,16 +220,16 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
 
     @Override
     public String[] getPermissions(String token) {
-        // 设置租户上下文
+        // 設定租戶上下文
         LoginUser loginUser = getLoginUserAndSetTenant();
         if (loginUser == null) {
             return null;
         }
 
-        // 参见文档 https://help.jimureport.com/prodSafe/ 文档
-        // 适配：如果是本系统的管理员，则返回积木报表（仪表盘/大屏设计器、报表设计器）的所有权限指令
-        // 如果不处理，会碰到 https://t.zsxq.com/yzlkA 反馈的问题
-        // 权限清单参考 https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1600
+        // 參見文件 https://help.jimureport.com/prodSafe/ 文件
+        // 適配：如果是本系統的管理員，則返回積木報表（儀表盤/大屏設計器、報表設計器）的所有許可權指令
+        // 如果不處理，會碰到 https://t.zsxq.com/yzlkA 反饋的問題
+        // 許可權清單參考 https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1600
         if (permissionApi.hasAnyRoles(loginUser.getId(), RoleCodeEnum.SUPER_ADMIN.getCode())) {
             return SUPER_ADMIN_PERMISSIONS.clone();
         }
@@ -237,9 +237,9 @@ public class JmReportTokenServiceImpl implements JmReportTokenServiceI {
     }
 
     /**
-     * 获得登录用户，并将它的租户编号设置到租户上下文
+     * 獲得登入使用者，並將它的租戶編號設定到租戶上下文
      *
-     * @return 登录用户；未登录时，返回 null
+     * @return 登入使用者；未登入時，返回 null
      */
     private static LoginUser getLoginUserAndSetTenant() {
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();

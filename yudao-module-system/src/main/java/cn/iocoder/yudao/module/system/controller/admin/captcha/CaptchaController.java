@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "管理後臺 - 驗證碼")
+@Tag(name = "管理後台 - 驗證碼")
 @RestController("adminCaptchaController")
 @RequestMapping("/system/captcha")
 public class CaptchaController {
@@ -35,7 +35,7 @@ public class CaptchaController {
     }
 
     @PostMapping("/check")
-    @Operation(summary = "校驗驗證碼")
+    @Operation(summary = "驗證驗證碼")
     @PermitAll
     @TenantIgnore
     public ResponseModel check(@RequestBody CaptchaVO data, HttpServletRequest request) {

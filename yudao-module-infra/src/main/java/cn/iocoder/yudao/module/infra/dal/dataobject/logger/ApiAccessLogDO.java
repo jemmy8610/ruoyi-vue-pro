@@ -12,9 +12,9 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * API 访问日志
+ * API 存取日誌
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("infra_api_access_log")
 @KeySequence(value = "infra_api_access_log_seq")
@@ -25,77 +25,77 @@ import java.time.LocalDateTime;
 public class ApiAccessLogDO extends BaseDO {
 
     /**
-     * {@link #requestParams} 的最大长度
+     * {@link #requestParams} 的最大長度
      */
     public static final Integer REQUEST_PARAMS_MAX_LENGTH = 8000;
 
     /**
-     * {@link #resultMsg} 的最大长度
+     * {@link #resultMsg} 的最大長度
      */
     public static final Integer RESULT_MSG_MAX_LENGTH = 512;
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 链路追踪编号
+     * 鏈路追蹤編號
      *
-     * 一般来说，通过链路追踪编号，可以将访问日志，错误日志，链路追踪日志，logger 打印日志等，结合在一起，从而进行排错。
+     * 一般來說，透過鏈路追蹤編號，可以將存取日誌，錯誤日誌，鏈路追蹤日誌，logger 列印日誌等，結合在一起，從而進行排錯。
      */
     private String traceId;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 枚举 {@link UserTypeEnum}
+     * 列舉 {@link UserTypeEnum}
      */
     private Integer userType;
     /**
-     * 应用名
+     * 應用名
      *
-     * 目前读取 `spring.application.name` 配置项
+     * 目前讀取 `spring.application.name` 設定項
      */
     private String applicationName;
 
-    // ========== 请求相关字段 ==========
+    // ========== 請求相關欄位 ==========
 
     /**
-     * 请求方法名
+     * 請求方法名
      */
     private String requestMethod;
     /**
-     * 访问地址
+     * 訪問地址
      */
     private String requestUrl;
     /**
-     * 请求参数
+     * 請求引數
      *
      * query: Query String
      * body: Quest Body
      */
     private String requestParams;
     /**
-     * 响应结果
+     * 響應結果
      */
     private String responseBody;
     /**
-     * 用户 IP
+     * 使用者 IP
      */
     private String userIp;
     /**
-     * 浏览器 UA
+     * 瀏覽器 UA
      */
     private String userAgent;
 
-    // ========== 执行相关字段 ==========
+    // ========== 執行相關欄位 ==========
 
     /**
-     * 操作模块
+     * 操作模組
      */
     private String operateModule;
     /**
@@ -103,35 +103,35 @@ public class ApiAccessLogDO extends BaseDO {
      */
     private String operateName;
     /**
-     * 操作分类
+     * 操作分類
      *
-     * 枚举 {@link OperateTypeEnum}
+     * 列舉 {@link OperateTypeEnum}
      */
     private Integer operateType;
 
     /**
-     * 开始请求时间
+     * 開始請求時間
      */
     private LocalDateTime beginTime;
     /**
-     * 结束请求时间
+     * 結束請求時間
      */
     private LocalDateTime endTime;
     /**
-     * 执行时长，单位：毫秒
+     * 執行時長，單位：毫秒
      */
     private Integer duration;
 
     /**
-     * 结果码
+     * 結果碼
      *
-     * 目前使用的 {@link CommonResult#getCode()} 属性
+     * 目前使用的 {@link CommonResult#getCode()} 屬性
      */
     private Integer resultCode;
     /**
-     * 结果提示
+     * 結果提示
      *
-     * 目前使用的 {@link CommonResult#getMsg()} 属性
+     * 目前使用的 {@link CommonResult#getMsg()} 屬性
      */
     private String resultMsg;
 

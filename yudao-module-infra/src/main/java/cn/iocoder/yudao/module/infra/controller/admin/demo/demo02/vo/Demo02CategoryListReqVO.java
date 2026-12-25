@@ -8,17 +8,17 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 示例分类列表 Request VO")
+@Schema(description = "管理後台 - 示例分類列表 Request VO")
 @Data
 public class Demo02CategoryListReqVO {
 
     @Schema(description = "名字", example = "芋艿")
     private String name;
 
-    @Schema(description = "父级编号", example = "6080")
+    @Schema(description = "父級編號", example = "6080")
     private Long parentId;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 

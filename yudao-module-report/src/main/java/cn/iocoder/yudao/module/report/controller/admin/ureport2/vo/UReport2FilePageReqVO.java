@@ -5,15 +5,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 管理后台 - UReport2 报表模板分页 Request VO
+ * 管理後台 - UReport2 報表範本分頁 Request VO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@Schema(description = "管理后台 - UReport2 报表模板分页 Request VO")
+@Schema(description = "管理後台 - UReport2 報表範本分頁 Request VO")
 @Data
 public class UReport2FilePageReqVO extends PageParam {
 
-    @Schema(description = "模板名称，模糊匹配", example = "demo")
+    @Schema(description = "範本名稱，模糊匹配", example = "demo")
     private String name;
 
 }

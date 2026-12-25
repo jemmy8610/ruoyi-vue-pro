@@ -8,7 +8,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 選單資訊 Response VO")
+@Schema(description = "管理後台 - 選單資訊 Response VO")
 @Data
 public class MenuRespVO {
 

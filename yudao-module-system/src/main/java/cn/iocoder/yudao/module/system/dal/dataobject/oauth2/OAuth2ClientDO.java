@@ -58,11 +58,11 @@ public class OAuth2ClientDO extends BaseDO {
      */
     private Integer status;
     /**
-     * 訪問令牌的有效期
+     * 訪問權杖的有效期
      */
     private Integer accessTokenValiditySeconds;
     /**
-     * 重新整理令牌的有效期
+     * 重新整理權杖的有效期
      */
     private Integer refreshTokenValiditySeconds;
     /**

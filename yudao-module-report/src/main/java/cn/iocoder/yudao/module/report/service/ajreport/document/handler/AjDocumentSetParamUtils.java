@@ -6,28 +6,28 @@ import lombok.experimental.UtilityClass;
 import java.util.Map;
 
 /**
- * AJ 文档报表查询参数的工具类：Word、PDF 预览时合并库里保存的与请求的查询参数
+ * AJ 文件報表查詢引數的工具類：Word、PDF 預覽時合併庫裡儲存的與請求的查詢引數
  *
- * 查询参数的解析与校验各格式仍在自己的处理类里完成，错误码按格式区分
+ * 查詢引數的解析與驗證各格式仍在自己的處理類裡完成，錯誤碼按格式區分
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @UtilityClass
 public class AjDocumentSetParamUtils {
 
     /**
-     * 合并查询参数：overrides 里的数据集参数逐个覆盖 base 里的；都为空时返回 null（按没有查询参数取数，同 Excel）
+     * 合併查詢引數：overrides 裡的資料集引數逐個覆蓋 base 裡的；都為空時返回 null（按沒有查詢引數取數，同 Excel）
      *
-     * @param base 库里保存的查询参数，形如 {数据集编码: {参数名: 值}}，可为空
-     * @param overrides 请求的查询参数，结构同 base，可为空
-     * @return 合并后的查询参数；只有一方时直接返回该方，不复制
+     * @param base 庫裡儲存的查詢引數，形如 {資料集編碼: {引數名: 值}}，可為空
+     * @param overrides 請求的查詢引數，結構同 base，可為空
+     * @return 合併後的查詢引數；只有一方時直接返回該方，不復制
      */
     public static JSONObject mergeSetParam(JSONObject base, JSONObject overrides) {
-        // 1. 只有一方时直接用它
+        // 1. 只有一方時直接用它
         if (base == null || overrides == null) {
             return base != null ? base : overrides;
         }
-        // 2. 按数据集合并：请求里的数据集参数逐个覆盖保存的，没出现的参数沿用保存的
+        // 2. 按資料集合並：請求裡的資料集引數逐個覆蓋儲存的，沒出現的引數沿用儲存的
         JSONObject merged = new JSONObject(base);
         for (Map.Entry<String, Object> entry : overrides.entrySet()) {
             if (entry.getValue() == null) {

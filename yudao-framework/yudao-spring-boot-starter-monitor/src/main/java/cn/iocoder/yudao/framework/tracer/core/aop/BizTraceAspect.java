@@ -19,7 +19,7 @@ import java.util.Map;
 import static java.util.Arrays.asList;
 
 /**
- * {@link BizTrace} 切面，记录业务链路
+ * {@link BizTrace} 切面，記錄業務鏈路
  *
  * @author mashu
  */
@@ -34,19 +34,19 @@ public class BizTraceAspect {
 
     @Around(value = "@annotation(trace)")
     public Object around(ProceedingJoinPoint joinPoint, BizTrace trace) throws Throwable {
-        // 创建 span
+        // 建立 span
         String operationName = getOperationName(joinPoint, trace);
         Span span = tracer.spanBuilder(operationName)
                 .setAttribute("component", "biz")
                 .startSpan();
         try (Scope ignored = span.makeCurrent()) {
-            // 执行原有方法
+            // 執行原有方法
             return joinPoint.proceed();
         } catch (Throwable throwable) {
             TracerFrameworkUtils.onError(throwable, span);
             throw throwable;
         } finally {
-            // 设置 Span 的 biz 属性
+            // 設定 Span 的 biz 屬性
             setBizTag(span, joinPoint, trace);
             // 完成 Span
             span.end();
@@ -54,20 +54,20 @@ public class BizTraceAspect {
     }
 
     private String getOperationName(ProceedingJoinPoint joinPoint, BizTrace trace) {
-        // 自定义操作名
+        // 自定義操作名
         if (StrUtil.isNotEmpty(trace.operationName())) {
             return BIZ_OPERATION_NAME_PREFIX + trace.operationName();
         }
-        // 默认操作名，使用方法名
+        // 預設操作名，使用方法名
         return BIZ_OPERATION_NAME_PREFIX
                 + joinPoint.getSignature().getDeclaringType().getSimpleName()
                 + "/" + joinPoint.getSignature().getName();
     }
 
     /**
-     * 按 SpEL 解析业务类型与编号，设置到 Span 属性
+     * 按 SpEL 解析業務型別與編號，設定到 Span 屬性
      *
-     * 解析失败只打印日志，不影响业务方法的返回与异常。
+     * 解析失敗只列印日誌，不影響業務方法的返回與異常。
      */
     private void setBizTag(Span span, ProceedingJoinPoint joinPoint, BizTrace trace) {
         try {
@@ -75,7 +75,7 @@ public class BizTraceAspect {
             span.setAttribute(BizTrace.TYPE_TAG, MapUtil.getStr(result, trace.type()));
             span.setAttribute(BizTrace.ID_TAG, MapUtil.getStr(result, trace.id()));
         } catch (Exception ex) {
-            log.error("[setBizTag][解析 bizType 与 bizId 发生异常]", ex);
+            log.error("[setBizTag][解析 bizType 與 bizId 發生異常]", ex);
         }
     }
 

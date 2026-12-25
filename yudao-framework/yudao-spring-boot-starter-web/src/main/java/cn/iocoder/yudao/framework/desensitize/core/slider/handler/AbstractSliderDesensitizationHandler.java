@@ -7,7 +7,7 @@ import cn.iocoder.yudao.framework.desensitize.core.base.handler.DesensitizationH
 import java.lang.annotation.Annotation;
 
 /**
- * 滑动脱敏处理器抽象类，已实现通用的方法
+ * 滑動脫敏處理器抽象類，已實現通用的方法
  *
  * @author gaibu
  */
@@ -16,62 +16,62 @@ public abstract class AbstractSliderDesensitizationHandler<T extends Annotation>
 
     @Override
     public String desensitize(String origin, T annotation) {
-        // 1. 判断是否禁用脱敏
+        // 1. 判斷是否禁用脫敏
         Object disable = SpringExpressionUtils.parseExpression(getDisable(annotation));
         if (Boolean.TRUE.equals(disable)) {
             return origin;
         }
 
-        // 2. 执行脱敏
+        // 2. 執行脫敏
         int prefixKeep = getPrefixKeep(annotation);
         int suffixKeep = getSuffixKeep(annotation);
         String replacer = getReplacer(annotation);
         int length = origin.length();
         int interval = length - prefixKeep - suffixKeep;
 
-        // 情况一：原始字符串长度小于等于前后缀保留字符串长度，则原始字符串全部替换
+        // 情況一：原始字串長度小於等於前字尾保留字串長度，則原始字串全部替換
         if (interval <= 0) {
             return buildReplacerByLength(replacer, length);
         }
 
-        // 情况二：原始字符串长度大于前后缀保留字符串长度，则替换中间字符串
+        // 情況二：原始字串長度大於前字尾保留字串長度，則替換中間字串
         return origin.substring(0, prefixKeep) +
                 buildReplacerByLength(replacer, interval) +
                 origin.substring(prefixKeep + interval);
     }
 
     /**
-     * 根据长度循环构建替换符
+     * 根據長度迴圈構建替換符
      *
-     * @param replacer 替换符
-     * @param length   长度
-     * @return 构建后的替换符
+     * @param replacer 替換符
+     * @param length   長度
+     * @return 構建後的替換符
      */
     private String buildReplacerByLength(String replacer, int length) {
         return StrUtil.repeat(replacer, length);
     }
 
     /**
-     * 前缀保留长度
+     * 字首保留長度
      *
-     * @param annotation 注解信息
-     * @return 前缀保留长度
+     * @param annotation 註解資訊
+     * @return 字首保留長度
      */
     abstract Integer getPrefixKeep(T annotation);
 
     /**
-     * 后缀保留长度
+     * 字尾保留長度
      *
-     * @param annotation 注解信息
-     * @return 后缀保留长度
+     * @param annotation 註解資訊
+     * @return 字尾保留長度
      */
     abstract Integer getSuffixKeep(T annotation);
 
     /**
-     * 替换符
+     * 替換符
      *
-     * @param annotation 注解信息
-     * @return 替换符
+     * @param annotation 註解資訊
+     * @return 替換符
      */
     abstract String getReplacer(T annotation);
 

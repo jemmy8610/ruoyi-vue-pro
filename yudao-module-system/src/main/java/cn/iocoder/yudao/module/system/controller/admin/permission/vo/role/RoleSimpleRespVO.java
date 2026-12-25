@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Schema(description = "管理後臺 - 角色精簡資訊 Response VO")
+@Schema(description = "管理後台 - 角色精簡資訊 Response VO")
 @Data
 public class RoleSimpleRespVO {
 

@@ -11,12 +11,12 @@ import java.util.Collection;
 import java.util.function.Consumer;
 
 /**
- * 拓展 MyBatis Plus Join QueryWrapper 类，主要增加如下功能：
+ * 拓展 MyBatis Plus Join QueryWrapper 類，主要增加如下功能：
  * <p>
- * 1. 拼接条件的方法，增加 xxxIfPresent 方法，用于判断值不存在的时候，不要拼接到条件中。
- * 2. SFunction<S, ?> column + <S> 泛型：支持任意类字段（主表、子表、三表），推荐写法, 让编译器自动推断 S 类型
+ * 1. 拼接條件的方法，增加 xxxIfPresent 方法，用於判斷值不存在的時候，不要拼接到條件中。
+ * 2. SFunction<S, ?> column + <S> 泛型：支援任意類欄位（主表、子表、三表），推薦寫法, 讓編譯器自動推斷 S 型別
  *
- * @param <T> 数据类型
+ * @param <T> 資料型別
  */
 public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
 
@@ -109,7 +109,7 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
-    // ========== 重写父类方法，方便链式调用 ==========
+    // ========== 重寫父類方法，方便鏈式呼叫 ==========
 
     @Override
     public <X> MPJLambdaWrapperX<T> eq(boolean condition, SFunction<X, ?> column, Object val) {
@@ -321,7 +321,7 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
-    // ========== 关键重写：使 leftJoin 返回当前类型 this ==========
+    // ========== 關鍵重寫：使 leftJoin 返回目前型別 this ==========
     @Override
     public <A, B> MPJLambdaWrapperX<T> leftJoin(Class<A> clazz, SFunction<A, ?> left, SFunction<B, ?> right) {
         super.leftJoin(clazz, left, right);
@@ -340,7 +340,7 @@ public class MPJLambdaWrapperX<T> extends MPJLambdaWrapper<T> {
         return this;
     }
 
-    // ========== 添加扩展 Join 支持 ext 函数式参数 ==========
+    // ========== 新增擴充套件 Join 支援 ext 函式式引數 ==========
     public <A, B> MPJLambdaWrapperX<T> leftJoin(Class<A> clazz, SFunction<A, ?> left, SFunction<B, ?> right, Consumer<MPJLambdaWrapperX<T>> ext) {
         super.leftJoin(clazz, left, right);
         if (ext != null) ext.accept(this);

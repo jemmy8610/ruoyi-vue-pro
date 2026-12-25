@@ -8,16 +8,16 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import java.util.Map;
 
 /**
- * {@link IJimuAiAssistantService} 的「未配置」实现，用于积木报表内置 AI 助手不可用的场景
+ * {@link IJimuAiAssistantService} 的「未配置」實現，用於積木報表內建 AI 助手不可用的場景
  *
- * 行为与积木自带实现在未配置 AI 时一致：{@link #isConfigured()} 返回 false，调用 AI 的方法抛出 {@link JimuReportException}。
- * 普通报表、大屏不依赖它，不受影响。
+ * 行為與積木自帶實現在未配置 AI 時一致：{@link #isConfigured()} 返回 false，呼叫 AI 的方法丟擲 {@link JimuReportException}。
+ * 普通報表、大屏不依賴它，不受影響。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class JmReportAiAssistantDisabledServiceImpl implements IJimuAiAssistantService {
 
-    static final String DISABLED_MESSAGE = "积木报表内置 AI 助手不可用：它依赖的 Spring AI 1.x 与当前项目的 Spring AI 版本不兼容";
+    static final String DISABLED_MESSAGE = "積木報表內建 AI 助手不可用：它依賴的 Spring AI 1.x 與目前專案的 Spring AI 版本不相容";
 
     @Override
     public boolean isConfigured() {

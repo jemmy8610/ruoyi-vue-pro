@@ -11,32 +11,32 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.WebSocketSession;
 
 /**
- * WebSocket 示例：单发消息
+ * WebSocket 示例：單發訊息
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Component
 public class DemoWebSocketMessageListener implements WebSocketMessageListener<DemoSendMessage> {
 
     @SuppressWarnings("SpringJavaAutowiredFieldsWarningInspection")
-    @Autowired(required = false) // 由于 yudao.websocket.enable 配置项，可以关闭 WebSocket 的功能，所以这里只能不强制注入
+    @Autowired(required = false) // 由於 yudao.websocket.enable 設定項，可以關閉 WebSocket 的功能，所以這裡只能不強制注入
     private WebSocketMessageSender webSocketMessageSender;
 
     @Override
     public void onMessage(WebSocketSession session, DemoSendMessage message) {
         Long fromUserId = WebSocketFrameworkUtils.getLoginUserId(session);
-        // 情况一：单发
+        // 情況一：單發
         if (message.getToUserId() != null) {
             DemoReceiveMessage toMessage = new DemoReceiveMessage().setFromUserId(fromUserId)
                     .setText(message.getText()).setSingle(true);
-            webSocketMessageSender.sendObject(UserTypeEnum.ADMIN.getValue(), message.getToUserId(), // 给指定用户
+            webSocketMessageSender.sendObject(UserTypeEnum.ADMIN.getValue(), message.getToUserId(), // 給指定使用者
                     "demo-message-receive", toMessage);
             return;
         }
-        // 情况二：群发
+        // 情況二：群發
         DemoReceiveMessage toMessage = new DemoReceiveMessage().setFromUserId(fromUserId)
                 .setText(message.getText()).setSingle(false);
-        webSocketMessageSender.sendObject(UserTypeEnum.ADMIN.getValue(), // 给所有用户
+        webSocketMessageSender.sendObject(UserTypeEnum.ADMIN.getValue(), // 給所有使用者
                 "demo-message-receive", toMessage);
     }
 

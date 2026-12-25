@@ -12,7 +12,7 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 郵件模版 DO
+ * 郵件範本 DO
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -28,15 +28,15 @@ public class MailTemplateDO extends BaseDO {
      */
     private Long id;
     /**
-     * 模版名稱
+     * 範本名稱
      */
     private String name;
     /**
-     * 模版編號
+     * 範本編號
      */
     private String code;
     /**
-     * 傳送的郵箱帳號編號
+     * 傳送的信箱帳號編號
      *
      * 關聯 {@link MailAccountDO#getId()}
      */

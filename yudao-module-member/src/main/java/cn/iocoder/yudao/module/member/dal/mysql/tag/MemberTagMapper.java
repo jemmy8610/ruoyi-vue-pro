@@ -8,9 +8,9 @@ import cn.iocoder.yudao.module.member.dal.dataobject.tag.MemberTagDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 会员标签 Mapper
+ * 會員標籤 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface MemberTagMapper extends BaseMapperX<MemberTagDO> {

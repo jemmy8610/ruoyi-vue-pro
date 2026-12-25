@@ -25,9 +25,9 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.API_ERROR_L
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.API_ERROR_LOG_PROCESS_STATUS_INVALID;
 
 /**
- * API 错误日志 Service 实现类
+ * API 錯誤日誌 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -46,12 +46,12 @@ public class ApiErrorLogServiceImpl implements ApiErrorLogService {
             if (TenantContextHolder.getTenantId() != null) {
                 apiErrorLogMapper.insert(apiErrorLog);
             } else {
-                // 极端情况下，上下文中没有租户时，此时忽略租户上下文，避免插入失败！
+                // 極端情況下，上下文中沒有租戶時，此時忽略租戶上下文，避免插入失敗！
                 TenantUtils.executeIgnore(() -> apiErrorLogMapper.insert(apiErrorLog));
             }
         } catch (Exception ex) {
-            // 兜底处理，目前只有 yudao-cloud 会发生：https://gitee.com/yudaocode/yudao-cloud-mini/issues/IC1O0A
-            log.error("[createApiErrorLog][记录时({}) 发生异常]", createDTO, ex);
+            // 兜底處理，目前只有 yudao-cloud 會發生：https://gitee.com/yudaocode/yudao-cloud-mini/issues/IC1O0A
+            log.error("[createApiErrorLog][記錄時({}) 發生異常]", createDTO, ex);
         }
     }
 
@@ -67,12 +67,12 @@ public class ApiErrorLogServiceImpl implements ApiErrorLogService {
 
     @Override
     public void updateApiErrorLogProcess(Long id, Integer processStatus, Long processUserId) {
-        // 1.1 校验处理状态：只能标记为已处理、已忽略
+        // 1.1 驗證處理狀態：只能標記為已處理、已忽略
         if (ObjectUtils.notEqualsAny(processStatus, ApiErrorLogProcessStatusEnum.DONE.getStatus(),
                 ApiErrorLogProcessStatusEnum.IGNORE.getStatus())) {
             throw exception(API_ERROR_LOG_PROCESS_STATUS_INVALID);
         }
-        // 1.2 校验存在，且未处理
+        // 1.2 驗證存在，且未處理
         ApiErrorLogDO errorLog = apiErrorLogMapper.selectById(id);
         if (errorLog == null) {
             throw exception(API_ERROR_LOG_NOT_FOUND);
@@ -81,7 +81,7 @@ public class ApiErrorLogServiceImpl implements ApiErrorLogService {
             throw exception(API_ERROR_LOG_PROCESSED);
         }
 
-        // 2. 标记处理：以未处理为条件更新，避免并发时覆盖他人的处理结果
+        // 2. 標記處理：以未處理為條件更新，避免併發時覆蓋他人的處理結果
         int updateCount = apiErrorLogMapper.updateByIdAndProcessStatus(id, ApiErrorLogProcessStatusEnum.INIT.getStatus(),
                 ApiErrorLogDO.builder().processStatus(processStatus)
                         .processUserId(processUserId).processTime(LocalDateTime.now()).build());
@@ -95,11 +95,11 @@ public class ApiErrorLogServiceImpl implements ApiErrorLogService {
     public Integer cleanApiErrorLog(Integer exceedDay, Integer deleteLimit) {
         int count = 0;
         LocalDateTime expireDate = LocalDateTime.now().minusDays(exceedDay);
-        // 循环删除，直到没有满足条件的数据
+        // 迴圈刪除，直到沒有滿足條件的資料
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             int deleteCount = apiErrorLogMapper.deleteByCreateTimeLt(expireDate, deleteLimit);
             count += deleteCount;
-            // 达到删除预期条数，说明到底了
+            // 達到刪除預期條數，說明到底了
             if (deleteCount < deleteLimit) {
                 break;
             }

@@ -14,19 +14,19 @@ import java.util.Enumeration;
 import java.util.Objects;
 
 /**
- * 为 UReport2 提供稳定 Session 编号的 {@link HttpServletRequest} 包装类
+ * 為 UReport2 提供穩定 Session 編號的 {@link HttpServletRequest} 包裝類
  *
- * UReport2 的未保存预览（TempObjectCache）、图表数据（HttpSessionReportCache）以 getSession().getId() 作为缓存 key。
- * 但 Spring Security 的 SessionManagementFilter 在每次 token 认证后，都会调用 changeSessionId() 防护会话固定，
- * 导致物理 Session 编号每个请求都变化，UReport2 读取不到上一个请求写入的缓存。
+ * UReport2 的未儲存預覽（TempObjectCache）、圖表資料（HttpSessionReportCache）以 getSession().getId() 作為快取 key。
+ * 但 Spring Security 的 SessionManagementFilter 在每次 token 認證後，都會呼叫 changeSessionId() 防護會話固定，
+ * 導致物理 Session 編號每個請求都變化，UReport2 讀取不到上一個請求寫入的快取。
  *
- * 因此，返回的 Session 的 getId() 替换为保存在真实 Session 属性中的随机编号：
- * 1. 物理 Session 编号轮换时，属性随 Session 保留，编号保持不变
- * 2. 同一个 Session 内登录用户或租户变化时，重新生成编号，不会读取到其它身份的缓存
+ * 因此，返回的 Session 的 getId() 替換為儲存在真實 Session 屬性中的隨機編號：
+ * 1. 物理 Session 編號輪換時，屬性隨 Session 保留，編號保持不變
+ * 2. 同一個 Session 內登入使用者或租戶變化時，重新生成編號，不會讀取到其它身份的快取
  *
- * 其它方法均委托给真实 Session，物理 Session 仍由容器与 Spring Security 管理
+ * 其它方法均委託給真實 Session，物理 Session 仍由容器與 Spring Security 管理
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class UReport2SessionRequestWrapper extends HttpServletRequestWrapper {
 
@@ -34,7 +34,7 @@ public class UReport2SessionRequestWrapper extends HttpServletRequestWrapper {
     static final String ID_ATTRIBUTE = UReport2SessionRequestWrapper.class.getName() + ".ID";
 
     /**
-     * 登录身份，见 {@link #buildIdentity(LoginUser)}
+     * 登入身份，見 {@link #buildIdentity(LoginUser)}
      */
     private final String identity;
 
@@ -44,10 +44,10 @@ public class UReport2SessionRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * 生成登录身份，由用户类型、用户编号、租户编号组成；身份不同，UReport2 看到的 Session 编号也不同
+     * 生成登入身份，由使用者型別、使用者編號、租戶編號組成；身份不同，UReport2 看到的 Session 編號也不同
      *
-     * @param loginUser 登录用户
-     * @return 登录身份
+     * @param loginUser 登入使用者
+     * @return 登入身份
      */
     static String buildIdentity(LoginUser loginUser) {
         return loginUser.getUserType() + ":" + loginUser.getId() + ":" + loginUser.getTenantId();
@@ -68,14 +68,14 @@ public class UReport2SessionRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * 获得 UReport2 看到的 Session 编号，不存在时创建
+     * 獲得 UReport2 看到的 Session 編號，不存在時建立
      *
-     * 编号保存在真实 Session 的属性中，所以物理 Session 编号轮换后保持不变；
-     * 如果 Session 中记录的登录身份与当前不一致（例如说切换了用户、租户），则重新生成，避免读取到其它身份的缓存。
-     * 通过 Session 互斥锁，保证同一个 Session 的并发请求拿到同一个编号
+     * 編號儲存在真實 Session 的屬性中，所以物理 Session 編號輪換後保持不變；
+     * 如果 Session 中記錄的登入身份與目前不一致（例如說切換了使用者、租戶），則重新生成，避免讀取到其它身份的快取。
+     * 透過 Session 互斥鎖，保證同一個 Session 的併發請求拿到同一個編號
      *
-     * @param session 真实 Session
-     * @return Session 编号
+     * @param session 真實 Session
+     * @return Session 編號
      */
     private String getOrCreateId(HttpSession session) {
         synchronized (WebUtils.getSessionMutex(session)) {
@@ -83,7 +83,7 @@ public class UReport2SessionRequestWrapper extends HttpServletRequestWrapper {
             if (id != null && Objects.equals(identity, session.getAttribute(IDENTITY_ATTRIBUTE))) {
                 return id;
             }
-            // 首次访问，或者登录身份变化：重新生成编号
+            // 首次訪問，或者登入身份變化：重新生成編號
             id = IdUtil.fastSimpleUUID();
             session.setAttribute(IDENTITY_ATTRIBUTE, identity);
             session.setAttribute(ID_ATTRIBUTE, id);
@@ -92,9 +92,9 @@ public class UReport2SessionRequestWrapper extends HttpServletRequestWrapper {
     }
 
     /**
-     * 替换 getId() 的 {@link HttpSession} 实现类，其它方法委托给真实 Session
+     * 替換 getId() 的 {@link HttpSession} 實現類，其它方法委託給真實 Session
      *
-     * @author 芋道源码
+     * @author 芋道原始碼
      */
     @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
     static class UReport2HttpSession implements HttpSession {

@@ -10,9 +10,9 @@ import jakarta.servlet.ServletRequest;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * 专属于 web 包的工具类
+ * 專屬於 web 包的工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class WebFrameworkUtils {
 
@@ -25,7 +25,7 @@ public class WebFrameworkUtils {
     public static final String HEADER_VISIT_TENANT_ID = "visit-tenant-id";
 
     /**
-     * 终端的 Header
+     * 終端的 Header
      *
      * @see cn.iocoder.yudao.framework.common.enums.TerminalEnum
      */
@@ -38,11 +38,11 @@ public class WebFrameworkUtils {
     }
 
     /**
-     * 获得租户编号，从 header 中
-     * 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtils 统一提供
+     * 獲得租戶編號，從 header 中
+     * 考慮到其它 framework 元件也會使用到租戶編號，所以不得不放在 WebFrameworkUtils 統一提供
      *
-     * @param request 请求
-     * @return 租户编号
+     * @param request 請求
+     * @return 租戶編號
      */
     public static Long getTenantId(HttpServletRequest request) {
         String tenantId = request.getHeader(HEADER_TENANT_ID);
@@ -50,11 +50,11 @@ public class WebFrameworkUtils {
     }
 
     /**
-     * 获得访问的租户编号，从 header 中
-     * 考虑到其它 framework 组件也会使用到租户编号，所以不得不放在 WebFrameworkUtils 统一提供
+     * 獲得訪問的租戶編號，從 header 中
+     * 考慮到其它 framework 元件也會使用到租戶編號，所以不得不放在 WebFrameworkUtils 統一提供
      *
-     * @param request 请求
-     * @return 租户编号
+     * @param request 請求
+     * @return 租戶編號
      */
     public static Long getVisitTenantId(HttpServletRequest request) {
         String tenantId = request.getHeader(HEADER_VISIT_TENANT_ID);
@@ -66,21 +66,21 @@ public class WebFrameworkUtils {
     }
 
     /**
-     * 设置用户类型
+     * 設定使用者型別
      *
-     * @param request 请求
-     * @param userType 用户类型
+     * @param request 請求
+     * @param userType 使用者型別
      */
     public static void setLoginUserType(ServletRequest request, Integer userType) {
         request.setAttribute(REQUEST_ATTRIBUTE_LOGIN_USER_TYPE, userType);
     }
 
     /**
-     * 获得当前用户的编号，从请求中
-     * 注意：该方法仅限于 framework 框架使用！！！
+     * 獲得目前使用者的編號，從請求中
+     * 注意：該方法僅限於 framework 框架使用！！！
      *
-     * @param request 请求
-     * @return 用户编号
+     * @param request 請求
+     * @return 使用者編號
      */
     public static Long getLoginUserId(HttpServletRequest request) {
         if (request == null) {
@@ -90,22 +90,22 @@ public class WebFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的类型
-     * 注意：该方法仅限于 web 相关的 framework 组件使用！！！
+     * 獲得目前使用者的型別
+     * 注意：該方法僅限於 web 相關的 framework 元件使用！！！
      *
-     * @param request 请求
-     * @return 用户编号
+     * @param request 請求
+     * @return 使用者編號
      */
     public static Integer getLoginUserType(HttpServletRequest request) {
         if (request == null) {
             return null;
         }
-        // 1. 优先，从 Attribute 中获取
+        // 1. 優先，從 Attribute 中取得
         Integer userType = (Integer) request.getAttribute(REQUEST_ATTRIBUTE_LOGIN_USER_TYPE);
         if (userType != null) {
             return userType;
         }
-        // 2. 其次，基于 URL 前缀的约定
+        // 2. 其次，基於 URL 字首的約定
         if (request.getServletPath().startsWith(properties.getAdminApi().getPrefix())) {
             return UserTypeEnum.ADMIN.getValue();
         }

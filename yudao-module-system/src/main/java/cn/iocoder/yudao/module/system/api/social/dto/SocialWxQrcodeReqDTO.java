@@ -4,10 +4,10 @@ import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
 /**
- * 獲取小程式碼 Request DTO
+ * 取得小程式碼 Request DTO
  *
  * @author HUIHUI
- * @see <a href="https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/qrcode-link/qr-code/getUnlimitedQRCode.html">獲取不限制的小程式碼</a>
+ * @see <a href="https://developers.weixin.qq.com/miniprogram/dev/OpenApiDoc/qrcode-link/qr-code/getUnlimitedQRCode.html">取得不限制的小程式碼</a>
  */
 @Data
 public class SocialWxQrcodeReqDTO {
@@ -17,7 +17,7 @@ public class SocialWxQrcodeReqDTO {
      */
     public static final String SCENE = "";
     /**
-     * 二維碼寬度
+     * QR Code寬度
      */
     public static final Integer WIDTH = 430;
     /**
@@ -46,7 +46,7 @@ public class SocialWxQrcodeReqDTO {
     @NotEmpty(message = "頁面路徑不能為空")
     private String path;
     /**
-     * 二維碼寬度
+     * QR Code寬度
      */
     private Integer width;
 

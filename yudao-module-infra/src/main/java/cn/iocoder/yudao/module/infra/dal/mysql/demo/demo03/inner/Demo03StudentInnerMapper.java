@@ -8,9 +8,9 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.demo.demo03.Demo03StudentDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 学生 Mapper
+ * 學生 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface Demo03StudentInnerMapper extends BaseMapperX<Demo03StudentDO> {

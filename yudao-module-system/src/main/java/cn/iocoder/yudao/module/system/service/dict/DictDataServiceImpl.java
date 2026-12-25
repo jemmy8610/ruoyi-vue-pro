@@ -64,9 +64,9 @@ public class DictDataServiceImpl implements DictDataService {
 
     @Override
     public Long createDictData(DictDataSaveReqVO createReqVO) {
-        // 校驗字典型別有效
+        // 驗證字典型別有效
         validateDictTypeExists(createReqVO.getDictType());
-        // 校驗字典資料的值的唯一性
+        // 驗證字典資料的值的唯一性
         validateDictDataValueUnique(null, createReqVO.getDictType(), createReqVO.getValue());
 
         // 插入字典型別
@@ -77,11 +77,11 @@ public class DictDataServiceImpl implements DictDataService {
 
     @Override
     public void updateDictData(DictDataSaveReqVO updateReqVO) {
-        // 校驗自己存在
+        // 驗證自己存在
         validateDictDataExists(updateReqVO.getId());
-        // 校驗字典型別有效
+        // 驗證字典型別有效
         validateDictTypeExists(updateReqVO.getDictType());
-        // 校驗字典資料的值的唯一性
+        // 驗證字典資料的值的唯一性
         validateDictDataValueUnique(updateReqVO.getId(), updateReqVO.getDictType(), updateReqVO.getValue());
 
         // 更新字典型別
@@ -91,7 +91,7 @@ public class DictDataServiceImpl implements DictDataService {
 
     @Override
     public void deleteDictData(Long id) {
-        // 校驗是否存在
+        // 驗證是否存在
         validateDictDataExists(id);
 
         // 刪除字典資料
@@ -152,7 +152,7 @@ public class DictDataServiceImpl implements DictDataService {
         }
         Map<String, DictDataDO> dictDataMap = CollectionUtils.convertMap(
                 dictDataMapper.selectListByDictTypeAndValues(dictType, values), DictDataDO::getValue);
-        // 校驗
+        // 驗證
         values.forEach(value -> {
             DictDataDO dictData = dictDataMap.get(value);
             if (dictData == null) {

@@ -22,9 +22,9 @@ public interface NotifyMessageService {
      *
      * @param userId 使用者編號
      * @param userType 使用者型別
-     * @param template 模版資訊
-     * @param templateContent 模版內容
-     * @param templateParams 模版引數
+     * @param template 範本資訊
+     * @param templateContent 範本內容
+     * @param templateParams 範本引數
      * @return 站內信編號
      */
     Long createNotifyMessage(Long userId, Integer userType,

@@ -6,22 +6,22 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "管理后台 - AJ 数据集复制 Request VO")
+@Schema(description = "管理後台 - AJ 資料集複製 Request VO")
 @Data
 public class AjDataSetCopyReqVO {
 
-    @Schema(description = "被复制的数据集编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotNull(message = "编号不能为空")
+    @Schema(description = "被複制的資料集編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotNull(message = "編號不能為空")
     private Long id;
 
-    @Schema(description = "新数据集编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "order_list_copy")
-    @NotBlank(message = "数据集编码不能为空")
-    @Size(max = 50, message = "数据集编码长度不能超过 50")
+    @Schema(description = "新資料集編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "order_list_copy")
+    @NotBlank(message = "資料集編碼不能為空")
+    @Size(max = 50, message = "資料集編碼長度不能超過 50")
     private String code;
 
-    @Schema(description = "新数据集名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "订单列表（副本）")
-    @NotBlank(message = "数据集名称不能为空")
-    @Size(max = 100, message = "数据集名称长度不能超过 100")
+    @Schema(description = "新資料集名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "訂單列表（副本）")
+    @NotBlank(message = "資料集名稱不能為空")
+    @Size(max = 100, message = "資料集名稱長度不能超過 100")
     private String name;
 
 }

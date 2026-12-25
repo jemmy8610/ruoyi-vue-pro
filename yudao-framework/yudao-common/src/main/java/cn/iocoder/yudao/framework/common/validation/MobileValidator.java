@@ -14,11 +14,11 @@ public class MobileValidator implements ConstraintValidator<Mobile, String> {
 
     @Override
     public boolean isValid(String value, ConstraintValidatorContext context) {
-        // 如果手机号为空，默认不校验，即校验通过
+        // 如果手機號碼為空，預設不驗證，即驗證透過
         if (StrUtil.isEmpty(value)) {
             return true;
         }
-        // 校验手机
+        // 驗證手機
         return ValidationUtils.isMobile(value);
     }
 

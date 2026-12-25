@@ -13,14 +13,14 @@ import java.util.Map;
 public interface SmsSendService {
 
     /**
-     * 傳送單條簡訊給管理後臺的使用者
+     * 傳送單條簡訊給管理後台的使用者
      *
-     * 在 mobile 為空時，使用 userId 載入對應管理員的手機號
+     * 在 mobile 為空時，使用 userId 載入對應管理員的手機號碼
      *
-     * @param mobile 手機號
+     * @param mobile 手機號碼
      * @param userId 使用者編號
-     * @param templateCode 簡訊模板編號
-     * @param templateParams 簡訊模板引數
+     * @param templateCode 簡訊範本編號
+     * @param templateParams 簡訊範本引數
      * @return 傳送日誌編號
      */
     Long sendSingleSmsToAdmin(String mobile, Long userId,
@@ -29,12 +29,12 @@ public interface SmsSendService {
     /**
      * 傳送單條簡訊給使用者 APP 的使用者
      *
-     * 在 mobile 為空時，使用 userId 載入對應會員的手機號
+     * 在 mobile 為空時，使用 userId 載入對應會員的手機號碼
      *
-     * @param mobile 手機號
+     * @param mobile 手機號碼
      * @param userId 使用者編號
-     * @param templateCode 簡訊模板編號
-     * @param templateParams 簡訊模板引數
+     * @param templateCode 簡訊範本編號
+     * @param templateParams 簡訊範本引數
      * @return 傳送日誌編號
      */
     Long sendSingleSmsToMember(String mobile, Long userId,
@@ -43,11 +43,11 @@ public interface SmsSendService {
     /**
      * 傳送單條簡訊給使用者
      *
-     * @param mobile 手機號
+     * @param mobile 手機號碼
      * @param userId 使用者編號
      * @param userType 使用者型別
-     * @param templateCode 簡訊模板編號
-     * @param templateParams 簡訊模板引數
+     * @param templateCode 簡訊範本編號
+     * @param templateParams 簡訊範本引數
      * @return 傳送日誌編號
      */
     Long sendSingleSms(String mobile, Long userId, Integer userType,

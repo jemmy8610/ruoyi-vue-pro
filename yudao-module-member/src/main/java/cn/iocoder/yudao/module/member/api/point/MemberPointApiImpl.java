@@ -12,7 +12,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.POINT_RECORD_BIZ_NOT_SUPPORT;
 
 /**
- * 用户积分的 API 实现类
+ * 使用者積分的 API 實現類
  *
  * @author owen
  */

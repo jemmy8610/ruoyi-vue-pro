@@ -40,7 +40,7 @@ public interface DeptService {
      * 批次刪除部門
      *
      * @param ids 部門編號陣列
-     * @param userId 操作的使用者編號，用於校驗資料許可權
+     * @param userId 操作的使用者編號，用於驗證資料許可權
      */
     void deleteDeptList(List<Long> ids, Long userId);
 
@@ -124,7 +124,7 @@ public interface DeptService {
     Set<Long> getChildDeptIdListFromCache(Long id);
 
     /**
-     * 校驗部門們是否有效。如下情況，視為無效：
+     * 驗證部門們是否有效。如下情況，視為無效：
      * 1. 部門編號不存在
      * 2. 部門被禁用
      *

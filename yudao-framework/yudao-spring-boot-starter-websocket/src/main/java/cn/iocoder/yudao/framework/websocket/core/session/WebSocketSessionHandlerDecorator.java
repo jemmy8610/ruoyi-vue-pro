@@ -13,28 +13,28 @@ import org.springframework.web.socket.handler.WebSocketHandlerDecorator;
 import java.io.IOException;
 
 /**
- * {@link WebSocketHandler} 的装饰类，实现了以下功能：
+ * {@link WebSocketHandler} 的裝飾類，實現了以下功能：
  *
- * 1. {@link WebSocketSession} 连接或关闭时，使用 {@link #sessionManager} 进行管理
- * 2. 封装 {@link WebSocketSession} 支持并发操作
- * 3. 同一用户、同一 clientId 重新连接时，关闭旧连接
+ * 1. {@link WebSocketSession} 連線或關閉時，使用 {@link #sessionManager} 進行管理
+ * 2. 封裝 {@link WebSocketSession} 支援併發操作
+ * 3. 同一使用者、同一 clientId 重新連線時，關閉舊連線
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator {
 
     /**
-     * 发送时间的限制，单位：毫秒
+     * 傳送時間的限制，單位：毫秒
      */
     private static final Integer SEND_TIME_LIMIT = 1000 * 5;
     /**
-     * 发送消息缓冲上线，单位：bytes
+     * 傳送訊息緩衝上線，單位：bytes
      */
     private static final Integer BUFFER_SIZE_LIMIT = 1024 * 100;
 
     /**
-     * 同一客户端重新连接，旧连接被替换时的关闭状态
+     * 同一客戶端重新連線，舊連線被替換時的關閉狀態
      */
     public static final CloseStatus CLOSE_STATUS_REPLACED = new CloseStatus(4001, "REPLACED");
 
@@ -48,11 +48,11 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
-        // 实现 session 支持并发，可参考 https://blog.csdn.net/abu935009066/article/details/131218149
+        // 實現 session 支援併發，可參考 https://blog.csdn.net/abu935009066/article/details/131218149
         session = new ConcurrentWebSocketSessionDecorator(session, SEND_TIME_LIMIT, BUFFER_SIZE_LIMIT);
-        // 同一 clientId 的旧连接，关闭替换
+        // 同一 clientId 的舊連線，關閉替換
         closeReplacedSessions(session);
-        // 添加到 WebSocketSessionManager 中
+        // 新增到 WebSocketSessionManager 中
         sessionManager.addSession(session);
     }
 
@@ -62,12 +62,12 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
     }
 
     /**
-     * 关闭被新连接替换的旧连接
+     * 關閉被新連線替換的舊連線
      *
-     * 同一用户、同一租户、同一客户端编号的旧连接，先从管理器移除，再以 REPLACED 状态关闭。
-     * 没有客户端编号或登录用户时不处理，允许同一用户保持多个连接。
+     * 同一使用者、同一租戶、同一客戶端編號的舊連線，先從管理器移除，再以 REPLACED 狀態關閉。
+     * 沒有客戶端編號或登入使用者時不處理，允許同一使用者保持多個連線。
      *
-     * @param session 新建立的连接
+     * @param session 新建立的連線
      */
     private void closeReplacedSessions(WebSocketSession session) {
         String clientId = WebSocketFrameworkUtils.getClientId(session);
@@ -84,7 +84,7 @@ public class WebSocketSessionHandlerDecorator extends WebSocketHandlerDecorator 
             try {
                 oldSession.close(CLOSE_STATUS_REPLACED);
             } catch (IOException ex) {
-                log.warn("[closeReplacedSessions][session({}) 关闭失败]", oldSession.getId(), ex);
+                log.warn("[closeReplacedSessions][session({}) 關閉失敗]", oldSession.getId(), ex);
             }
         }
     }

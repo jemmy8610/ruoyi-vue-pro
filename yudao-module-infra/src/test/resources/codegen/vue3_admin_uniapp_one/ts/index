@@ -1,7 +1,7 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 学生信息 */
+/** 學生資訊 */
 export interface Student {
   id?: number
   name: string
@@ -15,27 +15,27 @@ export interface Student {
   createTime?: number
 }
 
-/** 获取学生分页列表 */
+/** 取得學生分頁列表 */
 export function getStudentPage(params: PageParam) {
   return http.get<PageResult<Student>>('/infra/student/page', params)
 }
 
-/** 获取学生详情 */
+/** 取得學生詳情 */
 export function getStudent(id: number) {
   return http.get<Student>(`/infra/student/get?id=${id}`)
 }
 
-/** 创建学生 */
+/** 建立學生 */
 export function createStudent(data: Student) {
   return http.post<number>('/infra/student/create', data)
 }
 
-/** 更新学生 */
+/** 更新學生 */
 export function updateStudent(data: Student) {
   return http.put<boolean>('/infra/student/update', data)
 }
 
-/** 删除学生 */
+/** 刪除學生 */
 export function deleteStudent(id: number) {
   return http.delete<boolean>(`/infra/student/delete?id=${id}`)
 }

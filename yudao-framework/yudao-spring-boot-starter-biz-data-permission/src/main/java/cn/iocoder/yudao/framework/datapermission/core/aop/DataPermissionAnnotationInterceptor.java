@@ -12,17 +12,17 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * {@link DataPermission} 注解的拦截器
- * 1. 在执行方法前，将 @DataPermission 注解入栈
- * 2. 在执行方法后，将 @DataPermission 注解出栈
+ * {@link DataPermission} 註解的攔截器
+ * 1. 在執行方法前，將 @DataPermission 註解入棧
+ * 2. 在執行方法後，將 @DataPermission 註解出棧
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@DataPermission // 该注解，用于 {@link DATA_PERMISSION_NULL} 的空对象
+@DataPermission // 該註解，用於 {@link DATA_PERMISSION_NULL} 的空物件
 public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
 
     /**
-     * DataPermission 空对象，用于方法无 {@link DataPermission} 注解时，使用 DATA_PERMISSION_NULL 进行占位
+     * DataPermission 空物件，用於方法無 {@link DataPermission} 註解時，使用 DATA_PERMISSION_NULL 進行佔位
      */
     static final DataPermission DATA_PERMISSION_NULL = DataPermissionAnnotationInterceptor.class.getAnnotation(DataPermission.class);
 
@@ -31,16 +31,16 @@ public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
 
     @Override
     public Object invoke(MethodInvocation methodInvocation) throws Throwable {
-        // 入栈
+        // 入棧
         DataPermission dataPermission = this.findAnnotation(methodInvocation);
         if (dataPermission != null) {
             DataPermissionContextHolder.add(dataPermission);
         }
         try {
-            // 执行逻辑
+            // 執行邏輯
             return methodInvocation.proceed();
         } finally {
-            // 出栈
+            // 出棧
             if (dataPermission != null) {
                 DataPermissionContextHolder.remove();
             }
@@ -48,12 +48,12 @@ public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
     }
 
     /**
-     * 获得方法生效的 @DataPermission 注解
+     * 獲得方法生效的 @DataPermission 註解
      *
-     * 先找方法，再找类。按方法和目标类缓存结果，没有注解时缓存 DATA_PERMISSION_NULL 占位，避免重复解析。
+     * 先找方法，再找類。按方法和目標類快取結果，沒有註解時快取 DATA_PERMISSION_NULL 佔位，避免重複解析。
      */
     private DataPermission findAnnotation(MethodInvocation methodInvocation) {
-        // 1. 从缓存中获取
+        // 1. 從快取中取得
         Method method = methodInvocation.getMethod();
         Object targetObject = methodInvocation.getThis();
         Class<?> clazz = targetObject != null ? targetObject.getClass() : method.getDeclaringClass();
@@ -63,13 +63,13 @@ public class DataPermissionAnnotationInterceptor implements MethodInterceptor {
             return dataPermission != DATA_PERMISSION_NULL ? dataPermission : null;
         }
 
-        // 2.1 从方法中获取
+        // 2.1 從方法中取得
         dataPermission = AnnotationUtils.findAnnotation(method, DataPermission.class);
-        // 2.2 从类上获取
+        // 2.2 從類上取得
         if (dataPermission == null) {
             dataPermission = AnnotationUtils.findAnnotation(clazz, DataPermission.class);
         }
-        // 2.3 添加到缓存中
+        // 2.3 新增到快取中
         dataPermissionCache.put(methodClassKey, dataPermission != null ? dataPermission : DATA_PERMISSION_NULL);
         return dataPermission;
     }

@@ -19,38 +19,38 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.filterList;
 
 /**
- * 代码生成的模板 Helper
+ * 程式碼產生的範本 Helper
  *
- * 由 {@link CodegenEngine} 创建实例，绑定到 vm 模板的 codegenHelper 变量，用于承载模板中的通用判断逻辑，
- * 避免各个 vm 模板分别判断，导致后端、前端生成的代码不一致。
+ * 由 {@link CodegenEngine} 建立例項，繫結到 vm 範本的 codegenHelper 變數，用於承載範本中的通用判斷邏輯，
+ * 避免各個 vm 範本分別判斷，導致後端、前端生成的程式碼不一致。
  *
  * 目前包含：
- * 一、【集合（多选）字段】的逻辑，规则如下：
- *   1. htmlType 为 checkbox 复选框，javaType 为 String、Integer、Long
- *   2. javaType 保留元素类型，生成代码时派生为 List&lt;T&gt;
- *   3. 数据库使用 varchar / text 存储 JSON 数组字符串（例如 ["a","b"]、[1,2]），通过 MyBatis Plus 的 Jackson3TypeHandler 转换
- * 二、【表单：组件按需导入】的逻辑：判断表单使用到的组件、必填校验等，避免生成未使用的 import
+ * 一、【集合（多選）欄位】的邏輯，規則如下：
+ *   1. htmlType 為 checkbox 核取方塊，javaType 為 String、Integer、Long
+ *   2. javaType 保留元素型別，生成程式碼時派生為 List&lt;T&gt;
+ *   3. 資料庫使用 varchar / text 儲存 JSON 陣列字串（例如 ["a","b"]、[1,2]），透過 MyBatis Plus 的 Jackson3TypeHandler 轉換
+ * 二、【表單：元件按需匯入】的邏輯：判斷表單使用到的元件、必填驗證等，避免生成未使用的 import
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class CodegenHelper {
 
     /**
-     * Excel 转换器的使用场景：Response VO 导出（listOperationResult 字段）
+     * Excel 轉換器的使用場景：Response VO 匯出（listOperationResult 欄位）
      */
     public static final String EXCEL_SCENE_RESP = "resp";
     /**
-     * Excel 转换器的使用场景：Excel 导入 VO（createOperation 字段）
+     * Excel 轉換器的使用場景：Excel 匯入 VO（createOperation 欄位）
      */
     public static final String EXCEL_SCENE_IMPORT = "import";
 
-    // ==================== 集合字段：判断 ====================
+    // ==================== 集合欄位：判斷 ====================
 
     /**
-     * 判断字段是否为集合（多选）字段
+     * 判斷欄位是否為集合（多選）欄位
      *
-     * @param column 字段
-     * @return 是否集合字段
+     * @param column 欄位
+     * @return 是否集合欄位
      */
     public boolean isCollection(CodegenColumnDO column) {
         return CodegenColumnHtmlTypeEnum.CHECKBOX.getType().equals(column.getHtmlType())
@@ -58,24 +58,24 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断字段是否为 Long 元素的集合字段
+     * 判斷欄位是否為 Long 元素的集合欄位
      *
-     * 前端使用字符串表示 Long 元素（字典选项、表单回显），避免超过 JavaScript 安全整数（2^53 - 1）后精度丢失；
-     * 后端 Jackson 反序列化时，会将字符串转换为 Long，序列化时也会将超过安全范围的 Long 输出为字符串
+     * 前端使用字串表示 Long 元素（字典選項、表單回顯），避免超過 JavaScript 安全整數（2^53 - 1）後精度丟失；
+     * 後端 Jackson 反序列化時，會將字串轉換為 Long，序列化時也會將超過安全範圍的 Long 輸出為字串
      *
-     * @param column 字段
-     * @return 是否 Long 元素的集合字段
+     * @param column 欄位
+     * @return 是否 Long 元素的集合欄位
      */
     public boolean isLongCollection(CodegenColumnDO column) {
         return isCollection(column) && "Long".equals(column.getJavaType());
     }
 
     /**
-     * 判断字段数组中，是否存在集合字段
+     * 判斷欄位陣列中，是否存在集合欄位
      *
-     * 用于 DO 判断是否开启 autoResultMap 等
+     * 用於 DO 判斷是否開啟 autoResultMap 等
      *
-     * @param columns 字段数组
+     * @param columns 欄位陣列
      * @return 是否存在
      */
     public boolean hasCollection(Collection<CodegenColumnDO> columns) {
@@ -83,9 +83,9 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断字段数组中，是否存在作为查询条件的集合字段
+     * 判斷欄位陣列中，是否存在作為查詢條件的集合欄位
      *
-     * @param columns 字段数组
+     * @param columns 欄位陣列
      * @return 是否存在
      */
     public boolean hasCollectionListCondition(Collection<CodegenColumnDO> columns) {
@@ -93,11 +93,11 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断字段数组中，是否存在使用字典、并且在列表中展示的集合字段
+     * 判斷欄位陣列中，是否存在使用字典、並且在列表中展示的集合欄位
      *
-     * 用于前端判断是否需要引入 getDictLabel 等
+     * 用於前端判斷是否需要引入 getDictLabel 等
      *
-     * @param columns 字段数组
+     * @param columns 欄位陣列
      * @return 是否存在
      */
     public boolean hasCollectionDictListResult(Collection<CodegenColumnDO> columns) {
@@ -106,33 +106,33 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断多个子表的字段数组中，是否存在使用字典、并且在列表中展示的集合字段
+     * 判斷多個子表的欄位陣列中，是否存在使用字典、並且在列表中展示的集合欄位
      *
-     * @param subColumnsList 子表的字段数组的数组
+     * @param subColumnsList 子表的欄位陣列的陣列
      * @return 是否存在
      */
     public boolean hasSubCollectionDictListResult(Collection<? extends Collection<CodegenColumnDO>> subColumnsList) {
         return CollUtil.isNotEmpty(subColumnsList) && anyMatch(subColumnsList, this::hasCollectionDictListResult);
     }
 
-    // ==================== 集合字段：表单 ====================
+    // ==================== 集合欄位：表單 ====================
 
     /**
-     * 获得表单（新增或修改）中的集合字段
+     * 獲得表單（新增或修改）中的集合欄位
      *
-     * 用于前端表单回显时，将历史数据的 null 归一化为空数组等
+     * 用於前端表單回顯時，將歷史資料的 null 歸一化為空陣列等
      *
-     * @param columns 字段数组
-     * @return 集合字段数组
+     * @param columns 欄位陣列
+     * @return 集合欄位陣列
      */
     public List<CodegenColumnDO> getCollectionFormColumns(Collection<CodegenColumnDO> columns) {
         return filterList(columns, this::isCollectionFormColumn);
     }
 
     /**
-     * 判断字段数组中，是否存在表单（新增或修改）中的集合字段
+     * 判斷欄位陣列中，是否存在表單（新增或修改）中的集合欄位
      *
-     * @param columns 字段数组
+     * @param columns 欄位陣列
      * @return 是否存在
      */
     public boolean hasCollectionFormColumn(Collection<CodegenColumnDO> columns) {
@@ -140,9 +140,9 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断多个子表的字段数组中，是否存在表单（新增或修改）中的集合字段
+     * 判斷多個子表的欄位陣列中，是否存在表單（新增或修改）中的集合欄位
      *
-     * @param subColumnsList 子表的字段数组的数组
+     * @param subColumnsList 子表的欄位陣列的陣列
      * @return 是否存在
      */
     public boolean hasSubCollectionFormColumn(Collection<? extends Collection<CodegenColumnDO>> subColumnsList) {
@@ -153,28 +153,28 @@ public class CodegenHelper {
         return isFormColumn(column) && isCollection(column);
     }
 
-    // ==================== 集合字段：类型 ====================
+    // ==================== 集合欄位：型別 ====================
 
     /**
-     * 获得字段在 DO、Save/Resp/Import VO 中的 Java 类型
+     * 獲得欄位在 DO、Save/Resp/Import VO 中的 Java 型別
      *
-     * 集合字段返回 List&lt;元素类型&gt;，其它字段返回 javaType 本身
+     * 集合欄位返回 List&lt;元素型別&gt;，其它欄位返回 javaType 本身
      *
-     * @param column 字段
-     * @return Java 类型
+     * @param column 欄位
+     * @return Java 型別
      */
     public String getJavaType(CodegenColumnDO column) {
         return isCollection(column) ? "List<" + column.getJavaType() + ">" : column.getJavaType();
     }
 
     /**
-     * 获得集合字段在 TypeScript 中的类型
+     * 獲得集合欄位在 TypeScript 中的型別
      *
-     * 注意：Long 元素在前端使用字符串表示，但是接口返回的未超过安全范围的 Long 仍然是 number，所以使用 (number | string)[]，
-     * 参见 {@link #isLongCollection(CodegenColumnDO)} 方法
+     * 注意：Long 元素在前端使用字串表示，但是介面返回的未超過安全範圍的 Long 仍然是 number，所以使用 (number | string)[]，
+     * 參見 {@link #isLongCollection(CodegenColumnDO)} 方法
      *
-     * @param column 字段
-     * @return TypeScript 类型，例如说 string[]、number[]、(number | string)[]
+     * @param column 欄位
+     * @return TypeScript 型別，例如說 string[]、number[]、(number | string)[]
      */
     public String getCollectionTsType(CodegenColumnDO column) {
         if ("String".equals(column.getJavaType())) {
@@ -183,16 +183,16 @@ public class CodegenHelper {
         return isLongCollection(column) ? "(number | string)[]" : "number[]";
     }
 
-    // ==================== 集合字段：Excel ====================
+    // ==================== 集合欄位：Excel ====================
 
     /**
-     * 获得集合字段的 Excel 转换器类名（简单类名）
+     * 獲得集合欄位的 Excel 轉換器類名（簡單類名）
      *
-     * 1. 设置数据字典：{@link MultiDictConvert}，Excel 中使用“、”分隔的字典标签，支持导入、导出
-     * 2. 未设置数据字典：{@link JsonConvert}，Excel 中使用 JSON 数组，仅支持导出
+     * 1. 設定資料字典：{@link MultiDictConvert}，Excel 中使用“、”分隔的字典標籤，支援匯入、匯出
+     * 2. 未設定資料字典：{@link JsonConvert}，Excel 中使用 JSON 陣列，僅支援匯出
      *
-     * @param column 字段
-     * @return 转换器类名；非集合字段返回 null
+     * @param column 欄位
+     * @return 轉換器類名；非集合欄位返回 null
      */
     public String getExcelConverter(CodegenColumnDO column) {
         Class<?> converterClass = getExcelConverterClass(column);
@@ -200,27 +200,27 @@ public class CodegenHelper {
     }
 
     /**
-     * 获得集合字段需要 import 的 Excel 转换器类名（全类名）
+     * 獲得集合欄位需要 import 的 Excel 轉換器類名（全類名）
      *
-     * @param columns 字段数组
-     * @param scene   使用场景，参见 {@link #EXCEL_SCENE_RESP}、{@link #EXCEL_SCENE_IMPORT}；其它值表示全部字段
-     * @return 转换器全类名数组，已去重、排序
+     * @param columns 欄位陣列
+     * @param scene   使用場景，參見 {@link #EXCEL_SCENE_RESP}、{@link #EXCEL_SCENE_IMPORT}；其它值表示全部欄位
+     * @return 轉換器全類名陣列，已去重、排序
      */
     public List<String> getExcelConverterClassNames(Collection<CodegenColumnDO> columns, String scene) {
         List<CodegenColumnDO> sceneColumns = filterList(columns, column -> isExcelSceneColumn(column, scene));
-        Set<Class<?>> converterClasses = convertSet(sceneColumns, this::getExcelConverterClass); // 去重，并忽略 null（非集合字段）
-        List<String> classNames = convertList(converterClasses, Class::getName); // 显式声明类型，避免嵌套调用时泛型推断为 Object
+        Set<Class<?>> converterClasses = convertSet(sceneColumns, this::getExcelConverterClass); // 去重，並忽略 null（非集合欄位）
+        List<String> classNames = convertList(converterClasses, Class::getName); // 顯式宣告型別，避免巢狀呼叫時泛型推斷為 Object
         return CollUtil.sort(classNames, Comparator.naturalOrder());
     }
 
     /**
-     * 判断字段是否在指定 Excel 场景中出现
+     * 判斷欄位是否在指定 Excel 場景中出現
      *
-     * 导出场景取列表结果中返回的字段，导入场景取新增时填写的字段，其它场景取全部字段。
+     * 匯出場景取列表結果中返回的欄位，匯入場景取新增時填寫的欄位，其它場景取全部欄位。
      *
-     * @param column 字段
-     * @param scene  使用场景
-     * @return 是否出现
+     * @param column 欄位
+     * @param scene  使用場景
+     * @return 是否出現
      */
     private boolean isExcelSceneColumn(CodegenColumnDO column, String scene) {
         if (EXCEL_SCENE_RESP.equals(scene)) {
@@ -233,12 +233,12 @@ public class CodegenHelper {
     }
 
     /**
-     * 获得集合字段的 Excel 转换器
+     * 獲得集合欄位的 Excel 轉換器
      *
-     * 设置了字典的集合字段使用 MultiDictConvert，未设置字典的使用 JsonConvert。
+     * 設定了字典的集合欄位使用 MultiDictConvert，未設定字典的使用 JsonConvert。
      *
-     * @param column 字段
-     * @return 转换器类。非集合字段不需要转换器，返回 null
+     * @param column 欄位
+     * @return 轉換器類。非集合欄位不需要轉換器，返回 null
      */
     private Class<?> getExcelConverterClass(CodegenColumnDO column) {
         if (!isCollection(column)) {
@@ -247,16 +247,16 @@ public class CodegenHelper {
         return StrUtil.isNotEmpty(column.getDictType()) ? MultiDictConvert.class : JsonConvert.class;
     }
 
-    // ==================== 表单：组件按需导入 ====================
+    // ==================== 表單：元件按需匯入 ====================
 
     /**
-     * 判断表单（新增或修改）中，是否存在指定 htmlType 的字段
+     * 判斷表單（新增或修改）中，是否存在指定 htmlType 的欄位
      *
-     * 用于前端按需 import 表单组件，避免生成未使用的 import，导致 TypeScript noUnusedLocals 校验失败。
-     * 注意：主键不会渲染为 input 文本框，所以不计入
+     * 用於前端按需 import 表單元件，避免生成未使用的 import，導致 TypeScript noUnusedLocals 驗證失敗。
+     * 注意：主鍵不會渲染為 input 文字框，所以不計入
      *
-     * @param columns  字段数组
-     * @param htmlType 显示类型，参见 {@link CodegenColumnHtmlTypeEnum}
+     * @param columns  欄位陣列
+     * @param htmlType 顯示型別，參見 {@link CodegenColumnHtmlTypeEnum}
      * @return 是否存在
      */
     public boolean hasFormHtmlType(Collection<CodegenColumnDO> columns, String htmlType) {
@@ -265,11 +265,11 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断表单（新增或修改）中，是否存在使用数据字典的 select、radio、checkbox 字段
+     * 判斷表單（新增或修改）中，是否存在使用資料字典的 select、radio、checkbox 欄位
      *
-     * 用于前端按需 import DICT_TYPE、getDictOptions
+     * 用於前端按需 import DICT_TYPE、getDictOptions
      *
-     * @param columns 字段数组
+     * @param columns 欄位陣列
      * @return 是否存在
      */
     public boolean hasFormDict(Collection<CodegenColumnDO> columns) {
@@ -279,11 +279,11 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断表单（新增或修改）中，是否存在必填（非空）的字段。注意：主键不计入
+     * 判斷表單（新增或修改）中，是否存在必填（非空）的欄位。注意：主鍵不計入
      *
-     * 用于前端按需生成必填校验，以及对应的 import
+     * 用於前端按需生成必填驗證，以及對應的 import
      *
-     * @param columns 字段数组
+     * @param columns 欄位陣列
      * @return 是否存在
      */
     public boolean hasFormRequiredColumn(Collection<CodegenColumnDO> columns) {
@@ -292,11 +292,11 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断表单（新增或修改）中，是否存在日期字段（javaType 为 Date、LocalDate、LocalDateTime）
+     * 判斷表單（新增或修改）中，是否存在日期欄位（javaType 為 Date、LocalDate、LocalDateTime）
      *
-     * 用于 Vben 前端的 API 按需 import Dayjs 类型
+     * 用於 Vben 前端的 API 按需 import Dayjs 型別
      *
-     * @param columns 字段数组
+     * @param columns 欄位陣列
      * @return 是否存在
      */
     public boolean hasFormDateColumn(Collection<CodegenColumnDO> columns) {
@@ -305,9 +305,9 @@ public class CodegenHelper {
     }
 
     /**
-     * 判断多个子表的字段数组中，是否存在表单（新增或修改）中的日期字段
+     * 判斷多個子表的欄位陣列中，是否存在表單（新增或修改）中的日期欄位
      *
-     * @param subColumnsList 子表的字段数组的数组
+     * @param subColumnsList 子表的欄位陣列的陣列
      * @return 是否存在
      */
     public boolean hasSubFormDateColumn(Collection<? extends Collection<CodegenColumnDO>> subColumnsList) {
@@ -315,13 +315,13 @@ public class CodegenHelper {
     }
 
     /**
-     * 获得排除指定字段后的字段数组
+     * 獲得排除指定欄位後的欄位陣列
      *
-     * 用于主子表的子表表单：子表的 join 字段由主表关联，不会渲染为表单组件，所以需要排除后再判断
+     * 用於主子表的子表表單：子表的 join 欄位由主表關聯，不會渲染為表單元件，所以需要排除後再判斷
      *
-     * @param columns 字段数组
-     * @param exclude 排除的字段
-     * @return 字段数组
+     * @param columns 欄位陣列
+     * @param exclude 排除的欄位
+     * @return 欄位陣列
      */
     public List<CodegenColumnDO> excludeColumn(Collection<CodegenColumnDO> columns, CodegenColumnDO exclude) {
         return filterList(columns, column -> column != exclude);

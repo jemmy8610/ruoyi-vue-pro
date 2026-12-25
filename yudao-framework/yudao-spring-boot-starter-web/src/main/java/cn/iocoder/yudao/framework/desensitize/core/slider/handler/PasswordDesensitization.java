@@ -3,7 +3,7 @@ package cn.iocoder.yudao.framework.desensitize.core.slider.handler;
 import cn.iocoder.yudao.framework.desensitize.core.slider.annotation.PasswordDesensitize;
 
 /**
- * {@link PasswordDesensitize} 的码脱敏处理器
+ * {@link PasswordDesensitize} 的碼脫敏處理器
  *
  * @author gaibu
  */

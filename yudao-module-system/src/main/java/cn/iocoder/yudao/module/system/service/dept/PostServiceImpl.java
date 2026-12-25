@@ -35,7 +35,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public Long createPost(PostSaveReqVO createReqVO) {
-        // 校驗正確性
+        // 驗證正確性
         validatePostForCreateOrUpdate(null, createReqVO.getName(), createReqVO.getCode());
 
         // 插入崗位
@@ -46,7 +46,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void updatePost(PostSaveReqVO updateReqVO) {
-        // 校驗正確性
+        // 驗證正確性
         validatePostForCreateOrUpdate(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getCode());
 
         // 更新崗位
@@ -56,7 +56,7 @@ public class PostServiceImpl implements PostService {
 
     @Override
     public void deletePost(Long id) {
-        // 校驗是否存在
+        // 驗證是否存在
         validatePostExists(id);
         // 刪除崗位
         postMapper.deleteById(id);
@@ -68,11 +68,11 @@ public class PostServiceImpl implements PostService {
     }
 
     private void validatePostForCreateOrUpdate(Long id, String name, String code) {
-        // 校驗自己存在
+        // 驗證自己存在
         validatePostExists(id);
-        // 校驗崗位名的唯一性
+        // 驗證崗位名的唯一性
         validatePostNameUnique(id, name);
-        // 校驗崗位編碼的唯一性
+        // 驗證崗位編碼的唯一性
         validatePostCodeUnique(id, code);
     }
 
@@ -144,7 +144,7 @@ public class PostServiceImpl implements PostService {
         // 獲得崗位資訊
         List<PostDO> posts = postMapper.selectByIds(ids);
         Map<Long, PostDO> postMap = convertMap(posts, PostDO::getId);
-        // 校驗
+        // 驗證
         ids.forEach(id -> {
             PostDO post = postMap.get(id);
             if (post == null) {

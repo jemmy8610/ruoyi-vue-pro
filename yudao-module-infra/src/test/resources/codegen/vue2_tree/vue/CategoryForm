@@ -1,22 +1,22 @@
 <template>
   <div class="app-container">
-    <!-- 对话框(添加 / 修改) -->
+    <!-- 對話方塊(新增 / 修改) -->
     <el-dialog :title="dialogTitle" :visible.sync="dialogVisible" width="45%" v-dialogDrag append-to-body>
       <el-form ref="formRef" :model="formData" :rules="formRules" v-loading="formLoading" label-width="100px">
                     <el-form-item label="名字" prop="name">
-                      <el-input v-model="formData.name" placeholder="请输入名字" />
+                      <el-input v-model="formData.name" placeholder="請輸入名字" />
                     </el-form-item>
-                    <el-form-item label="父编号" prop="parentId">
+                    <el-form-item label="父編號" prop="parentId">
                       <TreeSelect
                         v-model="formData.parentId"
                         :options="categoryTree"
                         :normalizer="normalizer"
-                        placeholder="请选择父编号"
+                        placeholder="請選擇父編號"
                       />
                     </el-form-item>
       </el-form>
               <div slot="footer" class="dialog-footer">
-        <el-button type="primary" @click="submitForm" :disabled="formLoading">确 定</el-button>
+        <el-button type="primary" @click="submitForm" :disabled="formLoading">確 定</el-button>
         <el-button @click="dialogVisible = false">取 消</el-button>
       </div>
     </el-dialog>
@@ -34,48 +34,48 @@
             },
     data() {
       return {
-        // 弹出层标题
+        // 彈出層標題
         dialogTitle: "",
-        // 是否显示弹出层
+        // 是否顯示彈出層
         dialogVisible: false,
-        // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+        // 表單的載入中：1）修改時的資料載入；2）提交的按鈕禁用
         formLoading: false,
-        // 表单参数
+        // 表單引數
         formData: {
                             id: undefined,
                             name: undefined,
                             parentId: undefined,
         },
-        // 表单校验
+        // 表單驗證
         formRules: {
-                        name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-                        parentId: [{ required: true, message: '父编号不能为空', trigger: 'blur' }],
+                        name: [{ required: true, message: '名字不能為空', trigger: 'blur' }],
+                        parentId: [{ required: true, message: '父編號不能為空', trigger: 'blur' }],
         },
-                       categoryTree: [], // 树形结构
+                       categoryTree: [], // 樹形結構
               };
     },
     methods: {
-      /** 打开弹窗 */
+      /** 開啟彈窗 */
      async open(id) {
         this.dialogVisible = true;
         this.reset();
-        // 修改时，设置数据
+        // 修改時，設定資料
         if (id) {
           this.formLoading = true;
           try {
             const res = await CategoryApi.getCategory(id);
             this.formData = res.data;
-            this.title = "修改分类";
+            this.title = "修改分類";
           } finally {
             this.formLoading = false;
           }
         }
-        this.title = "新增分类";
+        this.title = "新增分類";
                 await this.getCategoryTree();
       },
-      /** 提交按钮 */
+      /** 提交按鈕 */
       async submitForm() {
-        // 校验主表
+        // 驗證主表
         await this.$refs["formRef"].validate();
                   this.formLoading = true;
         try {
@@ -88,7 +88,7 @@
             this.$emit('success');
             return;
           }
-          // 添加的提交
+          // 新增的提交
           await CategoryApi.createCategory(data);
           this.$modal.msgSuccess("新增成功");
           this.dialogVisible = false;
@@ -97,15 +97,15 @@
           this.formLoading = false;
         }
       },
-                  /** 获得分类树 */
+                  /** 獲得分類樹 */
          async getCategoryTree() {
             this.categoryTree = [];
             const res = await CategoryApi.getCategoryList();
-            const root = { id: 0, name: '顶级分类', children: [] };
+            const root = { id: 0, name: '頂級分類', children: [] };
             root.children = this.handleTree(res.data, 'id', 'parentId')
             this.categoryTree.push(root)
           },
-                  /** 转换分类数据结构 */
+                  /** 轉換分類資料結構 */
           normalizer(node) {
             if (node.children && !node.children.length) {
               delete node.children;
@@ -116,7 +116,7 @@
                   children: node.children
                 };
           },
-      /** 表单重置 */
+      /** 表單重設 */
       reset() {
         this.formData = {
                             id: undefined,

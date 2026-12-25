@@ -5,7 +5,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 通知公告資訊 Response VO")
+@Schema(description = "管理後台 - 通知公告資訊 Response VO")
 @Data
 public class NoticeRespVO {
 

@@ -23,9 +23,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * {@link SseController} 的单元测试
+ * {@link SseController} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SseControllerTest {
 
@@ -47,25 +47,25 @@ public class SseControllerTest {
 
     @Test
     public void testConnect_success() throws Exception {
-        // mock 方法：登录用户
+        // mock 方法：登入使用者
         login(1L, 1, 100L);
 
-        // 调用：请求参数、tenant-id 请求头中伪造的用户类型与租户，应被忽略
+        // 呼叫：請求引數、tenant-id 請求頭中偽造的使用者型別與租戶，應被忽略
         MvcResult result = mockMvc.perform(get("/infra/sse/connect")
                         .param("clientId", "tab-1").param("userType", "2").param("tenantId", "999")
                         .header("tenant-id", "999").header("Last-Event-ID", "E0"))
                 .andExpect(request().asyncStarted())
                 .andExpect(status().isOk())
                 .andReturn();
-        // 断言：响应头
+        // 斷言：響應頭
         assertEquals("text/event-stream;charset=UTF-8", result.getResponse().getContentType());
         assertEquals("no-cache, no-transform", result.getResponse().getHeader("Cache-Control"));
         assertEquals("no", result.getResponse().getHeader("X-Accel-Buffering"));
         assertEquals("keep-alive", result.getResponse().getHeader("Connection"));
-        // 断言：首帧为 connected
+        // 斷言：首幀為 connected
         String body = result.getResponse().getContentAsString();
         assertTrue(body.startsWith("retry:5000\nevent:connected\ndata:"), body);
-        // 断言：连接的租户、用户类型取自 LoginUser
+        // 斷言：連線的租戶、使用者型別取自 LoginUser
         SseConnection connection = sessionManager.getConnections().iterator().next();
         assertTrue(body.contains(connection.getConnectionId()));
         assertEquals(1L, connection.getTenantId());
@@ -77,17 +77,17 @@ public class SseControllerTest {
 
     @Test
     public void testConnect_notLogin() throws Exception {
-        // 调用，并断言
+        // 呼叫，並斷言
         mockMvc.perform(get("/infra/sse/connect")).andExpect(status().isUnauthorized());
         assertEquals(0, sessionManager.getConnectionCount());
     }
 
     @Test
     public void testConnect_invalidClientId() throws Exception {
-        // mock 方法：登录用户
+        // mock 方法：登入使用者
         login(1L, 1, 100L);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         mockMvc.perform(get("/infra/sse/connect").param("clientId", "bad id\n"))
                 .andExpect(status().isBadRequest());
         assertEquals(0, sessionManager.getConnectionCount());
@@ -95,23 +95,23 @@ public class SseControllerTest {
 
     @Test
     public void testConnect_shutdown() throws Exception {
-        // mock 方法：登录用户，服务停机中
+        // mock 方法：登入使用者，服務停機中
         login(1L, 1, 100L);
         sessionManager.shutdown();
 
-        // 调用，并断言
+        // 呼叫，並斷言
         mockMvc.perform(get("/infra/sse/connect")).andExpect(status().isServiceUnavailable());
         assertEquals(0, sessionManager.getConnectionCount());
     }
 
     @Test
     public void testClose_success() throws Exception {
-        // 准备参数
+        // 準備引數
         login(1L, 1, 100L);
         mockMvc.perform(get("/infra/sse/connect")).andExpect(request().asyncStarted());
         SseConnection connection = sessionManager.getConnections().iterator().next();
 
-        // 调用，并断言
+        // 呼叫，並斷言
         mockMvc.perform(post("/infra/sse/close").param("connectionId", connection.getConnectionId()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.code").value(0))
@@ -121,16 +121,16 @@ public class SseControllerTest {
 
     @Test
     public void testClose_otherUser() throws Exception {
-        // 准备参数
+        // 準備引數
         login(1L, 1, 100L);
         mockMvc.perform(get("/infra/sse/connect")).andExpect(request().asyncStarted());
         SseConnection connection = sessionManager.getConnections().iterator().next();
 
-        // 调用，并断言：同编号、不同租户的用户
+        // 呼叫，並斷言：同編號、不同租戶的使用者
         login(2L, 1, 100L);
         mockMvc.perform(post("/infra/sse/close").param("connectionId", connection.getConnectionId()))
                 .andExpect(jsonPath("$.code").value(403));
-        // 调用，并断言：同租户、不同用户
+        // 呼叫，並斷言：同租戶、不同使用者
         login(1L, 1, 101L);
         mockMvc.perform(post("/infra/sse/close").param("connectionId", connection.getConnectionId()))
                 .andExpect(jsonPath("$.code").value(403));
@@ -139,10 +139,10 @@ public class SseControllerTest {
 
     @Test
     public void testClose_notExists() throws Exception {
-        // mock 方法：登录用户
+        // mock 方法：登入使用者
         login(1L, 1, 100L);
 
-        // 调用，并断言
+        // 呼叫，並斷言
         mockMvc.perform(post("/infra/sse/close").param("connectionId", "sse:not-exists"))
                 .andExpect(jsonPath("$.code").value(0))
                 .andExpect(jsonPath("$.data").value(false));
@@ -150,16 +150,16 @@ public class SseControllerTest {
 
     @Test
     public void testMaskToken() {
-        // 调用，并断言：query 脱敏
+        // 呼叫，並斷言：query 脫敏
         assertEquals("clientId=a&token=***", SseController.maskTokenQuery("clientId=a&token=abc123"));
         assertEquals("token=***&clientId=a", SseController.maskTokenQuery("token=abc123&clientId=a"));
         assertEquals("access_token=***", SseController.maskTokenQuery("access_token=abc"));
         assertEquals("mytoken=abc", SseController.maskTokenQuery("mytoken=abc"));
 
-        // 准备参数
+        // 準備引數
         MockHttpServletRequest request = new MockHttpServletRequest("GET", "/infra/sse/connect");
         request.setQueryString("token=secret&clientId=tab");
-        // 调用，并断言：完整请求地址脱敏
+        // 呼叫，並斷言：完整請求地址脫敏
         assertEquals("/infra/sse/connect?token=***&clientId=tab", SseController.maskToken(request));
     }
 

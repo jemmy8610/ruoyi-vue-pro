@@ -10,22 +10,22 @@ import org.springframework.context.annotation.Lazy;
 import java.io.IOException;
 
 /**
- * Redis 测试 Configuration，主要实现内嵌 Redis 的启动
+ * Redis 測試 Configuration，主要實現內嵌 Redis 的啟動
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
-@Lazy(false) // 禁止延迟加载
+@Lazy(false) // 禁止延遲載入
 @EnableConfigurationProperties(DataRedisProperties.class)
 public class RedisTestConfiguration {
 
     /**
-     * 创建模拟的 Redis Server 服务器
+     * 建立模擬的 Redis Server 伺服器
      */
     @Bean
     public RedisServer redisServer(DataRedisProperties properties) throws IOException {
         RedisServer redisServer = new RedisServer(properties.getPort());
-        // 一次执行多个单元测试时，貌似创建多个 spring 容器，导致不进行 stop。这样，就导致端口被占用，无法启动。。。
+        // 一次執行多個單元測試時，貌似建立多個 spring 容器，導致不進行 stop。這樣，就導致埠被佔用，無法啟動。。。
         try {
             redisServer.start();
         } catch (Exception ignore) {}

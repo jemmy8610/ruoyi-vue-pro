@@ -3,39 +3,39 @@ package cn.iocoder.yudao.module.member.api.address.dto;
 import lombok.Data;
 
 /**
- * 用户收件地址 Response DTO
+ * 使用者收件地址 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class MemberAddressRespDTO {
 
     /**
-     * 编号
+     * 編號
      */
     private Long id;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 收件人名称
+     * 收件人名稱
      */
     private String name;
     /**
-     * 手机号
+     * 手機號碼
      */
     private String mobile;
     /**
-     * 地区编号
+     * 地區編號
      */
     private Integer areaId;
     /**
-     * 收件详细地址
+     * 收件詳細地址
      */
     private String detailAddress;
     /**
-     * 是否默认
+     * 是否預設
      */
     private Boolean defaultStatus;
 

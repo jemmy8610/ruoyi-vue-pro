@@ -10,9 +10,9 @@ import org.springframework.amqp.core.TopicExchange;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 
 /**
- * 基于 RabbitMQ 的 {@link WebSocketMessageSender} 实现类
+ * 基於 RabbitMQ 的 {@link WebSocketMessageSender} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class RabbitMQWebSocketMessageSender extends AbstractWebSocketMessageSender {
@@ -30,9 +30,9 @@ public class RabbitMQWebSocketMessageSender extends AbstractWebSocketMessageSend
     }
 
     /**
-     * 通过 RabbitMQ 广播消息
+     * 透過 RabbitMQ 廣播訊息
      *
-     * @param message 消息
+     * @param message 訊息
      */
     @Override
     protected void doPublish(WebSocketPushMessage message) {

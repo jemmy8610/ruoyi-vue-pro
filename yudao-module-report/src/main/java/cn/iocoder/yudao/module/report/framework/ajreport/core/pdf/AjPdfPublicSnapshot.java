@@ -11,50 +11,50 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * 匿名分享由浏览器生成 PDF 时下发的公开快照：从填好数据的快照（{@link AjPdfSnapshotFiller} 的结果）按渲染白名单重新组装，
- * 只带实际参与绘制的页面、元素、样式、表格列与单元格、图片资源，其余一律不带（附件、图层、元数据、原生文字、名称、绑定字段、
- * 设计时的元素编号、表格列的字段名、隐藏元素、校验与计算表达式、链接、内嵌字体等），同服务端公开输出不给匿名访问者底图原文件：
- * 1. 底图：由调用方按公开输出另生成只有底图、底图页为图片的 PDF 传入（见 {@link #baseOnly(JSONObject)}），与 pageOrder 逐页对应，
- *    引用底图的页面改为引用同序号的页
- * 2. 元素：只认浏览器生成范围内的类型（文本、图片、表格、矩形等图形、直线、椭圆）的绘制字段；其他类型只留编号、类型、位置，
- *    由浏览器端的校验按「不在范围内」报错，不会悄悄画出或漏掉
- * 3. 字段值按渲染时的类型复制：简单字段只认字符串、数值、布尔中对应的一种（对象、数组不带），对象字段只复制已定义的键，
- *    数组字段逐项按同样规则复制
- * 4. 表格：数据行只留可见列数以内的单元格，单元格只留字符串、数值、布尔（其他为空串）；单元格样式只留可见列内的；
- *    文本：固定按字面输出（textFormat 为 plain，同服务端），不按 inline-markdown 生成链接
- * 5. 图片：只留内嵌的 PNG、JPEG（data:image/png、data:image/jpeg 的 base64 data URI）与它引用的同样格式的图片资源；
- *    外部地址、其他格式不下发，浏览器端按没有图片报错
+ * 匿名分享由瀏覽器生成 PDF 時下發的公開快照：從填好資料的快照（{@link AjPdfSnapshotFiller} 的結果）按渲染白名單重新組裝，
+ * 只帶實際參與繪製的頁面、元素、樣式、表格列與單元格、圖片資源，其餘一律不帶（附件、圖層、後設資料、原生文字、名稱、繫結欄位、
+ * 設計時的元素編號、表格列的欄位名、隱藏元素、驗證與計算表示式、連結、內嵌字型等），同服務端公開輸出不給匿名訪問者底圖原檔案：
+ * 1. 底圖：由呼叫方按公開輸出另生成只有底圖、底圖頁為圖片的 PDF 傳入（見 {@link #baseOnly(JSONObject)}），與 pageOrder 逐頁對應，
+ *    引用底圖的頁面改為引用同序號的頁
+ * 2. 元素：只認瀏覽器生成範圍內的型別（文字、圖片、表格、矩形等圖形、直線、橢圓）的繪製欄位；其他型別只留編號、型別、位置，
+ *    由瀏覽器端的驗證按「不在範圍內」報錯，不會悄悄畫出或漏掉
+ * 3. 欄位值按渲染時的型別複製：簡單欄位只認字串、數值、布林中對應的一種（物件、陣列不帶），物件欄位只複製已定義的鍵，
+ *    陣列欄位逐項按同樣規則複製
+ * 4. 表格：資料行只留可見列數以內的單元格，單元格只留字串、數值、布林（其他為空串）；單元格樣式只留可見列內的；
+ *    文字：固定按字面輸出（textFormat 為 plain，同服務端），不按 inline-markdown 生成連結
+ * 5. 圖片：只留內嵌的 PNG、JPEG（data:image/png、data:image/jpeg 的 base64 data URI）與它引用的同樣格式的圖片資源；
+ *    外部地址、其他格式不下發，瀏覽器端按沒有圖片報錯
  *
- * 快照里有公开快照表达不了、但会影响输出的写法（{@link #isSupported(JSONObject)} 为 false）时，调用方报错
+ * 快照裡有公開快照表達不了、但會影響輸出的寫法（{@link #isSupported(JSONObject)} 為 false）時，呼叫方報錯
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AjPdfPublicSnapshot {
 
     /**
-     * 会影响输出、公开快照不带的元数据：同前端 univerPdfs.ts 的 UNSUPPORTED_METADATA
+     * 會影響輸出、公開快照不帶的後設資料：同前端 univerPdfs.ts 的 UNSUPPORTED_METADATA
      */
     private static final List<String> UNSUPPORTED_METADATA = Arrays.asList(
             "watermarkText", "excludeBasePdfOnExport", "startPageNumber", "bookmarks", "batesConfig", "nativeTextSpansByPage");
 
     /**
-     * 字段值的类型：只复制类型相符的值
+     * 欄位值的型別：只複製型別相符的值
      */
     private enum Kind {
         STRING, NUMBER, BOOLEAN,
-        /** 字符串、数值、布尔之一 */
+        /** 字串、數值、布林之一 */
         SCALAR,
         NUMBER_LIST, STRING_LIST
     }
 
     /**
-     * 对象数组的类型：每项按 spec 复制，不是对象的项不带
+     * 物件陣列的型別：每項按 spec 複製，不是物件的項不帶
      */
     private static final class ListOf {
 
         /**
-         * 每项的字段定义，同 {@link #spec(Object...)}
+         * 每項的欄位定義，同 {@link #spec(Object...)}
          */
         private final Map<String, Object> spec;
 
@@ -88,13 +88,13 @@ public final class AjPdfPublicSnapshot {
     private static final Map<String, Object> MERGE = spec("row", Kind.NUMBER, "col", Kind.NUMBER,
             "rowSpan", Kind.NUMBER, "colSpan", Kind.NUMBER);
     /**
-     * 所有元素共有的绘制字段（编号另行生成）
+     * 所有元素共有的繪製欄位（編號另行生成）
      */
     private static final Map<String, Object> ELEMENT = spec("type", Kind.STRING, "transform", TRANSFORM,
             "opacity", Kind.NUMBER, "valueFormat", Kind.STRING, "decimals", Kind.NUMBER, "flipX", Kind.BOOLEAN,
             "flipY", Kind.BOOLEAN, "colorType", Kind.STRING, "style", STYLE);
     /**
-     * 各元素类型的绘制字段；表格的列、数据行、单元格样式与图片地址另行处理
+     * 各元素型別的繪製欄位；表格的列、資料行、單元格樣式與圖片地址另行處理
      */
     private static final Map<String, Map<String, Object>> TYPE_SPECS = new HashMap<>();
 
@@ -123,44 +123,44 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 可下发的内嵌图片：PNG、JPEG 的 base64 data URI；分组 1 为格式
+     * 可下發的內嵌圖片：PNG、JPEG 的 base64 data URI；分組 1 為格式
      */
     private static final Pattern IMAGE_DATA_URI = Pattern.compile("^data:image/(png|jpeg);base64,", Pattern.CASE_INSENSITIVE);
     /**
-     * 单元格样式的键：「行号:列号」
+     * 單元格樣式的鍵：「行號:列號」
      */
     private static final Pattern CELL_KEY = Pattern.compile("^(\\d+):(\\d+)$");
     /**
-     * 底图 PDF 的 data URI 前缀
+     * 底圖 PDF 的 data URI 字首
      */
     private static final String PDF_DATA_URI_PREFIX = "data:application/pdf;base64,";
 
     /**
-     * 快照能否用公开快照表达：没有影响输出、公开快照又不带的元数据和底图原生文字编辑
+     * 快照能否用公開快照表達：沒有影響輸出、公開快照又不帶的後設資料和底圖原生文字編輯
      *
-     * @param snapshot 填好数据的快照
-     * @return 能表达时为 true；否则调用方报错，不下发公开快照
+     * @param snapshot 填好資料的快照
+     * @return 能表達時為 true；否則呼叫方報錯，不下發公開快照
      */
     public static boolean isSupported(JSONObject snapshot) {
-        // 1. 元数据：水印、起始页码、书签等公开快照不带，带了输出就不一致
+        // 1. 後設資料：水印、起始頁碼、書籤等公開快照不帶，帶了輸出就不一致
         JSONObject metadata = snapshot.getJSONObject("metadata");
         for (String key : UNSUPPORTED_METADATA) {
             if (metadata != null && isPresent(metadata.get(key))) {
                 return false;
             }
         }
-        // 2. 底图原生文字的编辑、隐藏：公开底图是图片，表达不了
+        // 2. 底圖原生文字的編輯、隱藏：公開底圖是圖片，表達不了
         JSONObject editState = snapshot.getJSONObject("editState");
         return editState == null || (!isPresent(editState.get("nativeTextSpansByPage"))
                 && !isPresent(editState.get("suppressedSourceIds")));
     }
 
     /**
-     * 只有底图、没有元素、元数据和资源的快照副本：调用方按公开输出生成底图页为图片的 PDF。
-     * 只在 {@link #isSupported(JSONObject)} 时使用，去掉的元数据不影响底图页的输出
+     * 只有底圖、沒有元素、後設資料和資源的快照副本：呼叫方按公開輸出生成底圖頁為圖片的 PDF。
+     * 只在 {@link #isSupported(JSONObject)} 時使用，去掉的後設資料不影響底圖頁的輸出
      *
-     * @param snapshot 填好数据的快照，不会被修改
-     * @return 快照副本；快照没有底图时为 null
+     * @param snapshot 填好資料的快照，不會被修改
+     * @return 快照副本；快照沒有底圖時為 null
      */
     public static JSONObject baseOnly(JSONObject snapshot) {
         if (snapshot.getJSONObject("sourceDocumentRef") == null) {
@@ -175,11 +175,11 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 按白名单组装公开快照，不修改传入的快照
+     * 按白名單組裝公開快照，不修改傳入的快照
      *
-     * @param snapshot 填好数据的快照
-     * @param basePdf  {@link #baseOnly(JSONObject)} 按公开输出生成的 PDF；快照没有底图时为 null
-     * @return 公开快照
+     * @param snapshot 填好資料的快照
+     * @param basePdf  {@link #baseOnly(JSONObject)} 按公開輸出生成的 PDF；快照沒有底圖時為 null
+     * @return 公開快照
      */
     public static JSONObject build(JSONObject snapshot, byte[] basePdf) {
         JSONObject doc = snapshot.getJSONObject("document");
@@ -187,16 +187,16 @@ public final class AjPdfPublicSnapshot {
         JSONObject result = new JSONObject();
         putIfPresent(result, "schema", project(snapshot.get("schema"), Kind.STRING));
         putIfPresent(result, "schemaVersion", project(snapshot.get("schemaVersion"), Kind.SCALAR));
-        // 快照编号、名称换成固定值，不带设计时的
+        // 快照編號、名稱換成固定值，不帶設計時的
         result.fluentPut("id", "pdf-share").fluentPut("rev", 1).fluentPut("name", "share");
-        // 1. 底图：公开输出的 PDF，逐页对应 pageOrder
+        // 1. 底圖：公開輸出的 PDF，逐頁對應 pageOrder
         boolean hasBase = basePdf != null && snapshot.getJSONObject("sourceDocumentRef") != null;
         if (hasBase) {
             result.put("sourceDocumentRef", new JSONObject().fluentPut("id", "src-share").fluentPut("mimeType", "application/pdf")
                     .fluentPut("dataUri", PDF_DATA_URI_PREFIX + Base64.getEncoder().encodeToString(basePdf))
                     .fluentPut("pageCount", pageOrder.size()));
         }
-        // 2. 文档与页面：只留 pageOrder 里的页面；引用底图的页面改为引用公开底图的同序号页
+        // 2. 文件與頁面：只留 pageOrder 裡的頁面；引用底圖的頁面改為引用公開底圖的同序號頁
         JSONObject document = pick(doc, DOCUMENT);
         document.put("pageOrder", new JSONArray(pageOrder));
         JSONObject pages = new JSONObject();
@@ -214,7 +214,7 @@ public final class AjPdfPublicSnapshot {
         }
         document.put("pages", pages);
         result.put("document", document);
-        // 3. 元素与绘制顺序：按绘制顺序（没有时按元素表）逐个复制，跳过隐藏元素；记下图片引用的资源
+        // 3. 元素與繪製順序：按繪製順序（沒有時按元素表）逐個複製，跳過隱藏元素；記下圖片引用的資源
         JSONObject editState = snapshot.getJSONObject("editState");
         JSONObject elementsByPage = editState != null ? editState.getJSONObject("elementsByPage") : null;
         JSONObject orderByPage = editState != null ? editState.getJSONObject("elementOrderByPage") : null;
@@ -232,7 +232,7 @@ public final class AjPdfPublicSnapshot {
                 if (!(element instanceof Map) || Boolean.TRUE.equals(((Map<?, ?>) element).get("hidden"))) {
                     continue;
                 }
-                // 元素编号换成中性编号（同页按绘制顺序），不带设计时的编号
+                // 元素編號換成中性編號（同頁按繪製順序），不帶設計時的編號
                 String publicId = "e" + (picked.size() + 1);
                 picked.put(publicId, element((Map<?, ?>) element, resourceIds).fluentPut("id", publicId));
                 order.add(publicId);
@@ -242,7 +242,7 @@ public final class AjPdfPublicSnapshot {
         }
         result.put("editState", new JSONObject().fluentPut("elementsByPage", resultElements)
                 .fluentPut("elementOrderByPage", resultOrder));
-        // 4. 资源：只留被图片引用、内嵌的 PNG、JPEG（字体等其他资源不带）
+        // 4. 資源：只留被圖片引用、內嵌的 PNG、JPEG（字型等其他資源不帶）
         JSONObject resources = new JSONObject();
         JSONObject sourceResources = snapshot.getJSONObject("resourceBindings");
         for (String id : resourceIds) {
@@ -258,20 +258,20 @@ public final class AjPdfPublicSnapshot {
             }
         }
         result.put("resourceBindings", resources);
-        // 5. 元数据：一律不带
+        // 5. 後設資料：一律不帶
         result.put("metadata", new JSONObject());
         return result;
     }
 
     /**
-     * 一个元素的绘制字段；不在浏览器生成范围内的类型只留类型、位置
+     * 一個元素的繪製欄位；不在瀏覽器生成範圍內的型別只留型別、位置
      *
      * @param element     元素
-     * @param resourceIds 图片引用的资源编号，引用到的追加进来
-     * @return 公开的元素，不含编号
+     * @param resourceIds 圖片引用的資源編號，引用到的追加進來
+     * @return 公開的元素，不含編號
      */
     private static JSONObject element(Map<?, ?> element, Set<String> resourceIds) {
-        // 1. 共有字段；不在范围内的类型只留类型、位置，由浏览器端的校验报错
+        // 1. 共有欄位；不在範圍內的型別只留型別、位置，由瀏覽器端的驗證報錯
         JSONObject result = pick(element, ELEMENT);
         String type = result.getString("type");
         Map<String, Object> typeSpec = type != null ? TYPE_SPECS.get(type) : null;
@@ -281,15 +281,15 @@ public final class AjPdfPublicSnapshot {
             putIfPresent(minimal, "transform", result.get("transform"));
             return minimal;
         }
-        // 2. 各类型的绘制字段，及另行处理的字段
+        // 2. 各型別的繪製欄位，及另行處理的欄位
         result.putAll(pick(element, typeSpec));
         switch (type) {
             case "text":
-                // 文本固定按字面输出（同服务端）：不带 inline-markdown，content 里的链接写法不会变成可点击的链接标注
+                // 文字固定按字面輸出（同服務端）：不帶 inline-markdown，content 裡的連結寫法不會變成可點選的連結標註
                 result.put("textFormat", "plain");
                 break;
             case "image":
-                // 图片地址、资源引用：只留内嵌的 PNG、JPEG；资源是否同样格式在组装资源时再判断
+                // 圖片地址、資源引用：只留內嵌的 PNG、JPEG；資源是否同樣格式在組裝資源時再判斷
                 if (imageFormat(element.get("src")) != null) {
                     result.put("src", element.get("src"));
                 }
@@ -300,7 +300,7 @@ public final class AjPdfPublicSnapshot {
                 }
                 break;
             case "table":
-                // 列的字段名换成中性编号：数据已填进 rows（按列顺序），不再需要字段名
+                // 列的欄位名換成中性編號：資料已填進 rows（按列順序），不再需要欄位名
                 JSONArray columns = new JSONArray();
                 Object sourceColumns = element.get("columns");
                 if (sourceColumns instanceof List) {
@@ -322,11 +322,11 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 表格数据行：每行只留可见列数以内的单元格，单元格只留字符串、数值、布尔，其他为空串；不是数组的行为空行（同服务端输出）
+     * 表格資料行：每行只留可見列數以內的單元格，單元格只留字串、數值、布林，其他為空串；不是陣列的行為空行（同服務端輸出）
      *
-     * @param value       数据行
-     * @param columnCount 可见列数
-     * @return 公开的数据行；不是数组时为 null（不带）
+     * @param value       資料行
+     * @param columnCount 可見列數
+     * @return 公開的資料行；不是陣列時為 null（不帶）
      */
     private static JSONArray rows(Object value, int columnCount) {
         if (!(value instanceof List)) {
@@ -348,11 +348,11 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 单元格样式：只留「行号:列号」且在可见列内的，样式按白名单复制；行号、列号超出 int 范围的跳过
+     * 單元格樣式：只留「行號:列號」且在可見列內的，樣式按白名單複製；行號、列號超出 int 範圍的跳過
      *
-     * @param value       单元格样式，键为「行号:列号」
-     * @param columnCount 可见列数
-     * @return 公开的单元格样式；不是对象时为 null（不带）
+     * @param value       單元格樣式，鍵為「行號:列號」
+     * @param columnCount 可見列數
+     * @return 公開的單元格樣式；不是物件時為 null（不帶）
      */
     private static JSONObject cellStyles(Object value, int columnCount) {
         if (!(value instanceof Map)) {
@@ -374,10 +374,10 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 单元格样式键里的行号、列号（只含数字）
+     * 單元格樣式鍵裡的行號、列號（只含數字）
      *
-     * @param digits 数字串
-     * @return 行号或列号；超出 int 范围时为 null
+     * @param digits 數字串
+     * @return 行號或列號；超出 int 範圍時為 null
      */
     private static Integer parseIndex(String digits) {
         try {
@@ -388,11 +388,11 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 按 spec 复制对象：只复制已定义的键，且值与定义的类型相符
+     * 按 spec 複製物件：只複製已定義的鍵，且值與定義的型別相符
      *
-     * @param source 源对象；不是对象时返回空对象
-     * @param spec   字段定义，见 {@link #spec(Object...)}
-     * @return 复制结果
+     * @param source 源物件；不是物件時返回空物件
+     * @param spec   欄位定義，見 {@link #spec(Object...)}
+     * @return 複製結果
      */
     private static JSONObject pick(Object source, Map<String, Object> spec) {
         JSONObject result = new JSONObject();
@@ -405,14 +405,14 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 按类型复制一个值
+     * 按型別複製一個值
      *
      * @param value 值
-     * @param kind  类型：{@link Kind}、{@link ListOf}，或嵌套对象的 spec
-     * @return 复制结果；类型不符时为 null（不复制）
+     * @param kind  型別：{@link Kind}、{@link ListOf}，或巢狀物件的 spec
+     * @return 複製結果；型別不符時為 null（不復制）
      */
     private static Object project(Object value, Object kind) {
-        // 1. 简单类型
+        // 1. 簡單型別
         if (kind instanceof Kind) {
             switch ((Kind) kind) {
                 case STRING:
@@ -431,7 +431,7 @@ public final class AjPdfPublicSnapshot {
                     return null;
             }
         }
-        // 2. 对象数组：逐项按 spec 复制，不是对象的项不带
+        // 2. 物件陣列：逐項按 spec 複製，不是物件的項不帶
         if (kind instanceof ListOf) {
             if (!(value instanceof List)) {
                 return null;
@@ -444,7 +444,7 @@ public final class AjPdfPublicSnapshot {
             }
             return result;
         }
-        // 3. 嵌套对象
+        // 3. 巢狀物件
         if (kind instanceof Map) {
             @SuppressWarnings("unchecked")
             Map<String, Object> spec = (Map<String, Object>) kind;
@@ -454,11 +454,11 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 每项都是指定类型的数组
+     * 每項都是指定型別的陣列
      *
      * @param value    值
-     * @param itemType 每项的类型
-     * @return 数组副本；不是数组或有一项类型不符时为 null（整个不复制）
+     * @param itemType 每項的型別
+     * @return 陣列副本；不是陣列或有一項型別不符時為 null（整個不復制）
      */
     private static JSONArray listOf(Object value, Class<?> itemType) {
         if (!(value instanceof List)) {
@@ -472,10 +472,10 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 数组中的字符串项（页面顺序、绘制顺序）
+     * 陣列中的字串項（頁面順序、繪製順序）
      *
-     * @param value 值；不是数组时返回空列表
-     * @return 字符串项，其他项跳过
+     * @param value 值；不是陣列時返回空列表
+     * @return 字串項，其他項跳過
      */
     private static List<String> strings(Object value) {
         List<String> result = new ArrayList<>();
@@ -490,10 +490,10 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 可下发的内嵌图片的格式
+     * 可下發的內嵌圖片的格式
      *
-     * @param dataUri 图片地址
-     * @return png 或 jpeg；不是 PNG、JPEG 的 base64 data URI 时为 null
+     * @param dataUri 圖片地址
+     * @return png 或 jpeg；不是 PNG、JPEG 的 base64 data URI 時為 null
      */
     private static String imageFormat(Object dataUri) {
         if (!(dataUri instanceof String)) {
@@ -504,14 +504,14 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 是否为字符串、数值、布尔之一
+     * 是否為字串、數值、布林之一
      */
     private static boolean isScalar(Object value) {
         return value instanceof String || value instanceof Number || value instanceof Boolean;
     }
 
     /**
-     * 值不为 null 时放入
+     * 值不為 null 時放入
      */
     private static void putIfPresent(JSONObject target, String key, Object value) {
         if (value != null) {
@@ -520,10 +520,10 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 按键值对组装 spec（保持顺序）
+     * 按鍵值對組裝 spec（保持順序）
      *
-     * @param keyKinds 依次为字段名、类型（{@link Kind}、{@link ListOf} 或嵌套的 spec）
-     * @return 只读的 spec
+     * @param keyKinds 依次為欄位名、型別（{@link Kind}、{@link ListOf} 或巢狀的 spec）
+     * @return 只讀的 spec
      */
     private static Map<String, Object> spec(Object... keyKinds) {
         Map<String, Object> spec = new LinkedHashMap<>();
@@ -534,7 +534,7 @@ public final class AjPdfPublicSnapshot {
     }
 
     /**
-     * 值是否算设置了：同前端 createAjPdfValidator 对元数据的判断（null、false、空串、空对象、空数组为没有设置）
+     * 值是否算設定了：同前端 createAjPdfValidator 對後設資料的判斷（null、false、空串、空物件、空陣列為沒有設定）
      */
     private static boolean isPresent(Object value) {
         if (value == null || Boolean.FALSE.equals(value) || "".equals(value)) {

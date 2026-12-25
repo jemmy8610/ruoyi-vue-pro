@@ -5,7 +5,7 @@ import cn.iocoder.yudao.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 選單列表 Request VO")
+@Schema(description = "管理後台 - 選單列表 Request VO")
 @Data
 public class MenuListReqVO {
 

@@ -11,14 +11,14 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 /**
- * 全局响应结果（ResponseBody）处理器
+ * 全域性響應結果（ResponseBody）處理器
  *
- * 不同于在网上看到的很多文章，会选择自动将 Controller 返回结果包上 {@link CommonResult}，
- * 在 onemall 中，是 Controller 在返回时，主动自己包上 {@link CommonResult}。
- * 原因是，GlobalResponseBodyHandler 本质上是 AOP，它不应该改变 Controller 返回的数据结构
+ * 不同於在網上看到的很多文章，會選擇自動將 Controller 返回結果包上 {@link CommonResult}，
+ * 在 onemall 中，是 Controller 在返回時，主動自己包上 {@link CommonResult}。
+ * 原因是，GlobalResponseBodyHandler 本質上是 AOP，它不應該改變 Controller 返回的資料結構
  *
- * 目前，GlobalResponseBodyHandler 的主要作用是，记录 Controller 的返回结果，
- * 方便 {@link cn.iocoder.yudao.framework.apilog.core.filter.ApiAccessLogFilter} 记录访问日志
+ * 目前，GlobalResponseBodyHandler 的主要作用是，記錄 Controller 的返回結果，
+ * 方便 {@link cn.iocoder.yudao.framework.apilog.core.filter.ApiAccessLogFilter} 記錄存取日誌
  */
 @ControllerAdvice
 public class GlobalResponseBodyHandler implements ResponseBodyAdvice {
@@ -29,7 +29,7 @@ public class GlobalResponseBodyHandler implements ResponseBodyAdvice {
         if (returnType.getMethod() == null) {
             return false;
         }
-        // 只拦截返回结果为 CommonResult 类型
+        // 只攔截返回結果為 CommonResult 型別
         return returnType.getMethod().getReturnType() == CommonResult.class;
     }
 
@@ -37,7 +37,7 @@ public class GlobalResponseBodyHandler implements ResponseBodyAdvice {
     @SuppressWarnings("NullableProblems") // 避免 IDEA 警告
     public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType selectedContentType, Class selectedConverterType,
                                   ServerHttpRequest request, ServerHttpResponse response) {
-        // 记录 Controller 结果
+        // 記錄 Controller 結果
         WebFrameworkUtils.setCommonResult(((ServletServerHttpRequest) request).getServletRequest(), (CommonResult<?>) body);
         return body;
     }

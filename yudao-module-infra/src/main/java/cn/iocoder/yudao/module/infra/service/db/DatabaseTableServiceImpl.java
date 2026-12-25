@@ -23,15 +23,15 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 数据库表 Service 实现类
+ * 資料庫表 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class DatabaseTableServiceImpl implements DatabaseTableService {
 
     /**
-     * 神通的字段类型转换：TEXT 类型的 JDBC 类型为 OTHER，按 String 处理；其它类型，使用 MyBatis Plus Generator 默认的转换
+     * 神通的欄位型別轉換：TEXT 型別的 JDBC 型別為 OTHER，按 String 處理；其它型別，使用 MyBatis Plus Generator 預設的轉換
      */
     static final ITypeConvertHandler OSCAR_TYPE_CONVERT_HANDLER = (globalConfig, typeRegistry, metaInfo) ->
             StrUtil.equalsIgnoreCase(metaInfo.getTypeName(), "TEXT") ? DbColumnType.STRING : typeRegistry.getColumnType(metaInfo);
@@ -53,41 +53,41 @@ public class DatabaseTableServiceImpl implements DatabaseTableService {
     }
 
     /**
-     * 使用 MyBatis Plus Generator 读取数据源的表结构
+     * 使用 MyBatis Plus Generator 讀取資料來源的表結構
      *
-     * name 非空时只读取该表。为空时读取全部表，并排除视图、工作流、定时任务和 Oracle 系统表。
-     * 结果按表名排序。数据源不存在时抛出异常。
+     * name 非空時只讀取該表。為空時讀取全部表，並排除檢視、工作流、排程任務和 Oracle 系統表。
+     * 結果按表名排序。資料來源不存在時丟擲異常。
      *
-     * @param dataSourceConfigId 数据源配置编号
-     * @param name               表名，允许空
-     * @return 表结构列表
+     * @param dataSourceConfigId 資料來源設定編號
+     * @param name               表名，允許空
+     * @return 表結構列表
      */
     private List<TableInfo> getTableList0(Long dataSourceConfigId, String name) {
-        // 获得数据源配置
+        // 獲得資料來源設定
         DataSourceConfigDO config = dataSourceConfigService.getDataSourceConfig(dataSourceConfigId);
-        Assert.notNull(config, "数据源({}) 不存在！", dataSourceConfigId);
+        Assert.notNull(config, "資料來源({}) 不存在！", dataSourceConfigId);
 
-        // 使用 MyBatis Plus Generator 解析表结构
+        // 使用 MyBatis Plus Generator 解析表結構
         DataSourceConfig.Builder dataSourceConfigBuilder = new DataSourceConfig.Builder(config.getUrl(), config.getUsername(),
                 config.getPassword());
-        if (JdbcUtils.isSQLServer(config.getUrl())) { // 特殊：SQLServer jdbc 非标准，参见 https://github.com/baomidou/mybatis-plus/issues/5419
+        if (JdbcUtils.isSQLServer(config.getUrl())) { // 特殊：SQLServer jdbc 非標準，參見 https://github.com/baomidou/mybatis-plus/issues/5419
             dataSourceConfigBuilder.databaseQueryClass(SQLQuery.class);
         }
         if (JdbcUtils.getDbType(config.getUrl()) == DbType.OSCAR) {
             dataSourceConfigBuilder.typeConvertHandler(OSCAR_TYPE_CONVERT_HANDLER);
         }
-        StrategyConfig.Builder strategyConfig = new StrategyConfig.Builder().enableSkipView(); // 忽略视图，业务上一般用不到
+        StrategyConfig.Builder strategyConfig = new StrategyConfig.Builder().enableSkipView(); // 忽略檢視，業務上一般用不到
         if (StrUtil.isNotEmpty(name)) {
             strategyConfig.addInclude(name);
         } else {
-            // 移除工作流和定时任务前缀的表名
+            // 移除工作流和排程任務字首的表名
             strategyConfig.addExclude("ACT_[\\S\\s]+|QRTZ_[\\S\\s]+|FLW_[\\S\\s]+|act_[\\S\\s]+|qrtz_[\\S\\s]+|flw_[\\S\\s]+");
-            // 移除 ORACLE 相关的系统表
+            // 移除 ORACLE 相關的系統表
             strategyConfig.addExclude("IMPDP_[\\S\\s]+|ALL_[\\S\\s]+|HS_[\\S\\s]+|impdp_[\\S\\s]+|all_[\\S\\s]+|hs_[\\S\\s]+");
-            strategyConfig.addExclude("[\\S\\s]+\\$[\\S\\s]+|[\\S\\s]+\\$"); // 表里不能有 $，一般有都是系统的表
+            strategyConfig.addExclude("[\\S\\s]+\\$[\\S\\s]+|[\\S\\s]+\\$"); // 表裡不能有 $，一般有都是系統的表
         }
 
-        GlobalConfig globalConfig = new GlobalConfig.Builder().dateType(DateType.TIME_PACK).build(); // 只使用 LocalDateTime 类型，不使用 LocalDate
+        GlobalConfig globalConfig = new GlobalConfig.Builder().dateType(DateType.TIME_PACK).build(); // 只使用 LocalDateTime 型別，不使用 LocalDate
         ConfigBuilder builder = new ConfigBuilder(null, dataSourceConfigBuilder.build(), strategyConfig.build(),
                 null, globalConfig, null);
         // 按照名字排序

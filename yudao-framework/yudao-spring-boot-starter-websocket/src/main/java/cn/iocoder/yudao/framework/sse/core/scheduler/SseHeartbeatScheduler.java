@@ -16,21 +16,21 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 /**
- * SSE 心跳调度器
+ * SSE 心跳排程器
  *
- * 1. 心跳：独立的单线程调度器，按周期向全部连接发送注释帧 : ping
- * 2. 令牌过期：访问令牌过期的连接，发送 close: TOKEN_INVALID 后断开
- * 3. 兜底扫描：超过 3 个心跳周期没有发送成功的连接，视为僵尸连接并清理
- * 4. 优雅停机：先于 Web 服务器的优雅停机执行，向全部连接发送 close: SHUTDOWN，避免长连接阻塞停机
+ * 1. 心跳：獨立的單執行緒排程器，按週期向全部連線傳送註解幀 : ping
+ * 2. 權杖過期：訪問權杖過期的連線，傳送 close: TOKEN_INVALID 後斷開
+ * 3. 兜底掃描：超過 3 個心跳週期沒有傳送成功的連線，視為殭屍連線並清理
+ * 4. 優雅停機：先於 Web 伺服器的優雅停機執行，向全部連線傳送 close: SHUTDOWN，避免長連線阻塞停機
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class SseHeartbeatScheduler implements SmartLifecycle {
 
     private static final String THREAD_NAME = "yudao-sse-heartbeat-";
     /**
-     * 僵尸连接的判定倍数：超过 N 个心跳周期没有发送成功
+     * 殭屍連線的判定倍數：超過 N 個心跳週期沒有傳送成功
      */
     private static final int ZOMBIE_HEARTBEAT_TIMES = 3;
 
@@ -75,7 +75,7 @@ public class SseHeartbeatScheduler implements SmartLifecycle {
     }
 
     /**
-     * 使用最大的 phase，保证最先停止，早于 Web 服务器的优雅停机
+     * 使用最大的 phase，保證最先停止，早於 Web 伺服器的優雅停機
      */
     @Override
     public int getPhase() {
@@ -83,7 +83,7 @@ public class SseHeartbeatScheduler implements SmartLifecycle {
     }
 
     /**
-     * 执行一轮心跳
+     * 執行一輪心跳
      */
     public void heartbeat() {
         long now = System.currentTimeMillis();
@@ -93,34 +93,34 @@ public class SseHeartbeatScheduler implements SmartLifecycle {
             try {
                 heartbeat(connection, now, nowTime);
             } catch (Throwable ex) {
-                log.error("[heartbeat][连接({}) 心跳异常]", connection.getConnectionId(), ex);
+                log.error("[heartbeat][連線({}) 心跳異常]", connection.getConnectionId(), ex);
             }
         }
     }
 
     /**
-     * 处理单个连接：令牌过期则关闭，长时间未活跃则清理，否则发送心跳
+     * 處理單個連線：權杖過期則關閉，長時間未活躍則清理，否則傳送心跳
      *
-     * @param connection 连接
-     * @param now 当前时间戳，单位：毫秒
-     * @param nowTime 当前时间，用于比较令牌过期时间
+     * @param connection 連線
+     * @param now 目前時間戳，單位：毫秒
+     * @param nowTime 目前時間，用於比較權杖過期時間
      */
     private void heartbeat(SseConnection connection, long now, LocalDateTime nowTime) {
-        // 1. 访问令牌已过期，断开连接
+        // 1. 訪問權杖已過期，斷開連線
         if (connection.getExpiresTime() != null && nowTime.isAfter(connection.getExpiresTime())) {
             sessionManager.close(connection, SseCloseReasonEnum.TOKEN_INVALID);
             return;
         }
-        // 2. 兜底扫描：长时间没有发送成功，视为僵尸连接
+        // 2. 兜底掃描：長時間沒有傳送成功，視為殭屍連線
         if (now - connection.getLastActiveTime() > heartbeatIntervalMillis * ZOMBIE_HEARTBEAT_TIMES) {
-            log.warn("[heartbeat][连接({}) 超过 {} 个心跳周期未活跃，清理连接]", connection.getConnectionId(), ZOMBIE_HEARTBEAT_TIMES);
+            log.warn("[heartbeat][連線({}) 超過 {} 個心跳週期未活躍，清理連線]", connection.getConnectionId(), ZOMBIE_HEARTBEAT_TIMES);
             sessionManager.abort(connection, null);
             return;
         }
-        // 3. 发送心跳：失败说明客户端已断开
+        // 3. 傳送心跳：失敗說明客戶端已斷開
         SseConnection.SendResult result = connection.send(SseEventEncoder.encodeHeartbeat(), sendTimeoutMillis);
         if (result == SseConnection.SendResult.FAILED) {
-            log.info("[heartbeat][连接({}) 心跳发送失败，移除连接]", connection.getConnectionId());
+            log.info("[heartbeat][連線({}) 心跳傳送失敗，移除連線]", connection.getConnectionId());
             sessionManager.abort(connection, null);
         }
     }

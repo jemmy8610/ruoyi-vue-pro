@@ -19,31 +19,31 @@ public class MailSendSingleToUserReqDTO {
     /**
      * 使用者編號
      *
-     * 如果非空，則載入對應使用者的郵箱，新增到 {@link #toMails} 中
+     * 如果非空，則載入對應使用者的信箱，新增到 {@link #toMails} 中
      */
     private Long userId;
 
     /**
-     * 收件郵箱
+     * 收件信箱
      */
     private List<@Email String> toMails;
     /**
-     * 抄送郵箱
+     * 抄送信箱
      */
     private List<@Email String> ccMails;
     /**
-     * 密送郵箱
+     * 密送信箱
      */
     private List<@Email String> bccMails;
 
 
     /**
-     * 郵件模板編號
+     * 郵件範本編號
      */
-    @NotNull(message = "郵件模板編號不能為空")
+    @NotNull(message = "郵件範本編號不能為空")
     private String templateCode;
     /**
-     * 郵件模板引數
+     * 郵件範本引數
      */
     private Map<String, Object> templateParams;
 

@@ -30,55 +30,55 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 /**
- * Word 报表单测的夹具
+ * Word 報表單測的夾具
  *
- * 1. 模板 ajreport/word/sales-template.json：由 yudao-univer 的 buildStructuredDocData 生成的标准文档快照
- *    （生成脚本 output/word-batch2/node/make-fixture.cjs），含标题、多个占位符、绑定 summary.total 的 SDT、
- *    带明细行循环（sales，跨页重复表头，没有数据时显示「暂无明细数据」）的表格、页眉，以及未登记数据集的占位符
- * 2. docx：用 POI 现场生成，覆盖导入支持的元素（标题、文字格式、超链接、列表、跨行跨列合并、重复表头、底纹、图片、页眉页脚、横向纸张）
- *    以及进清单的元素（嵌套表格、页码域），每次运行重新生成
- * 3. ajreport/word/univer-reference.docx：yudao-univer exportDocxBytes 实际导出的文件（没有 settings.xml），含标题样式、
- *    内容控件、带重复表头与跨列的表格、分页符、图片、页眉页脚
- * 4. {@link #edgeDocx()}：手写 OOXML 的边界文件（两节、分栏符、不安全的超链接、软分页、空内容控件、块级内容控件、
- *    包在 w:sdt 里且含嵌套表格的行），同样没有 settings.xml
+ * 1. 範本 ajreport/word/sales-template.json：由 yudao-univer 的 buildStructuredDocData 生成的標準文件快照
+ *    （生成指令碼 output/word-batch2/node/make-fixture.cjs），含標題、多個佔位符、繫結 summary.total 的 SDT、
+ *    帶明細行迴圈（sales，跨頁重複表頭，沒有資料時顯示「暫無明細資料」）的表格、頁首，以及未登記資料集的佔位符
+ * 2. docx：用 POI 現場生成，覆蓋匯入支援的元素（標題、文字格式、超連結、列表、跨行跨列合併、重複表頭、底紋、圖片、頁首頁尾、橫向紙張）
+ *    以及進清單的元素（巢狀表格、頁碼域），每次執行重新生成
+ * 3. ajreport/word/univer-reference.docx：yudao-univer exportDocxBytes 實際匯出的檔案（沒有 settings.xml），含標題樣式、
+ *    內容控制元件、帶重複表頭與跨列的表格、分頁符、圖片、頁首頁尾
+ * 4. {@link #edgeDocx()}：手寫 OOXML 的邊界檔案（兩節、分欄符、不安全的超連結、軟分頁、空內容控制元件、塊級內容控制元件、
+ *    包在 w:sdt 裡且含巢狀表格的行），同樣沒有 settings.xml
  *
- * 打印（PDF）的用例要系统里有中文字体：{@link #requireSystemFont()} 找不到时用 Assumptions 跳过（同 Excel 导出 PDF 的单测）
+ * 列印（PDF）的用例要系統裡有中文字型：{@link #requireSystemFont()} 找不到時用 Assumptions 跳過（同 Excel 匯出 PDF 的單測）
  *
- * 指定系统属性 ajword.sample.dir 时，{@link #writeSample(String, byte[])} 把生成的文件存到该目录，供人工查看和 yudao-univer 对照
+ * 指定系統屬性 ajword.sample.dir 時，{@link #writeSample(String, byte[])} 把生成的檔案存到該目錄，供人工檢視和 yudao-univer 對照
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-// TODO @AI：不用考虑这个把，不符合项目的单测风格呀；
-// 现状（待确认）：core/word 下 5 个测试类，加 AjPdfWriterTest、AjDocumentWordTest、AjDocumentPdfTest，共 8 个测试类共用本夹具
-// （模板快照、现场生成的 docx、边界 OOXML、字体跳过）。拆回各测试类会复制大段生成代码，需单独一轮重构，本轮未动
+// TODO @AI：不用考慮這個把，不符合專案的單測風格呀；
+// 現狀（待確認）：core/word 下 5 個測試類，加 AjPdfWriterTest、AjDocumentWordTest、AjDocumentPdfTest，共 8 個測試類共用本夾具
+// （範本快照、現場生成的 docx、邊界 OOXML、字型跳過）。拆回各測試類會複製大段生成程式碼，需單獨一輪重構，本輪未動
 public final class AjWordTestFixtures {
 
     private AjWordTestFixtures() {
     }
 
     /**
-     * 模板快照（每次返回新对象）
+     * 範本快照（每次返回新物件）
      */
     public static JSONObject template() {
         return JSON.parseObject(templateJson());
     }
 
     /**
-     * 验收模板（ajreport/word/sales-template.json）的 JSON 原文
+     * 驗收範本（ajreport/word/sales-template.json）的 JSON 原文
      */
     public static String templateJson() {
         return ResourceUtil.readUtf8Str("ajreport/word/sales-template.json");
     }
 
     /**
-     * yudao-univer 实际导出的 docx
+     * yudao-univer 實際匯出的 docx
      */
     public static byte[] univerReferenceDocx() {
         return ResourceUtil.readBytes("ajreport/word/univer-reference.docx");
     }
 
     /**
-     * 手写 OOXML 的边界 docx：第一节 A4 纵向、页边距 36 磅、页眉「第一节页眉」；第二节（最后一节）横向、页边距 72 磅、页眉「第二节页眉」
+     * 手寫 OOXML 的邊界 docx：第一節 A4 縱向、頁邊距 36 磅、頁首「第一節頁首」；第二節（最後一節）橫向、頁邊距 72 磅、頁首「第二節頁首」
      */
     public static byte[] edgeDocx() throws IOException {
         String w = "xmlns:w=\"http://schemas.openxmlformats.org/wordprocessingml/2006/main\" "
@@ -86,16 +86,16 @@ public final class AjWordTestFixtures {
         String document = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:document " + w + "><w:body>"
                 + "<w:p><w:pPr><w:sectPr><w:headerReference w:type=\"default\" r:id=\"rIdH1\"/><w:pgSz w:w=\"11906\" w:h=\"16838\"/>"
                 + "<w:pgMar w:top=\"720\" w:right=\"720\" w:bottom=\"720\" w:left=\"720\" w:header=\"360\" w:footer=\"360\"/></w:sectPr></w:pPr>"
-                + "<w:r><w:t>第一节</w:t></w:r><w:r><w:br w:type=\"column\"/></w:r>"
-                + "<w:hyperlink r:id=\"rIdJs\"><w:r><w:t>危险链接</w:t></w:r></w:hyperlink>"
-                + "<w:r><w:lastRenderedPageBreak/><w:t>软分页后</w:t></w:r>"
-                + "<w:sdt><w:sdtPr><w:alias w:val=\"空控件\"/><w:tag w:val=\"empty\"/></w:sdtPr><w:sdtContent/></w:sdt></w:p>"
-                + "<w:sdt><w:sdtPr><w:alias w:val=\"块级\"/></w:sdtPr><w:sdtContent><w:p><w:r><w:t>块级内容</w:t></w:r></w:p></w:sdtContent></w:sdt>"
+                + "<w:r><w:t>第一節</w:t></w:r><w:r><w:br w:type=\"column\"/></w:r>"
+                + "<w:hyperlink r:id=\"rIdJs\"><w:r><w:t>危險連結</w:t></w:r></w:hyperlink>"
+                + "<w:r><w:lastRenderedPageBreak/><w:t>軟分頁後</w:t></w:r>"
+                + "<w:sdt><w:sdtPr><w:alias w:val=\"空控制元件\"/><w:tag w:val=\"empty\"/></w:sdtPr><w:sdtContent/></w:sdt></w:p>"
+                + "<w:sdt><w:sdtPr><w:alias w:val=\"塊級\"/></w:sdtPr><w:sdtContent><w:p><w:r><w:t>塊級內容</w:t></w:r></w:p></w:sdtContent></w:sdt>"
                 + "<w:tbl><w:tblGrid><w:gridCol w:w=\"2000\"/><w:gridCol w:w=\"2000\"/></w:tblGrid>"
                 + "<w:sdt><w:sdtContent><w:tr><w:tc><w:p><w:r><w:t>甲</w:t></w:r></w:p></w:tc><w:tc>"
-                + "<w:tbl><w:tblGrid><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>内层</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
+                + "<w:tbl><w:tblGrid><w:gridCol w:w=\"1000\"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>內層</w:t></w:r></w:p></w:tc></w:tr></w:tbl>"
                 + "<w:p/></w:tc></w:tr></w:sdtContent></w:sdt></w:tbl>"
-                + "<w:p><w:r><w:t>第二节</w:t></w:r></w:p>"
+                + "<w:p><w:r><w:t>第二節</w:t></w:r></w:p>"
                 + "<w:sectPr><w:headerReference w:type=\"default\" r:id=\"rIdH2\"/><w:pgSz w:w=\"16838\" w:h=\"11906\" w:orient=\"landscape\"/>"
                 + "<w:pgMar w:top=\"1440\" w:right=\"1440\" w:bottom=\"1440\" w:left=\"1440\" w:header=\"720\" w:footer=\"720\"/>"
                 + "<w:cols w:equalWidth=\"0\"><w:col w:w=\"6000\" w:space=\"720\"/><w:col w:w=\"7000\"/></w:cols></w:sectPr>"
@@ -122,8 +122,8 @@ public final class AjWordTestFixtures {
                 + "Target=\"javascript:alert(1)\" TargetMode=\"External\"/>"
                 + "</Relationships>");
         parts.put("word/document.xml", document);
-        parts.put("word/header1.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:hdr " + w + "><w:p><w:r><w:t>第一节页眉</w:t></w:r></w:p></w:hdr>");
-        parts.put("word/header2.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:hdr " + w + "><w:p><w:r><w:t>第二节页眉</w:t></w:r></w:p></w:hdr>");
+        parts.put("word/header1.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:hdr " + w + "><w:p><w:r><w:t>第一節頁首</w:t></w:r></w:p></w:hdr>");
+        parts.put("word/header2.xml", "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:hdr " + w + "><w:p><w:r><w:t>第二節頁首</w:t></w:r></w:p></w:hdr>");
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         try (ZipOutputStream zip = new ZipOutputStream(out)) {
             for (Map.Entry<String, String> part : parts.entrySet()) {
@@ -136,24 +136,24 @@ public final class AjWordTestFixtures {
     }
 
     /**
-     * 汇总数据集 summary 的数据行
+     * 彙總資料集 summary 的資料行
      */
     public static List<JSONObject> summaryRows() {
-        return Collections.singletonList(new JSONObject().fluentPut("year", "2024").fluentPut("owner", "王经理")
-                .fluentPut("region", "华东").fluentPut("total", 600));
+        return Collections.singletonList(new JSONObject().fluentPut("year", "2024").fluentPut("owner", "王經理")
+                .fluentPut("region", "華東").fluentPut("total", 600));
     }
 
     /**
-     * 明细数据集 sales 的数据行：3 行
+     * 明細資料集 sales 的資料行：3 行
      */
     public static List<JSONObject> salesRows() {
-        return Arrays.asList(new JSONObject().fluentPut("name", "张三").fluentPut("amount", 300),
+        return Arrays.asList(new JSONObject().fluentPut("name", "張三").fluentPut("amount", 300),
                 new JSONObject().fluentPut("name", "李四").fluentPut("amount", 200),
                 new JSONObject().fluentPut("name", "王五").fluentPut("amount", 100));
     }
 
     /**
-     * 填数的数据：summary 为汇总行，sales 为传入的明细行；key 为数据集编码
+     * 填數的資料：summary 為彙總行，sales 為傳入的明細行；key 為資料集編碼
      */
     public static Map<String, List<JSONObject>> data(List<JSONObject> salesRows) {
         Map<String, List<JSONObject>> data = new HashMap<>();
@@ -163,7 +163,7 @@ public final class AjWordTestFixtures {
     }
 
     /**
-     * 表格开始 + 各行 + 表格结束；每行为各单元格的文字
+     * 表格開始 + 各行 + 表格結束；每行為各單元格的文字
      */
     public static String table(String[]... rows) {
         StringBuilder sb = new StringBuilder("\u001A");
@@ -178,22 +178,22 @@ public final class AjWordTestFixtures {
     }
 
     /**
-     * 填好数据后正文的 dataStream，同 yudao-univer fillDatasetIntoDocSnapshot 对同一模板、同一数据的结果
+     * 填好資料後正文的 dataStream，同 yudao-univer fillDatasetIntoDocSnapshot 對同一範本、同一資料的結果
      * （output/word-batch2/node/ts-filled-many.json、ts-filled-empty.json）
      *
-     * @param detailRows 明细行，每行为序号、姓名、金额
+     * @param detailRows 明細行，每行為序號、姓名、金額
      */
     public static String filledStream(String[]... detailRows) {
         List<String[]> rows = new ArrayList<>();
-        rows.add(new String[]{"序号", "姓名", "金额"});
+        rows.add(new String[]{"序號", "姓名", "金額"});
         rows.addAll(Arrays.asList(detailRows));
-        rows.add(new String[]{"合计", "", "600"});
-        return "销售报告 2024\r负责人：王经理，地区：华东\r销售总额：600 元\r" + table(rows.toArray(new String[0][]))
-                + "未登记的数据集保持原样：#{other.name}\r\n";
+        rows.add(new String[]{"合計", "", "600"});
+        return "銷售報告 2024\r負責人：王經理，地區：華東\r銷售總額：600 元\r" + table(rows.toArray(new String[0][]))
+                + "未登記的資料集保持原樣：#{other.name}\r\n";
     }
 
     /**
-     * 系统探测到的、真正能加载的中文字体；找不到时跳过测试，同 AjXlsPdfWriterTest#requireSystemFont
+     * 系統探測到的、真正能載入的中文字型；找不到時跳過測試，同 AjXlsPdfWriterTest#requireSystemFont
      */
     public static AjPdfSystemFontFinder requireSystemFont() {
         List<File> candidates = AjPdfSystemFontFinder.defaultFinder().find();
@@ -202,15 +202,15 @@ public final class AjWordTestFixtures {
                  AjPdfFont ignored = AjPdfFontLoader.load(document, candidate.getPath(), Collections::emptyList)) {
                 return () -> Collections.singletonList(candidate);
             } catch (ServiceException | IOException ex) {
-                // 不可用，试下一个
+                // 不可用，試下一個
             }
         }
-        Assumptions.assumeTrue(false, "本机找不到可用的中文字体，跳过 PDF 内容测试");
+        Assumptions.assumeTrue(false, "本機找不到可用的中文字型，跳過 PDF 內容測試");
         return null;
     }
 
     /**
-     * 把结果写到系统属性 ajword.sample.dir 指定的目录，方便人工打开检查；没有配置时不写
+     * 把結果寫到系統屬性 ajword.sample.dir 指定的目錄，方便人工開啟檢查；沒有配置時不寫
      */
     public static void writeSample(String fileName, byte[] content) throws IOException {
         String dir = System.getProperty("ajword.sample.dir");
@@ -229,11 +229,11 @@ public final class AjWordTestFixtures {
     // ========== docx ==========
 
     /**
-     * 用 POI 生成导入用的 docx
+     * 用 POI 生成匯入用的 docx
      */
     public static byte[] buildDocx() throws IOException {
         try (XWPFDocument document = new XWPFDocument()) {
-            // 1. 样式：标题 1（黑体 16 磅加粗）
+            // 1. 樣式：標題 1（黑體 16 磅加粗）
             XWPFStyles styles = document.createStyles();
             CTStyle heading = CTStyle.Factory.newInstance();
             heading.setType(STStyleType.PARAGRAPH);
@@ -244,62 +244,62 @@ public final class AjWordTestFixtures {
             headingRPr.addNewSz().setVal(BigInteger.valueOf(32));
             styles.addStyle(new XWPFStyle(heading, styles));
 
-            // 2. 标题、带格式的文字、超链接、制表符、软换行
+            // 2. 標題、帶格式的文字、超連結、製表符、軟換行
             XWPFParagraph title = document.createParagraph();
             title.setStyle("Heading1");
             title.setAlignment(ParagraphAlignment.CENTER);
-            title.createRun().setText("年度销售报告");
+            title.createRun().setText("年度銷售報告");
             XWPFParagraph text = document.createParagraph();
             text.setSpacingAfter(240);
             text.setIndentationFirstLine(420);
             XWPFRun boldRed = text.createRun();
-            boldRed.setText("粗体红字");
+            boldRed.setText("粗體紅字");
             boldRed.setBold(true);
             boldRed.setColor("C00000");
-            boldRed.setFontFamily("宋体", XWPFRun.FontCharRange.eastAsia);
+            boldRed.setFontFamily("宋體", XWPFRun.FontCharRange.eastAsia);
             boldRed.setFontSize(14);
             XWPFRun italic = text.createRun();
-            italic.setText("斜体下划线");
+            italic.setText("斜體下劃線");
             italic.setItalic(true);
             italic.setUnderline(UnderlinePatterns.SINGLE);
             italic.addTab();
-            text.createHyperlinkRun("https://www.iocoder.cn").setText("芋道链接");
+            text.createHyperlinkRun("https://www.iocoder.cn").setText("芋道連結");
             XWPFRun softBreak = text.createRun();
             softBreak.addBreak();
-            softBreak.setText("换行后的文字");
+            softBreak.setText("換行後的文字");
 
-            // 3. 列表：项目符号两项
+            // 3. 列表：專案符號兩項
             BigInteger numId = addBulletNumbering(document);
-            for (String item : new String[]{"第一项", "第二项"}) {
+            for (String item : new String[]{"第一項", "第二項"}) {
                 XWPFParagraph paragraph = document.createParagraph();
                 paragraph.setNumID(numId);
                 paragraph.createRun().setText(item);
             }
 
-            // 4. 表格：3 行 3 列；首行跨列（前两列）、重复表头、底纹；第 3 列第 2、3 行跨行；第 2 行第 1 格嵌套表格
+            // 4. 表格：3 行 3 列；首行跨列（前兩列）、重複表頭、底紋；第 3 列第 2、3 行跨行；第 2 行第 1 格巢狀表格
             XWPFTable table = document.createTable(3, 3);
             setTableGrid(table, 2000, 3000, 2500);
             XWPFTableRow header = table.getRow(0);
             header.setRepeatHeader(true);
-            header.getCell(0).setText("表头（跨两列）");
+            header.getCell(0).setText("表頭（跨兩列）");
             header.getCell(0).setColor("D9E1F2");
             tcPr(header.getCell(0)).addNewGridSpan().setVal(BigInteger.valueOf(2));
             header.removeCell(1);
-            header.getCell(1).setText("金额");
-            table.getRow(1).getCell(0).setText("张三");
-            table.getRow(1).getCell(1).setText("华东");
-            table.getRow(1).getCell(2).setText("合并 300");
+            header.getCell(1).setText("金額");
+            table.getRow(1).getCell(0).setText("張三");
+            table.getRow(1).getCell(1).setText("華東");
+            table.getRow(1).getCell(2).setText("合併 300");
             tcPr(table.getRow(1).getCell(2)).addNewVMerge().setVal(STMerge.RESTART);
             table.getRow(2).getCell(0).setText("李四");
-            table.getRow(2).getCell(1).setText("华南");
+            table.getRow(2).getCell(1).setText("華南");
             tcPr(table.getRow(2).getCell(2)).addNewVMerge().setVal(STMerge.CONTINUE);
             XWPFTableCell nestedHost = table.getRow(1).getCell(1);
             XWPFTable nested = new XWPFTable(nestedHost.getCTTc().addNewTbl(), nestedHost, 1, 1);
-            nested.getRow(0).getCell(0).setText("嵌套内容");
+            nested.getRow(0).getCell(0).setText("巢狀內容");
             nestedHost.insertTable(0, nested);
             nestedHost.addParagraph();
 
-            // 5. 图片：2×2 的 PNG，显示为 40×30 磅
+            // 5. 圖片：2×2 的 PNG，顯示為 40×30 磅
             XWPFParagraph imageParagraph = document.createParagraph();
             try {
                 imageParagraph.createRun().addPicture(new java.io.ByteArrayInputStream(png()), PictureType.PNG, "dot.png",
@@ -308,16 +308,16 @@ public final class AjWordTestFixtures {
                 throw new IOException(ex);
             }
 
-            // 6. 页眉、页脚（页脚含页码域）
-            document.createHeader(HeaderFooterType.DEFAULT).createParagraph().createRun().setText("页眉文字");
+            // 6. 頁首、頁尾（頁尾含頁碼域）
+            document.createHeader(HeaderFooterType.DEFAULT).createParagraph().createRun().setText("頁首文字");
             XWPFParagraph footer = document.createFooter(HeaderFooterType.DEFAULT).createParagraph();
             footer.createRun().setText("第 ");
             CTSimpleField page = footer.getCTP().addNewFldSimple();
             page.setInstr("PAGE");
             page.addNewR().addNewT().setStringValue("1");
-            footer.createRun().setText(" 页");
+            footer.createRun().setText(" 頁");
 
-            // 7. 页面：A4 横向，页边距 1 英寸
+            // 7. 頁面：A4 橫向，頁邊距 1 英寸
             CTSectPr sectPr = document.getDocument().getBody().isSetSectPr()
                     ? document.getDocument().getBody().getSectPr() : document.getDocument().getBody().addNewSectPr();
             CTPageSz pageSize = sectPr.isSetPgSz() ? sectPr.getPgSz() : sectPr.addNewPgSz();
@@ -336,7 +336,7 @@ public final class AjWordTestFixtures {
     }
 
     /**
-     * 2x2 像素的 PNG，用来验证图片的导入、写出
+     * 2x2 畫素的 PNG，用來驗證圖片的匯入、寫出
      */
     public static byte[] png() throws IOException {
         BufferedImage image = new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB);
@@ -369,7 +369,7 @@ public final class AjWordTestFixtures {
     }
 
     /**
-     * 单元格的 w:tcPr：已有（例如 setColor 建的）就复用，一个单元格只能有一个
+     * 單元格的 w:tcPr：已有（例如 setColor 建的）就複用，一個單元格只能有一個
      */
     private static CTTcPr tcPr(XWPFTableCell cell) {
         return cell.getCTTc().isSetTcPr() ? cell.getCTTc().getTcPr() : cell.getCTTc().addNewTcPr();

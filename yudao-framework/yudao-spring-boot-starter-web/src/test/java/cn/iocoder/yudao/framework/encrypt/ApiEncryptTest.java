@@ -14,11 +14,11 @@ import java.security.interfaces.RSAPublicKey;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 各种 API 加解密的测试类：校验密钥生成的配对关系，以及与 ApiEncryptFilter 一致的加解密方式。
+ * 各種 API 加解密的測試類：驗證金鑰生成的配對關係，以及與 ApiEncryptFilter 一致的加解密方式。
  *
- * 不输出任何密钥、密文；如需生成密钥，可参考 {@link #testGenerateAsymmetric()} 的生成方式自行获取。
+ * 不輸出任何金鑰、密文；如需生成金鑰，可參考 {@link #testGenerateAsymmetric()} 的生成方式自行取得。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ApiEncryptTest {
 
@@ -31,29 +31,29 @@ public class ApiEncryptTest {
 
     @Test
     public void testGenerateAsymmetric() {
-        // 请求的密钥：前端用公钥加密，后端（requestKey）用私钥解密
+        // 請求的金鑰：前端用公鑰加密，後端（requestKey）用私鑰解密
         RSA requestRsa = SecureUtil.rsa();
         String requestClientKey = requestRsa.getPublicKeyBase64();
         String requestServerKey = requestRsa.getPrivateKeyBase64();
-        // 响应的密钥：后端（responseKey）用公钥加密，前端用私钥解密
+        // 響應的金鑰：後端（responseKey）用公鑰加密，前端用私鑰解密
         RSA responseRsa = new RSA();
         String responseClientKey = responseRsa.getPrivateKeyBase64();
         String responseServerKey = responseRsa.getPublicKeyBase64();
 
-        // 断言：请求密钥配对（与 ApiEncryptFilter 的 SecureUtil.rsa(requestKey, null) 一致）
+        // 斷言：請求金鑰配對（與 ApiEncryptFilter 的 SecureUtil.rsa(requestKey, null) 一致）
         String requestEncrypt = SecureUtil.rsa(null, requestClientKey).encryptBase64(BODY, KeyType.PublicKey);
         assertEquals(BODY, SecureUtil.rsa(requestServerKey, null).decryptStr(requestEncrypt, KeyType.PrivateKey));
-        // 断言：响应密钥配对（与 ApiEncryptFilter 的 SecureUtil.rsa(null, responseKey) 一致）
+        // 斷言：響應金鑰配對（與 ApiEncryptFilter 的 SecureUtil.rsa(null, responseKey) 一致）
         String responseEncrypt = SecureUtil.rsa(null, responseServerKey).encryptBase64(BODY, KeyType.PublicKey);
         assertEquals(BODY, SecureUtil.rsa(responseClientKey, null).decryptStr(responseEncrypt, KeyType.PrivateKey));
-        // 断言：请求、响应是两套独立的密钥
+        // 斷言：請求、響應是兩套獨立的金鑰
         assertNotEquals(requestClientKey, responseServerKey);
         assertNotEquals(requestServerKey, responseClientKey);
     }
 
     @Test
     public void testGenerateSymmetric_aes() {
-        // AES 密钥可选 32、24、16 位，前后端密钥一致
+        // AES 金鑰可選 32、24、16 位，前後端金鑰一致
         String key = RandomUtil.randomNumbers(32);
         assertEquals(32, key.length());
         AES aes = SecureUtil.aes(StrUtil.utf8Bytes(key));
@@ -68,12 +68,12 @@ public class ApiEncryptTest {
         AES aes = SecureUtil.aes(StrUtil.utf8Bytes(key));
 
         String encrypt = aes.encryptBase64(BODY);
-        // 断言：密文为 16 字节分组，且与明文不同
+        // 斷言：密文為 16 位元組分組，且與明文不同
         byte[] encryptBytes = Base64.decode(encrypt);
         assertEquals(0, encryptBytes.length % 16);
         assertTrue(encryptBytes.length > StrUtil.utf8Bytes(BODY).length);
         assertFalse(encrypt.contains("admin123"));
-        // 断言：相同密钥下加密结果稳定，且能解密回原文
+        // 斷言：相同金鑰下加密結果穩定，且能解密回原文
         assertEquals(encrypt, SecureUtil.aes(StrUtil.utf8Bytes(key)).encryptBase64(BODY));
         assertEquals(BODY, SecureUtil.aes(StrUtil.utf8Bytes(key)).decryptStr(encrypt));
     }
@@ -82,13 +82,13 @@ public class ApiEncryptTest {
     public void testEncrypt_rsa() {
         String key = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQCls2rIpnGdYnLFgz1XU13GbNQ5DloyPpvW00FPGjqn5Z6JpK+kDtVlnkhwR87iRrE5Vf2WNqRX6vzbLSgveIQY8e8oqGCb829myjf1MuI+ZzN4ghf/7tEYhZJGPI9AbfxFqBUzm+kR3/HByAI22GLT96WM26QiMK8n3tIP/yiLswIDAQAB";
         RSA rsa = SecureUtil.rsa(null, key);
-        // 断言：示例公钥为 1024 位 RSA 公钥
+        // 斷言：示例公鑰為 1024 位 RSA 公鑰
         assertEquals(1024, ((RSAPublicKey) rsa.getPublicKey()).getModulus().bitLength());
 
         String encrypt = rsa.encryptBase64(BODY, KeyType.PublicKey);
-        // 断言：明文不超过 117 字节，密文为一个 128 字节分组
+        // 斷言：明文不超過 117 位元組，密文為一個 128 位元組分組
         assertEquals(128, Base64.decode(encrypt).length);
-        // 断言：PKCS#1 填充带随机数，两次加密结果不同
+        // 斷言：PKCS#1 填充帶隨機數，兩次加密結果不同
         assertNotEquals(encrypt, rsa.encryptBase64(BODY, KeyType.PublicKey));
     }
 

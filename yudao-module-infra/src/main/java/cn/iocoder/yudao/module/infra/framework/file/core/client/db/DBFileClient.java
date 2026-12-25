@@ -13,9 +13,9 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * 基于 DB 存储的文件客户端的配置类
+ * 基於 DB 儲存的檔案客戶端的配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
 
@@ -35,13 +35,13 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
         FileContentDO contentDO = new FileContentDO().setConfigId(getId())
                 .setPath(path).setContent(content);
         fileContentMapper.insert(contentDO);
-        // 拼接返回路径
+        // 拼接返回路徑
         return super.formatFileUrl(config.getDomain(), path);
     }
 
     @Override
     public String upload(InputStream content, long size, String path, String type) {
-        // 数据库按字节数组保存文件内容，需要整体读入内存，不具备流式大文件优势
+        // 資料庫按位元組陣列儲存檔案內容，需要整體讀入記憶體，不具備流式大檔案優勢
         return upload(IoUtil.readBytes(content, false), path, type);
     }
 
@@ -56,14 +56,14 @@ public class DBFileClient extends AbstractFileClient<DBFileClientConfig> {
         if (CollUtil.isEmpty(list)) {
             return null;
         }
-        // 排序后，拿 id 最大的，即最后上传的
+        // 排序後，拿 id 最大的，即最後上傳的
         list.sort(Comparator.comparing(FileContentDO::getId));
         return CollUtil.getLast(list).getContent();
     }
 
     @Override
     public InputStream getStream(String path) {
-        // 数据库存储没有真实文件流，读取字节数组后适配为文件流
+        // 資料庫儲存沒有真實檔案流，讀取位元組陣列後適配為檔案流
         byte[] content = getContent(path);
         return content == null ? null : new ByteArrayInputStream(content);
     }

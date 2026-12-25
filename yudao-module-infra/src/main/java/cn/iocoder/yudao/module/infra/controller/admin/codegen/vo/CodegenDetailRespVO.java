@@ -7,14 +7,14 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - 代码生成表和字段的明细 Response VO")
+@Schema(description = "管理後台 - 程式碼產生表和欄位的明細 Response VO")
 @Data
 public class CodegenDetailRespVO {
 
-    @Schema(description = "表定义")
+    @Schema(description = "表定義")
     private CodegenTableRespVO table;
 
-    @Schema(description = "字段定义")
+    @Schema(description = "欄位定義")
     private List<CodegenColumnRespVO> columns;
 
 }

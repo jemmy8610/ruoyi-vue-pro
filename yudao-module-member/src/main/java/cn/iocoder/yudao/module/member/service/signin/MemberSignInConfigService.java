@@ -8,54 +8,54 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 签到规则 Service 接口
+ * 簽到規則 Service 介面
  *
  * @author QingX
  */
 public interface MemberSignInConfigService {
 
     /**
-     * 创建签到规则
+     * 建立簽到規則
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createSignInConfig(@Valid MemberSignInConfigCreateReqVO createReqVO);
 
     /**
-     * 更新签到规则
+     * 更新簽到規則
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateSignInConfig(@Valid MemberSignInConfigUpdateReqVO updateReqVO);
 
     /**
-     * 删除签到规则
+     * 刪除簽到規則
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteSignInConfig(Long id);
 
     /**
-     * 获得签到规则
+     * 獲得簽到規則
      *
-     * @param id 编号
-     * @return 签到规则
+     * @param id 編號
+     * @return 簽到規則
      */
     MemberSignInConfigDO getSignInConfig(Long id);
 
     /**
-     * 获得签到规则列表
+     * 獲得簽到規則列表
      *
-     * @return 签到规则列表，按签到天数升序
+     * @return 簽到規則列表，按簽到天數升序
      */
     List<MemberSignInConfigDO> getSignInConfigList();
 
     /**
-     * 获得指定状态的签到规则列表
+     * 獲得指定狀態的簽到規則列表
      *
-     * @param status 状态
-     * @return 签到规则列表，按签到天数升序
+     * @param status 狀態
+     * @return 簽到規則列表，按簽到天數升序
      */
     List<MemberSignInConfigDO> getSignInConfigListByStatus(Integer status);
 

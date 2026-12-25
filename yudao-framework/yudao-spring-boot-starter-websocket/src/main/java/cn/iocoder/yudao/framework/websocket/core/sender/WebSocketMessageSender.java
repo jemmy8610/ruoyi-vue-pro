@@ -3,37 +3,37 @@ package cn.iocoder.yudao.framework.websocket.core.sender;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 
 /**
- * WebSocket 消息的发送器接口
+ * WebSocket 訊息的傳送器介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface WebSocketMessageSender {
 
     /**
-     * 发送消息给指定用户
+     * 傳送訊息給指定使用者
      *
-     * @param userType 用户类型
-     * @param userId 用户编号
-     * @param messageType 消息类型
-     * @param messageContent 消息内容，JSON 格式
+     * @param userType 使用者型別
+     * @param userId 使用者編號
+     * @param messageType 訊息型別
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(Integer userType, Long userId, String messageType, String messageContent);
 
     /**
-     * 发送消息给指定用户类型
+     * 傳送訊息給指定使用者型別
      *
-     * @param userType 用户类型
-     * @param messageType 消息类型
-     * @param messageContent 消息内容，JSON 格式
+     * @param userType 使用者型別
+     * @param messageType 訊息型別
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(Integer userType, String messageType, String messageContent);
 
     /**
-     * 发送消息给指定 Session
+     * 傳送訊息給指定 Session
      *
-     * @param sessionId Session 编号
-     * @param messageType 消息类型
-     * @param messageContent 消息内容，JSON 格式
+     * @param sessionId Session 編號
+     * @param messageType 訊息型別
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(String sessionId, String messageType, String messageContent);
 

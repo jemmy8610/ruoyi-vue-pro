@@ -69,7 +69,7 @@ function handleImport() {
 
 async function handleImportTemplateDownload() {
   await import${simpleClassName}Template()
-  createMessage.success('模板下载已开始')
+  createMessage.success('範本下載已開始')
 }
 
 async function handleImportFileChange(event: Event) {
@@ -85,7 +85,7 @@ async function handleImportFileChange(event: Event) {
     const response: any = await import${simpleClassName}(formData)
     const data = response?.data ?? response
     let text =
-      '导入成功数量：' + (data?.successCount || 0) + '；导入失败数量：' + (data?.failureCount || 0) + '；'
+      '匯入成功數量：' + (data?.successCount || 0) + '；匯入失敗數量：' + (data?.failureCount || 0) + '；'
     if (data?.failureRows) {
       Object.keys(data.failureRows).forEach((rowNo) => {
         text += '< 第' + rowNo + '行: ' + data.failureRows[rowNo] + ' >'
@@ -115,10 +115,10 @@ async function handleDelete(record: Recordable) {
         </a-button>
 #if ($importEnable)
         <a-button v-auth="['${permissionPrefix}:import']" :loading="importLoading" @click="handleImport">
-          导入
+          匯入
         </a-button>
         <a-button v-auth="['${permissionPrefix}:import']" @click="handleImportTemplateDownload">
-          导入模板
+          匯入範本
         </a-button>
 #end
         <a-button v-auth="['${permissionPrefix}:export']" :preIcon="IconEnum.EXPORT" @click="handleExport">

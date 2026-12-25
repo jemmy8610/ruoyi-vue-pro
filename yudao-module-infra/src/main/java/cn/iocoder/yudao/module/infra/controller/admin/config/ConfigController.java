@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertPage;
 
-@Tag(name = "管理后台 - 参数配置")
+@Tag(name = "管理後台 - 參數設定")
 @RestController
 @RequestMapping("/infra/config")
 @Validated
@@ -41,14 +41,14 @@ public class ConfigController {
     private ConfigService configService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建参数配置")
+    @Operation(summary = "建立參數設定")
     @PreAuthorize("@ss.hasPermission('infra:config:create')")
     public CommonResult<Long> createConfig(@Valid @RequestBody ConfigSaveReqVO createReqVO) {
         return success(configService.createConfig(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改参数配置")
+    @Operation(summary = "修改參數設定")
     @PreAuthorize("@ss.hasPermission('infra:config:update')")
     public CommonResult<Boolean> updateConfig(@Valid @RequestBody ConfigSaveReqVO updateReqVO) {
         configService.updateConfig(updateReqVO);
@@ -56,8 +56,8 @@ public class ConfigController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除参数配置")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "刪除參數設定")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:config:delete')")
     public CommonResult<Boolean> deleteConfig(@RequestParam("id") Long id) {
         configService.deleteConfig(id);
@@ -65,8 +65,8 @@ public class ConfigController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除参数配置")
-    @Parameter(name = "ids", description = "编号列表", required = true)
+    @Operation(summary = "批次刪除參數設定")
+    @Parameter(name = "ids", description = "編號列表", required = true)
     @PreAuthorize("@ss.hasPermission('infra:config:delete')")
     public CommonResult<Boolean> deleteConfigList(@RequestParam("ids") List<Long> ids) {
         configService.deleteConfigList(ids);
@@ -74,8 +74,8 @@ public class ConfigController {
     }
 
     @GetMapping(value = "/get")
-    @Operation(summary = "获得参数配置")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得參數設定")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:config:query')")
     public CommonResult<ConfigRespVO> getConfig(@RequestParam("id") Long id) {
         ConfigDO config = configService.getConfig(id);
@@ -83,8 +83,8 @@ public class ConfigController {
     }
 
     @GetMapping(value = "/get-value-by-key")
-    @Operation(summary = "根据参数键名查询参数值", description = "不可见的配置，不允许返回给前端")
-    @Parameter(name = "key", description = "参数键", required = true, example = "yunai.biz.username")
+    @Operation(summary = "根據參數鍵名查詢參數值", description = "不可見的配置，不允許返回給前端")
+    @Parameter(name = "key", description = "參數鍵", required = true, example = "yunai.biz.username")
     public CommonResult<String> getConfigValueByKey(@RequestParam("key") String key) {
         ConfigDO config = configService.getConfigByKey(key);
         if (config == null) {
@@ -97,7 +97,7 @@ public class ConfigController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获取参数配置分页")
+    @Operation(summary = "取得參數設定分頁")
     @PreAuthorize("@ss.hasPermission('infra:config:query')")
     public CommonResult<PageResult<ConfigRespVO>> getConfigPage(@Valid ConfigPageReqVO pageReqVO) {
         PageResult<ConfigDO> page = configService.getConfigPage(pageReqVO);
@@ -105,22 +105,22 @@ public class ConfigController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出参数配置")
+    @Operation(summary = "匯出參數設定")
     @PreAuthorize("@ss.hasPermission('infra:config:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportConfigExcel(ConfigPageReqVO exportReqVO,
                                   HttpServletResponse response) throws IOException {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<ConfigDO> list = configService.getConfigPage(exportReqVO).getList();
-        // 输出
-        ExcelUtils.write(response, "参数配置.xls", "数据", ConfigRespVO.class,
+        // 輸出
+        ExcelUtils.write(response, "參數設定.xls", "資料", ConfigRespVO.class,
                 convertList(list, this::buildConfig));
     }
 
-    // ========== VO 拼装 ==========
+    // ========== VO 拼裝 ==========
 
     /**
-     * 转换参数配置：DO 的 configKey 对应 VO 的 key，其余同名字段直接复制
+     * 轉換參數設定：DO 的 configKey 對應 VO 的 key，其餘同名欄位直接複製
      */
     private ConfigRespVO buildConfig(ConfigDO config) {
         return BeanUtils.toBean(config, ConfigRespVO.class, configVO -> configVO.setKey(config.getConfigKey()));

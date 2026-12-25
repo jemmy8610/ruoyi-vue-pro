@@ -1,7 +1,7 @@
 import request from '@/utils/request'
 #set ($baseURL = "/${table.moduleName}/${simpleClassName_strikeCase}")
 
-// 创建${table.classComment}
+// 建立${table.classComment}
 export function create${simpleClassName}(data) {
   return request({
     url: '${baseURL}/create',
@@ -19,7 +19,7 @@ export function update${simpleClassName}(data) {
   })
 }
 
-// 删除${table.classComment}
+// 刪除${table.classComment}
 export function delete${simpleClassName}(id) {
   return request({
     url: '${baseURL}/delete?id=' + id,
@@ -28,7 +28,7 @@ export function delete${simpleClassName}(id) {
 }
 
 #if ( $table.templateType != 2 && $deleteBatchEnable)
-/** 批量删除${table.classComment} */
+/** 批次刪除${table.classComment} */
 export function delete${simpleClassName}List(ids) {
   return request({
     url: `${baseURL}/delete-list?ids=${ids.join(',')}`,
@@ -37,7 +37,7 @@ export function delete${simpleClassName}List(ids) {
 }
 #end
 
-// 获得${table.classComment}
+// 獲得${table.classComment}
 export function get${simpleClassName}(id) {
   return request({
     url: '${baseURL}/get?id=' + id,
@@ -46,7 +46,7 @@ export function get${simpleClassName}(id) {
 }
 
 #if ( $table.templateType != 2 )
-// 获得${table.classComment}分页
+// 獲得${table.classComment}分頁
 export function get${simpleClassName}Page(params) {
   return request({
     url: '${baseURL}/page',
@@ -55,7 +55,7 @@ export function get${simpleClassName}Page(params) {
   })
 }
 #else
-// 获得${table.classComment}列表
+// 獲得${table.classComment}列表
 export function get${simpleClassName}List(params) {
   return request({
     url: '${baseURL}/list',
@@ -64,7 +64,7 @@ export function get${simpleClassName}List(params) {
   })
 }
 #end
-// 导出${table.classComment} Excel
+// 匯出${table.classComment} Excel
 export function export${simpleClassName}Excel(params) {
   return request({
     url: '${baseURL}/export-excel',
@@ -75,7 +75,7 @@ export function export${simpleClassName}Excel(params) {
 }
 #if ($importEnable)
 
-// 下载${table.classComment}导入模板
+// 下載${table.classComment}匯入範本
 export function import${simpleClassName}Template() {
   return request({
     url: '${baseURL}/get-import-template',
@@ -84,7 +84,7 @@ export function import${simpleClassName}Template() {
   })
 }
 
-// 导入${table.classComment}
+// 匯入${table.classComment}
 export function import${simpleClassName}(data) {
   return request({
     url: '${baseURL}/import',
@@ -93,21 +93,21 @@ export function import${simpleClassName}(data) {
   })
 }
 #end
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #foreach ($subTable in $subTables)
   #set ($index = $foreach.count - 1)
   #set ($subSimpleClassName = $subSimpleClassNames.get($index))
-  #set ($subPrimaryColumn = $subPrimaryColumns.get($index))##当前 primary 字段
-  #set ($subJoinColumn = $subJoinColumns.get($index))##当前 join 字段
-  #set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大写
+  #set ($subPrimaryColumn = $subPrimaryColumns.get($index))##目前 primary 欄位
+  #set ($subJoinColumn = $subJoinColumns.get($index))##目前 join 欄位
+  #set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大寫
   #set ($subSimpleClassName_strikeCase = $subSimpleClassName_strikeCases.get($index))
   #set ($subJoinColumn_strikeCase = $subJoinColumn_strikeCases.get($index))
   #set ($subClassNameVar = $subClassNameVars.get($index))
 
 // ==================== 子表（$subTable.classComment） ====================
-  ## 情况一：MASTER_ERP 时，需要分查询页子表
+  ## 情況一：MASTER_ERP 時，需要分查詢頁子表
   #if ($table.templateType == 11)
-  // 获得${subTable.classComment}分页
+  // 獲得${subTable.classComment}分頁
   export function get${subSimpleClassName}Page(params) {
     return request({
       url: '${baseURL}/${subSimpleClassName_strikeCase}/page',
@@ -115,10 +115,10 @@ export function import${simpleClassName}(data) {
       params
     })
   }
-    ## 情况二：非 MASTER_ERP 时，需要列表查询子表
+    ## 情況二：非 MASTER_ERP 時，需要列表查詢子表
   #else
     #if ($subTable.subJoinMany)
-    // 获得${subTable.classComment}列表
+    // 獲得${subTable.classComment}列表
     export function get${subSimpleClassName}ListBy${SubJoinColumnName}(${subJoinColumn.javaField}) {
       return request({
         url: '${baseURL}/${subSimpleClassName_strikeCase}/list-by-${subJoinColumn_strikeCase}?${subJoinColumn.javaField}=' + ${subJoinColumn.javaField},
@@ -126,7 +126,7 @@ export function import${simpleClassName}(data) {
       })
     }
     #else
-    // 获得${subTable.classComment}
+    // 獲得${subTable.classComment}
     export function get${subSimpleClassName}By${SubJoinColumnName}(${subJoinColumn.javaField}) {
       return request({
         url: '${baseURL}/${subSimpleClassName_strikeCase}/get-by-${subJoinColumn_strikeCase}?${subJoinColumn.javaField}=' + ${subJoinColumn.javaField},
@@ -135,7 +135,7 @@ export function import${simpleClassName}(data) {
     }
     #end
   #end
-  ## 特殊：MASTER_ERP 时，支持单个的新增、修改、删除操作
+  ## 特殊：MASTER_ERP 時，支援單個的新增、修改、刪除操作
   #if ($table.templateType == 11)
   // 新增${subTable.classComment}
   export function create${subSimpleClassName}(data) {
@@ -153,7 +153,7 @@ export function import${simpleClassName}(data) {
       data
     })
   }
-  // 删除${subTable.classComment}
+  // 刪除${subTable.classComment}
   export function delete${subSimpleClassName}(id) {
     return request({
       url: '${baseURL}/${subSimpleClassName_strikeCase}/delete?id=' + id,
@@ -161,7 +161,7 @@ export function import${simpleClassName}(data) {
     })
   }
   #if ($deleteBatchEnable)
-  /** 批量删除${subTable.classComment} */
+  /** 批次刪除${subTable.classComment} */
   export function delete${subSimpleClassName}List(ids) {
     return request({
       url: `${baseURL}/${subSimpleClassName_strikeCase}/delete-list?ids=${ids.join(',')}`,
@@ -169,7 +169,7 @@ export function import${simpleClassName}(data) {
     })
   }
   #end
-  // 获得${subTable.classComment}
+  // 獲得${subTable.classComment}
   export function get${subSimpleClassName}(id) {
     return request({
       url: '${baseURL}/${subSimpleClassName_strikeCase}/get?id=' + id,

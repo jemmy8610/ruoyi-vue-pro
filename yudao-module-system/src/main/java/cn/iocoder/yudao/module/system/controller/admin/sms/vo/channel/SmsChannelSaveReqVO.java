@@ -9,7 +9,7 @@ import org.hibernate.validator.constraints.URL;
 
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理後臺 - 簡訊渠道建立/修改 Request VO")
+@Schema(description = "管理後台 - 簡訊渠道建立/修改 Request VO")
 @Data
 public class SmsChannelSaveReqVO {
 

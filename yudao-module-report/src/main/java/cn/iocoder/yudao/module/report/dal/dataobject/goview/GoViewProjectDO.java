@@ -7,14 +7,14 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * GoView 项目表
+ * GoView 專案表
  *
- * 每个大屏图标，对应一个项目
+ * 每個大屏圖示，對應一個專案
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "report_go_view_project", autoResultMap = true)
-@KeySequence("report_go_view_project_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("report_go_view_project_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -22,35 +22,35 @@ import lombok.*;
 public class GoViewProjectDO extends BaseDO {
 
     /**
-     * 编号，数据库自增
+     * 編號，資料庫自增
      */
     @TableId
     private Long id;
     /**
-     * 项目名称
+     * 專案名稱
      */
     private String name;
     /**
-     * 预览图片 URL
+     * 預覽圖片 URL
      */
     private String picUrl;
     /**
-     * 报表内容
+     * 報表內容
      *
-     * JSON 配置，使用字符串存储
+     * JSON 配置，使用字串儲存
      */
     private String content;
     /**
-     * 发布状态
+     * 釋出狀態
      *
-     * 0 - 已发布
-     * 1 - 未发布
+     * 0 - 已釋出
+     * 1 - 未釋出
      *
-     * 枚举 {@link cn.iocoder.yudao.framework.common.enums.CommonStatusEnum}
+     * 列舉 {@link cn.iocoder.yudao.framework.common.enums.CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 项目备注
+     * 專案備註
      */
     private String remark;
 }

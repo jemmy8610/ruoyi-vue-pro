@@ -13,10 +13,10 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 /**
- * 加密字段的 TypeHandler 实现类，基于 {@link AES} 实现
- * 可通过 mybatis-plus.encryptor.password 配置项，设置密钥
+ * 加密欄位的 TypeHandler 實現類，基於 {@link AES} 實現
+ * 可透過 mybatis-plus.encryptor.password 設定項，設定金鑰
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class EncryptTypeHandler extends BaseTypeHandler<String> {
 
@@ -62,15 +62,15 @@ public class EncryptTypeHandler extends BaseTypeHandler<String> {
     }
 
     /**
-     * 获得 AES 加密器：首次使用时按配置项 {@link #ENCRYPTOR_PROPERTY_NAME} 构建并缓存，配置为空时抛出异常
+     * 獲得 AES 加密器：首次使用時按設定項 {@link #ENCRYPTOR_PROPERTY_NAME} 構建並快取，配置為空時丟擲異常
      */
     private static AES getEncryptor() {
         if (aes != null) {
             return aes;
         }
-        // 构建 AES
+        // 構建 AES
         String password = SpringUtil.getProperty(ENCRYPTOR_PROPERTY_NAME);
-        Assert.notEmpty(password, "配置项({}) 不能为空", ENCRYPTOR_PROPERTY_NAME);
+        Assert.notEmpty(password, "設定項({}) 不能為空", ENCRYPTOR_PROPERTY_NAME);
         aes = SecureUtil.aes(password.getBytes());
         return aes;
     }

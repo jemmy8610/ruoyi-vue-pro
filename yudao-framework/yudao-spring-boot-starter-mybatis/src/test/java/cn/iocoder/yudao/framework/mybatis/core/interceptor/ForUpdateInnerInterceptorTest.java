@@ -30,11 +30,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link ForUpdateInnerInterceptor} 的单元测试
+ * {@link ForUpdateInnerInterceptor} 的單元測試
  *
- * 使用 {@link SelectForUpdateMethod} 实际注入的 MappedStatement 生成 BoundSql，连接为桩对象
+ * 使用 {@link SelectForUpdateMethod} 實際注入的 MappedStatement 生成 BoundSql，連線為樁物件
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ForUpdateInnerInterceptorTest {
 
@@ -58,18 +58,18 @@ public class ForUpdateInnerInterceptorTest {
         }
     }
 
-    // ========== 内置查询 ==========
+    // ========== 內建查詢 ==========
 
     @Test
     public void testMappedStatement() {
         for (SelectForUpdateMethod.Kind kind : SelectForUpdateMethod.Kind.values()) {
             MappedStatement ms = getMappedStatement(kind.getMethod());
-            // 断言：SqlSource 标记、缓存
+            // 斷言：SqlSource 標記、快取
             SelectForUpdateMethod.LockSqlSource sqlSource = assertInstanceOf(SelectForUpdateMethod.LockSqlSource.class, ms.getSqlSource());
             assertSame(kind, sqlSource.getKind());
             assertTrue(ms.isFlushCacheRequired());
             assertFalse(ms.isUseCache());
-            // 断言：加锁查询返回实体，主键查询返回主键类型
+            // 斷言：加鎖查詢返回實體，主鍵查詢返回主鍵型別
             Class<?> resultType = ms.getResultMaps().get(0).getType();
             assertSame(kind == SelectForUpdateMethod.Kind.FIRST_IDS ? Long.class : LockDO.class, resultType);
         }
@@ -77,27 +77,27 @@ public class ForUpdateInnerInterceptorTest {
 
     @Test
     public void testBoundSql() {
-        // 准备参数：OR 条件
+        // 準備引數：OR 條件
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>()
                 .eq(LockDO::getName, "a").or().eq(LockDO::getStatus, 1);
 
-        // 调用、断言：加锁查询，OR 条件整体加括号后，再限制主键与逻辑删除；未设置排序时不排序
+        // 呼叫、斷言：加鎖查詢，OR 條件整體加括號後，再限制主鍵與邏輯刪除；未設定排序時不排序
         String lock = normalize(getBoundSql(SelectForUpdateMethod.Kind.LOCK, wrapper, 1L).getSql());
         assertTrue(Pattern.compile("WHERE \\(\\s*\\(name = \\? OR status = \\?\\)\\s*\\) AND id = \\? AND deleted\\s*=\\s*0 FOR UPDATE$")
                 .matcher(lock).find(), lock);
         assertFalse(lock.contains("ORDER BY"), lock);
-        // 调用、断言：加锁查询，不传主键时不限制主键
+        // 呼叫、斷言：加鎖查詢，不傳主鍵時不限制主鍵
         String lockWithoutId = normalize(getBoundSql(SelectForUpdateMethod.Kind.LOCK, wrapper, null).getSql());
         assertFalse(lockWithoutId.contains("id = ?"), lockWithoutId);
-        // 调用、断言：首行加锁查询，未设置排序时不排序
+        // 呼叫、斷言：首行加鎖查詢，未設定排序時不排序
         String lockFirst = normalize(getBoundSql(SelectForUpdateMethod.Kind.LOCK_FIRST, wrapper, null).getSql());
         assertTrue(lockFirst.endsWith("AND deleted=0 LIMIT 1 FOR UPDATE"), lockFirst);
         assertFalse(lockFirst.contains("ORDER BY"), lockFirst);
-        // 调用、断言：主键查询，未设置排序时按主键排序，不加锁
+        // 呼叫、斷言：主鍵查詢，未設定排序時按主鍵排序，不加鎖
         String firstIds = normalize(getBoundSql(SelectForUpdateMethod.Kind.FIRST_IDS, wrapper, null).getSql());
         assertTrue(firstIds.startsWith("SELECT id FROM infra_lock_demo"), firstIds);
         assertTrue(firstIds.endsWith("ORDER BY id"), firstIds);
-        // 调用、断言：设置排序时使用 Wrapper 的排序
+        // 呼叫、斷言：設定排序時使用 Wrapper 的排序
         wrapper.orderByDesc(LockDO::getStatus);
         assertTrue(normalize(getBoundSql(SelectForUpdateMethod.Kind.LOCK, wrapper, null).getSql())
                 .endsWith("ORDER BY status DESC FOR UPDATE"));
@@ -105,11 +105,11 @@ public class ForUpdateInnerInterceptorTest {
                 .endsWith("ORDER BY status DESC"));
     }
 
-    // ========== 拦截 ==========
+    // ========== 攔截 ==========
 
     @Test
     public void testBeforePrepare_notLockStatement() {
-        // 准备参数：普通查询，即使 SQL 包含 FOR UPDATE
+        // 準備引數：普通查詢，即使 SQL 包含 FOR UPDATE
         Map<String, Object> params = new HashMap<>();
         params.put("ew", new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "for update").last("FOR UPDATE"));
         MappedStatement ms = getMappedStatement("selectList");
@@ -117,37 +117,37 @@ public class ForUpdateInnerInterceptorTest {
         String sql = boundSql.getSql();
         Connection connection = mock(Connection.class);
 
-        // 调用
+        // 呼叫
         interceptor.beforePrepare(newHandler(ms, params, boundSql), connection, null);
-        // 断言：SQL 不变，不访问连接
+        // 斷言：SQL 不變，不訪問連線
         assertSame(sql, boundSql.getSql());
         verifyNoInteractions(connection);
     }
 
     @Test
     public void testBeforePrepare_sqlServerLock() throws SQLException {
-        // 准备参数
+        // 準備引數
         BoundSql boundSql = beforePrepare(SelectForUpdateMethod.Kind.LOCK,
                 new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a").orderByAsc(LockDO::getId), 1L,
                 mockConnection(SQL_SERVER, false, Connection.TRANSACTION_READ_COMMITTED));
         String original = getBoundSql(SelectForUpdateMethod.Kind.LOCK,
                 new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a").orderByAsc(LockDO::getId), 1L).getSql();
 
-        // 断言：删除 FOR UPDATE，表之后增加提示
+        // 斷言：刪除 FOR UPDATE，表之後增加提示
         assertEquals(normalize(original.replace("FROM infra_lock_demo", "FROM infra_lock_demo WITH (UPDLOCK, ROWLOCK)")
                 .replace("FOR UPDATE", "")), normalize(boundSql.getSql()));
     }
 
     @Test
     public void testBeforePrepare_sqlServerLockFirst() throws SQLException {
-        // 准备参数
+        // 準備引數
         BoundSql boundSql = beforePrepare(SelectForUpdateMethod.Kind.LOCK_FIRST,
                 new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a").orderByAsc(LockDO::getId), null,
                 mockConnection(SQL_SERVER, false, Connection.TRANSACTION_REPEATABLE_READ));
         String original = getBoundSql(SelectForUpdateMethod.Kind.LOCK_FIRST,
                 new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a").orderByAsc(LockDO::getId), null).getSql();
 
-        // 断言：LIMIT 1 改为 TOP (1)，删除 FOR UPDATE，表之后增加提示
+        // 斷言：LIMIT 1 改為 TOP (1)，刪除 FOR UPDATE，表之後增加提示
         assertEquals(normalize(original.replaceFirst("SELECT", "SELECT TOP (1)")
                 .replace("FROM infra_lock_demo", "FROM infra_lock_demo WITH (UPDLOCK, ROWLOCK)")
                 .replace("LIMIT 1 FOR UPDATE", "")), normalize(boundSql.getSql()));
@@ -155,17 +155,17 @@ public class ForUpdateInnerInterceptorTest {
 
     @Test
     public void testBeforePrepare_sqlServerMarkerAfterCopy() throws SQLException {
-        // 准备参数：与 MyBatis Plus Join 一样，复制 MappedStatement 时保留同一个 SqlSource
+        // 準備引數：與 MyBatis Plus Join 一樣，複製 MappedStatement 時保留同一個 SqlSource
         MappedStatement origin = getMappedStatement(SelectForUpdateMethod.Kind.LOCK.getMethod());
         MappedStatement ms = new MappedStatement.Builder(configuration, origin.getId(), origin.getSqlSource(),
                 origin.getSqlCommandType()).resultMaps(origin.getResultMaps()).build();
         Map<String, Object> params = buildParams(new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a"), null);
         BoundSql boundSql = ms.getBoundSql(params);
 
-        // 调用
+        // 呼叫
         interceptor.beforePrepare(newHandler(ms, params, boundSql),
                 mockConnection(SQL_SERVER, false, Connection.TRANSACTION_READ_COMMITTED), null);
-        // 断言
+        // 斷言
         assertTrue(boundSql.getSql().contains("FROM infra_lock_demo WITH (UPDLOCK, ROWLOCK)"), boundSql.getSql());
         assertFalse(boundSql.getSql().contains("FOR UPDATE"), boundSql.getSql());
     }
@@ -175,12 +175,12 @@ public class ForUpdateInnerInterceptorTest {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
         for (SelectForUpdateMethod.Kind kind : new SelectForUpdateMethod.Kind[]{
                 SelectForUpdateMethod.Kind.LOCK, SelectForUpdateMethod.Kind.LOCK_FIRST}) {
-            // 准备参数：MySQL 默认的 REPEATABLE READ
+            // 準備引數：MySQL 預設的 REPEATABLE READ
             Connection connection = mockConnection(MYSQL, false, Connection.TRANSACTION_REPEATABLE_READ);
 
-            // 调用
+            // 呼叫
             BoundSql boundSql = beforePrepare(kind, wrapper, null, connection);
-            // 断言：SQL 不变，不校验隔离级别
+            // 斷言：SQL 不變，不驗證隔離層級
             assertEquals(getBoundSql(kind, wrapper, null).getSql(), boundSql.getSql());
             verify(connection, never()).getTransactionIsolation();
         }
@@ -190,10 +190,10 @@ public class ForUpdateInnerInterceptorTest {
     public void testBeforePrepare_autoCommit() throws SQLException {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
         for (SelectForUpdateMethod.Kind kind : SelectForUpdateMethod.Kind.values()) {
-            // 调用，并断言异常
+            // 呼叫，並斷言異常
             IllegalStateException ex = assertThrows(IllegalStateException.class, () -> beforePrepare(kind, wrapper, null,
                     mockConnection(MYSQL, true, Connection.TRANSACTION_READ_COMMITTED)));
-            assertTrue(ex.getMessage().contains("自动提交"));
+            assertTrue(ex.getMessage().contains("自動提交"));
         }
     }
 
@@ -201,14 +201,14 @@ public class ForUpdateInnerInterceptorTest {
     public void testBeforePrepare_firstIds() throws SQLException {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
 
-        // 调用，并断言异常：非 READ COMMITTED
+        // 呼叫，並斷言異常：非 READ COMMITTED
         IllegalStateException ex = assertThrows(IllegalStateException.class, () -> beforePrepare(SelectForUpdateMethod.Kind.FIRST_IDS,
                 wrapper, null, mockConnection(ORACLE, false, Connection.TRANSACTION_SERIALIZABLE)));
         assertTrue(ex.getMessage().contains("READ COMMITTED"));
-        // 调用：READ COMMITTED
+        // 呼叫：READ COMMITTED
         BoundSql boundSql = beforePrepare(SelectForUpdateMethod.Kind.FIRST_IDS, wrapper, null,
                 mockConnection(ORACLE, false, Connection.TRANSACTION_READ_COMMITTED));
-        // 断言：SQL 不变
+        // 斷言：SQL 不變
         assertEquals(getBoundSql(SelectForUpdateMethod.Kind.FIRST_IDS, wrapper, null).getSql(), boundSql.getSql());
     }
 
@@ -216,30 +216,30 @@ public class ForUpdateInnerInterceptorTest {
     public void testBeforePrepare_oracle() throws SQLException {
         LambdaQueryWrapper<LockDO> wrapper = new LambdaQueryWrapper<LockDO>().eq(LockDO::getName, "a");
 
-        // 调用：加锁查询，SQL 不变
+        // 呼叫：加鎖查詢，SQL 不變
         BoundSql boundSql = beforePrepare(SelectForUpdateMethod.Kind.LOCK, wrapper, 1L,
                 mockConnection(ORACLE, false, Connection.TRANSACTION_READ_COMMITTED));
         assertEquals(getBoundSql(SelectForUpdateMethod.Kind.LOCK, wrapper, 1L).getSql(), boundSql.getSql());
-        // 调用，并断言异常：首行加锁查询
+        // 呼叫，並斷言異常：首行加鎖查詢
         assertThrows(IllegalStateException.class, () -> beforePrepare(SelectForUpdateMethod.Kind.LOCK_FIRST, wrapper, null,
                 mockConnection(ORACLE, false, Connection.TRANSACTION_READ_COMMITTED)));
     }
 
-    // ========== SQL Server 改写 ==========
+    // ========== SQL Server 改寫 ==========
 
     @Test
     public void testRewriteForSqlServer() {
-        // 字符串中的 for update 不改写
+        // 字串中的 for update 不改寫
         assertEquals("SELECT id FROM t WITH (UPDLOCK, ROWLOCK) WHERE name = 'for update' ",
                 ForUpdateInnerInterceptor.rewriteForSqlServer("SELECT id FROM t WHERE name = 'for update' FOR UPDATE", false));
-        // 子查询的表不加提示
+        // 子查詢的表不加提示
         assertEquals("SELECT id FROM a WITH (UPDLOCK, ROWLOCK) WHERE (b IN (SELECT id FROM c WHERE site_id = 1)) ORDER BY id ASC ",
                 ForUpdateInnerInterceptor.rewriteForSqlServer(
                         "SELECT id FROM a WHERE (b IN (SELECT id FROM c WHERE site_id = 1)) ORDER BY id ASC FOR UPDATE", false));
         // 首行
         assertEquals("SELECT TOP (1) id FROM t WITH (UPDLOCK, ROWLOCK) WHERE (a = ?) ORDER BY id ASC  ",
                 ForUpdateInnerInterceptor.rewriteForSqlServer("SELECT id FROM t WHERE (a = ?) ORDER BY id ASC LIMIT 1 FOR UPDATE", true));
-        // 多行：按 AST 节点（JSqlParser 5.4 起为 Node）首尾 token 的行列定位，换行保持原样
+        // 多行：按 AST 節點（JSqlParser 5.4 起為 Node）首尾 token 的行列定位，換行保持原樣
         assertEquals("SELECT id\nFROM t WITH (UPDLOCK, ROWLOCK)\nWHERE a = ?\n",
                 ForUpdateInnerInterceptor.rewriteForSqlServer("SELECT id\nFROM t\nWHERE a = ?\nFOR UPDATE", false));
         assertEquals("SELECT TOP (1) id\r\nFROM t WITH (UPDLOCK, ROWLOCK)\r\nWHERE a = ?\r\n ",

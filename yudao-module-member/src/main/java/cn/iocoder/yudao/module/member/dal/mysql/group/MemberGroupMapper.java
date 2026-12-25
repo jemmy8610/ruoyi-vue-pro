@@ -10,7 +10,7 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 用户分组 Mapper
+ * 使用者分組 Mapper
  *
  * @author owen
  */

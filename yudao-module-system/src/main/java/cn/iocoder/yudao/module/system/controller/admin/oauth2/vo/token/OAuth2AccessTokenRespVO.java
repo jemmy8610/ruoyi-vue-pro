@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 訪問令牌 Response VO")
+@Schema(description = "管理後台 - 訪問權杖 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -16,10 +16,10 @@ public class OAuth2AccessTokenRespVO {
     @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "訪問令牌", requiredMode = Schema.RequiredMode.REQUIRED, example = "tudou")
+    @Schema(description = "訪問權杖", requiredMode = Schema.RequiredMode.REQUIRED, example = "tudou")
     private String accessToken;
 
-    @Schema(description = "重新整理令牌", requiredMode = Schema.RequiredMode.REQUIRED, example = "nice")
+    @Schema(description = "重新整理權杖", requiredMode = Schema.RequiredMode.REQUIRED, example = "nice")
     private String refreshToken;
 
     @Schema(description = "使用者編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")

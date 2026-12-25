@@ -16,7 +16,7 @@ import org.hibernate.validator.constraints.Length;
 
 import java.util.Set;
 
-@Schema(description = "管理後臺 - 使用者建立/修改 Request VO")
+@Schema(description = "管理後台 - 使用者建立/修改 Request VO")
 @Data
 public class UserSaveReqVO {
 
@@ -47,10 +47,10 @@ public class UserSaveReqVO {
     @DiffLogField(name = "崗位", function = PostParseFunction.NAME)
     private Set<Long> postIds;
 
-    @Schema(description = "使用者郵箱", example = "yudao@iocoder.cn")
-    @Email(message = "郵箱格式不正確")
-    @Size(max = 50, message = "郵箱長度不能超過 50 個字元")
-    @DiffLogField(name = "使用者郵箱")
+    @Schema(description = "使用者信箱", example = "yudao@iocoder.cn")
+    @Email(message = "信箱格式不正確")
+    @Size(max = 50, message = "信箱長度不能超過 50 個字元")
+    @DiffLogField(name = "使用者信箱")
     private String email;
 
     @Schema(description = "手機號碼", example = "15601691300")

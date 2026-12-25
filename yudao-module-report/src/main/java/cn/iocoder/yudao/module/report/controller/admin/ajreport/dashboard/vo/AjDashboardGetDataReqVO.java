@@ -7,27 +7,27 @@ import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.util.Map;
 
-@Schema(description = "管理后台 - AJ 大屏图表取数 Request VO，对应 AJ-Report 的 ChartDto")
+@Schema(description = "管理後台 - AJ 大屏圖表取數 Request VO，對應 AJ-Report 的 ChartDto")
 @Data
 public class AjDashboardGetDataReqVO implements Serializable {
 
-    @Schema(description = "报表编码：登录取数必填，用来校验可见范围和数据集归属；匿名分享由分享记录确定报表，忽略它", example = "sales_screen")
+    @Schema(description = "報表編碼：登入取數必填，用來驗證可見範圍和資料集歸屬；匿名分享由分享記錄確定報表，忽略它", example = "sales_screen")
     private String reportCode;
 
-    @Schema(description = "图表类型；前端按它整形数据。普通取数（get-data）不按它区分；分页取数（get-data-page）用它确认是表格组件（widget-table）",
+    @Schema(description = "圖表型別；前端按它整形資料。普通取數（get-data）不按它區分；分頁取數（get-data-page）用它確認是表格元件（widget-table）",
             example = "widget-barchart")
     private String chartType;
 
-    @Schema(description = "数据集编码", example = "order_amount")
+    @Schema(description = "資料集編碼", example = "order_amount")
     private String setCode;
 
-    @Schema(description = "查询参数")
+    @Schema(description = "查詢引數")
     private Map<String, Object> contextData;
 
-    @Schema(description = "图表属性：字段名 -> 属性，例如 xAxis-day")
+    @Schema(description = "圖表屬性：欄位名 -> 屬性，例如 xAxis-day")
     private Map<String, String> chartProperties;
 
-    @Schema(description = "时间轴的时间区间：[起点, 终点]；contextData 同时带 startTime、endTime 时以 contextData 为准",
+    @Schema(description = "時間軸的時間區間：[起點, 終點]；contextData 同時帶 startTime、endTime 時以 contextData 為準",
             example = "[1704067200000, 1706630400000]")
     private LocalDateTime[] times;
 

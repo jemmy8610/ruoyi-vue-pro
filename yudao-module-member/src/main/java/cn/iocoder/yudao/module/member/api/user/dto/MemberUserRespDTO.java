@@ -7,47 +7,47 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 用户信息 Response DTO
+ * 使用者資訊 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class MemberUserRespDTO {
 
     /**
-     * 用户ID
+     * 使用者ID
      */
     private Long id;
     /**
-     * 用户昵称
+     * 使用者暱稱
      */
     private String nickname;
     /**
-     * 个人简介
+     * 個人簡介
      */
     private String introduction;
     /**
-     * 帐号状态
+     * 帳號狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 用户头像
+     * 使用者頭像
      */
     private String avatar;
     /**
-     * 手机
+     * 手機
      */
     private String mobile;
     /**
-     * 邮箱
+     * 信箱
      */
     private String email;
     /**
-     * 性别
+     * 性別
      *
-     * 枚举 {@link SexEnum}
+     * 列舉 {@link SexEnum}
      */
     private Integer sex;
     /**
@@ -55,19 +55,19 @@ public class MemberUserRespDTO {
      */
     private LocalDateTime birthday;
     /**
-     * 创建时间（注册时间）
+     * 建立時間（註冊時間）
      */
     private LocalDateTime createTime;
 
-    // ========== 其它信息 ==========
+    // ========== 其它資訊 ==========
 
     /**
-     * 会员级别编号
+     * 會員層級編號
      */
     private Long levelId;
 
     /**
-     * 积分
+     * 積分
      */
     private Integer point;
 

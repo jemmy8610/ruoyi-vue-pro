@@ -31,7 +31,7 @@
 #end
 #if ($codegenHelper.isCollection($column) && $column.dictType && "" != $column.dictType)
 #set ($hasDict = 1)
-#if ($column.javaType == "String" || $column.javaType == "Long")## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+#if ($column.javaType == "String" || $column.javaType == "Long")## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
 #set ($hasStrCollectionDict = 1)
 #else
 #set ($hasIntCollectionDict = 1)
@@ -47,10 +47,10 @@
 #end
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 頂部導航欄 -->
     <wd-navbar :title="getTitle" left-arrow placeholder safe-area-inset-top fixed @click-left="handleBack" />
 
-    <!-- 表单区域 -->
+    <!-- 表單區域 -->
     <wd-form ref="formRef" :model="formData" :schema="formSchema">
       <wd-cell-group border>
 #foreach ($column in $subColumns)
@@ -70,15 +70,15 @@
           dict-kind="str"
 #end
 #end
-          placeholder="请选择${column.columnComment}"
+          placeholder="請選擇${column.columnComment}"
         />
-## 多选（集合字段）→ checkbox-group，JSON 数组存储
+## 多選（集合欄位）→ checkbox-group，JSON 陣列儲存
 #elseif ($codegenHelper.isCollection($column))
         <wd-form-item title="${column.columnComment}" title-width="180rpx" prop="${column.javaField}">
           <wd-checkbox-group v-model="formData.${column.javaField}">
 #if ("$!column.dictType" != "")
 #set ($collectionDictMethod = "getIntDictOptions")
-#if ($column.javaType == "String" || $column.javaType == "Long")## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+#if ($column.javaType == "String" || $column.javaType == "Long")## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
 #set ($collectionDictMethod = "getStrDictOptions")
 #end
             <wd-checkbox
@@ -106,7 +106,7 @@
 #else
           :value="formData.${column.javaField} ? formatDate(formData.${column.javaField}) : ''"
 #end
-          placeholder="请选择${column.columnComment}"
+          placeholder="請選擇${column.columnComment}"
           @click="${column.javaField}Visible = true"
         />
         <wd-datetime-picker
@@ -135,7 +135,7 @@
           <wd-textarea
             v-model="formData.${column.javaField}"
             clearable
-            placeholder="请输入${column.columnComment}"
+            placeholder="請輸入${column.columnComment}"
 #if ($column.htmlType == "editor")
             :maxlength="2000"
 #else
@@ -147,7 +147,7 @@
 #elseif ($column.htmlType == "fileUpload")
           <yd-upload-file v-model="formData.${column.javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
 #else
-          <wd-input v-model="formData.${column.javaField}" clearable placeholder="请输入${column.columnComment}" />
+          <wd-input v-model="formData.${column.javaField}" clearable placeholder="請輸入${column.columnComment}" />
 #end
         </wd-form-item>
 #end
@@ -156,10 +156,10 @@
       </wd-cell-group>
     </wd-form>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部儲存按鈕 -->
     <view class="yd-detail-footer">
       <wd-button type="primary" block :loading="formLoading" @click="handleSubmit">
-        保存
+        儲存
       </wd-button>
     </view>
   </view>
@@ -214,8 +214,8 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑${subTable.classComment}' : '新增${subTable.classComment}')
-const formLoading = ref(false) // 表单提交状态
+const getTitle = computed(() => props.id ? '編輯${subTable.classComment}' : '新增${subTable.classComment}')
+const formLoading = ref(false) // 表單提交狀態
 const formData = ref<Partial<${subSimpleClassName}>>({
 #foreach ($column in $subColumns)
 #if ($column.primaryKey)
@@ -233,42 +233,42 @@ const formData = ref<Partial<${subSimpleClassName}>>({
 #end
 #end
 #end
-}) // 表单数据
+}) // 表單資料
 #foreach ($column in $subColumns)
 #if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id
     && (${column.javaType.toLowerCase()} == "date" || ${column.javaType.toLowerCase()} == "localdate" || ${column.javaType.toLowerCase()} == "localdatetime"))
-const ${column.javaField}Visible = ref(false) // ${column.columnComment}选择器状态
+const ${column.javaField}Visible = ref(false) // ${column.columnComment}選擇器狀態
 #end
 #end
 const formSchema = createFormSchema({
 #foreach ($column in $subColumns)
 #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !$column.primaryKey)
-  ${column.javaField}: [{ required: true, message: '${column.columnComment}不能为空' }],
+  ${column.javaField}: [{ required: true, message: '${column.columnComment}不能為空' }],
 #end
 #end
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+}) // 表單驗證規則
+const formRef = ref<FormInstance>() // 表單元件引用
 
-/** 返回上一页 */
+/** 返回上一頁 */
 function handleBack() {
   navigateBackPlus()
 }
 
-/** 加载${subTable.classComment}详情 */
+/** 載入${subTable.classComment}詳情 */
 async function getDetail() {
   if (props.id) {
     formData.value = await get${subSimpleClassName}(props.id)
 #foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-    formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+    formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多選欄位：歷史資料可能為 null
 #else
-    formData.value.${column.javaField} ??= [] // 多选字段：历史数据可能为 null
+    formData.value.${column.javaField} ??= [] // 多選欄位：歷史資料可能為 null
 #end
 #end
   }
 }
 
-/** 提交表单 */
+/** 提交表單 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
   if (!valid) {

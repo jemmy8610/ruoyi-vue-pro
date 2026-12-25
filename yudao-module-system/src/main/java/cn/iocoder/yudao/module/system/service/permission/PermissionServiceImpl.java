@@ -66,7 +66,7 @@ public class PermissionServiceImpl implements PermissionService {
             return true;
         }
 
-        // 獲得當前登入的角色。如果為空，說明沒有許可權
+        // 獲得目前登入的角色。如果為空，說明沒有許可權
         List<RoleDO> roles = getEnableUserRoleListByUserIdFromCache(userId);
         if (CollUtil.isEmpty(roles)) {
             return false;
@@ -117,7 +117,7 @@ public class PermissionServiceImpl implements PermissionService {
             return true;
         }
 
-        // 獲得當前登入的角色。如果為空，說明沒有許可權
+        // 獲得目前登入的角色。如果為空，說明沒有許可權
         List<RoleDO> roleList = getEnableUserRoleListByUserIdFromCache(userId);
         if (CollUtil.isEmpty(roleList)) {
             return false;
@@ -182,7 +182,7 @@ public class PermissionServiceImpl implements PermissionService {
             return Collections.emptySet();
         }
 
-        // 如果是管理員的情況下，獲取全部選單編號
+        // 如果是管理員的情況下，取得全部選單編號
         if (roleService.hasAnySuperAdmin(roleIds)) {
             return convertSet(menuService.getMenuList(), MenuDO::getId);
         }
@@ -264,7 +264,7 @@ public class PermissionServiceImpl implements PermissionService {
     }
 
     @Override
-    @DataPermission(enable = false) // 關閉資料許可權，不然就會出現遞迴獲取資料許可權的問題
+    @DataPermission(enable = false) // 關閉資料許可權，不然就會出現遞迴取得資料許可權的問題
     public DeptDataPermissionRespDTO getDeptDataPermission(Long userId) {
         // 獲得使用者的角色
         List<RoleDO> roles = getEnableUserRoleListByUserIdFromCache(userId);

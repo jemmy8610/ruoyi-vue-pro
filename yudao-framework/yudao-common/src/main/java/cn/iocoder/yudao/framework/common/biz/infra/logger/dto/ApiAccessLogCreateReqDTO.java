@@ -6,62 +6,62 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * API 访问日志
+ * API 存取日誌
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class ApiAccessLogCreateReqDTO {
 
     /**
-     * 链路追踪编号
+     * 鏈路追蹤編號
      */
     private String traceId;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 用户类型
+     * 使用者型別
      */
     private Integer userType;
     /**
-     * 应用名
+     * 應用名
      */
-    @NotNull(message = "应用名不能为空")
+    @NotNull(message = "應用名不能為空")
     private String applicationName;
 
     /**
-     * 请求方法名
+     * 請求方法名
      */
-    @NotNull(message = "http 请求方法不能为空")
+    @NotNull(message = "http 請求方法不能為空")
     private String requestMethod;
     /**
-     * 访问地址
+     * 訪問地址
      */
-    @NotNull(message = "访问地址不能为空")
+    @NotNull(message = "訪問地址不能為空")
     private String requestUrl;
     /**
-     * 请求参数
+     * 請求引數
      */
     private String requestParams;
     /**
-     * 响应结果
+     * 響應結果
      */
     private String responseBody;
     /**
-     * 用户 IP
+     * 使用者 IP
      */
-    @NotNull(message = "ip 不能为空")
+    @NotNull(message = "ip 不能為空")
     private String userIp;
     /**
-     * 浏览器 UA
+     * 瀏覽器 UA
      */
-    @NotNull(message = "User-Agent 不能为空")
+    @NotNull(message = "User-Agent 不能為空")
     private String userAgent;
 
     /**
-     * 操作模块
+     * 操作模組
      */
     private String operateModule;
     /**
@@ -69,34 +69,34 @@ public class ApiAccessLogCreateReqDTO {
      */
     private String operateName;
     /**
-     * 操作分类
+     * 操作分類
      *
-     * 枚举，参见 OperateTypeEnum 类
+     * 列舉，參見 OperateTypeEnum 類
      */
     private Integer operateType;
 
     /**
-     * 开始请求时间
+     * 開始請求時間
      */
-    @NotNull(message = "开始请求时间不能为空")
+    @NotNull(message = "開始請求時間不能為空")
     private LocalDateTime beginTime;
     /**
-     * 结束请求时间
+     * 結束請求時間
      */
-    @NotNull(message = "结束请求时间不能为空")
+    @NotNull(message = "結束請求時間不能為空")
     private LocalDateTime endTime;
     /**
-     * 执行时长，单位：毫秒
+     * 執行時長，單位：毫秒
      */
-    @NotNull(message = "执行时长不能为空")
+    @NotNull(message = "執行時長不能為空")
     private Integer duration;
     /**
-     * 结果码
+     * 結果碼
      */
-    @NotNull(message = "错误码不能为空")
+    @NotNull(message = "錯誤碼不能為空")
     private Integer resultCode;
     /**
-     * 结果提示
+     * 結果提示
      */
     private String resultMsg;
 

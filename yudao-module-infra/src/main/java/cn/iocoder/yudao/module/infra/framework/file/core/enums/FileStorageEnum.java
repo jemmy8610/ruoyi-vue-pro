@@ -20,9 +20,9 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 文件存储器枚举
+ * 檔案儲存器列舉
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 @Getter
@@ -40,16 +40,16 @@ public enum FileStorageEnum implements ArrayValuable<Integer> {
     public static final Integer[] ARRAYS = Arrays.stream(values()).map(FileStorageEnum::getStorage).toArray(Integer[]::new);
 
     /**
-     * 存储器
+     * 儲存器
      */
     private final Integer storage;
 
     /**
-     * 配置类
+     * 配置類
      */
     private final Class<? extends FileClientConfig> configClass;
     /**
-     * 客户端类
+     * 客戶端類
      */
     private final Class<? extends FileClient> clientClass;
 

@@ -4,27 +4,27 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import lombok.Data;
 
 /**
- * 会员等级 Resp DTO
+ * 會員等級 Resp DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class MemberLevelRespDTO {
 
     /**
-     * 编号
+     * 編號
      */
     private Long id;
     /**
-     * 等级名称
+     * 等級名稱
      */
     private String name;
     /**
-     * 等级
+     * 等級
      */
     private Integer level;
     /**
-     * 升级经验
+     * 升級經驗
      */
     private Integer experience;
     /**
@@ -32,9 +32,9 @@ public class MemberLevelRespDTO {
      */
     private Integer discountPercent;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 

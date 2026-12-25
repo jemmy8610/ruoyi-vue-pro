@@ -8,120 +8,120 @@ import java.math.BigDecimal;
 import java.util.*;
 
 /**
- * Univer 文档快照（IDocumentData）里一个正文（body，或页眉、页脚的 body）的字符模型
+ * Univer 文件快照（IDocumentData）裡一個正文（body，或頁首、頁尾的 body）的字元模型
  *
- * dataStream 的每个字符带上落在它身上的段落、分节、自定义块（图片）、文字样式、自定义区间（SDT、超链接等）的起止，
- * 填数（复制明细行、替换占位符）和写 docx 都在字符上操作，改完再按位置重建各个数组，位置不会错开。
+ * dataStream 的每個字元帶上落在它身上的段落、分節、自定義塊（圖片）、文字樣式、自定義區間（SDT、超連結等）的起止，
+ * 填數（複製明細行、替換佔位符）和寫 docx 都在字元上操作，改完再按位置重建各個陣列，位置不會錯開。
  *
- * 结构对应 @univerjs/core 1.6.2 的 IDocumentBody：
- * 1. dataStream 里的结构字符见 DataStreamTreeTokenType：\r 段落结束、\n 分节、\b 自定义块、\f 分页、\t 制表、
- *    \u001A、\u000F 表格起止，\u001B、\u000E 行起止，\u001C、\u001D 单元格起止
- * 2. paragraphs、sectionBreaks、customBlocks 的 startIndex 指向对应的结构字符；textRuns 的 [st, ed) 左闭右开；
- *    customRanges、customDecorations 的 [startIndex, endIndex] 两端都含；tables 的 [startIndex, endIndex) 左闭右开
- * 3. renderedPageBreaks 是排版记录的软分页（\f 的位置），标在字符上随字符移动，写 docx 时不当作用户插入的分页符；
- *    其他按位置引用正文的数组（如 docx 原样块）按字符的原位置换算
+ * 結構對應 @univerjs/core 1.6.2 的 IDocumentBody：
+ * 1. dataStream 裡的結構字元見 DataStreamTreeTokenType：\r 段落結束、\n 分節、\b 自定義塊、\f 分頁、\t 製表、
+ *    \u001A、\u000F 表格起止，\u001B、\u000E 行起止，\u001C、\u001D 單元格起止
+ * 2. paragraphs、sectionBreaks、customBlocks 的 startIndex 指向對應的結構字元；textRuns 的 [st, ed) 左閉右開；
+ *    customRanges、customDecorations 的 [startIndex, endIndex] 兩端都含；tables 的 [startIndex, endIndex) 左閉右開
+ * 3. renderedPageBreaks 是排版記錄的軟分頁（\f 的位置），標在字元上隨字元移動，寫 docx 時不當作使用者插入的分頁符；
+ *    其他按位置引用正文的陣列（如 docx 原樣塊）按字元的原位置換算
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public final class AjWordDocBody {
 
     /**
-     * 段落结束，对应 DataStreamTreeTokenType.PARAGRAPH
+     * 段落結束，對應 DataStreamTreeTokenType.PARAGRAPH
      */
     public static final char PARAGRAPH = '\r';
     /**
-     * 分节，对应 SECTION_BREAK：正文、单元格的结尾
+     * 分節，對應 SECTION_BREAK：正文、單元格的結尾
      */
     public static final char SECTION_BREAK = '\n';
     /**
-     * 自定义块，对应 CUSTOM_BLOCK：图片等
+     * 自定義塊，對應 CUSTOM_BLOCK：圖片等
      */
     public static final char CUSTOM_BLOCK = '\b';
     /**
-     * 分页，对应 PAGE_BREAK；位置在 renderedPageBreaks 里的是软分页
+     * 分頁，對應 PAGE_BREAK；位置在 renderedPageBreaks 裡的是軟分頁
      */
     public static final char PAGE_BREAK = '\f';
     /**
-     * 制表符，对应 TAB
+     * 製表符，對應 TAB
      */
     public static final char TAB = '\t';
     /**
-     * 表格开始，对应 TABLE_START
+     * 表格開始，對應 TABLE_START
      */
     public static final char TABLE_START = '\u001A';
     /**
-     * 表格行开始，对应 TABLE_ROW_START
+     * 表格行開始，對應 TABLE_ROW_START
      */
     public static final char TABLE_ROW_START = '\u001B';
     /**
-     * 单元格开始，对应 TABLE_CELL_START
+     * 單元格開始，對應 TABLE_CELL_START
      */
     public static final char TABLE_CELL_START = '\u001C';
     /**
-     * 单元格结束，对应 TABLE_CELL_END
+     * 單元格結束，對應 TABLE_CELL_END
      */
     public static final char TABLE_CELL_END = '\u001D';
     /**
-     * 表格行结束，对应 TABLE_ROW_END
+     * 表格行結束，對應 TABLE_ROW_END
      */
     public static final char TABLE_ROW_END = '\u000E';
     /**
-     * 表格结束，对应 TABLE_END
+     * 表格結束，對應 TABLE_END
      */
     public static final char TABLE_END = '\u000F';
 
     /**
-     * 按字符重建的数组；其余数组按原位置换算，见 {@link #toJSON()}
+     * 按字元重建的陣列；其餘陣列按原位置換算，見 {@link #toJSON()}
      */
     private static final Set<String> REBUILT_KEYS = new HashSet<>(Arrays.asList("dataStream", "textRuns", "paragraphs",
             "sectionBreaks", "customBlocks", "tables", "customRanges", "customDecorations", "renderedPageBreaks"));
     /**
-     * 其余数组里表示位置的字段
+     * 其餘陣列裡表示位置的欄位
      */
     private static final List<String> INDEX_KEYS = Arrays.asList("startIndex", "endIndex", "start", "end", "st", "ed");
     /**
-     * 页码等文档域的区间：customRanges 的 rangeType（CustomRangeType.CUSTOM）、properties.yudaoBlockKind
+     * 頁碼等文件域的區間：customRanges 的 rangeType（CustomRangeType.CUSTOM）、properties.yudaoBlockKind
      */
     static final int RANGE_TYPE_CUSTOM = 5;
     static final String DOC_FIELD_KIND = "docField";
 
     /**
-     * 一个字符及落在它身上的结构
+     * 一個字元及落在它身上的結構
      */
     static final class Ch {
 
         char c;
         /**
-         * 所在的文字样式段（原 textRun 去掉 st、ed），连续的同一段重建为一个 textRun；null 表示没有样式
+         * 所在的文字樣式段（原 textRun 去掉 st、ed），連續的同一段重建為一個 textRun；null 表示沒有樣式
          */
         JSONObject run;
         /**
-         * 段落（c 为 \r）、分节（\n）、自定义块（\b）
+         * 段落（c 為 \r）、分節（\n）、自定義塊（\b）
          */
         JSONObject paragraph;
         JSONObject sectionBreak;
         JSONObject customBlock;
         /**
-         * 表格编号（c 为表格开始）
+         * 表格編號（c 為表格開始）
          */
         String tableId;
         /**
-         * 从这个字符开始、到这个字符结束的自定义区间与装饰
+         * 從這個字元開始、到這個字元結束的自定義區間與裝飾
          */
         List<JSONObject> rangeStarts;
         List<JSONObject> rangeEnds;
         List<JSONObject> decorationStarts;
         List<JSONObject> decorationEnds;
         /**
-         * 在原 dataStream 里的位置；新生成的字符为 -1
+         * 在原 dataStream 裡的位置；新生成的字元為 -1
          */
         int origin = -1;
         /**
-         * 是否填数生成的字符：已替换成数据的文字不再当作占位符解析
+         * 是否填數生成的字元：已替換成資料的文字不再當作佔位符解析
          */
         boolean generated;
         /**
-         * 是否排版记录的软分页（c 为 \f，位置在 body.renderedPageBreaks 里）：导出时不当作用户插入的分页符
+         * 是否排版記錄的軟分頁（c 為 \f，位置在 body.renderedPageBreaks 裡）：匯出時不當作使用者插入的分頁符
          */
         boolean softPageBreak;
 
@@ -132,15 +132,15 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 原 body：重建时保留未识别的字段
+     * 原 body：重建時保留未識別的欄位
      */
     private final JSONObject source;
     /**
-     * 原 dataStream 的长度
+     * 原 dataStream 的長度
      */
     private final int originLength;
     /**
-     * 当前的字符，按 dataStream 的顺序；填数、导入时直接增删
+     * 目前的字元，按 dataStream 的順序；填數、匯入時直接增刪
      */
     final List<Ch> chars;
 
@@ -151,7 +151,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 新建空正文，供导入 docx 时逐个追加字符
+     * 新建空正文，供匯入 docx 時逐個追加字元
      */
     public static AjWordDocBody create() {
         return new AjWordDocBody(new JSONObject(), 0, new ArrayList<>());
@@ -160,7 +160,7 @@ public final class AjWordDocBody {
     /**
      * 解析正文
      *
-     * @param body IDocumentBody；为 null 时按空正文处理
+     * @param body IDocumentBody；為 null 時按空正文處理
      */
     public static AjWordDocBody parse(JSONObject body) {
         JSONObject source = body != null ? body : new JSONObject();
@@ -172,7 +172,7 @@ public final class AjWordDocBody {
             chars.add(ch);
         }
         AjWordDocBody result = new AjWordDocBody(source, stream.length(), chars);
-        // 1. 文字样式：同一段的字符共用一个样式对象
+        // 1. 文字樣式：同一段的字元共用一個樣式物件
         for (JSONObject run : objects(source, "textRuns")) {
             JSONObject style = new JSONObject(run);
             style.remove("st");
@@ -183,7 +183,7 @@ public final class AjWordDocBody {
                 chars.get(i).run = style;
             }
         }
-        // 1.1 软分页：IDocumentBody.renderedPageBreaks 记录的 \f 位置，随字符移动
+        // 1.1 軟分頁：IDocumentBody.renderedPageBreaks 記錄的 \f 位置，隨字元移動
         JSONArray renderedPageBreaks = source.getJSONArray("renderedPageBreaks");
         if (renderedPageBreaks != null) {
             for (Object offset : renderedPageBreaks) {
@@ -193,7 +193,7 @@ public final class AjWordDocBody {
                 }
             }
         }
-        // 2. 段落、分节、自定义块、表格：挂在 startIndex 指向的字符上
+        // 2. 段落、分節、自定義塊、表格：掛在 startIndex 指向的字元上
         for (JSONObject paragraph : objects(source, "paragraphs")) {
             Ch ch = result.at(paragraph.getIntValue("startIndex"));
             if (ch != null) {
@@ -218,9 +218,9 @@ public final class AjWordDocBody {
                 ch.tableId = table.getString("tableId");
             }
         }
-        // 3. 自定义区间、装饰：两端都含，起止挂在对应的字符上
+        // 3. 自定義區間、裝飾：兩端都含，起止掛在對應的字元上
         for (JSONObject range : objects(source, "customRanges")) {
-            // 文档域（页码等）的起止缺失、不是整数时不挂，区间里的文字按普通文字处理；避免缺失时默认为 0、小数被截断后误认成域
+            // 文件域（頁碼等）的起止缺失、不是整數時不掛，區間裡的文字按普通文書處理；避免缺失時預設為 0、小數被截斷後誤認成域
             if (isDocField(range) && !(isIndex(range.get("startIndex")) && isIndex(range.get("endIndex")))) {
                 continue;
             }
@@ -243,10 +243,10 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 按字符重建 IDocumentBody
+     * 按字元重建 IDocumentBody
      */
     public JSONObject toJSON() {
-        // 1. 逐个字符写出 dataStream，同时记下各结构的新位置
+        // 1. 逐個字元寫出 dataStream，同時記下各結構的新位置
         StringBuilder stream = new StringBuilder(chars.size());
         JSONArray textRuns = new JSONArray();
         JSONArray paragraphs = new JSONArray();
@@ -265,13 +265,13 @@ public final class AjWordDocBody {
         for (int i = 0; i < chars.size(); i++) {
             Ch ch = chars.get(i);
             stream.append(ch.c);
-            // 1.1 文字样式：连续的同一段合成一个 textRun
+            // 1.1 文字樣式：連續的同一段合成一個 textRun
             if (ch.run != currentRun) {
                 addRun(textRuns, currentRun, runStart, i);
                 currentRun = ch.run;
                 runStart = i;
             }
-            // 1.2 段落、分节、自定义块
+            // 1.2 段落、分節、自定義塊
             if (ch.paragraph != null) {
                 ch.paragraph.put("startIndex", i);
                 paragraphs.add(ch.paragraph);
@@ -284,7 +284,7 @@ public final class AjWordDocBody {
                 ch.customBlock.put("startIndex", i);
                 customBlocks.add(ch.customBlock);
             }
-            // 1.3 表格：开始入栈、结束出栈，endIndex 不含
+            // 1.3 表格：開始入棧、結束出棧，endIndex 不含
             if (ch.c == TABLE_START) {
                 tableStack.push(new Object[]{ch.tableId, i});
             } else if (ch.c == TABLE_END && !tableStack.isEmpty()) {
@@ -294,7 +294,7 @@ public final class AjWordDocBody {
                             .fluentPut("tableId", start[0]));
                 }
             }
-            // 1.4 自定义区间、装饰
+            // 1.4 自定義區間、裝飾
             collect(ch.rangeStarts, rangeStartIndexes, rangeOrder, i);
             collect(ch.rangeEnds, rangeEndIndexes, null, i);
             collect(ch.decorationStarts, decorationStartIndexes, decorationOrder, i);
@@ -309,7 +309,7 @@ public final class AjWordDocBody {
         }
         tables.sort(Comparator.comparingInt(table -> ((JSONObject) table).getIntValue("startIndex")));
 
-        // 2. 组装：保留未识别的字段，按位置引用正文的其他数组换算到新位置
+        // 2. 組裝：保留未識別的欄位，按位置引用正文的其他陣列換算到新位置
         JSONObject body = new JSONObject();
         for (Map.Entry<String, Object> entry : source.entrySet()) {
             if (!REBUILT_KEYS.contains(entry.getKey())) {
@@ -328,10 +328,10 @@ public final class AjWordDocBody {
         return body;
     }
 
-    // ========== 编辑 ==========
+    // ========== 編輯 ==========
 
     /**
-     * 当前正文的文字（含结构字符），位置与 {@link #chars} 一致
+     * 目前正文的文字（含結構字元），位置與 {@link #chars} 一致
      */
     public String text() {
         StringBuilder sb = new StringBuilder(chars.size());
@@ -342,13 +342,13 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 把 [start, end) 的字符换成文字：新字符沿用第一个字符的样式，标记为填数生成；
-     * 落在被换掉的字符上的区间起止移到新文字的首尾（换成空文字时移到相邻字符，区间变空时在重建时丢弃）
+     * 把 [start, end) 的字元換成文字：新字元沿用第一個字元的樣式，標記為填數生成；
+     * 落在被換掉的字元上的區間起止移到新文字的首尾（換成空文字時移到相鄰字元，區間變空時在重建時丟棄）
      *
-     * @return 长度变化
+     * @return 長度變化
      */
     int replace(int start, int end, String text) {
-        // 1. 新字符：沿用被换掉的第一个字符的样式，标记为填数生成
+        // 1. 新字元：沿用被換掉的第一個字元的樣式，標記為填數生成
         List<Ch> removed = new ArrayList<>(chars.subList(start, end));
         JSONObject run = removed.isEmpty() ? null : removed.get(0).run;
         List<Ch> inserted = new ArrayList<>(text.length());
@@ -358,7 +358,7 @@ public final class AjWordDocBody {
             ch.generated = true;
             inserted.add(ch);
         }
-        // 2. 区间起止：开始移到第一个新字符（没有时为后一个字符），结束移到最后一个新字符（没有时为前一个字符）
+        // 2. 區間起止：開始移到第一個新字元（沒有時為後一個字元），結束移到最後一個新字元（沒有時為前一個字元）
         Ch first = !inserted.isEmpty() ? inserted.get(0) : at(end);
         Ch last = !inserted.isEmpty() ? inserted.get(inserted.size() - 1) : at(start - 1);
         for (Ch ch : removed) {
@@ -371,26 +371,26 @@ public final class AjWordDocBody {
                 last.decorationEnds = addAll(last.decorationEnds, ch.decorationEnds);
             }
         }
-        // 3. 替换
+        // 3. 替換
         chars.subList(start, end).clear();
         chars.addAll(start, inserted);
         return inserted.size() - removed.size();
     }
 
     /**
-     * 删除 [start, end) 的字符及其上的结构（区间整体落在其中的随之删除）
+     * 刪除 [start, end) 的字元及其上的結構（區間整體落在其中的隨之刪除）
      */
     void remove(int start, int end) {
-        // 1. 记下起点在删除范围里的区间
+        // 1. 記下起點在刪除範圍裡的區間
         Set<JSONObject> removedStarts = Collections.newSetFromMap(new IdentityHashMap<>());
         for (Ch ch : chars.subList(start, end)) {
             if (ch.rangeStarts != null) {
                 removedStarts.addAll(ch.rangeStarts);
             }
         }
-        // 2. 删除字符
+        // 2. 刪除字元
         chars.subList(start, end).clear();
-        // 3. 起点被删、终点在外面的区间：终点一并去掉，重建时不再输出
+        // 3. 起點被刪、終點在外面的區間：終點一併去掉，重建時不再輸出
         for (Ch ch : chars) {
             if (ch.rangeEnds != null) {
                 ch.rangeEnds.removeIf(removedStarts::contains);
@@ -399,23 +399,23 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 复制 [start, end) 的字符：段落、分节换新编号，自定义区间换新编号（起止仍成对），图片块换新编号并复制图片
+     * 複製 [start, end) 的字元：段落、分節換新編號，自定義區間換新編號（起止仍成對），圖片塊換新編號並複製圖片
      *
-     * @param drawings 文档的 drawings：复制图片块时同时复制对应的图片；可为 null
+     * @param drawings 文件的 drawings：複製圖片塊時同時複製對應的圖片；可為 null
      */
     List<Ch> copy(int start, int end, JSONObject drawings) {
-        // 同一个区间的起止共用一个副本，起止仍成对
+        // 同一個區間的起止共用一個副本，起止仍成對
         Map<JSONObject, JSONObject> rangeCopies = new IdentityHashMap<>();
         List<Ch> result = new ArrayList<>(end - start);
         for (Ch source : chars.subList(start, end)) {
-            // 1. 字符本身：样式段共用，原位置、填数标记、软分页照搬
+            // 1. 字元本身：樣式段共用，原位置、填數標記、軟分頁照搬
             Ch ch = new Ch(source.c);
             ch.run = source.run;
             ch.origin = source.origin;
             ch.generated = source.generated;
             ch.softPageBreak = source.softPageBreak;
             ch.tableId = source.tableId;
-            // 2. 段落、分节：换新编号
+            // 2. 段落、分節：換新編號
             if (source.paragraph != null) {
                 ch.paragraph = source.paragraph.clone();
                 ch.paragraph.put("paragraphId", newId("p_"));
@@ -424,7 +424,7 @@ public final class AjWordDocBody {
                 ch.sectionBreak = source.sectionBreak.clone();
                 ch.sectionBreak.put("sectionId", newId("s_"));
             }
-            // 3. 图片块：换新编号，并复制对应的图片
+            // 3. 圖片塊：換新編號，並複製對應的圖片
             if (source.customBlock != null) {
                 ch.customBlock = source.customBlock.clone();
                 String blockId = newId("img_");
@@ -434,7 +434,7 @@ public final class AjWordDocBody {
                 }
                 ch.customBlock.put("blockId", blockId);
             }
-            // 4. 自定义区间、装饰：换新编号
+            // 4. 自定義區間、裝飾：換新編號
             ch.rangeStarts = copyRanges(source.rangeStarts, rangeCopies);
             ch.rangeEnds = copyRanges(source.rangeEnds, rangeCopies);
             ch.decorationStarts = copyRanges(source.decorationStarts, rangeCopies);
@@ -444,12 +444,12 @@ public final class AjWordDocBody {
         return result;
     }
 
-    // ========== 追加（导入 docx 用） ==========
+    // ========== 追加（匯入 docx 用） ==========
 
     /**
      * 追加文字
      *
-     * @param run 文字样式段（IDocumentBody 的 textRun 去掉 st、ed，含 ts）；连续追加同一个对象会合成一个 textRun
+     * @param run 文字樣式段（IDocumentBody 的 textRun 去掉 st、ed，含 ts）；連續追加同一個物件會合成一個 textRun
      */
     public void appendText(String text, JSONObject run) {
         for (int i = 0; i < text.length(); i++) {
@@ -460,7 +460,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 追加一个结构字符，返回它，调用方可再挂段落、分节、自定义块等
+     * 追加一個結構字元，返回它，呼叫方可再掛段落、分節、自定義塊等
      */
     public Ch appendChar(char c, JSONObject run) {
         Ch ch = new Ch(c);
@@ -470,7 +470,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 给 [start, end]（两端都含）挂上自定义区间，如导入的超链接、内容控件
+     * 給 [start, end]（兩端都含）掛上自定義區間，如匯入的超連結、內容控制元件
      */
     void markRange(int start, int end, JSONObject range) {
         if (start < 0 || end < start || end >= chars.size()) {
@@ -481,18 +481,18 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 字符个数，即 dataStream 的长度
+     * 字元個數，即 dataStream 的長度
      */
     public int length() {
         return chars.size();
     }
 
-    // ========== 表格结构 ==========
+    // ========== 表格結構 ==========
 
     /**
-     * 表格开始字符的位置
+     * 表格開始字元的位置
      *
-     * @return 找不到时为 -1
+     * @return 找不到時為 -1
      */
     int findTable(String tableId) {
         for (int i = 0; i < chars.size(); i++) {
@@ -505,35 +505,35 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 表格的各行（不含嵌套表格的行），同 yudao-univer 的 parseTableRowsInStream
+     * 表格的各行（不含巢狀表格的行），同 yudao-univer 的 parseTableRowsInStream
      *
-     * @param tableStart 表格开始字符的位置
-     * @return 每行 [行开始字符的位置, 行结束字符的位置]
+     * @param tableStart 表格開始字元的位置
+     * @return 每行 [行開始字元的位置, 行結束字元的位置]
      */
     List<int[]> rows(int tableStart) {
         return children(tableStart, TABLE_START, TABLE_END, TABLE_ROW_START, TABLE_ROW_END);
     }
 
     /**
-     * 行里的各单元格
+     * 行裡的各單元格
      *
-     * @param rowStart 行开始字符的位置
-     * @return 每个单元格 [单元格开始字符的位置, 单元格结束字符的位置]
+     * @param rowStart 行開始字元的位置
+     * @return 每個單元格 [單元格開始字元的位置, 單元格結束字元的位置]
      */
     List<int[]> cells(int rowStart) {
         return children(rowStart, TABLE_ROW_START, TABLE_ROW_END, TABLE_CELL_START, TABLE_CELL_END);
     }
 
     /**
-     * 在 open 处开始的容器（表格、行）里，找出直接一层的子项（行、单元格）；更深的嵌套表格跳过
+     * 在 open 處開始的容器（表格、行）裡，找出直接一層的子項（行、單元格）；更深的巢狀表格跳過
      */
     private List<int[]> children(int open, char openChar, char closeChar, char childStart, char childEnd) {
         List<int[]> result = new ArrayList<>();
-        int tableDepth = 0; // 嵌套表格的层数：大于 0 时在嵌套表格里，其中的行、单元格不算
+        int tableDepth = 0; // 巢狀表格的層數：大於 0 時在巢狀表格裡，其中的行、單元格不算
         int start = -1;
         for (int i = open + 1; i < chars.size(); i++) {
             char c = chars.get(i).c;
-            // 1. 嵌套表格：进出时计层数；本层表格结束时停止
+            // 1. 巢狀表格：進出時計層數；本層表格結束時停止
             if (c == TABLE_START) {
                 tableDepth++;
             } else if (c == TABLE_END) {
@@ -541,10 +541,10 @@ public final class AjWordDocBody {
                     break;
                 }
                 tableDepth--;
-            // 2. 找单元格时，本行结束即停止
+            // 2. 找單元格時，本行結束即停止
             } else if (tableDepth == 0 && openChar == TABLE_ROW_START && c == closeChar) {
                 break;
-            // 3. 本层的子项：记下开始，遇到结束时成对写入
+            // 3. 本層的子項：記下開始，遇到結束時成對寫入
             } else if (tableDepth == 0 && c == childStart && start < 0) {
                 start = i;
             } else if (tableDepth == 0 && c == childEnd && start >= 0) {
@@ -562,22 +562,22 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 新的编号：前缀加 8 位随机串（如段落 p_、分节 s_、区间 r_）
+     * 新的編號：字首加 8 位隨機串（如段落 p_、分節 s_、區間 r_）
      */
     static String newId(String prefix) {
         return prefix + RandomUtil.randomString(8);
     }
 
     /**
-     * 取 JSON 对象里的对象数组，跳过不是对象的元素；不是数组、为 null 时返回空列表
+     * 取 JSON 物件裡的物件陣列，跳過不是物件的元素；不是陣列、為 null 時返回空列表
      */
     static List<JSONObject> objects(JSONObject object, String key) {
-        // 1. 不是数组：空列表
+        // 1. 不是陣列：空列表
         Object value = object != null ? object.get(key) : null;
         if (!(value instanceof List)) {
             return Collections.emptyList();
         }
-        // 2. 只取对象元素
+        // 2. 只取物件元素
         List<JSONObject> result = new ArrayList<>();
         for (Object item : (List<?>) value) {
             if (item instanceof JSONObject) {
@@ -588,7 +588,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 是否页码等文档域的区间：rangeType 为 5，properties.yudaoBlockKind 为 docField
+     * 是否頁碼等文件域的區間：rangeType 為 5，properties.yudaoBlockKind 為 docField
      */
     static boolean isDocField(JSONObject range) {
         if (range.getIntValue("rangeType", -1) != RANGE_TYPE_CUSTOM) {
@@ -599,7 +599,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 位置是否为 int 范围内的整数数值；缺失、不是数值、带小数时不是
+     * 位置是否為 int 範圍內的整數數值；缺失、不是數值、帶小數時不是
      */
     private static boolean isIndex(Object value) {
         if (!(value instanceof Number)) {
@@ -629,7 +629,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 复制一个字符上的区间（起点或终点），复制一段字符时用；copies 保证同一区间的起点、终点指向同一份副本
+     * 複製一個字元上的區間（起點或終點），複製一段字元時用；copies 保證同一區間的起點、終點指向同一份副本
      */
     private static List<JSONObject> copyRanges(List<JSONObject> ranges, Map<JSONObject, JSONObject> copies) {
         if (ranges == null) {
@@ -637,7 +637,7 @@ public final class AjWordDocBody {
         }
         List<JSONObject> result = new ArrayList<>(ranges.size());
         for (JSONObject range : ranges) {
-            // 同一个区间只复制一次（起点、终点各遇到一次）；区间换 rangeId，装饰换 id
+            // 同一個區間只複製一次（起點、終點各遇到一次）；區間換 rangeId，裝飾換 id
             result.add(copies.computeIfAbsent(range, key -> {
                 JSONObject copy = key.clone();
                 if (copy.containsKey("rangeId")) {
@@ -653,7 +653,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 重建 textRuns 时追加一段 [st, ed)：样式为 null 或区间为空时不写
+     * 重建 textRuns 時追加一段 [st, ed)：樣式為 null 或區間為空時不寫
      */
     private static void addRun(JSONArray textRuns, JSONObject run, int st, int ed) {
         if (run != null && ed > st) {
@@ -662,19 +662,19 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 重建时记下区间、装饰的起点或终点位置
+     * 重建時記下區間、裝飾的起點或終點位置
      *
-     * @param items   落在该字符上的区间（起点或终点）
-     * @param indexes 区间 → 位置；同一区间只记第一次
-     * @param order   记起点时传入，按第一次出现的顺序收集区间；记终点时为 null
-     * @param index   字符的新位置
+     * @param items   落在該字元上的區間（起點或終點）
+     * @param indexes 區間 → 位置；同一區間只記第一次
+     * @param order   記起點時傳入，按第一次出現的順序收集區間；記終點時為 null
+     * @param index   字元的新位置
      */
     private static void collect(List<JSONObject> items, Map<JSONObject, Integer> indexes, List<JSONObject> order, int index) {
         if (items == null) {
             return;
         }
         for (JSONObject item : items) {
-            // 起点：第一次出现时按顺序收集；位置只取第一次
+            // 起點：第一次出現時按順序收集；位置只取第一次
             if (!indexes.containsKey(item) && order != null) {
                 order.add(item);
             }
@@ -683,7 +683,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 起止都还在、且起点不在终点之后的区间，写入新位置
+     * 起止都還在、且起點不在終點之後的區間，寫入新位置
      */
     private static JSONArray spans(List<JSONObject> order, Map<JSONObject, Integer> starts, Map<JSONObject, Integer> ends) {
         JSONArray result = new JSONArray();
@@ -700,7 +700,7 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 重建出的数组不为空时才写回 body（空数组不写）
+     * 重建出的陣列不為空時才寫回 body（空陣列不寫）
      */
     private static void putIfNotEmpty(JSONObject body, String key, JSONArray array) {
         if (!array.isEmpty()) {
@@ -709,31 +709,31 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 超链接地址是否可以保留：协议同宿主 JsoupXssCleaner 的 relaxed 白名单里 a 标签的 href（http、https、ftp、mailto），
-     * 以及文档内书签（#名称）；其余（javascript:、file:、相对地址等）按普通文字处理
+     * 超連結地址是否可以保留：協議同宿主 JsoupXssCleaner 的 relaxed 白名單裡 a 標籤的 href（http、https、ftp、mailto），
+     * 以及文件內書籤（#名稱）；其餘（javascript:、file:、相對地址等）按普通文書處理
      */
     static boolean isSafeLink(String url) {
         if (url == null || url.isEmpty()) {
             return false;
         }
-        // 1. 文档内书签：# 后要有名称
+        // 1. 文件內書籤：# 後要有名稱
         if (url.startsWith("#")) {
             return url.length() > 1;
         }
-        // 2. 外部地址：协议不区分大小写
+        // 2. 外部地址：協議不區分大小寫
         String lower = url.toLowerCase(Locale.ROOT);
         return lower.startsWith("http://") || lower.startsWith("https://") || lower.startsWith("ftp://") || lower.startsWith("mailto:");
     }
 
     /**
-     * 其他按位置引用正文的数组：原位置换算到新位置；原字符被删除时取其后第一个保留的字符
+     * 其他按位置引用正文的陣列：原位置換算到新位置；原字元被刪除時取其後第一個保留的字元
      */
     private Object remapIndexes(Object value) {
-        // 1. 不是数组、或正文本来就空：原样
+        // 1. 不是陣列、或正文字來就空：原樣
         if (!(value instanceof List) || chars.isEmpty() && originLength == 0) {
             return value;
         }
-        // 2. 逐个元素换算位置字段；不是对象的元素原样；位置映射用到时才建
+        // 2. 逐個元素換算位置欄位；不是物件的元素原樣；位置對映用到時才建
         int[] mapping = null;
         JSONArray result = new JSONArray();
         for (Object item : (List<?>) value) {
@@ -755,10 +755,10 @@ public final class AjWordDocBody {
     }
 
     /**
-     * 原位置 → 新位置的映射，下标 0 ~ originLength（originLength 映射到正文末尾）
+     * 原位置 → 新位置的對映，下標 0 ~ originLength（originLength 對映到正文末尾）
      */
     private int[] buildOriginMapping() {
-        // 1. 还保留的原字符：取它的新位置（复制出的多份取第一份）
+        // 1. 還保留的原字元：取它的新位置（複製出的多份取第一份）
         int[] mapping = new int[originLength + 1];
         Arrays.fill(mapping, -1);
         for (int i = 0; i < chars.size(); i++) {
@@ -767,7 +767,7 @@ public final class AjWordDocBody {
                 mapping[origin] = i;
             }
         }
-        // 2. 被删除的原字符：取其后第一个保留的字符
+        // 2. 被刪除的原字元：取其後第一個保留的字元
         mapping[originLength] = chars.size();
         for (int i = originLength - 1; i >= 0; i--) {
             if (mapping[i] < 0) {

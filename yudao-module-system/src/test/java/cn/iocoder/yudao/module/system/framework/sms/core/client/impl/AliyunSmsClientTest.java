@@ -25,16 +25,16 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.mockStatic;
 
 /**
- * {@link cn.iocoder.yudao.module.system.framework.sms.core.client.impl.AliyunSmsClient} 的单元测试
+ * {@link cn.iocoder.yudao.module.system.framework.sms.core.client.impl.AliyunSmsClient} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AliyunSmsClientTest extends BaseMockitoUnitTest {
 
     private final SmsChannelProperties properties = new SmsChannelProperties()
-            .setApiKey(randomString()) // 随机一个 apiKey，避免构建报错
-            .setApiSecret(randomString()) // 随机一个 apiSecret，避免构建报错
-            .setSignature("芋道源码");
+            .setApiKey(randomString()) // 隨機一個 apiKey，避免構建報錯
+            .setApiSecret(randomString()) // 隨機一個 apiSecret，避免構建報錯
+            .setSignature("芋道原始碼");
 
     @InjectMocks
     private final AliyunSmsClient smsClient = new AliyunSmsClient(properties);
@@ -42,7 +42,7 @@ public class AliyunSmsClientTest extends BaseMockitoUnitTest {
     @Test
     public void tesSendSms_success() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
+            // 準備引數
             Long sendLogId = randomLongId();
             String mobile = randomString();
             String apiTemplateId = randomString();
@@ -54,10 +54,10 @@ public class AliyunSmsClientTest extends BaseMockitoUnitTest {
             httpUtilsMockedStatic.when(() -> HttpUtils.encodeUtf8(anyString()))
                     .then((Answer<String>) invocationOnMock -> (String) invocationOnMock.getArguments()[0]);
 
-            // 调用
+            // 呼叫
             SmsSendRespDTO result = smsClient.sendSms(sendLogId, mobile,
                     apiTemplateId, templateParams);
-            // 断言
+            // 斷言
             assertTrue(result.getSuccess());
             assertEquals("30067CE9-3710-5984-8881-909B21D8DB28", result.getApiRequestId());
             assertEquals("OK", result.getApiCode());
@@ -69,7 +69,7 @@ public class AliyunSmsClientTest extends BaseMockitoUnitTest {
     @Test
     public void tesSendSms_fail() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
+            // 準備引數
             Long sendLogId = randomLongId();
             String mobile = randomString();
             String apiTemplateId = randomString();
@@ -77,24 +77,24 @@ public class AliyunSmsClientTest extends BaseMockitoUnitTest {
                     new KeyValue<>("code", 1234), new KeyValue<>("op", "login"));
             // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.post(anyString(), anyMap(), anyString()))
-                    .thenReturn("{\"Message\":\"手机号码格式错误\",\"RequestId\":\"B7700B8E-227E-5886-9564-26036172F01F\",\"Code\":\"isv.MOBILE_NUMBER_ILLEGAL\"}");
+                    .thenReturn("{\"Message\":\"手機號碼格式錯誤\",\"RequestId\":\"B7700B8E-227E-5886-9564-26036172F01F\",\"Code\":\"isv.MOBILE_NUMBER_ILLEGAL\"}");
             httpUtilsMockedStatic.when(() -> HttpUtils.encodeUtf8(anyString()))
                     .then((Answer<String>) invocationOnMock -> (String) invocationOnMock.getArguments()[0]);
 
-            // 调用
+            // 呼叫
             SmsSendRespDTO result = smsClient.sendSms(sendLogId, mobile, apiTemplateId, templateParams);
-            // 断言
+            // 斷言
             assertFalse(result.getSuccess());
             assertEquals("B7700B8E-227E-5886-9564-26036172F01F", result.getApiRequestId());
             assertEquals("isv.MOBILE_NUMBER_ILLEGAL", result.getApiCode());
-            assertEquals("手机号码格式错误", result.getApiMsg());
+            assertEquals("手機號碼格式錯誤", result.getApiMsg());
             assertNull(result.getSerialNo());
         }
     }
 
     @Test
     public void testParseSmsReceiveStatus() {
-        // 准备参数
+        // 準備引數
         String text = "[\n" +
                 "  {\n" +
                 "    \"phone_number\" : \"13900000001\",\n" +
@@ -102,7 +102,7 @@ public class AliyunSmsClientTest extends BaseMockitoUnitTest {
                 "    \"report_time\" : \"2017-02-02 22:23:24\",\n" +
                 "    \"success\" : true,\n" +
                 "    \"err_code\" : \"DELIVERED\",\n" +
-                "    \"err_msg\" : \"用户接收成功\",\n" +
+                "    \"err_msg\" : \"使用者接收成功\",\n" +
                 "    \"sms_size\" : \"1\",\n" +
                 "    \"biz_id\" : \"12345\",\n" +
                 "    \"out_id\" : \"67890\"\n" +
@@ -110,13 +110,13 @@ public class AliyunSmsClientTest extends BaseMockitoUnitTest {
                 "]";
         // mock 方法
 
-        // 调用
+        // 呼叫
         List<SmsReceiveRespDTO> statuses = smsClient.parseSmsReceiveStatus(text);
-        // 断言
+        // 斷言
         assertEquals(1, statuses.size());
         assertTrue(statuses.get(0).getSuccess());
         assertEquals("DELIVERED", statuses.get(0).getErrorCode());
-        assertEquals("用户接收成功", statuses.get(0).getErrorMsg());
+        assertEquals("使用者接收成功", statuses.get(0).getErrorMsg());
         assertEquals("13900000001", statuses.get(0).getMobile());
         assertEquals(LocalDateTime.of(2017, 2, 2, 22, 23, 24),
                 statuses.get(0).getReceiveTime());
@@ -127,21 +127,21 @@ public class AliyunSmsClientTest extends BaseMockitoUnitTest {
     @Test
     public void testGetSmsTemplate() throws Throwable {
         try (MockedStatic<HttpUtils> httpUtilsMockedStatic = mockStatic(HttpUtils.class)) {
-            // 准备参数
+            // 準備引數
             String apiTemplateId = randomString();
             // mock 方法
             httpUtilsMockedStatic.when(() -> HttpUtils.post(anyString(), anyMap(), anyString()))
-                    .thenReturn("{\"TemplateCode\":\"SMS_207945135\",\"RequestId\":\"6F4CC077-29C8-5BA5-AB62-5FF95068A5AC\",\"Message\":\"OK\",\"TemplateContent\":\"您的验证码${code}，该验证码5分钟内有效，请勿泄漏于他人！\",\"TemplateName\":\"公告通知\",\"TemplateType\":0,\"Code\":\"OK\",\"CreateDate\":\"2020-12-23 17:34:42\",\"Reason\":\"无审批备注\",\"TemplateStatus\":1}");
+                    .thenReturn("{\"TemplateCode\":\"SMS_207945135\",\"RequestId\":\"6F4CC077-29C8-5BA5-AB62-5FF95068A5AC\",\"Message\":\"OK\",\"TemplateContent\":\"您的驗證碼${code}，該驗證碼5分鐘內有效，請勿洩漏於他人！\",\"TemplateName\":\"公告通知\",\"TemplateType\":0,\"Code\":\"OK\",\"CreateDate\":\"2020-12-23 17:34:42\",\"Reason\":\"無審批備註\",\"TemplateStatus\":1}");
             httpUtilsMockedStatic.when(() -> HttpUtils.encodeUtf8(anyString()))
                     .then((Answer<String>) invocationOnMock -> (String) invocationOnMock.getArguments()[0]);
 
-            // 调用
+            // 呼叫
             SmsTemplateRespDTO result = smsClient.getSmsTemplate(apiTemplateId);
-            // 断言
+            // 斷言
             assertEquals("SMS_207945135", result.getId());
-            assertEquals("您的验证码${code}，该验证码5分钟内有效，请勿泄漏于他人！", result.getContent());
+            assertEquals("您的驗證碼${code}，該驗證碼5分鐘內有效，請勿洩漏於他人！", result.getContent());
             assertEquals(SmsTemplateAuditStatusEnum.SUCCESS.getStatus(), result.getAuditStatus());
-            assertEquals("无审批备注", result.getAuditReason());
+            assertEquals("無審批備註", result.getAuditReason());
         }
     }
 
@@ -154,7 +154,7 @@ public class AliyunSmsClientTest extends BaseMockitoUnitTest {
         assertEquals(SmsTemplateAuditStatusEnum.FAIL.getStatus(),
                 smsClient.convertSmsTemplateAuditStatus(2));
         assertThrows(IllegalArgumentException.class, () -> smsClient.convertSmsTemplateAuditStatus(3),
-                "未知审核状态(3)");
+                "未知稽核狀態(3)");
     }
 
 }

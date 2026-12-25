@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 驗證碼 Request VO")
+@Schema(description = "管理後台 - 驗證碼 Request VO")
 @Data
 public class CaptchaVerificationReqVO {
 

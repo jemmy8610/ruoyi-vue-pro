@@ -4,20 +4,20 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 任务日志的状态枚举
+ * 任務日誌的狀態列舉
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public enum JobLogStatusEnum {
 
-    RUNNING(0), // 运行中
+    RUNNING(0), // 執行中
     SUCCESS(1), // 成功
-    FAILURE(2); // 失败
+    FAILURE(2); // 失敗
 
     /**
-     * 状态
+     * 狀態
      */
     private final Integer status;
 

@@ -1,6 +1,6 @@
 import request from '@/utils/request'
 
-// 创建学生
+// 建立學生
 export function createStudent(data) {
   return request({
     url: '/infra/student/create',
@@ -9,7 +9,7 @@ export function createStudent(data) {
   })
 }
 
-// 更新学生
+// 更新學生
 export function updateStudent(data) {
   return request({
     url: '/infra/student/update',
@@ -18,7 +18,7 @@ export function updateStudent(data) {
   })
 }
 
-// 删除学生
+// 刪除學生
 export function deleteStudent(id) {
   return request({
     url: '/infra/student/delete?id=' + id,
@@ -26,7 +26,7 @@ export function deleteStudent(id) {
   })
 }
 
-/** 批量删除学生 */
+/** 批次刪除學生 */
 export function deleteStudentList(ids) {
   return request({
     url: `/infra/student/delete-list?ids=${ids.join(',')}`,
@@ -34,7 +34,7 @@ export function deleteStudentList(ids) {
   })
 }
 
-// 获得学生
+// 獲得學生
 export function getStudent(id) {
   return request({
     url: '/infra/student/get?id=' + id,
@@ -42,7 +42,7 @@ export function getStudent(id) {
   })
 }
 
-// 获得学生分页
+// 獲得學生分頁
 export function getStudentPage(params) {
   return request({
     url: '/infra/student/page',
@@ -50,7 +50,7 @@ export function getStudentPage(params) {
     params
   })
 }
-// 导出学生 Excel
+// 匯出學生 Excel
 export function exportStudentExcel(params) {
   return request({
     url: '/infra/student/export-excel',
@@ -60,8 +60,8 @@ export function exportStudentExcel(params) {
   })
 }
 
-// ==================== 子表（学生联系人） ====================
-    // 获得学生联系人分页
+// ==================== 子表（學生聯絡人） ====================
+    // 獲得學生聯絡人分頁
   export function getStudentContactPage(params) {
     return request({
       url: '/infra/student/student-contact/page',
@@ -69,7 +69,7 @@ export function exportStudentExcel(params) {
       params
     })
   }
-        // 新增学生联系人
+        // 新增學生聯絡人
   export function createStudentContact(data) {
     return request({
       url: '/infra/student/student-contact/create',
@@ -77,7 +77,7 @@ export function exportStudentExcel(params) {
       data
     })
   }
-  // 修改学生联系人
+  // 修改學生聯絡人
   export function updateStudentContact(data) {
     return request({
       url: '/infra/student/student-contact/update',
@@ -85,21 +85,21 @@ export function exportStudentExcel(params) {
       data
     })
   }
-  // 删除学生联系人
+  // 刪除學生聯絡人
   export function deleteStudentContact(id) {
     return request({
       url: '/infra/student/student-contact/delete?id=' + id,
       method: 'delete'
     })
   }
-  /** 批量删除学生联系人 */
+  /** 批次刪除學生聯絡人 */
   export function deleteStudentContactList(ids) {
     return request({
       url: `/infra/student/student-contact/delete-list?ids=${ids.join(',')}`,
       method: 'delete'
     })
   }
-  // 获得学生联系人
+  // 獲得學生聯絡人
   export function getStudentContact(id) {
     return request({
       url: '/infra/student/student-contact/get?id=' + id,
@@ -107,8 +107,8 @@ export function exportStudentExcel(params) {
     })
   }
 
-// ==================== 子表（学生班主任） ====================
-    // 获得学生班主任分页
+// ==================== 子表（學生班主任） ====================
+    // 獲得學生班主任分頁
   export function getStudentTeacherPage(params) {
     return request({
       url: '/infra/student/student-teacher/page',
@@ -116,7 +116,7 @@ export function exportStudentExcel(params) {
       params
     })
   }
-        // 新增学生班主任
+        // 新增學生班主任
   export function createStudentTeacher(data) {
     return request({
       url: '/infra/student/student-teacher/create',
@@ -124,7 +124,7 @@ export function exportStudentExcel(params) {
       data
     })
   }
-  // 修改学生班主任
+  // 修改學生班主任
   export function updateStudentTeacher(data) {
     return request({
       url: '/infra/student/student-teacher/update',
@@ -132,21 +132,21 @@ export function exportStudentExcel(params) {
       data
     })
   }
-  // 删除学生班主任
+  // 刪除學生班主任
   export function deleteStudentTeacher(id) {
     return request({
       url: '/infra/student/student-teacher/delete?id=' + id,
       method: 'delete'
     })
   }
-  /** 批量删除学生班主任 */
+  /** 批次刪除學生班主任 */
   export function deleteStudentTeacherList(ids) {
     return request({
       url: `/infra/student/student-teacher/delete-list?ids=${ids.join(',')}`,
       method: 'delete'
     })
   }
-  // 获得学生班主任
+  // 獲得學生班主任
   export function getStudentTeacher(id) {
     return request({
       url: '/infra/student/student-teacher/get?id=' + id,

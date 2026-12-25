@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 簡訊渠道")
+@Tag(name = "管理後台 - 簡訊渠道")
 @RestController
 @RequestMapping("system/sms-channel")
 public class SmsChannelController {

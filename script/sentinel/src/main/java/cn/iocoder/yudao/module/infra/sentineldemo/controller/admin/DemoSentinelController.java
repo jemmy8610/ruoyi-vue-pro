@@ -19,41 +19,41 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 /**
- * 管理后台 - Sentinel 限流熔断示例
+ * 管理後台 - Sentinel 限流熔斷示例
  *
- * 1. 每个接口通过 @SentinelResource 定义一个资源，资源名与 sentinel 目录下 JSON 规则中的 resource 一一对应
- * 2. 被限流、熔断时，调用同一个类中的 blockHandler 方法，返回 CommonResult 错误码，与 @RateLimiter 被限流时的返回格式一致
+ * 1. 每個介面透過 @SentinelResource 定義一個資源，資源名與 sentinel 目錄下 JSON 規則中的 resource 一一對應
+ * 2. 被限流、熔斷時，呼叫同一個類中的 blockHandler 方法，返回 CommonResult 錯誤碼，與 @RateLimiter 被限流時的返回格式一致
  *
- * 放在 controller.admin 包下，才会和项目其它管理后台接口一样，添加 /admin-api 前缀
+ * 放在 controller.admin 包下，才會和專案其它管理後台介面一樣，新增 /admin-api 字首
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@Tag(name = "管理后台 - Sentinel 示例")
+@Tag(name = "管理後台 - Sentinel 示例")
 @RestController
 @RequestMapping("/infra/sentinel-demo")
 public class DemoSentinelController {
 
     @GetMapping("/flow")
-    @Operation(summary = "限流示例", description = "资源 demo-sentinel-flow，每秒最多通过 2 个请求")
+    @Operation(summary = "限流示例", description = "資源 demo-sentinel-flow，每秒最多透過 2 個請求")
     @SentinelResource(value = "demo-sentinel-flow", blockHandler = "flowBlockHandler")
     public CommonResult<String> flow() {
         return success("flow");
     }
 
     @GetMapping("/degrade")
-    @Operation(summary = "熔断示例", description = "资源 demo-sentinel-degrade，慢调用比例超过阈值时熔断 10 秒")
-    @Parameter(name = "slow", description = "是否模拟慢调用", example = "false")
+    @Operation(summary = "熔斷示例", description = "資源 demo-sentinel-degrade，慢呼叫比例超過閾值時熔斷 10 秒")
+    @Parameter(name = "slow", description = "是否模擬慢呼叫", example = "false")
     @SentinelResource(value = "demo-sentinel-degrade", blockHandler = "degradeBlockHandler",
-            exceptionsToIgnore = ServiceException.class) // 业务异常不计入异常比例、异常数的熔断统计，由全局异常处理器照常返回错误码
+            exceptionsToIgnore = ServiceException.class) // 業務異常不計入異常比例、異常數的熔斷統計，由全域性異常處理器照常返回錯誤碼
     public CommonResult<String> degrade(@RequestParam(value = "slow", defaultValue = "false") Boolean slow) {
         if (Boolean.TRUE.equals(slow)) {
-            ThreadUtil.sleep(500); // 模拟慢调用：超过熔断规则中 200 毫秒的最大响应时间
+            ThreadUtil.sleep(500); // 模擬慢呼叫：超過熔斷規則中 200 毫秒的最大響應時間
             return success("slow");
         }
         return success("ok");
     }
 
-    // ========== blockHandler：被 Sentinel 阻断时调用。参数为原方法的参数 + BlockException，返回值类型与原方法相同 ==========
+    // ========== blockHandler：被 Sentinel 阻斷時呼叫。引數為原方法的引數 + BlockException，返回值型別與原方法相同 ==========
 
     public CommonResult<String> flowBlockHandler(BlockException ex) {
         return buildBlockResult(ex);
@@ -64,11 +64,11 @@ public class DemoSentinelController {
     }
 
     /**
-     * 将 BlockException 转换成 CommonResult：熔断返回 503，限流等其它阻断返回 429
+     * 將 BlockException 轉換成 CommonResult：熔斷返回 503，限流等其它阻斷返回 429
      */
     private static <T> CommonResult<T> buildBlockResult(BlockException ex) {
         if (ex instanceof DegradeException) {
-            return CommonResult.error(HttpStatus.SERVICE_UNAVAILABLE.value(), "服务暂时不可用，请稍后重试");
+            return CommonResult.error(HttpStatus.SERVICE_UNAVAILABLE.value(), "服務暫時不可用，請稍後重試");
         }
         return CommonResult.error(TOO_MANY_REQUESTS);
     }

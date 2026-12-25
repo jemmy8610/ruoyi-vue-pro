@@ -12,7 +12,7 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.Set;
 
 /**
- * 用户积分记录 Mapper
+ * 使用者積分記錄 Mapper
  *
  * @author QingX
  */

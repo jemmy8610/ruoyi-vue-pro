@@ -10,84 +10,84 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 文件配置 Service 接口
+ * 檔案設定 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface FileConfigService {
 
     /**
-     * 创建文件配置
+     * 建立檔案設定
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createFileConfig(@Valid FileConfigSaveReqVO createReqVO);
 
     /**
-     * 更新文件配置
+     * 更新檔案設定
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateFileConfig(@Valid FileConfigSaveReqVO updateReqVO);
 
     /**
-     * 更新文件配置为 Master
+     * 更新檔案設定為 Master
      *
-     * @param id 编号
+     * @param id 編號
      */
     void updateFileConfigMaster(Long id);
 
     /**
-     * 删除文件配置
+     * 刪除檔案設定
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteFileConfig(Long id);
 
     /**
-     * 批量删除文件配置
+     * 批次刪除檔案設定
      *
-     * @param ids 编号列表
+     * @param ids 編號列表
      */
     void deleteFileConfigList(List<Long> ids);
 
     /**
-     * 获得文件配置
+     * 獲得檔案設定
      *
-     * @param id 编号
-     * @return 文件配置
+     * @param id 編號
+     * @return 檔案設定
      */
     FileConfigDO getFileConfig(Long id);
 
     /**
-     * 获得文件配置分页
+     * 獲得檔案設定分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 文件配置分页
+     * @param pageReqVO 分頁查詢
+     * @return 檔案設定分頁
      */
     PageResult<FileConfigDO> getFileConfigPage(FileConfigPageReqVO pageReqVO);
 
     /**
-     * 测试文件配置是否正确，通过上传文件
+     * 測試檔案設定是否正確，透過上傳檔案
      *
-     * @param id 编号
-     * @return 文件 URL
+     * @param id 編號
+     * @return 檔案 URL
      */
     String testFileConfig(Long id) throws Exception;
 
     /**
-     * 获得指定编号的文件客户端
+     * 獲得指定編號的檔案客戶端
      *
-     * @param id 配置编号
-     * @return 文件客户端
+     * @param id 配置編號
+     * @return 檔案客戶端
      */
     FileClient getFileClient(Long id);
 
     /**
-     * 获得 Master 文件客户端
+     * 獲得 Master 檔案客戶端
      *
-     * @return 文件客户端
+     * @return 檔案客戶端
      */
     FileClient getMasterFileClient();
 

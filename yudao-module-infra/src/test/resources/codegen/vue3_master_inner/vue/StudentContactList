@@ -8,9 +8,9 @@
         :stripe="true"
         :show-overflow-tooltip="true"
     >
-      <el-table-column label="编号" align="center" prop="id" />
+      <el-table-column label="編號" align="center" prop="id" />
        <el-table-column label="名字" align="center" prop="name" />
-      <el-table-column label="简介" align="center" prop="description" />
+      <el-table-column label="簡介" align="center" prop="description" />
       <el-table-column
         label="出生日期"
         align="center"
@@ -18,7 +18,7 @@
         :formatter="dateFormatter"
         width="180px"
       />
-      <el-table-column label="性别" align="center" prop="sex">
+      <el-table-column label="性別" align="center" prop="sex">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.SYSTEM_USER_SEX" :value="scope.row.sex" />
         </template>
@@ -28,11 +28,11 @@
           <dict-tag :type="DICT_TYPE.INFRA_BOOLEAN_STRING" :value="scope.row.enabled" />
         </template>
       </el-table-column>
-      <el-table-column label="头像" align="center" prop="avatar" />
+      <el-table-column label="頭像" align="center" prop="avatar" />
       <el-table-column label="附件" align="center" prop="video" />
-      <el-table-column label="备注" align="center" prop="memo" />
+      <el-table-column label="備註" align="center" prop="memo" />
       <el-table-column
-        label="创建时间"
+        label="建立時間"
         align="center"
         prop="createTime"
         :formatter="dateFormatter"
@@ -47,12 +47,12 @@ import { dateFormatter } from '@/utils/formatTime'
 import { StudentApi, StudentContact } from '@/api/infra/demo'
 
 const props = defineProps<{
-  studentId?: number // 学生编号（主表的关联字段）
+  studentId?: number // 學生編號（主表的關聯欄位）
 }>()
-const loading = ref(false) // 列表的加载中
-const list = ref<StudentContact[]>([]) // 列表的数据
+const loading = ref(false) // 列表的載入中
+const list = ref<StudentContact[]>([]) // 列表的資料
 
-/** 查询列表 */
+/** 查詢列表 */
 const getList = async () => {
   loading.value = true
   try {

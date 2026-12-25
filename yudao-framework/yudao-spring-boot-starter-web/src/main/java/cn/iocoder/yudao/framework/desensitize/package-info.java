@@ -1,4 +1,4 @@
 /**
- * 脱敏组件：支持 JSON 返回数据时，将邮箱、手机等字段进行脱敏
+ * 脫敏元件：支援 JSON 返回資料時，將信箱、手機等欄位進行脫敏
  */
 package cn.iocoder.yudao.framework.desensitize;

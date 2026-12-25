@@ -14,13 +14,13 @@ import org.springframework.core.annotation.AnnotatedElementUtils;
 import java.lang.reflect.Method;
 
 /**
- * 忽略多租户的 Aspect，基于 {@link TenantIgnore} 注解实现，用于一些全局的逻辑。
- * 例如说，一个定时任务，读取所有数据，进行处理。
- * 又例如说，读取所有数据，进行缓存。
+ * 忽略多租戶的 Aspect，基於 {@link TenantIgnore} 註解實現，用於一些全域性的邏輯。
+ * 例如說，一個排程任務，讀取所有資料，進行處理。
+ * 又例如說，讀取所有資料，進行快取。
  *
- * 整体逻辑的实现，和 {@link TenantUtils#executeIgnore(Runnable)} 需要保持一致
+ * 整體邏輯的實現，和 {@link TenantUtils#executeIgnore(Runnable)} 需要保持一致
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Aspect
 @Slf4j
@@ -32,13 +32,13 @@ public class TenantIgnoreAspect {
         TenantIgnore tenantIgnore = getTenantIgnoreAnnotation(joinPoint);
         Boolean oldIgnore = TenantContextHolder.isIgnore();
         try {
-            // 计算条件，满足的情况下，才进行忽略
+            // 計算條件，滿足的情況下，才進行忽略
             Object enable = SpringExpressionUtils.parseExpression(tenantIgnore.enable());
             if (Boolean.TRUE.equals(enable)) {
                 TenantContextHolder.setIgnore(true);
             }
 
-            // 执行逻辑
+            // 執行邏輯
             return joinPoint.proceed();
         } finally {
             TenantContextHolder.setIgnore(oldIgnore);
@@ -46,7 +46,7 @@ public class TenantIgnoreAspect {
     }
 
     /**
-     * 获得忽略租户注解，方法级配置优先于类级配置
+     * 獲得忽略租戶註解，方法級配置優先於類級配置
      */
     static TenantIgnore getTenantIgnoreAnnotation(ProceedingJoinPoint joinPoint) {
         Method method = ((MethodSignature) joinPoint.getSignature()).getMethod();

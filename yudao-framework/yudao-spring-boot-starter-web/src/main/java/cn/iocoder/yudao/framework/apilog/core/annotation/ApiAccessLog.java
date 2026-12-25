@@ -8,57 +8,57 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 访问日志注解
+ * 存取日誌註解
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Target({ElementType.METHOD, ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface ApiAccessLog {
 
-    // ========== 开关字段 ==========
+    // ========== 開關欄位 ==========
 
     /**
-     * 是否记录访问日志
+     * 是否記錄存取日誌
      */
     boolean enable() default true;
     /**
-     * 是否记录请求参数
+     * 是否記錄請求引數
      *
-     * 默认记录，主要考虑请求数据一般不大。可手动设置为 false 进行关闭
+     * 預設記錄，主要考慮請求資料一般不大。可手動設定為 false 進行關閉
      */
     boolean requestEnable() default true;
     /**
-     * 是否记录响应结果
+     * 是否記錄響應結果
      *
-     * 默认不记录，主要考虑响应数据可能比较大。可手动设置为 true 进行打开
+     * 預設不記錄，主要考慮響應資料可能比較大。可手動設定為 true 進行開啟
      */
     boolean responseEnable() default false;
     /**
-     * 敏感参数数组
+     * 敏感引數陣列
      *
-     * 添加后，请求参数、响应结果不会记录该参数
+     * 新增後，請求引數、響應結果不會記錄該引數
      */
     String[] sanitizeKeys() default {};
 
-    // ========== 模块字段 ==========
+    // ========== 模組欄位 ==========
 
     /**
-     * 操作模块
+     * 操作模組
      *
-     * 为空时，会尝试读取 {@link io.swagger.v3.oas.annotations.tags.Tag#name()} 属性
+     * 為空時，會嘗試讀取 {@link io.swagger.v3.oas.annotations.tags.Tag#name()} 屬性
      */
     String operateModule() default "";
     /**
      * 操作名
      *
-     * 为空时，会尝试读取 {@link io.swagger.v3.oas.annotations.Operation#summary()} 属性
+     * 為空時，會嘗試讀取 {@link io.swagger.v3.oas.annotations.Operation#summary()} 屬性
      */
     String operateName() default "";
     /**
-     * 操作分类
+     * 操作分類
      *
-     * 实际并不是数组，因为枚举不能设置 null 作为默认值
+     * 實際並不是陣列，因為列舉不能設定 null 作為預設值
      */
     OperateTypeEnum[] operateType() default {};
 

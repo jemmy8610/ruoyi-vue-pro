@@ -33,7 +33,7 @@ import java.util.Map;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - AJ 大屏")
+@Tag(name = "管理後台 - AJ 大屏")
 @RestController
 @RequestMapping("/report/aj/dashboard")
 @Validated
@@ -45,14 +45,14 @@ public class AjDashboardController {
     private AjReportService reportService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建 AJ 大屏报表")
+    @Operation(summary = "建立 AJ 大屏報表")
     @PreAuthorize("@ss.hasPermission('report:aj:dashboard:create')")
     public CommonResult<Long> createDashboardReport(@Valid @RequestBody AjReportSaveReqVO createReqVO) {
         return success(reportService.createReport(createReqVO, AjReportTypeEnum.SCREEN_TYPES));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改 AJ 大屏报表", description = "基本信息、可见范围；必须带版本号")
+    @Operation(summary = "修改 AJ 大屏報表", description = "基本資訊、可見範圍；必須帶版本號")
     @PreAuthorize("@ss.hasPermission('report:aj:dashboard:update')")
     public CommonResult<Boolean> updateDashboardReport(@Valid @RequestBody AjReportSaveReqVO updateReqVO) {
         reportService.updateReport(updateReqVO, AjReportTypeEnum.SCREEN_TYPES);
@@ -60,8 +60,8 @@ public class AjDashboardController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 AJ 大屏报表", description = "逻辑删除，同时撤销它的全部分享；删除后同编码可以重新创建")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "刪除 AJ 大屏報表", description = "邏輯刪除，同時撤銷它的全部分享；刪除後同編碼可以重新建立")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:aj:dashboard:delete')")
     public CommonResult<Boolean> deleteDashboardReport(@RequestParam("id") Long id) {
         reportService.deleteReport(id, AjReportTypeEnum.SCREEN_TYPES);
@@ -69,8 +69,8 @@ public class AjDashboardController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除 AJ 大屏报表")
-    @Parameter(name = "ids", description = "编号数组", required = true)
+    @Operation(summary = "批次刪除 AJ 大屏報表")
+    @Parameter(name = "ids", description = "編號陣列", required = true)
     @PreAuthorize("@ss.hasPermission('report:aj:dashboard:delete')")
     public CommonResult<Boolean> deleteDashboardReportList(@RequestParam("ids") List<Long> ids) {
         reportService.deleteReportList(ids, AjReportTypeEnum.SCREEN_TYPES);
@@ -78,15 +78,15 @@ public class AjDashboardController {
     }
 
     @PostMapping("/copy")
-    @Operation(summary = "复制 AJ 大屏报表", description = "基本信息、可见范围、设计内容一起复制；分享不复制")
+    @Operation(summary = "複製 AJ 大屏報表", description = "基本資訊、可見範圍、設計內容一起復制；分享不復制")
     @PreAuthorize("@ss.hasPermission('report:aj:dashboard:create')")
     public CommonResult<Long> copyDashboardReport(@Valid @RequestBody AjReportCopyReqVO copyReqVO) {
         return success(reportService.copyReport(copyReqVO, AjReportTypeEnum.SCREEN_TYPES));
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 AJ 大屏报表的基本信息", description = "基本信息、可见范围；不含设计内容")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得 AJ 大屏報表的基本資訊", description = "基本資訊、可見範圍；不含設計內容")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasAnyPermissions('report:aj:dashboard:query', 'report:aj:dashboard:update', 'report:aj:dashboard:design')")
     public CommonResult<AjReportRespVO> getDashboardReport(@RequestParam("id") Long id) {
         AjReportDO report = reportService.getReport(id, AjReportTypeEnum.SCREEN_TYPES);
@@ -98,46 +98,46 @@ public class AjDashboardController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 AJ 大屏报表分页", description = "不按可见范围过滤；只含列表展示的字段")
+    @Operation(summary = "獲得 AJ 大屏報表分頁", description = "不按可見範圍過濾；只含列表展示的欄位")
     @PreAuthorize("@ss.hasAnyPermissions('report:aj:dashboard:query', 'report:aj:dashboard:design')")
     public CommonResult<PageResult<AjReportRespVO>> getDashboardReportPage(@Valid AjReportPageReqVO pageReqVO) {
         return success(BeanUtils.toBean(reportService.getReportPage(pageReqVO, AjReportTypeEnum.SCREEN_TYPES), AjReportRespVO.class));
     }
 
     @GetMapping("/get-design")
-    @Operation(summary = "获得 AJ 大屏的设计内容", description = "报表目录里没有该编码时，返回所有属性为空的对象；大屏尚未保存时 content 为空")
-    @Parameter(name = "reportCode", description = "报表编码", required = true, example = "sales_screen")
+    @Operation(summary = "獲得 AJ 大屏的設計內容", description = "報表目錄裡沒有該編碼時，返回所有屬性為空的物件；大屏尚未儲存時 content 為空")
+    @Parameter(name = "reportCode", description = "報表編碼", required = true, example = "sales_screen")
     @PreAuthorize("@ss.hasAnyPermissions('report:aj:dashboard:query', 'report:aj:dashboard:design')")
     public CommonResult<AjDashboardDesignRespVO> getDashboardDesign(@RequestParam("reportCode") String reportCode) {
         return success(dashboardService.getDashboardDesign(reportCode));
     }
 
     @PutMapping("/design")
-    @Operation(summary = "保存 AJ 大屏的设计内容", description = "整组替换该报表的全部组件；带主表版本号做乐观锁，返回保存后的版本号")
+    @Operation(summary = "儲存 AJ 大屏的設計內容", description = "整組替換該報表的全部元件；帶主表版本號做樂觀鎖，返回儲存後的版本號")
     @PreAuthorize("@ss.hasPermission('report:aj:dashboard:design')")
     public CommonResult<Integer> designDashboard(@Valid @RequestBody AjDashboardDesignReqVO reqVO) {
         return success(dashboardService.designDashboard(reqVO));
     }
 
     @PostMapping("/get-data")
-    @Operation(summary = "获取 AJ 大屏单个图层的数据", description = "返回数据行数组（同源）")
+    @Operation(summary = "取得 AJ 大屏單個圖層的資料", description = "返回資料行陣列（同源）")
     @PreAuthorize("@ss.hasAnyPermissions('report:aj:dashboard:query', 'report:aj:dashboard:design')")
     public CommonResult<List<Map<String, Object>>> getChartData(@RequestBody AjDashboardGetDataReqVO reqVO) {
         return success(dashboardService.getChartDataList(reqVO));
     }
 
     @PostMapping("/get-data-page")
-    @Operation(summary = "分页获取 AJ 大屏表格组件的数据",
-            description = "只支持表格组件；contextData 带 pageNo、pageSize，返回当页数据行和真实总数，不补全时间轴")
+    @Operation(summary = "分頁取得 AJ 大屏表格元件的資料",
+            description = "只支援表格元件；contextData 帶 pageNo、pageSize，返回當頁資料行和真實總數，不補全時間軸")
     @PreAuthorize("@ss.hasAnyPermissions('report:aj:dashboard:query', 'report:aj:dashboard:design')")
     public CommonResult<PageResult<Map<String, Object>>> getChartDataPage(@RequestBody AjDashboardGetDataReqVO reqVO) {
         return success(dashboardService.getChartDataPage(reqVO));
     }
 
     @GetMapping("/export")
-    @Operation(summary = "导出 AJ 大屏", description = "返回 ZIP 文件流")
-    @Parameter(name = "reportCode", description = "报表编码", required = true, example = "sales_screen")
-    @Parameter(name = "showDataSet", description = "0 不含数据集；默认 1 含数据集，保留引用、不带定义；2 完整包，附带数据集定义，另需数据集查询权限", example = "1")
+    @Operation(summary = "匯出 AJ 大屏", description = "返回 ZIP 檔案流")
+    @Parameter(name = "reportCode", description = "報表編碼", required = true, example = "sales_screen")
+    @Parameter(name = "showDataSet", description = "0 不含資料集；預設 1 含資料集，保留引用、不帶定義；2 完整包，附帶資料集定義，另需資料集查詢許可權", example = "1")
     @PreAuthorize("@ss.hasPermission('report:aj:dashboard:export')")
     public void exportDashboard(@RequestParam("reportCode") String reportCode,
                                 @RequestParam(value = "showDataSet", required = false, defaultValue = "1") Integer showDataSet,
@@ -147,7 +147,7 @@ public class AjDashboardController {
     }
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "导入 AJ 大屏", description = "覆盖指定报表的设计；带数据集定义时另需数据集新增权限，含脚本时还需脚本权限")
+    @Operation(summary = "匯入 AJ 大屏", description = "覆蓋指定報表的設計；帶資料集定義時另需資料集新增許可權，含指令碼時還需指令碼許可權")
     @PreAuthorize("@ss.hasPermission('report:aj:dashboard:import')")
     public CommonResult<Boolean> importDashboard(@RequestParam("reportCode") String reportCode,
                                                  @RequestParam("file") MultipartFile file) {

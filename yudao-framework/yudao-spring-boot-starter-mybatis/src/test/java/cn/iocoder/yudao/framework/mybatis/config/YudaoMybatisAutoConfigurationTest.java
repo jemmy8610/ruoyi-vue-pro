@@ -11,11 +11,11 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-// TODO @AI：这种单测可以去掉吧。
+// TODO @AI：這種單測可以去掉吧。
 /**
- * {@link YudaoMybatisAutoConfiguration} 的单元测试
+ * {@link YudaoMybatisAutoConfiguration} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class YudaoMybatisAutoConfigurationTest {
 
@@ -23,7 +23,7 @@ public class YudaoMybatisAutoConfigurationTest {
     public void testMybatisPlusInterceptor_order() {
         List<InnerInterceptor> inners = new YudaoMybatisAutoConfiguration().mybatisPlusInterceptor().getInterceptors();
 
-        // 分页 → 乐观锁 → ForUpdate：各注册一次，ForUpdate 必须是最后一个
+        // 分頁 → 樂觀鎖 → ForUpdate：各註冊一次，ForUpdate 必須是最後一個
         assertEquals(3, inners.size());
         assertInstanceOf(PaginationInnerInterceptor.class, inners.get(0));
         assertInstanceOf(OptimisticLockerInnerInterceptor.class, inners.get(1));

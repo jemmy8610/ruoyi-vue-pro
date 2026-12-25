@@ -8,9 +8,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * AJ 数据集查询参数 Mapper
+ * AJ 資料集查詢引數 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface AjDataSetParamMapper extends BaseMapperX<AjDataSetParamDO> {

@@ -6,20 +6,20 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理後臺 - 郵件末班 Response VO")
+@Schema(description = "管理後台 - 郵件末班 Response VO")
 @Data
 public class MailTemplateRespVO {
 
     @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "模版名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "測試名字")
+    @Schema(description = "範本名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "測試名字")
     private String name;
 
-    @Schema(description = "模版編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
+    @Schema(description = "範本編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
     private String code;
 
-    @Schema(description = "傳送的郵箱帳號編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "傳送的信箱帳號編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Long accountId;
 
     @Schema(description = "傳送人名稱", example = "芋頭")

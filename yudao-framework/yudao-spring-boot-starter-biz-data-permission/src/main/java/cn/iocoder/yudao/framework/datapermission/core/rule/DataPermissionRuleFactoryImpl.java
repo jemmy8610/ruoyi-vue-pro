@@ -12,16 +12,16 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * 默认的 DataPermissionRuleFactoryImpl 实现类
- * 支持通过 {@link DataPermissionContextHolder} 过滤数据权限
+ * 預設的 DataPermissionRuleFactoryImpl 實現類
+ * 支援透過 {@link DataPermissionContextHolder} 過濾資料許可權
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @RequiredArgsConstructor
 public class DataPermissionRuleFactoryImpl implements DataPermissionRuleFactory {
 
     /**
-     * 数据权限规则数组
+     * 資料許可權規則陣列
      */
     private final List<DataPermissionRule> rules;
 
@@ -30,13 +30,13 @@ public class DataPermissionRuleFactoryImpl implements DataPermissionRuleFactory 
         return rules;
     }
 
-    @Override // mappedStatementId 参数，暂时没有用。以后，可以基于 mappedStatementId + DataPermission 进行缓存
+    @Override // mappedStatementId 引數，暫時沒有用。以後，可以基於 mappedStatementId + DataPermission 進行快取
     public List<DataPermissionRule> getDataPermissionRule(String mappedStatementId) {
-        // 1.1 无数据权限
+        // 1.1 無資料許可權
         if (CollUtil.isEmpty(rules)) {
             return Collections.emptyList();
         }
-        // 1.2 未配置，则默认开启
+        // 1.2 未配置，則預設開啟
         DataPermission dataPermission = DataPermissionContextHolder.get();
         if (dataPermission == null) {
             return rules;
@@ -45,29 +45,29 @@ public class DataPermissionRuleFactoryImpl implements DataPermissionRuleFactory 
         if (!dataPermission.enable()) {
             return Collections.emptyList();
         }
-        // 1.4 特殊：数据翻译时，强制忽略数据权限 https://github.com/YunaiV/ruoyi-vue-pro/issues/1007
+        // 1.4 特殊：資料翻譯時，強制忽略資料許可權 https://github.com/YunaiV/ruoyi-vue-pro/issues/1007
         if (isTranslateCall()) {
             return Collections.emptyList();
         }
 
-        // 2.1 情况一：已配置，只选择部分规则
+        // 2.1 情況一：已配置，只選擇部分規則
         if (ArrayUtil.isNotEmpty(dataPermission.includeRules())) {
             return rules.stream().filter(rule -> ArrayUtil.contains(dataPermission.includeRules(), rule.getClass()))
-                    .collect(Collectors.toList()); // 一般规则不会太多，所以不采用 HashSet 查询
+                    .collect(Collectors.toList()); // 一般規則不會太多，所以不採用 HashSet 查詢
         }
-        // 2.2 已配置，只排除部分规则
+        // 2.2 已配置，只排除部分規則
         if (ArrayUtil.isNotEmpty(dataPermission.excludeRules())) {
             return rules.stream().filter(rule -> !ArrayUtil.contains(dataPermission.excludeRules(), rule.getClass()))
-                    .collect(Collectors.toList()); // 一般规则不会太多，所以不采用 HashSet 查询
+                    .collect(Collectors.toList()); // 一般規則不會太多，所以不採用 HashSet 查詢
         }
-        // 2.3 已配置，全部规则
+        // 2.3 已配置，全部規則
         return rules;
     }
 
     /**
-     * 判断是否为数据翻译 {@link org.dromara.core.trans.anno.Trans} 的调用
+     * 判斷是否為資料翻譯 {@link org.dromara.core.trans.anno.Trans} 的呼叫
      *
-     * 目前暂时只有这个办法，已经和 easy-trans 做过沟通
+     * 目前暫時只有這個辦法，已經和 easy-trans 做過溝通
      *
      * @return 是否
      */

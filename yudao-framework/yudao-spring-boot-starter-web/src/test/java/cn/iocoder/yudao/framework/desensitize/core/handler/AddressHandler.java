@@ -5,9 +5,9 @@ import cn.iocoder.yudao.framework.desensitize.core.base.handler.DesensitizationH
 import cn.iocoder.yudao.framework.desensitize.core.annotation.Address;
 
 /**
- * {@link Address} 的脱敏处理器
+ * {@link Address} 的脫敏處理器
  *
- * 用于 {@link DesensitizeTest} 测试使用
+ * 用於 {@link DesensitizeTest} 測試使用
  */
 public class AddressHandler implements DesensitizationHandler<Address> {
 

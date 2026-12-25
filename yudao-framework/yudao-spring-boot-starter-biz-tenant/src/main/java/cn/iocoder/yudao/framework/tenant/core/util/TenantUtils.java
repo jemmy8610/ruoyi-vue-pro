@@ -11,40 +11,40 @@ import java.util.function.Supplier;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 
 /**
- * 多租户 Util
+ * 多租戶 Util
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class TenantUtils {
 
     /**
-     * 平台共享数据的租户编号；不是未设置租户上下文时的 null
+     * 平台共享資料的租戶編號；不是未設定租戶上下文時的 null
      */
     public static final Long GLOBAL_TENANT_ID = 0L;
 
     /**
-     * 多租户开关，首次使用时读取并缓存
+     * 多租戶開關，首次使用時讀取並快取
      */
     private static final Supplier<Boolean> TENANT_ENABLE = Suppliers.memoize(
             () -> !Boolean.FALSE.equals(SpringUtil.getProperty("yudao.tenant.enable", Boolean.class, true)));
 
     /**
-     * 判断是否开启多租户
+     * 判斷是否開啟多租戶
      *
-     * @return 是否开启多租户
+     * @return 是否開啟多租戶
      */
     public static boolean isTenantEnable() {
         return TENANT_ENABLE.get();
     }
 
     /**
-     * 使用指定租户，执行对应的逻辑
+     * 使用指定租戶，執行對應的邏輯
      *
-     * 注意，如果当前是忽略租户的情况下，会被强制设置成不忽略租户
-     * 当然，执行完成后，还是会恢复回去
+     * 注意，如果目前是忽略租戶的情況下，會被強制設定成不忽略租戶
+     * 當然，執行完成後，還是會恢復回去
      *
-     * @param tenantId 租户编号
-     * @param runnable 逻辑
+     * @param tenantId 租戶編號
+     * @param runnable 邏輯
      */
     public static void execute(Long tenantId, Runnable runnable) {
         Long oldTenantId = TenantContextHolder.getTenantId();
@@ -52,7 +52,7 @@ public class TenantUtils {
         try {
             TenantContextHolder.setTenantId(tenantId);
             TenantContextHolder.setIgnore(false);
-            // 执行逻辑
+            // 執行邏輯
             runnable.run();
         } finally {
             TenantContextHolder.setTenantId(oldTenantId);
@@ -61,14 +61,14 @@ public class TenantUtils {
     }
 
     /**
-     * 使用指定租户，执行对应的逻辑
+     * 使用指定租戶，執行對應的邏輯
      *
-     * 注意，如果当前是忽略租户的情况下，会被强制设置成不忽略租户
-     * 当然，执行完成后，还是会恢复回去
+     * 注意，如果目前是忽略租戶的情況下，會被強制設定成不忽略租戶
+     * 當然，執行完成後，還是會恢復回去
      *
-     * @param tenantId 租户编号
-     * @param callable 逻辑
-     * @return 结果
+     * @param tenantId 租戶編號
+     * @param callable 邏輯
+     * @return 結果
      */
     public static <V> V execute(Long tenantId, Callable<V> callable) {
         Long oldTenantId = TenantContextHolder.getTenantId();
@@ -76,7 +76,7 @@ public class TenantUtils {
         try {
             TenantContextHolder.setTenantId(tenantId);
             TenantContextHolder.setIgnore(false);
-            // 执行逻辑
+            // 執行邏輯
             return callable.call();
         } catch (RuntimeException e) {
             throw e;
@@ -89,15 +89,15 @@ public class TenantUtils {
     }
 
     /**
-     * 忽略租户，执行对应的逻辑
+     * 忽略租戶，執行對應的邏輯
      *
-     * @param runnable 逻辑
+     * @param runnable 邏輯
      */
     public static void executeIgnore(Runnable runnable) {
         Boolean oldIgnore = TenantContextHolder.isIgnore();
         try {
             TenantContextHolder.setIgnore(true);
-            // 执行逻辑
+            // 執行邏輯
             runnable.run();
         } finally {
             TenantContextHolder.setIgnore(oldIgnore);
@@ -105,16 +105,16 @@ public class TenantUtils {
     }
 
     /**
-     * 忽略租户，执行对应的逻辑
+     * 忽略租戶，執行對應的邏輯
      *
-     * @param callable 逻辑
-     * @return 结果
+     * @param callable 邏輯
+     * @return 結果
      */
     public static <V> V executeIgnore(Callable<V> callable) {
         Boolean oldIgnore = TenantContextHolder.isIgnore();
         try {
             TenantContextHolder.setIgnore(true);
-            // 执行逻辑
+            // 執行邏輯
             return callable.call();
         } catch (Exception e) {
             throw new RuntimeException(e);
@@ -124,10 +124,10 @@ public class TenantUtils {
     }
 
     /**
-     * 将多租户编号，添加到 header 中
+     * 將多租戶編號，新增到 header 中
      *
-     * @param headers HTTP 请求 headers
-     * @param tenantId 租户编号
+     * @param headers HTTP 請求 headers
+     * @param tenantId 租戶編號
      */
     public static void addTenantHeader(Map<String, String> headers, Long tenantId) {
         if (tenantId != null) {

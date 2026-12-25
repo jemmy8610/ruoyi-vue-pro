@@ -22,7 +22,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 郵箱帳號")
+@Tag(name = "管理後台 - 信箱帳號")
 @RestController
 @RequestMapping("/system/mail-account")
 public class MailAccountController {
@@ -31,14 +31,14 @@ public class MailAccountController {
     private MailAccountService mailAccountService;
 
     @PostMapping("/create")
-    @Operation(summary = "建立郵箱帳號")
+    @Operation(summary = "建立信箱帳號")
     @PreAuthorize("@ss.hasPermission('system:mail-account:create')")
     public CommonResult<Long> createMailAccount(@Valid @RequestBody MailAccountSaveReqVO createReqVO) {
         return success(mailAccountService.createMailAccount(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改郵箱帳號")
+    @Operation(summary = "修改信箱帳號")
     @PreAuthorize("@ss.hasPermission('system:mail-account:update')")
     public CommonResult<Boolean> updateMailAccount(@Valid @RequestBody MailAccountSaveReqVO updateReqVO) {
         mailAccountService.updateMailAccount(updateReqVO);
@@ -46,7 +46,7 @@ public class MailAccountController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "刪除郵箱帳號")
+    @Operation(summary = "刪除信箱帳號")
     @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('system:mail-account:delete')")
     public CommonResult<Boolean> deleteMailAccount(@RequestParam Long id) {
@@ -55,7 +55,7 @@ public class MailAccountController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批次刪除郵箱帳號")
+    @Operation(summary = "批次刪除信箱帳號")
     @Parameter(name = "ids", description = "編號列表", required = true)
     @PreAuthorize("@ss.hasPermission('system:mail-account:delete')")
     public CommonResult<Boolean> deleteMailAccountList(@RequestParam("ids") List<Long> ids) {
@@ -64,7 +64,7 @@ public class MailAccountController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "獲得郵箱帳號")
+    @Operation(summary = "獲得信箱帳號")
     @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
     public CommonResult<MailAccountRespVO> getMailAccount(@RequestParam("id") Long id) {
@@ -73,7 +73,7 @@ public class MailAccountController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "獲得郵箱帳號分頁")
+    @Operation(summary = "獲得信箱帳號分頁")
     @PreAuthorize("@ss.hasPermission('system:mail-account:query')")
     public CommonResult<PageResult<MailAccountRespVO>> getMailAccountPage(@Valid MailAccountPageReqVO pageReqVO) {
         PageResult<MailAccountDO> pageResult = mailAccountService.getMailAccountPage(pageReqVO);
@@ -81,7 +81,7 @@ public class MailAccountController {
     }
 
     @GetMapping({"/list-all-simple", "simple-list"})
-    @Operation(summary = "獲得郵箱帳號精簡列表")
+    @Operation(summary = "獲得信箱帳號精簡列表")
     public CommonResult<List<MailAccountSimpleRespVO>> getSimpleMailAccountList() {
         List<MailAccountDO> list = mailAccountService.getMailAccountList();
         return success(BeanUtils.toBean(list, MailAccountSimpleRespVO.class));

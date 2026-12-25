@@ -13,19 +13,19 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * Xss 过滤器
+ * Xss 過濾器
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 public class XssFilter extends OncePerRequestFilter {
 
     /**
-     * 属性
+     * 屬性
      */
     private final XssProperties properties;
     /**
-     * 路径匹配器
+     * 路徑匹配器
      */
     private final PathMatcher pathMatcher;
 
@@ -39,12 +39,12 @@ public class XssFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        // 如果关闭，则不过滤
+        // 如果關閉，則不過濾
         if (!properties.isEnable()) {
             return true;
         }
 
-        // 如果匹配到无需过滤，则不过滤
+        // 如果匹配到無需過濾，則不過濾
         String uri = request.getRequestURI();
         return properties.getExcludeUrls().stream().anyMatch(excludeUrl -> pathMatcher.match(excludeUrl, uri));
     }

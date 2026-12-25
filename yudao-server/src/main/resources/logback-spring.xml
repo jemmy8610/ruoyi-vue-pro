@@ -1,6 +1,6 @@
 <configuration>
-    <!-- 参考 org/springframework/boot/logging/logback/defaults.xml 配置，优化 CONSOLE_LOG_PATTERN、FILE_LOG_PATTERN -->
-    <!-- 格式化输出：%d 表示日期，%thread 表示线程名，%-5level：级别从左显示 5 个字符宽度，%msg：日志消息，%n是换行符 -->
+    <!-- 參考 org/springframework/boot/logging/logback/defaults.xml 配置，最佳化 CONSOLE_LOG_PATTERN、FILE_LOG_PATTERN -->
+    <!-- 格式化輸出：%d 表示日期，%thread 表示執行緒名，%-5level：層級從左顯示 5 個字元寬度，%msg：日誌訊息，%n是換行符 -->
     <!-- CONSOLE_LOG_PATTERN 相比 FILE_LOG_PATTERN 多了 highlight、cyan 等高亮 -->
     <property name="CONSOLE_LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %highlight(%-5level) %cyan(%logger{50}:%L) - %msg%n"/>
     <property name="FILE_LOG_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50}:%L - %msg%n"/>
@@ -12,29 +12,29 @@
         </encoder>
     </appender>
 
-    <!-- 文件 Appender -->
-    <!-- 参考 Spring Boot 的 file-appender.xml 编写 -->
+    <!-- 檔案 Appender -->
+    <!-- 參考 Spring Boot 的 file-appender.xml 編寫 -->
     <appender name="FILE"  class="ch.qos.logback.core.rolling.RollingFileAppender">
         <encoder class="ch.qos.logback.classic.encoder.PatternLayoutEncoder">
             <pattern>${FILE_LOG_PATTERN}</pattern>
         </encoder>
-        <!-- 日志文件名 -->
+        <!-- 日誌檔名 -->
         <file>${LOG_FILE}</file>
-        <!-- 滚动策略：基于【每天 + 大小】创建日志文件 -->
+        <!-- 滾動策略：基於【每天 + 大小】建立日誌檔案 -->
         <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
-            <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.log</fileNamePattern> <!-- 日志文件输出的文件名 -->
-            <maxHistory>30</maxHistory> <!-- 日志文件的保留天数 -->
-            <maxFileSize>10MB</maxFileSize> <!-- 日志文件，到达多少容量，进行滚动 -->
+            <fileNamePattern>${LOG_FILE}.%d{yyyy-MM-dd}.%i.log</fileNamePattern> <!-- 日誌檔案輸出的檔名 -->
+            <maxHistory>30</maxHistory> <!-- 日誌檔案的保留天數 -->
+            <maxFileSize>10MB</maxFileSize> <!-- 日誌檔案，到達多少容量，進行滾動 -->
         </rollingPolicy>
     </appender>
-    <!-- 异步写入日志，提升性能 -->
+    <!-- 非同步寫入日誌，提升效能 -->
     <appender name="ASYNC" class="ch.qos.logback.classic.AsyncAppender">
-        <discardingThreshold>0</discardingThreshold> <!-- 不丢失日志。默认的，如果队列的 80% 已满,则会丢弃 TRACT、DEBUG、INFO 级别的日志 -->
-        <queueSize>512</queueSize> <!-- 更改默认的队列的深度，该值会影响性能。默认值为 256 -->
+        <discardingThreshold>0</discardingThreshold> <!-- 不丟失日誌。預設的，如果佇列的 80% 已滿,則會丟棄 TRACT、DEBUG、INFO 層級的日誌 -->
+        <queueSize>512</queueSize> <!-- 更改預設的佇列的深度，該值會影響效能。預設值為 256 -->
         <appender-ref ref="FILE"/>
     </appender>
 
-    <!-- SkyWalking Appender：GRPC 日志收集，实现日志中心 -->
+    <!-- SkyWalking Appender：GRPC 日誌收集，實現日誌中心 -->
     <!--
     <appender name="SKYWALKING" class="org.apache.skywalking.apm.toolkit.log.logback.v1.x.log.GRPCLogClientAppender">
         <encoder class="ch.qos.logback.core.encoder.LayoutWrappingEncoder">
@@ -47,9 +47,9 @@
 
     <root level="INFO">
         <appender-ref ref="STDOUT"/>
-        <!-- 本地环境下，如果不想【FILE】打印日志，可以注释掉本行 -->
+        <!-- 本地環境下，如果不想【FILE】列印日誌，可以註解掉本行 -->
         <appender-ref ref="ASYNC"/>
-        <!-- 如果想接入【SkyWalking 日志服务】，可以取消注释掉本行 -->
+        <!-- 如果想接入【SkyWalking 日誌服務】，可以取消註解掉本行 -->
         <!-- <appender-ref ref="SKYWALKING"/> -->
     </root>
 

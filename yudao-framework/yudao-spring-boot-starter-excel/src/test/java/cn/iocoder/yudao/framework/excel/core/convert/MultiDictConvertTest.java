@@ -30,7 +30,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link MultiDictConvert} 的单元测试
+ * {@link MultiDictConvert} 的單元測試
  *
  * @author NaCl
  */
@@ -52,203 +52,203 @@ public class MultiDictConvertTest extends BaseMockitoUnitTest {
 
     @Test
     public void testConvertToExcelData_string() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         WriteCellData<String> result = convert.convertToExcelData("1,2", mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertEquals("男、女", result.getStringValue());
     }
 
     @Test
     public void testConvertToExcelData_single() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         WriteCellData<String> result = convert.convertToExcelData("1", mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertEquals("男", result.getStringValue());
     }
 
     @Test
     public void testConvertToExcelData_order() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         WriteCellData<String> result = convert.convertToExcelData("2,1", mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertEquals("女、男", result.getStringValue());
     }
 
     @Test
     public void testConvertToExcelData_null() {
-        // 调用
+        // 呼叫
         WriteCellData<String> result = convert.convertToExcelData(null, null, null);
-        // 断言
+        // 斷言
         assertEquals("", result.getStringValue());
     }
 
     @Test
     public void testConvertToExcelData_collection() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         WriteCellData<String> result = convert.convertToExcelData(ListUtil.of(1, 2),
                 mockContentProperty("listValues"), null);
-        // 断言
+        // 斷言
         assertEquals("男、女", result.getStringValue());
     }
 
     @Test
     public void testConvertToExcelData_array() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         WriteCellData<String> result = convert.convertToExcelData(new int[]{1, 2},
                 mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertEquals("男、女", result.getStringValue());
     }
 
     @Test
     public void testConvertToExcelData_unknownValue() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         WriteCellData<String> result = convert.convertToExcelData("1,3", mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertEquals("", result.getStringValue());
     }
 
     @Test
     public void testConvertToJavaData_string() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData("男、女"),
                 mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertEquals("1,2", result);
     }
 
     @Test
     public void testConvertToJavaData_single() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData("男"),
                 mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertEquals("1", result);
     }
 
     @Test
     public void testConvertToJavaData_blank() throws NoSuchFieldException {
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData(""),
                 mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertEquals("", result);
     }
 
     @Test
     public void testConvertToJavaData_blankList() throws NoSuchFieldException {
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData(""),
                 mockContentProperty("listValues"), null);
-        // 断言
+        // 斷言
         assertTrue(result instanceof List);
         assertTrue(((List<?>) result).isEmpty());
     }
 
     @Test
     public void testConvertToJavaData_blankSet() throws NoSuchFieldException {
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData(""),
                 mockContentProperty("setValues"), null);
-        // 断言
+        // 斷言
         assertTrue(result instanceof LinkedHashSet);
         assertTrue(((Set<?>) result).isEmpty());
     }
 
     @Test
     public void testConvertToJavaData_blankArray() throws NoSuchFieldException {
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData(""),
                 mockContentProperty("arrayValues"), null);
-        // 断言
+        // 斷言
         assertArrayEquals(new Integer[0], (Integer[]) result);
     }
 
     @Test
     @SuppressWarnings("unchecked")
     public void testConvertToJavaData_list() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData("男、女"),
                 mockContentProperty("listValues"), null);
-        // 断言
+        // 斷言
         assertEquals(ListUtil.of(1, 2), (List<Integer>) result);
     }
 
     @Test
     @SuppressWarnings("unchecked")
     public void testConvertToJavaData_set() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData("男，女"),
                 mockContentProperty("setValues"), null);
-        // 断言
+        // 斷言
         assertEquals(new LinkedHashSet<>(Arrays.asList(1L, 2L)), (Set<Long>) result);
     }
 
     @Test
     @SuppressWarnings("SimplifiableAssertion")
     public void testConvertToJavaData_hashSet() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData("男，女"),
                 mockContentProperty("hashSetValues"), null);
-        // 断言
+        // 斷言
         assertTrue(result instanceof HashSet);
         assertEquals(new HashSet<>(Arrays.asList(1L, 2L)), result);
     }
 
     @Test
     public void testConvertToJavaData_array() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData("男,女"),
                 mockContentProperty("arrayValues"), null);
-        // 断言
+        // 斷言
         assertArrayEquals(new Integer[]{1, 2}, (Integer[]) result);
     }
 
     @Test
     public void testConvertToJavaData_unknownLabel() throws NoSuchFieldException {
-        // mock 数据
+        // mock 資料
         mockDictDatas();
 
-        // 调用
+        // 呼叫
         Object result = convert.convertToJavaData(mockReadCellData("男、未知"),
                 mockContentProperty("stringValues"), null);
-        // 断言
+        // 斷言
         assertNull(result);
     }
 

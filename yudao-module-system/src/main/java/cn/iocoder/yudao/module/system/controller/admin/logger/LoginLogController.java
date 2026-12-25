@@ -28,7 +28,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 登入日誌")
+@Tag(name = "管理後台 - 登入日誌")
 @RestController
 @RequestMapping("/system/login-log")
 @Validated

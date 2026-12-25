@@ -11,19 +11,19 @@ import java.util.function.Function;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 /**
- * Array 工具类
+ * Array 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ArrayUtils {
 
     /**
-     * 将 object 和 newElements 合并成一个数组
+     * 將 object 和 newElements 合併成一個陣列
      *
-     * @param object 对象
-     * @param newElements 数组
+     * @param object 物件
+     * @param newElements 陣列
      * @param <T> 泛型
-     * @return 结果数组
+     * @return 結果陣列
      */
     @SafeVarargs
     public static <T> Consumer<T>[] append(Consumer<T> object, Consumer<T>... newElements) {

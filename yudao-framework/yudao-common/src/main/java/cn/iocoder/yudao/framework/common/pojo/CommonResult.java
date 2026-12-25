@@ -14,43 +14,43 @@ import java.io.Serializable;
 /**
  * 通用返回
  *
- * @param <T> 数据泛型
+ * @param <T> 資料泛型
  */
 @Data
 public class CommonResult<T> implements Serializable {
 
     /**
-     * 错误码
+     * 錯誤碼
      *
      * @see ErrorCode#getCode()
      */
     private Integer code;
     /**
-     * 错误提示，用户可阅读
+     * 錯誤提示，使用者可閱讀
      *
      * @see ErrorCode#getMsg() ()
      */
     private String msg;
     /**
-     * 返回数据
+     * 返回資料
      */
     private T data;
 
     /**
-     * 将传入的 result 对象，转换成另外一个泛型结果的对象
+     * 將傳入的 result 物件，轉換成另外一個泛型結果的物件
      *
-     * 因为 A 方法返回的 CommonResult 对象，不满足调用其的 B 方法的返回，所以需要进行转换。
+     * 因為 A 方法返回的 CommonResult 物件，不滿足呼叫其的 B 方法的返回，所以需要進行轉換。
      *
-     * @param result 传入的 result 对象
+     * @param result 傳入的 result 物件
      * @param <T> 返回的泛型
-     * @return 新的 CommonResult 对象
+     * @return 新的 CommonResult 物件
      */
     public static <T> CommonResult<T> error(CommonResult<?> result) {
         return error(result.getCode(), result.getMsg());
     }
 
     public static <T> CommonResult<T> error(Integer code, String message) {
-        Assert.notEquals(GlobalErrorCodeConstants.SUCCESS.getCode(), code, "code 必须是错误的！");
+        Assert.notEquals(GlobalErrorCodeConstants.SUCCESS.getCode(), code, "code 必須是錯誤的！");
         CommonResult<T> result = new CommonResult<>();
         result.code = code;
         result.msg = message;
@@ -58,7 +58,7 @@ public class CommonResult<T> implements Serializable {
     }
 
     public static <T> CommonResult<T> error(ErrorCode errorCode, Object... params) {
-        Assert.notEquals(GlobalErrorCodeConstants.SUCCESS.getCode(), errorCode.getCode(), "code 必须是错误的！");
+        Assert.notEquals(GlobalErrorCodeConstants.SUCCESS.getCode(), errorCode.getCode(), "code 必須是錯誤的！");
         CommonResult<T> result = new CommonResult<>();
         result.code = errorCode.getCode();
         result.msg = ServiceExceptionUtil.doFormat(errorCode.getCode(), errorCode.getMsg(), params);
@@ -91,22 +91,22 @@ public class CommonResult<T> implements Serializable {
         return !isSuccess();
     }
 
-    // ========= 和 Exception 异常体系集成 =========
+    // ========= 和 Exception 異常體系整合 =========
 
     /**
-     * 判断是否有异常。如果有，则抛出 {@link ServiceException} 异常
+     * 判斷是否有異常。如果有，則丟擲 {@link ServiceException} 異常
      */
     public void checkError() throws ServiceException {
         if (isSuccess()) {
             return;
         }
-        // 业务异常
+        // 業務異常
         throw new ServiceException(code, msg);
     }
 
     /**
-     * 判断是否有异常。如果有，则抛出 {@link ServiceException} 异常
-     * 如果没有，则返回 {@link #data} 数据
+     * 判斷是否有異常。如果有，則丟擲 {@link ServiceException} 異常
+     * 如果沒有，則返回 {@link #data} 資料
      */
     @JsonIgnore // 避免 jackson 序列化
     public T getCheckedData() {

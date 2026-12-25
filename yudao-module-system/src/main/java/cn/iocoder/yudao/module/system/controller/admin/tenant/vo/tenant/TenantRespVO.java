@@ -11,7 +11,7 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理後臺 - 租戶 Response VO")
+@Schema(description = "管理後台 - 租戶 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class TenantRespVO {

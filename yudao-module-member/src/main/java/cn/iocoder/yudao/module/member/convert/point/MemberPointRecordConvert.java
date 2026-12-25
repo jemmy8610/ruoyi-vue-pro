@@ -14,7 +14,7 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
 /**
- * 用户积分记录 Convert
+ * 使用者積分記錄 Convert
  *
  * @author QingX
  */

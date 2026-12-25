@@ -12,14 +12,14 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link JmReportAiAssistantRegistryPostProcessor} 的单元测试
+ * {@link JmReportAiAssistantRegistryPostProcessor} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class JmReportAiAssistantRegistryPostProcessorTest {
 
     /**
-     * 积木自带 AI 助手实现的 Bean 名，见其 @Service 注解
+     * 積木自帶 AI 助手實現的 Bean 名，見其 @Service 註解
      */
     private static final String JIMU_BEAN_NAME = "jimuSpringAiAssistantServiceImpl";
 
@@ -51,12 +51,12 @@ public class JmReportAiAssistantRegistryPostProcessorTest {
 
     @Test
     public void testIsJimuAiAvailable() {
-        // 测试 classpath 有 Spring AI 2.x 的 ChatClient，但不含 Spring AI 1.x 的 OpenAiApi（积木依赖已排除 org.springframework.ai）
+        // 測試 classpath 有 Spring AI 2.x 的 ChatClient，但不含 Spring AI 1.x 的 OpenAiApi（積木依賴已排除 org.springframework.ai）
         assertFalse(JmReportAiAssistantRegistryPostProcessor.isJimuAiAvailable(getClass().getClassLoader()));
     }
 
     /**
-     * 与积木自身的 @ComponentScan 一样，按类元数据扫描出它的 AI 助手实现，不加载实现类
+     * 與積木自身的 @ComponentScan 一樣，按類後設資料掃描出它的 AI 助手實現，不載入實現類
      */
     private static DefaultListableBeanFactory scanJimuAiAssistantService() {
         DefaultListableBeanFactory registry = new DefaultListableBeanFactory();

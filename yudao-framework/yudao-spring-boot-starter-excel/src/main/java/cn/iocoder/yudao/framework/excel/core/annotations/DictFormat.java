@@ -5,7 +5,7 @@ import java.lang.annotation.*;
 /**
  * 字典格式化
  *
- * 实现将字典数据的值，格式化成字典数据的标签
+ * 實現將字典資料的值，格式化成字典資料的標籤
  */
 @Target({ElementType.FIELD})
 @Retention(RetentionPolicy.RUNTIME)
@@ -13,9 +13,9 @@ import java.lang.annotation.*;
 public @interface DictFormat {
 
     /**
-     * 例如说，SysDictTypeConstants、InfDictTypeConstants
+     * 例如說，SysDictTypeConstants、InfDictTypeConstants
      *
-     * @return 字典类型
+     * @return 字典型別
      */
     String value();
 

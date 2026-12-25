@@ -42,13 +42,13 @@ class NumberUtilsTest {
 
     @Test
     void testGetPlainStringLength() {
-        // 普通数字：与去掉末尾 0 后 toPlainString 的长度一致
+        // 普通數字：與去掉末尾 0 後 toPlainString 的長度一致
         for (String value : List.of("123", "-123", "0", "-0", "0.000", "12.3400", "-0.05", "123.45", "100", "1.5E+3",
                 "-9223372036854775808", "0.00000000001")) {
             BigDecimal number = new BigDecimal(value);
             assertEquals(number.stripTrailingZeros().toPlainString().length(), NumberUtils.getPlainStringLength(number), value);
         }
-        // 零与负零均为 0；末尾 0 不计入长度
+        // 零與負零均為 0；末尾 0 不計入長度
         assertEquals(1L, NumberUtils.getPlainStringLength(new BigDecimal("-0.00")));
         assertEquals(5L, NumberUtils.getPlainStringLength(new BigDecimal("12.3400")));
         assertEquals(4L, NumberUtils.getPlainStringLength(new BigDecimal("1.5E+3")));
@@ -56,7 +56,7 @@ class NumberUtilsTest {
 
     @Test
     void testGetPlainStringLength_boundary() {
-        // 100、101 个字符的边界：整数 1 后接 99、100 个 0；小数 0. 后接 97、98 个 0 再接 1
+        // 100、101 個字元的邊界：整數 1 後接 99、100 個 0；小數 0. 後接 97、98 個 0 再接 1
         assertEquals(100L, NumberUtils.getPlainStringLength(new BigDecimal("1E+99")));
         assertEquals(101L, NumberUtils.getPlainStringLength(new BigDecimal("1E+100")));
         assertEquals(100L, NumberUtils.getPlainStringLength(new BigDecimal("1E-98")));
@@ -67,7 +67,7 @@ class NumberUtilsTest {
 
     @Test
     void testGetPlainStringLength_hugeExponent() {
-        // scale 为 int 的上下界：按 long 计算，不溢出，也不展开文本
+        // scale 為 int 的上下界：按 long 計算，不溢位，也不展開文字
         assertEquals(2147483648L, NumberUtils.getPlainStringLength(new BigDecimal("1E+2147483647")));
         assertEquals(2147483649L, NumberUtils.getPlainStringLength(new BigDecimal(BigInteger.ONE, Integer.MIN_VALUE)));
         assertEquals(2147483649L, NumberUtils.getPlainStringLength(new BigDecimal(BigInteger.ONE, Integer.MAX_VALUE)));
@@ -78,13 +78,13 @@ class NumberUtilsTest {
     void testGetIntegerBound() {
         long min = Integer.MIN_VALUE;
         long max = Integer.MAX_VALUE;
-        // 等于极值：原样返回
+        // 等於極值：原樣返回
         assertEquals(max, NumberUtils.getIntegerBound(BigDecimal.valueOf(max), true, min, max));
         assertEquals(min, NumberUtils.getIntegerBound(BigDecimal.valueOf(min), false, min, max));
-        // 越界但仍可钳制：下边界小于最小值、上边界大于最大值
+        // 越界但仍可鉗制：下邊界小於最小值、上邊界大於最大值
         assertEquals(min, NumberUtils.getIntegerBound(new BigDecimal("-3000000000"), true, min, max));
         assertEquals(max, NumberUtils.getIntegerBound(new BigDecimal("3000000000"), false, min, max));
-        // 越界无可匹配值：下边界大于最大值、上边界小于最小值
+        // 越界無可匹配值：下邊界大於最大值、上邊界小於最小值
         assertNull(NumberUtils.getIntegerBound(new BigDecimal("3000000000"), true, min, max));
         assertNull(NumberUtils.getIntegerBound(new BigDecimal("-3000000000"), false, min, max));
     }
