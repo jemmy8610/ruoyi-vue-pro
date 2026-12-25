@@ -9,7 +9,7 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 会员等级 Mapper
+ * 會員等級 Mapper
  *
  * @author owen
  */

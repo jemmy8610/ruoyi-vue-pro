@@ -26,7 +26,7 @@ public class SmsReceiveRespDTO {
     private String errorMsg;
 
     /**
-     * 手機號
+     * 手機號碼
      */
     private String mobile;
     /**

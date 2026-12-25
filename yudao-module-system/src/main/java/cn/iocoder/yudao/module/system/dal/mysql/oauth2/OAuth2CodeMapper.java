@@ -21,7 +21,7 @@ public interface OAuth2CodeMapper extends BaseMapperX<OAuth2CodeDO> {
     }
 
     /**
-     * 獲得多個使用者的授權碼，用於批次撤銷令牌
+     * 獲得多個使用者的授權碼，用於批次撤銷權杖
      *
      * 只查編號，其它欄位為空：呼叫方只按編號刪除記錄
      *

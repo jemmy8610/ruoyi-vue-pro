@@ -7,45 +7,45 @@ import cn.iocoder.yudao.module.member.dal.dataobject.level.MemberExperienceRecor
 import cn.iocoder.yudao.module.member.enums.MemberExperienceBizTypeEnum;
 
 /**
- * 会员经验记录 Service 接口
+ * 會員經驗記錄 Service 介面
  *
  * @author owen
  */
 public interface MemberExperienceRecordService {
 
     /**
-     * 获得会员经验记录
+     * 獲得會員經驗記錄
      *
-     * @param id 编号
-     * @return 会员经验记录
+     * @param id 編號
+     * @return 會員經驗記錄
      */
     MemberExperienceRecordDO getExperienceRecord(Long id);
 
     /**
-     * 【管理员】获得会员经验记录分页
+     * 【管理員】獲得會員經驗記錄分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 会员经验记录分页
+     * @param pageReqVO 分頁查詢
+     * @return 會員經驗記錄分頁
      */
     PageResult<MemberExperienceRecordDO> getExperienceRecordPage(MemberExperienceRecordPageReqVO pageReqVO);
 
     /**
-     * 【会员】获得会员经验记录分页
+     * 【會員】獲得會員經驗記錄分頁
      *
-     * @param userId 用户编号
-     * @param pageParam 分页查询
-     * @return 会员经验记录分页
+     * @param userId 使用者編號
+     * @param pageParam 分頁查詢
+     * @return 會員經驗記錄分頁
      */
     PageResult<MemberExperienceRecordDO> getExperienceRecordPage(Long userId, PageParam pageParam);
 
     /**
-     * 根据业务类型, 创建 经验变动记录
+     * 根據業務型別, 建立 經驗變動記錄
      *
-     * @param userId          会员编号
-     * @param experience      变动经验值
-     * @param totalExperience 会员当前的经验
-     * @param bizType         业务类型
-     * @param bizId           业务ID
+     * @param userId          會員編號
+     * @param experience      變動經驗值
+     * @param totalExperience 會員目前的經驗
+     * @param bizType         業務型別
+     * @param bizId           業務ID
      */
     void createExperienceRecord(Long userId, Integer experience, Integer totalExperience,
                                 MemberExperienceBizTypeEnum bizType, String bizId);

@@ -30,19 +30,19 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.report.enums.LogRecordConstants.*;
 
 /**
- * AJ 数据报表（Excel、Word、PDF）Service 实现类
+ * AJ 資料報表（Excel、Word、PDF）Service 實現類
  *
- * 三种格式对外只有这一个入口，公共部分在本类：
- * 1. 基本信息的增删改查交给 AjReportService，类型限定为 Excel、Word、PDF
- * 2. 登录入口按编码找到报表后，先用元数据校验是数据报表、状态、可见范围，再按这一行的编号和类型取内容；
- *    没有设计权限的人只取登记过的数据集、只接受数据集声明的参数
- * 3. 保存核对请求里的报表编号（报表删除后同编码重建时，旧设计器被拒绝），再按版本号条件更新；与修改基本信息共用一个版本号
- * 4. 匿名分享由调用方校验令牌，按校验时确认的报表编号和类型取内容，不按编码再查：报表在校验之后被删除（哪怕同编码已重建）
- *    按链接失效处理；数据集只取登记过的，取数按匿名，返回的内容只含可以公开的部分
- * 类型相关的校验、展开、填数、导入导出在各类型的 {@link AjDocumentHandler} 里：有报表的入口按库里报表的类型找处理类，
- * 调用方不指定类型；只有导入（纯文件转换，没有目标报表）按传入的类型找
+ * 三種格式對外只有這一個入口，公共部分在本類：
+ * 1. 基本資訊的增刪改查交給 AjReportService，型別限定為 Excel、Word、PDF
+ * 2. 登入入口按編碼找到報表後，先用後設資料驗證是資料報表、狀態、可見範圍，再按這一行的編號和型別取內容；
+ *    沒有設計許可權的人只取登記過的資料集、只接受資料集宣告的引數
+ * 3. 儲存核對請求裡的報表編號（報表刪除後同編碼重建時，舊設計器被拒絕），再按版本號條件更新；與修改基本資訊共用一個版本號
+ * 4. 匿名分享由呼叫方驗證權杖，按驗證時確認的報表編號和型別取內容，不按編碼再查：報表在驗證之後被刪除（哪怕同編碼已重建）
+ *    按連結失效處理；資料集只取登記過的，取數按匿名，返回的內容只含可以公開的部分
+ * 型別相關的驗證、展開、填數、匯入匯出在各型別的 {@link AjDocumentHandler} 裡：有報表的入口按庫裡報表的型別找處理類，
+ * 呼叫方不指定型別；只有匯入（純檔案轉換，沒有目標報表）按傳入的型別找
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -52,12 +52,12 @@ public class AjDocumentServiceImpl implements AjDocumentService {
     private AjReportService reportService;
 
     /**
-     * 各类型的处理类：Excel、Word、PDF 各一个
+     * 各型別的處理類：Excel、Word、PDF 各一個
      */
     @Resource
     private List<AjDocumentHandler> handlers;
 
-    // ========== 基本信息 ==========
+    // ========== 基本資訊 ==========
 
     @Override
     public Long createDocument(AjReportSaveReqVO createReqVO) {
@@ -86,15 +86,15 @@ public class AjDocumentServiceImpl implements AjDocumentService {
 
     @Override
     public AjReportRespVO getDocument(Long id) {
-        // 1. 只在数据报表里找：不存在、是大屏或打印模板时返回 null
+        // 1. 只在資料報表裡找：不存在、是大屏或列印範本時返回 null
         AjReportDO report = reportService.getReport(id, AjReportTypeEnum.DOCUMENT_TYPES);
         if (report == null) {
             return null;
         }
-        // 2. 校验当前用户在可见范围内
+        // 2. 驗證目前使用者在可見範圍內
         reportService.validateReportReadable(report);
 
-        // 3. 返回基本信息、可见范围
+        // 3. 返回基本資訊、可見範圍
         return BeanUtils.toBean(report, AjReportRespVO.class);
     }
 
@@ -103,11 +103,11 @@ public class AjDocumentServiceImpl implements AjDocumentService {
         return BeanUtils.toBean(reportService.getReportPage(pageReqVO, AjReportTypeEnum.DOCUMENT_TYPES), AjReportRespVO.class);
     }
 
-    // ========== 设计、预览、导入、导出、打印 ==========
+    // ========== 設計、預覽、匯入、匯出、列印 ==========
 
     @Override
     public AjDocumentDesignRespVO getDocumentDesign(String reportCode) {
-        // 1. 报表不存在、不是数据报表时返回 null；存在时校验状态、可见范围，再按编号和类型取内容
+        // 1. 報表不存在、不是資料報表時返回 null；存在時驗證狀態、可見範圍，再按編號和型別取內容
         AjReportDO meta = reportService.getReportByCode(reportCode);
         if (meta == null || !AjReportTypeEnum.DOCUMENT_TYPES.contains(meta.getType())) {
             return null;
@@ -118,7 +118,7 @@ public class AjDocumentServiceImpl implements AjDocumentService {
             return null;
         }
 
-        // 2. 始终带报表编号、类型和版本号，设计器保存时带回报表编号和版本号；还没保存过内容时内容、数据集为空
+        // 2. 始終帶報表編號、型別和版本號，設計器儲存時帶回報表編號和版本號；還沒儲存過內容時內容、資料集為空
         return BeanUtils.toBean(report, AjDocumentDesignRespVO.class, respVO -> respVO.setReportId(report.getId())
                 .setReportCode(report.getCode()).setReportName(report.getName()).setReportType(report.getType()));
     }
@@ -127,32 +127,32 @@ public class AjDocumentServiceImpl implements AjDocumentService {
     @LogRecord(type = AJ_DOCUMENT_TYPE, subType = AJ_DOCUMENT_DESIGN_SUB_TYPE, bizNo = "{{#report.id}}",
             success = AJ_DOCUMENT_DESIGN_SUCCESS)
     public Integer designDocument(AjDocumentDesignReqVO reqVO) {
-        // 1. 校验报表存在、是数据报表、编号与设计器打开时的一致、当前用户在可见范围内
+        // 1. 驗證報表存在、是資料報表、編號與設計器開啟時的一致、目前使用者在可見範圍內
         AjReportDO meta = getDocumentMeta(reqVO.getReportCode());
-        if (ObjUtil.notEqual(meta.getId(), reqVO.getReportId())) { // 打开设计器后，报表被删除并同编码重建：旧页面带的是旧报表的编号；没带编号的同样拒绝
+        if (ObjUtil.notEqual(meta.getId(), reqVO.getReportId())) { // 開啟設計器後，報表被刪除並同編碼重建：舊頁面帶的是舊報表的編號；沒帶編號的同樣拒絕
             throw exception(AJ_REPORT_NOT_EXISTS);
         }
         reportService.validateReportReadable(meta);
-        // 2. 按库里报表的类型校验内容、查询参数，不看调用方是哪个设计器。校验强度同各类型原有的：Excel 认工作簿快照的格式标记，
-        //    Word、PDF 只要求是严格 JSON 对象；页面另按设计详情返回的类型判断是不是本设计器的报表
+        // 2. 按庫裡報表的型別驗證內容、查詢引數，不看呼叫方是哪個設計器。驗證強度同各型別原有的：Excel 認工作簿快照的格式標記，
+        //    Word、PDF 只要求是嚴格 JSON 物件；頁面另按設計詳情返回的型別判斷是不是本設計器的報表
         getHandler(meta.getType()).validateDesign(reqVO);
 
-        // 3. 按版本号条件更新：版本号不一致时报冲突；成功时返回加一后的版本号，设计器下次保存带回
+        // 3. 按版本號條件更新：版本號不一致時報衝突；成功時返回加一後的版本號，設計器下次儲存帶回
         Integer newVersion = reportService.updateReportContent(meta.getId(), meta.getType(), reqVO.getVersion(),
                 new AjReportDO().setContent(reqVO.getContent()).setSetCodes(reqVO.getSetCodes()).setSetParam(reqVO.getSetParam()));
 
-        // 4. 记录操作日志上下文
+        // 4. 記錄操作日誌上下文
         LogRecordContext.putVariable("report", meta);
         return newVersion;
     }
 
     @Override
     public AjDocumentDesignRespVO previewDocument(AjDocumentPreviewReqVO reqVO) {
-        // 1. 校验报表存在、是数据报表；没有设计权限的只能看开启的报表；当前用户在可见范围内
+        // 1. 驗證報表存在、是資料報表；沒有設計許可權的只能看開啟的報表；目前使用者在可見範圍內
         AjReportDO meta = getDocumentMeta(reqVO.getReportCode());
         boolean design = reportService.validateReportViewable(meta);
 
-        // 2. 按库里报表的类型填数：没有设计权限的只取登记过的数据集、只接受数据集声明的参数
+        // 2. 按庫裡報表的型別填數：沒有設計許可權的只取登記過的資料集、只接受資料集宣告的引數
         return getHandler(meta.getType()).preview(getDocumentContent(meta), reqVO.getSetParam(), !design, false);
     }
 
@@ -165,15 +165,15 @@ public class AjDocumentServiceImpl implements AjDocumentService {
     @LogRecord(type = AJ_DOCUMENT_TYPE, subType = AJ_DOCUMENT_EXPORT_SUB_TYPE, bizNo = "{{#report.id}}",
             success = AJ_DOCUMENT_EXPORT_SUCCESS)
     public AjDocumentExportBO exportDocument(AjDocumentPreviewReqVO reqVO) {
-        // 1. 校验报表存在、是数据报表；没有设计权限的只能看开启的报表；当前用户在可见范围内
+        // 1. 驗證報表存在、是資料報表；沒有設計許可權的只能看開啟的報表；目前使用者在可見範圍內
         AjReportDO meta = getDocumentMeta(reqVO.getReportCode());
         boolean design = reportService.validateReportViewable(meta);
 
-        // 2. 按库里报表的类型填数、生成文件：取数限制同预览
+        // 2. 按庫裡報表的型別填數、生成檔案：取數限制同預覽
         AjDocumentExportBO file = getHandler(meta.getType()).export(getDocumentContent(meta), reqVO.getSetParam(),
                 reqVO.getExportType(), !design, false);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("report", meta);
         LogRecordContext.putVariable("fileName", file.getFileName());
         return file;
@@ -183,14 +183,14 @@ public class AjDocumentServiceImpl implements AjDocumentService {
     @LogRecord(type = AJ_DOCUMENT_TYPE, subType = AJ_DOCUMENT_PRINT_SUB_TYPE, bizNo = "{{#report.id}}",
             success = AJ_DOCUMENT_PRINT_SUCCESS)
     public AjDocumentExportBO printDocument(AjDocumentPreviewReqVO reqVO) {
-        // 1. 校验报表存在、是数据报表；没有设计权限的只能看开启的报表；当前用户在可见范围内
+        // 1. 驗證報表存在、是資料報表；沒有設計許可權的只能看開啟的報表；目前使用者在可見範圍內
         AjReportDO meta = getDocumentMeta(reqVO.getReportCode());
         boolean design = reportService.validateReportViewable(meta);
 
-        // 2. 按库里报表的类型填数、排版成 PDF：取数限制同预览；不支持打印的类型由处理类报错
+        // 2. 按庫裡報表的型別填數、排版成 PDF：取數限制同預覽；不支援列印的型別由處理類報錯
         AjDocumentExportBO file = getHandler(meta.getType()).print(getDocumentContent(meta), reqVO.getSetParam(), !design, false);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("report", meta);
         return file;
     }
@@ -218,10 +218,10 @@ public class AjDocumentServiceImpl implements AjDocumentService {
         return getHandler(type).print(getShareContent(reportId, type), setParam, true, true);
     }
 
-    // ========== 公共：加载、校验、分派 ==========
+    // ========== 公共：載入、驗證、分派 ==========
 
     /**
-     * 按编码取报表的元数据，并校验存在、是数据报表。只读元数据：大屏、打印模板的编码按不存在处理，不会去读它们的内容
+     * 按編碼取報表的後設資料，並驗證存在、是資料報表。只讀後設資料：大屏、列印範本的編碼按不存在處理，不會去讀它們的內容
      */
     private AjReportDO getDocumentMeta(String reportCode) {
         AjReportDO meta = reportService.getReportByCode(reportCode);
@@ -232,7 +232,7 @@ public class AjDocumentServiceImpl implements AjDocumentService {
     }
 
     /**
-     * 按已校验的那一行的编号和类型取内容：校验之后报表被删除（哪怕同编码已重建）就取不到，按报表不存在处理
+     * 按已驗證的那一行的編號和型別取內容：驗證之後報表被刪除（哪怕同編碼已重建）就取不到，按報表不存在處理
      */
     private AjReportDO getDocumentContent(AjReportDO meta) {
         AjReportDO report = reportService.getReportWithContent(meta.getId(), meta.getType());
@@ -243,7 +243,7 @@ public class AjDocumentServiceImpl implements AjDocumentService {
     }
 
     /**
-     * 匿名分享按编号和类型取内容：报表已不存在时按链接失效处理
+     * 匿名分享按編號和型別取內容：報表已不存在時按連結失效處理
      */
     private AjReportDO getShareContent(Long reportId, String type) {
         AjReportDO report = reportService.getReportWithContent(reportId, type);
@@ -254,7 +254,7 @@ public class AjDocumentServiceImpl implements AjDocumentService {
     }
 
     /**
-     * 按报表类型找处理类：有报表的入口传的是库里报表的类型；导入传的是请求的类型，不是 Excel、Word、PDF 时报错
+     * 按報表型別找處理類：有報表的入口傳的是庫裡報表的型別；匯入傳的是請求的型別，不是 Excel、Word、PDF 時報錯
      */
     private AjDocumentHandler getHandler(String type) {
         AjDocumentHandler handler = CollUtil.findOne(handlers, item -> item.getType().equals(type));

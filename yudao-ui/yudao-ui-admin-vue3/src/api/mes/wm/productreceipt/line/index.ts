@@ -1,6 +1,6 @@
 import request from '@/config/axios'
 
-// MES 产品收货单行 VO
+// MES 產品收貨單行 VO
 export interface WmProductRecptLineVO {
   id: number
   recptId: number
@@ -16,29 +16,29 @@ export interface WmProductRecptLineVO {
   createTime: string
 }
 
-// MES 产品收货单行 API
+// MES 產品收貨單行 API
 export const WmProductRecptLineApi = {
-  // 查询产品收货单行分页
+  // 查詢產品收貨單行分頁
   getProductRecptLinePage: async (params: any) => {
     return await request.get({ url: '/mes/wm/product-recpt-line/page', params })
   },
 
-  // 查询产品收货单行详情
+  // 查詢產品收貨單行詳情
   getProductRecptLine: async (id: number) => {
     return await request.get({ url: '/mes/wm/product-recpt-line/get?id=' + id })
   },
 
-  // 新增产品收货单行
+  // 新增產品收貨單行
   createProductRecptLine: async (data: WmProductRecptLineVO) => {
     return await request.post({ url: '/mes/wm/product-recpt-line/create', data })
   },
 
-  // 修改产品收货单行
+  // 修改產品收貨單行
   updateProductRecptLine: async (data: WmProductRecptLineVO) => {
     return await request.put({ url: '/mes/wm/product-recpt-line/update', data })
   },
 
-  // 删除产品收货单行
+  // 刪除產品收貨單行
   deleteProductRecptLine: async (id: number) => {
     return await request.delete({ url: '/mes/wm/product-recpt-line/delete?id=' + id })
   }

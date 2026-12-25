@@ -1,4 +1,4 @@
 /**
- * 消息队列的消费者
+ * 訊息佇列的消費者
  */
 package cn.iocoder.yudao.module.member.mq.consumer;

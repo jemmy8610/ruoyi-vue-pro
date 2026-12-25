@@ -6,31 +6,31 @@ import lombok.Getter;
 import static cn.hutool.core.util.ArrayUtil.*;
 
 /**
- * 代码生成的场景枚举
+ * 程式碼產生的場景列舉
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 @Getter
 public enum CodegenSceneEnum {
 
-    ADMIN(1, "管理后台", "admin", ""),
-    APP(2, "用户 APP", "app", "App");
+    ADMIN(1, "管理後台", "admin", ""),
+    APP(2, "使用者 APP", "app", "App");
 
     /**
-     * 场景
+     * 場景
      */
     private final Integer scene;
     /**
-     * 场景名
+     * 場景名
      */
     private final String name;
     /**
-     * 基础包名
+     * 基礎包名
      */
     private final String basePackage;
     /**
-     * Controller 和 VO 类的前缀
+     * Controller 和 VO 類的字首
      */
     private final String prefixClass;
 

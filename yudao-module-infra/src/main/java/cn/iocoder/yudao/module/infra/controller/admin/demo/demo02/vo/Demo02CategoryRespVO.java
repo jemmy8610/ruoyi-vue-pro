@@ -7,25 +7,25 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理后台 - 示例分类 Response VO")
+@Schema(description = "管理後台 - 示例分類 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class Demo02CategoryRespVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "10304")
-    @ExcelProperty("编号")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "10304")
+    @ExcelProperty("編號")
     private Long id;
 
     @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
     @ExcelProperty("名字")
     private String name;
 
-    @Schema(description = "父级编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "6080")
-    @ExcelProperty("父级编号")
+    @Schema(description = "父級編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "6080")
+    @ExcelProperty("父級編號")
     private Long parentId;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("创建时间")
+    @Schema(description = "建立時間", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("建立時間")
     private LocalDateTime createTime;
 
 }

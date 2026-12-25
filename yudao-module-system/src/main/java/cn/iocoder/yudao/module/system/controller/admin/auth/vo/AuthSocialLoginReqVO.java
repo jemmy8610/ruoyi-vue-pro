@@ -11,16 +11,16 @@ import lombok.NoArgsConstructor;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理後臺 - 社交繫結登入 Request VO，使用 code 授權碼 + 帳號密碼")
+@Schema(description = "管理後台 - 社交繫結登入 Request VO，使用 code 授權碼 + 帳號密碼")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 public class AuthSocialLoginReqVO {
 
-    @Schema(description = "社交平臺的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
+    @Schema(description = "社交平台的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     @InEnum(SocialTypeEnum.class)
-    @NotNull(message = "社交平臺的型別不能為空")
+    @NotNull(message = "社交平台的型別不能為空")
     private Integer type;
 
     @Schema(description = "授權碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")

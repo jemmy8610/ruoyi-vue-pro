@@ -1,35 +1,35 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 頂部導航欄 -->
     <wd-navbar
-      title="分类详情"
+      title="分類詳情"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 详情内容 -->
+    <!-- 詳情內容 -->
     <view>
       <wd-cell-group border>
-        <wd-cell title="编号" :value="formData?.id ?? '-'" />
+        <wd-cell title="編號" :value="formData?.id ?? '-'" />
         <wd-cell title="名字" :value="formData?.name ?? '-'" />
-        <wd-cell title="父编号" :value="formData?.parentId ?? '-'" />
+        <wd-cell title="父編號" :value="formData?.parentId ?? '-'" />
       </wd-cell-group>
     </view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作按鈕 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['infra:category:update'])"
           class="flex-1" type="warning" @click="handleEdit"
         >
-          编辑
+          編輯
         </wd-button>
         <wd-button
           v-if="hasAccessByCodes(['infra:category:delete'])"
           class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
         >
-          删除
+          刪除
         </wd-button>
       </view>
     </view>
@@ -60,35 +60,35 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<Category>() // 详情数据
-const deleting = ref(false) // 删除状态
+const formData = ref<Category>() // 詳情資料
+const deleting = ref(false) // 刪除狀態
 
-/** 返回上一页 */
+/** 返回上一頁 */
 function handleBack() {
   navigateBackPlus('/pages-infra/demo/index')
 }
 
-/** 加载分类详情 */
+/** 載入分類詳情 */
 async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
   try {
-    toast.loading('加载中...')
+    toast.loading('載入中...')
     formData.value = await getCategory(props.id)
   } finally {
     toast.close()
   }
 }
 
-/** 编辑分类 */
+/** 編輯分類 */
 function handleEdit() {
   uni.navigateTo({
     url: `/pages-infra/demo/form/index?id=${props.id}`,
   })
 }
 
-/** 删除分类 */
+/** 刪除分類 */
 async function handleDelete() {
   if (!props.id) {
     return
@@ -96,7 +96,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: '确定要删除该分类吗？',
+      msg: '確定要刪除該分類嗎？',
     })
   } catch {
     return
@@ -104,7 +104,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     await deleteCategory(props.id)
-    toast.success('删除成功')
+    toast.success('刪除成功')
     uni.$emit('infra:demo:reload')
     delay(handleBack)
   } finally {
@@ -118,7 +118,7 @@ onMounted(() => {
   getDetail()
 })
 
-/** 卸载 */
+/** 解除安裝 */
 onUnload(() => {
   uni.$off('infra:demo:reload', getDetail)
 })

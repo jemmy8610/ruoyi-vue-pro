@@ -20,9 +20,9 @@ import java.lang.annotation.Annotation;
 import java.lang.reflect.Field;
 
 /**
- * 脱敏序列化器
+ * 脫敏序列化器
  *
- * 实现 JSON 返回数据时，使用 {@link DesensitizationHandler} 对声明脱敏注解的字段，进行脱敏处理。
+ * 實現 JSON 返回資料時，使用 {@link DesensitizationHandler} 對宣告脫敏註解的欄位，進行脫敏處理。
  *
  * @author gaibu
  */
@@ -43,7 +43,7 @@ public class StringDesensitizeSerializer extends StdSerializer<String> {
         if (annotation == null) {
             return this;
         }
-        // 创建一个 StringDesensitizeSerializer 对象，使用 DesensitizeBy 对应的处理器
+        // 建立一個 StringDesensitizeSerializer 物件，使用 DesensitizeBy 對應的處理器
         StringDesensitizeSerializer serializer = new StringDesensitizeSerializer();
         serializer.setDesensitizationHandler(Singleton.get(annotation.handler()));
         return serializer;
@@ -56,10 +56,10 @@ public class StringDesensitizeSerializer extends StdSerializer<String> {
             gen.writeNull();
             return;
         }
-        // 获取序列化字段
+        // 取得序列化欄位
         Field field = getField(gen);
 
-        // 自定义处理器
+        // 自定義處理器
         DesensitizeBy[] annotations = AnnotationUtil.getCombinationAnnotations(field, DesensitizeBy.class);
         if (ArrayUtil.isEmpty(annotations)) {
             gen.writeString(value);
@@ -76,10 +76,10 @@ public class StringDesensitizeSerializer extends StdSerializer<String> {
     }
 
     /**
-     * 获取字段
+     * 取得欄位
      *
      * @param generator JsonGenerator
-     * @return 字段
+     * @return 欄位
      */
     private Field getField(JsonGenerator generator) {
         String currentName = generator.streamWriteContext().currentName();

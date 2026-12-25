@@ -3,27 +3,27 @@ package cn.iocoder.yudao.module.report.dal.redis;
 /**
  * Report Redis Key 常量
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface RedisKeyConstants {
 
     /**
-     * UReport2 报表模板的版本号
+     * UReport2 報表範本的版本號
      *
-     * 模板保存、删除时更新为新的随机值，各实例据此判断本地缓存的模板定义是否过期；不设置过期时间，避免过期后误判为未修改
+     * 範本儲存、刪除時更新為新的隨機值，各例項據此判斷本地快取的範本定義是否過期；不設定過期時間，避免過期後誤判為未修改
      *
      * KEY 格式：report:ureport2_file_version:{tenantId}:{file}
-     * VALUE 数据格式：String 随机版本号
+     * VALUE 資料格式：String 隨機版本號
      */
     String UREPORT2_FILE_VERSION = "report:ureport2_file_version:%d:%s";
 
     /**
-     * AJ-Report 分享码（口令）输错次数
+     * AJ-Report 分享碼（口令）輸錯次數
      *
-     * 第一次输错时设置过期时间；达到上限后刷新为锁定时长，锁定期间拒绝一切校验
+     * 第一次輸錯時設定過期時間；達到上限後重新整理為鎖定時長，鎖定期間拒絕一切驗證
      *
      * KEY 格式：report:aj:share_verify_fail:{shareCode}
-     * VALUE 数据格式：String 输错次数
+     * VALUE 資料格式：String 輸錯次數
      */
     String AJ_SHARE_VERIFY_FAIL = "report:aj:share_verify_fail:%s";
 

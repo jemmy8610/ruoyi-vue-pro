@@ -27,40 +27,40 @@ import java.util.regex.Pattern;
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.word.AjWordDocBody.*;
 
 /**
- * 用 PDFBox 把 Univer 文档快照（IDocumentData，{@link AjWordSnapshotFiller} 填好数据的预览快照）排版成 PDF，供打印
+ * 用 PDFBox 把 Univer 文件快照（IDocumentData，{@link AjWordSnapshotFiller} 填好資料的預覽快照）排版成 PDF，供列印
  *
- * 芋道新增（D09 打印载体）：与 docx 导出用同一份快照，字体由服务端控制（{@link AjPdfFontLoader}，同 Excel 导出 PDF），
- * 打印结果不依赖浏览器字体。只做打印载体，不做套打设计。支持项同计划「DOCX 往返」对照表的「支持」行：
- * 1. 段落：对齐（左、中、右、两端）、段前段后、行距（倍数、最小值、固定值）、左右缩进、首行缩进、悬挂、段前分页；
- *    标题样式（namedStyleType）的字号、粗体、颜色同 {@link AjWordDocxWriter}；列表的项目符号 ●○■、编号 1. a. i.（每个 listId 单独计数）
- * 2. 文字：字号、粗体（描边模拟）、斜体（倾斜模拟）、下划线、删除线、颜色、底色、上下标；制表符按 36 磅的默认制表位；
- *    中文按字、西文按词换行；文字是真实文本（可选中、可搜索）
- * 3. 分页：按页面可用高度自动分页；硬分页符另起一页（分页符前面没有内容时不留空行，连续的分页符之间留空白页）；
- *    排版记录的软分页（renderedPageBreaks）不分页，由本类重新分页
- * 4. 表格：列宽（tableColumns，超出可用宽度时等比缩小）、对齐、行高（最小值、固定值）、跨列、跨行、背景、垂直对齐、四边边框、内边距；
- *    没有边框设置的表格画 0.5 磅细线网格（同 docx 导出）；相邻两格共用的边只画一次，单元格声明的边框优先于表格默认，
- *    两边都声明时取宽的。按行分页，跨行合并的几行尽量放在同一页，放不下一页时按行拆开；单行放不下一页时切成几段续到下一页，
- *    尽量切在单元格里的两行文字之间；跨页时重复表头行（repeatHeaderRow，从第一行起连续的几行）；单元格里的多个段落、嵌套表格
- * 5. 图片：customBlocks 对应 drawings 的图片，按行内图片排版，大小取 docTransform.size，超出所在行的可用宽度、
- *    正文可用高度（扣除页眉页脚）时等比缩小；来源为 data URI 时直接解码，为地址时经 imageLoader 读取，读不到或格式不支持时不画
- * 6. 页面：documentStyle 的纸张、方向、页边距、页眉页脚距离；默认、首页、偶数页的页眉页脚；页眉页脚过高时正文顺延
+ * 芋道新增（D09 列印載體）：與 docx 匯出用同一份快照，字型由服務端控制（{@link AjPdfFontLoader}，同 Excel 匯出 PDF），
+ * 列印結果不依賴瀏覽器字型。只做列印載體，不做套打設計。支援項同計劃「DOCX 往返」對照表的「支援」行：
+ * 1. 段落：對齊（左、中、右、兩端）、段前段後、行距（倍數、最小值、固定值）、左右縮排、首行縮排、懸掛、段前分頁；
+ *    標題樣式（namedStyleType）的字號、粗體、顏色同 {@link AjWordDocxWriter}；列表的專案符號 ●○■、編號 1. a. i.（每個 listId 單獨計數）
+ * 2. 文字：字號、粗體（描邊模擬）、斜體（傾斜模擬）、下劃線、刪除線、顏色、底色、上下標；製表符按 36 磅的預設製表位；
+ *    中文按字、西文按詞換行；文字是真實文字（可選中、可搜尋）
+ * 3. 分頁：按頁面可用高度自動分頁；硬分頁符另起一頁（分頁符前面沒有內容時不留空行，連續的分頁符之間留空白頁）；
+ *    排版記錄的軟分頁（renderedPageBreaks）不分頁，由本類重新分頁
+ * 4. 表格：列寬（tableColumns，超出可用寬度時等比縮小）、對齊、行高（最小值、固定值）、跨列、跨行、背景、垂直對齊、四邊邊框、內邊距；
+ *    沒有邊框設定的表格畫 0.5 磅細線網格（同 docx 匯出）；相鄰兩格共用的邊只畫一次，單元格宣告的邊框優先於表格預設，
+ *    兩邊都宣告時取寬的。按行分頁，跨行合併的幾行儘量放在同一頁，放不下一頁時按行拆開；單行放不下一頁時切成幾段續到下一頁，
+ *    儘量切在單元格里的兩行文字之間；跨頁時重複表頭行（repeatHeaderRow，從第一行起連續的幾行）；單元格里的多個段落、巢狀表格
+ * 5. 圖片：customBlocks 對應 drawings 的圖片，按行內圖片排版，大小取 docTransform.size，超出所在行的可用寬度、
+ *    正文可用高度（扣除頁首頁尾）時等比縮小；來源為 data URI 時直接解碼，為地址時經 imageLoader 讀取，讀不到或格式不支援時不畫
+ * 6. 頁面：documentStyle 的紙張、方向、頁邊距、頁首頁尾距離；預設、首頁、偶數頁的頁首頁尾；頁首頁尾過高時正文順延
  *
- * 限制（不承诺）：
- * 1. 只用一种中文字体（AjPdfFontLoader 加载的），不区分宋体、黑体等字体名；粗体、斜体为模拟；字体里没有的字符用 ? 代替
- * 2. 页码等域没有（快照里只有当前文字）；超链接画成文字，不可点击；与下段同页、段中不分页不处理
- * 3. 表格行切开续页时，跨在切口上的嵌套表格、图片会被切成两半分在两页；行高为固定值、最小值且超过正文可用高度时按可用高度算，
- *    跨行合并的几行都是固定行高时放不下的内容被裁掉；表头行超过半页时不重复；表头行里的跨行合并跨出表头时，只重复合并之前的
- *    表头行（都跨出时不重复）；正文里比一页还高的单行（如很大的固定行距）超出页面；固定行距的行里，图片缩小到行高之内
- * 4. 分页位置与浏览器预览、Word 不一定相同（三处字体、排版各不相同），打印以本 PDF 为准
- * 5. 多节、分栏、脚注尾注、批注修订、文本框、形状等不支持项同 docx 导出
+ * 限制（不承諾）：
+ * 1. 只用一種中文字型（AjPdfFontLoader 載入的），不區分宋體、黑體等字型名；粗體、斜體為模擬；字型裡沒有的字元用 ? 代替
+ * 2. 頁碼等域沒有（快照裡只有目前文字）；超連結畫成文字，不可點選；與下段同頁、段中不分頁不處理
+ * 3. 表格行切開續頁時，跨在切口上的巢狀表格、圖片會被切成兩半分在兩頁；行高為固定值、最小值且超過正文可用高度時按可用高度算，
+ *    跨行合併的幾行都是固定行高時放不下的內容被裁掉；表頭行超過半頁時不重複；表頭行裡的跨行合併跨出表頭時，只重複合併之前的
+ *    表頭行（都跨出時不重複）；正文裡比一頁還高的單行（如很大的固定行距）超出頁面；固定行距的行裡，圖片縮小到行高之內
+ * 4. 分頁位置與瀏覽器預覽、Word 不一定相同（三處字型、排版各不相同），列印以本 PDF 為準
+ * 5. 多節、分欄、腳註尾註、批註修訂、文字框、形狀等不支援項同 docx 匯出
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public final class AjWordPdfWriter {
 
     /**
-     * 默认纸张、页边距，单位磅：同 {@link AjWordDocxWriter}
+     * 預設紙張、頁邊距，單位磅：同 {@link AjWordDocxWriter}
      */
     private static final float DEFAULT_PAGE_WIDTH = 595.28f;
     private static final float DEFAULT_PAGE_HEIGHT = 841.89f;
@@ -70,38 +70,38 @@ public final class AjWordPdfWriter {
     private static final float DEFAULT_MARGIN_RIGHT = 64;
     private static final float DEFAULT_MARGIN_HEADER = 36;
     /**
-     * 默认字号，单位磅：同 docx 导出的默认样式（22 半磅）
+     * 預設字號，單位磅：同 docx 匯出的預設樣式（22 半磅）
      */
     private static final float DEFAULT_FONT_SIZE = 11;
     /**
-     * 默认制表位间距，单位磅（Word 默认 0.5 英寸）
+     * 預設製表位間距，單位磅（Word 預設 0.5 英寸）
      */
     private static final float TAB_STOP = 36;
     /**
-     * 列表每级的缩进、悬挂，单位磅：同 docx 导出的 numbering（420 缇）
+     * 列表每級的縮排、懸掛，單位磅：同 docx 匯出的 numbering（420 緹）
      */
     private static final float LIST_INDENT = 21;
     /**
-     * 单元格没有设置内边距时的默认值，单位磅：左右同 Word 默认（0.08 英寸），上下留 1 磅
+     * 單元格沒有設定內邊距時的預設值，單位磅：左右同 Word 預設（0.08 英寸），上下留 1 磅
      */
     private static final float CELL_PADDING_HORIZONTAL = 5.4f;
     private static final float CELL_PADDING_VERTICAL = 1f;
     /**
-     * 没有列宽时整表的宽度，单位磅：同 docx 导出
+     * 沒有列寬時整表的寬度，單位磅：同 docx 匯出
      */
     private static final float DEFAULT_TABLE_WIDTH = 460;
     /**
-     * 图片没有大小时的默认值，单位磅：同 docx 导出
+     * 圖片沒有大小時的預設值，單位磅：同 docx 匯出
      */
     private static final float DEFAULT_IMAGE_WIDTH = 140;
     private static final float DEFAULT_IMAGE_HEIGHT = 90;
     /**
-     * 没有边框设置的表格用的网格线：颜色 CBD5E1、0.5 磅，同 docx 导出
+     * 沒有邊框設定的表格用的網格線：顏色 CBD5E1、0.5 磅，同 docx 匯出
      */
     private static final Border DEFAULT_BORDER = new Border(new int[]{0xCB, 0xD5, 0xE1}, 0.5f, 1);
 
     /**
-     * 标题样式：namedStyleType → 字号（磅）、粗体、颜色，同 {@link AjWordDocxWriter} 的 NAMED_STYLES
+     * 標題樣式：namedStyleType → 字號（磅）、粗體、顏色，同 {@link AjWordDocxWriter} 的 NAMED_STYLES
      */
     private static final Object[][] NAMED_STYLES = {
             {2, 26f, true, null},
@@ -113,16 +113,16 @@ public final class AjWordPdfWriter {
             {8, 12f, true, null},
     };
     /**
-     * 项目符号列表各级的符号，超过三级时循环使用
+     * 專案符號列表各級的符號，超過三級時迴圈使用
      */
     private static final String[] BULLETS = {"●", "○", "■"};
     /**
-     * 不能放在行首的标点（避头）
+     * 不能放在行首的標點（避頭）
      */
     private static final String NO_LINE_START = "，。、；：？！）」』】》〉〕〗’”…％,.;:?!)]}";
 
     /**
-     * 图片的 data URI：group(1) 为图片格式（如 png），group(2) 为 base64 内容
+     * 圖片的 data URI：group(1) 為圖片格式（如 png），group(2) 為 base64 內容
      */
     private static final Pattern DATA_URI = Pattern.compile("^data:image/([a-zA-Z0-9+.-]+);base64,(.+)$", Pattern.DOTALL);
 
@@ -134,12 +134,12 @@ public final class AjWordPdfWriter {
     private final JSONObject drawings;
     private final JSONObject documentStyle;
     /**
-     * 字号为 1 时的上升、下降高度
+     * 字號為 1 時的上升、下降高度
      */
     private final float ascent;
     private final float descent;
     /**
-     * 纸张、页边距
+     * 紙張、頁邊距
      */
     private float pageWidth;
     private float pageHeight;
@@ -150,19 +150,19 @@ public final class AjWordPdfWriter {
     private float marginHeader;
     private float marginFooter;
     /**
-     * 正文可用高度：各种页（首页、偶数页、其余）里扣除页眉页脚后最小的；图片、表格行高不超过它
+     * 正文可用高度：各種頁（首頁、偶數頁、其餘）里扣除頁首頁尾後最小的；圖片、表格行高不超過它
      */
     private float bodyHeight;
     /**
-     * 本次导出读过的图片：key 为图片地址或 data URI；读不到、格式不支持的 value 为 null
+     * 本次匯出讀過的圖片：key 為圖片地址或 data URI；讀不到、格式不支援的 value 為 null
      */
     private final Map<String, PDImageXObject> images = new HashMap<>();
     /**
-     * 列表编号：listId → 各级当前的序号
+     * 列表編號：listId → 各級目前的序號
      */
     private final Map<String, int[]> listCounters = new HashMap<>();
     /**
-     * 页眉页脚的版面：key 为 headers、footers 里的编号
+     * 頁首頁尾的版面：key 為 headers、footers 裡的編號
      */
     private final Map<String, List<Box>> stories = new HashMap<>();
 
@@ -184,19 +184,19 @@ public final class AjWordPdfWriter {
     /**
      * 排版成 PDF
      *
-     * @param snapshot       文档快照
-     * @param imageLoader    按地址读取图片内容，读不到时返回 null；可为 null（地址图片都不画）
-     * @param configuredPath 配置的中文字体文件路径，可为空，见 {@link AjPdfFontLoader}
-     * @param fontFinder     系统字体探测
-     * @return PDF 文件内容
+     * @param snapshot       文件快照
+     * @param imageLoader    按地址讀取圖片內容，讀不到時返回 null；可為 null（地址圖片都不畫）
+     * @param configuredPath 配置的中文字型檔案路徑，可為空，見 {@link AjPdfFontLoader}
+     * @param fontFinder     系統字型探測
+     * @return PDF 檔案內容
      */
     public static byte[] write(JSONObject snapshot, Function<String, byte[]> imageLoader, String configuredPath,
                                AjPdfSystemFontFinder fontFinder) throws IOException {
         try (PDDocument document = new PDDocument()) {
-            // 1. 加载并子集嵌入中文字体；字体资源要在文档保存之后才关闭
+            // 1. 載入並子集嵌入中文字型；字型資源要在文件儲存之後才關閉
             AjPdfFont font = AjPdfFontLoader.load(document, configuredPath, fontFinder);
             try {
-                // 2. 排版、分页、绘制，再保存
+                // 2. 排版、分頁、繪製，再儲存
                 new AjWordPdfWriter(snapshot, imageLoader, document, font).render();
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 document.save(out);
@@ -208,20 +208,20 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 排版并绘制：先定页面和正文可用高度，再把正文排成行、表格，最后分页、逐页画
+     * 排版並繪製：先定頁面和正文可用高度，再把正文排成行、表格，最後分頁、逐頁畫
      */
     private void render() throws IOException {
-        // 1. 页面：纸张、方向、页边距
+        // 1. 頁面：紙張、方向、頁邊距
         readPage();
         float contentWidth = Math.max(1, pageWidth - marginLeft - marginRight);
-        // 页眉页脚先排版（其中的图片按页边距之间的高度缩小），再算正文可用高度
+        // 頁首頁尾先排版（其中的圖片按頁邊距之間的高度縮小），再算正文可用高度
         bodyHeight = Math.max(1, pageHeight - marginTop - marginBottom);
         float minHeight = Float.MAX_VALUE;
         for (int pageNumber = 1; pageNumber <= 3; pageNumber++) {
             minHeight = Math.min(minHeight, bodyTop(pageNumber) - bodyBottom(pageNumber));
         }
         bodyHeight = Math.max(1, minHeight);
-        // 2. 正文排版成可分页的行、表格
+        // 2. 正文排版成可分頁的行、表格
         AjWordDocBody body = AjWordDocBody.parse(snapshot.getJSONObject("body"));
         List<Item> items = new ArrayList<>();
         visitBlocks(body, 0, body.length(), new BlockVisitor() {
@@ -250,7 +250,7 @@ public final class AjWordPdfWriter {
             }
 
         });
-        // 3. 分页，再逐页画页眉、页脚、正文
+        // 3. 分頁，再逐頁畫頁首、頁尾、正文
         List<List<Placed>> pages = paginate(items);
         for (int p = 0; p < pages.size(); p++) {
             drawPage(p + 1, pages.get(p), contentWidth);
@@ -258,7 +258,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 读取 documentStyle 的纸张、方向、页边距、页眉页脚距离，缺省值同 docx 导出
+     * 讀取 documentStyle 的紙張、方向、頁邊距、頁首頁尾距離，預設值同 docx 匯出
      */
     private void readPage() {
         JSONObject pageSize = documentStyle.getJSONObject("pageSize");
@@ -266,7 +266,7 @@ public final class AjWordPdfWriter {
                 ? pageSize.getFloat("width") : DEFAULT_PAGE_WIDTH;
         float height = pageSize != null && pageSize.getFloat("height") != null && pageSize.getFloat("height") > 0
                 ? pageSize.getFloat("height") : DEFAULT_PAGE_HEIGHT;
-        // pageOrient 为 1 或宽大于高时横向，同 docx 导出
+        // pageOrient 為 1 或寬大於高時橫向，同 docx 匯出
         boolean landscape = documentStyle.getIntValue("pageOrient") == 1 || width > height;
         pageWidth = landscape ? Math.max(width, height) : Math.min(width, height);
         pageHeight = landscape ? Math.min(width, height) : Math.max(width, height);
@@ -278,16 +278,16 @@ public final class AjWordPdfWriter {
         marginFooter = number(documentStyle, "marginFooter", DEFAULT_MARGIN_HEADER);
     }
 
-    // ========== 分页 ==========
+    // ========== 分頁 ==========
 
     /**
-     * 按页面可用高度把行、表格放到各页：放不下另起一页（页上已有内容时）；表格按行组放，跨页时先重复表头行
+     * 按頁面可用高度把行、表格放到各頁：放不下另起一頁（頁上已有內容時）；表格按行組放，跨頁時先重複表頭行
      */
     private List<List<Placed>> paginate(List<Item> items) {
         Paginator paginator = new Paginator();
         boolean pendingBreak = false;
         for (Item item : items) {
-            // 1. 分页符：段前分页在页首时不再另起；分页符之后的内容另起一页，连续的硬分页符之间各留一页空白页
+            // 1. 分頁符：段前分頁在頁首時不再另起；分頁符之後的內容另起一頁，連續的硬分頁符之間各留一頁空白頁
             if (item instanceof BreakItem) {
                 boolean hard = ((BreakItem) item).hard;
                 if (hard && pendingBreak) {
@@ -307,14 +307,14 @@ public final class AjWordPdfWriter {
                 paginator.place((LineItem) item);
                 continue;
             }
-            // 3. 表格：按行组放，换页时重复表头
+            // 3. 表格：按行組放，換頁時重複表頭
             placeTable(paginator, ((TableItem) item).table);
         }
         return paginator.pages;
     }
 
     /**
-     * 放一个表格：行组（跨行合并的几行）放不下当前页时另起一页并重复表头；新页（含重复的表头）也放不下时按行拆开续页
+     * 放一個表格：行組（跨行合併的幾行）放不下目前頁時另起一頁並重復表頭；新頁（含重複的表頭）也放不下時按行拆開續頁
      */
     private void placeTable(Paginator paginator, TableBox table) {
         for (int[] unit : table.units()) {
@@ -326,7 +326,7 @@ public final class AjWordPdfWriter {
                 paginator.place(new RowsBox(table, unit[0], unit[1]), table.offset);
                 continue;
             }
-            // 新页也放不下：能放几行放几行，其余续到下一页；新页上单行也放不下时切开
+            // 新頁也放不下：能放幾行放幾行，其餘續到下一頁；新頁上單行也放不下時切開
             boolean fresh = true;
             int row = unit[0];
             while (row <= unit[1]) {
@@ -351,7 +351,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 表格续到新页：要放的行在表头之后时先重复表头；表头超过半页时不重复，避免续页只剩很小的空间
+     * 表格續到新頁：要放的行在表頭之後時先重複表頭；表頭超過半頁時不重複，避免續頁只剩很小的空間
      */
     private void tablePage(Paginator paginator, TableBox table, int row) {
         paginator.newPage();
@@ -362,7 +362,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 比一页还高的一行：切成几段，每段放满当前页剩余的高度（尽量切在文字行之间），其余续到下一页
+     * 比一頁還高的一行：切成幾段，每段放滿目前頁剩餘的高度（儘量切在文字行之間），其餘續到下一頁
      */
     private void sliceRow(Paginator paginator, TableBox table, int row) {
         float total = table.rowHeights[row];
@@ -381,7 +381,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 第几页正文区域的顶部、底部：页眉页脚超出页边距时，正文顺延（同 Word）
+     * 第幾頁正文區域的頂部、底部：頁首頁尾超出頁邊距時，正文順延（同 Word）
      */
     private float bodyTop(int pageNumber) {
         return pageHeight - Math.max(marginTop, marginHeader + height(story(pageNumber, true)));
@@ -392,13 +392,13 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 分页状态
+     * 分頁狀態
      */
     private final class Paginator {
 
         private final List<List<Placed>> pages = new ArrayList<>();
         /**
-         * 当前页剩余区域的顶部、正文区域的底部
+         * 目前頁剩餘區域的頂部、正文區域的底部
          */
         private float y;
         private float bottom;
@@ -431,7 +431,7 @@ public final class AjWordPdfWriter {
 
         private void place(Box box, float x) {
             List<Placed> page = pages.get(pages.size() - 1);
-            // 同一表格紧接着的几行：共用的横线只由下面的画（按上下两格定），上面的不画底边
+            // 同一表格緊接著的幾行：共用的橫線只由下面的畫（按上下兩格定），上面的不畫底邊
             if (box instanceof RowsBox && !page.isEmpty() && page.get(page.size() - 1).box instanceof RowsBox) {
                 RowsBox previous = (RowsBox) page.get(page.size() - 1).box;
                 RowsBox current = (RowsBox) box;
@@ -446,19 +446,19 @@ public final class AjWordPdfWriter {
 
     }
 
-    // ========== 绘制页面 ==========
+    // ========== 繪製頁面 ==========
 
     private void drawPage(int pageNumber, List<Placed> placements, float contentWidth) throws IOException {
         PDPage page = new PDPage(new PDRectangle(pageWidth, pageHeight));
         document.addPage(page);
         try (PDPageContentStream cs = new PDPageContentStream(document, page)) {
-            // 1. 页眉：从页眉距离往下排
+            // 1. 頁首：從頁首距離往下排
             float y = pageHeight - marginHeader;
             for (Box box : story(pageNumber, true)) {
                 box.draw(cs, marginLeft, y);
                 y -= box.height();
             }
-            // 2. 页脚：底部在页脚距离处
+            // 2. 頁尾：底部在頁尾距離處
             List<Box> footer = story(pageNumber, false);
             y = marginFooter + height(footer);
             for (Box box : footer) {
@@ -473,8 +473,8 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 第几页用的页眉、页脚：首页不同时第一页用首页的，奇偶页不同时偶数页用偶数页的，其余用默认的；
-     * 默认的没有编号时取第一个（同 docx 导出）
+     * 第幾頁用的頁首、頁尾：首頁不同時第一頁用首頁的，奇偶頁不同時偶數頁用偶數頁的，其餘用預設的；
+     * 預設的沒有編號時取第一個（同 docx 匯出）
      */
     private List<Box> story(int pageNumber, boolean header) {
         String storiesKey = header ? "headers" : "footers";
@@ -506,7 +506,7 @@ public final class AjWordPdfWriter {
         return boxes;
     }
 
-    // ========== 块：段落、表格 ==========
+    // ========== 塊：段落、表格 ==========
 
     private interface BlockVisitor {
 
@@ -517,7 +517,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 按段落、表格遍历 [start, end)，同 {@link AjWordDocxWriter} 的 writeBlocks；结尾没有段落结束符的文字也算一段
+     * 按段落、表格遍歷 [start, end)，同 {@link AjWordDocxWriter} 的 writeBlocks；結尾沒有段落結束符的文字也算一段
      */
     private static void visitBlocks(AjWordDocBody body, int start, int end, BlockVisitor visitor) {
         int segment = start;
@@ -549,7 +549,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 不分页的块（单元格、页眉页脚里）：每个段落一个块，表格整体一个块
+     * 不分頁的塊（單元格、頁首頁尾裡）：每個段落一個塊，表格整體一個塊
      */
     private List<Box> layoutBlocks(AjWordDocBody body, int start, int end, float width) {
         List<Box> boxes = new ArrayList<>();
@@ -585,8 +585,8 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 从 yTop 起依次画几个块里与 [visibleBottom, visibleTop] 相交的部分：段落（StackBox）逐行判断，
-     * 嵌套表格逐行判断，其余整块判断；完全不可见的不写进页面
+     * 從 yTop 起依次畫幾個塊裡與 [visibleBottom, visibleTop] 相交的部分：段落（StackBox）逐行判斷，
+     * 巢狀表格逐行判斷，其餘整塊判斷；完全不可見的不寫進頁面
      */
     private static void drawVisible(PDPageContentStream cs, List<? extends Box> boxes, float x, float yTop,
                                     float visibleTop, float visibleBottom) throws IOException {
@@ -610,7 +610,7 @@ public final class AjWordPdfWriter {
     // ========== 段落 ==========
 
     /**
-     * 段落排版结果
+     * 段落排版結果
      */
     private static final class ParagraphLayout {
 
@@ -622,17 +622,17 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 排版一个段落：样式、列表符号，按宽度断行
+     * 排版一個段落：樣式、列表符號，按寬度斷行
      *
-     * @param definition 段落定义（paragraphs 里的一项），可为 null
-     * @param topLevel   是否正文顶层：只有顶层的分页符、段前分页生效，单元格、页眉页脚里的分页符按换行处理
+     * @param definition 段落定義（paragraphs 裡的一項），可為 null
+     * @param topLevel   是否正文頂層：只有頂層的分頁符、段前分頁生效，單元格、頁首頁尾裡的分頁符按換行處理
      */
     private ParagraphLayout layoutParagraph(AjWordDocBody body, int start, int end, JSONObject definition, float width,
                                             boolean topLevel) {
         JSONObject style = definition != null && definition.getJSONObject("paragraphStyle") != null
                 ? definition.getJSONObject("paragraphStyle") : new JSONObject();
         ParagraphLayout layout = new ParagraphLayout();
-        // 1. 段落格式：段前段后、缩进、段前分页
+        // 1. 段落格式：段前段後、縮排、段前分頁
         layout.spaceAbove = positive(AjWordDocxWriter.points(style.getJSONObject("spaceAbove")));
         layout.spaceBelow = positive(AjWordDocxWriter.points(style.getJSONObject("spaceBelow")));
         layout.pageBreakBefore = topLevel && style.getIntValue("pageBreakBefore") == 1;
@@ -643,7 +643,7 @@ public final class AjWordPdfWriter {
         float right = positive(AjWordDocxWriter.points(style.getJSONObject("indentEnd")));
         float firstLine = positive(AjWordDocxWriter.points(style.getJSONObject("indentFirstLine")));
         float hanging = positive(AjWordDocxWriter.points(style.getJSONObject("hanging")));
-        // 2. 列表：没有缩进时按级别缩进，符号画在悬挂区
+        // 2. 列表：沒有縮排時按層級縮排，符號畫在懸掛區
         JSONObject bullet = definition != null ? definition.getJSONObject("bullet") : null;
         Piece marker = null;
         if (bullet != null && StrUtil.isNotEmpty(bullet.getString("listId"))) {
@@ -658,7 +658,7 @@ public final class AjWordPdfWriter {
             marker = textPiece(sanitize(listMarker(bullet, level)), first);
         }
         float firstOffset = marker != null ? left + firstLine : Math.max(0, left + firstLine - hanging);
-        // 3. 文字切成片，再按宽度断行
+        // 3. 文字切成片，再按寬度斷行
         List<Piece> pieces = pieces(body, start, end, namedStyleType, styles, topLevel);
         breakLines(layout, pieces, style, width, left, right, firstOffset, markStyle);
         if (marker != null && !layout.lines.isEmpty()) {
@@ -671,7 +671,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 列表符号：项目符号 ●○■ 按级别循环；编号按级别为 1. a. i.，同一 listId 连续计数，进入上级时下级重新计数
+     * 列表符號：專案符號 ●○■ 按層級迴圈；編號按層級為 1. a. i.，同一 listId 連續計數，進入上級時下級重新計數
      */
     private String listMarker(JSONObject bullet, int level) {
         String listType = StrUtil.nullToEmpty(bullet.getString("listType"));
@@ -695,7 +695,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 把段落里的字符切成排版用的片：中文、全角字符每字一片，西文连续的非空白字符一片，空格、制表符、图片各一片
+     * 把段落裡的字元切成排版用的片：中文、全形字元每字一片，西文連續的非空白字元一片，空格、製表符、圖片各一片
      */
     private List<Piece> pieces(AjWordDocBody body, int start, int end, Integer namedStyleType, Map<JSONObject, Style> styles,
                                boolean topLevel) {
@@ -705,12 +705,12 @@ public final class AjWordPdfWriter {
         for (int i = start; i < end; i++) {
             AjWordDocBody.Ch ch = body.chars.get(i);
             char c = ch.c;
-            // 1. 结构字符：图片、制表符、分页符；其余控制字符不画
+            // 1. 結構字元：圖片、製表符、分頁符；其餘控制字元不畫
             if (c < ' ') {
                 if (c != CUSTOM_BLOCK && c != TAB && c != PAGE_BREAK) {
                     continue;
                 }
-                if (c == PAGE_BREAK && ch.softPageBreak) { // 排版记录的软分页：重新分页，不当作分页符
+                if (c == PAGE_BREAK && ch.softPageBreak) { // 排版記錄的軟分頁：重新分頁，不當作分頁符
                     continue;
                 }
                 flushWord(pieces, word, wordStyle);
@@ -727,7 +727,7 @@ public final class AjWordPdfWriter {
                 }
                 continue;
             }
-            // 2. 文字：代理对合成一个字符，字体里没有的字符换成 ?
+            // 2. 文字：代理對合成一個字元，字型裡沒有的字元換成 ?
             int codePoint = c;
             if (Character.isHighSurrogate(c) && i + 1 < end && Character.isLowSurrogate(body.chars.get(i + 1).c)) {
                 codePoint = Character.toCodePoint(c, body.chars.get(i + 1).c);
@@ -764,8 +764,8 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 断行：放不下时换行（行尾空格不计宽度）；一个词比整行还宽时按字拆开；制表符跳到下一个制表位；
-     * 图片超出正文可用高度时等比缩小，在行首仍放不下时按所在行的剩余宽度等比缩小
+     * 斷行：放不下時換行（行尾空格不計寬度）；一個詞比整行還寬時按字拆開；製表符跳到下一個製表位；
+     * 圖片超出正文可用高度時等比縮小，在行首仍放不下時按所在行的剩餘寬度等比縮小
      */
     private void breakLines(ParagraphLayout layout, List<Piece> pieces, JSONObject style, float width, float left, float right,
                             float firstOffset, Style markStyle) {
@@ -775,8 +775,8 @@ public final class AjWordPdfWriter {
         Deque<Piece> queue = new ArrayDeque<>(pieces);
         while (!queue.isEmpty()) {
             Piece piece = queue.poll();
-            // 1. 换行、分页、拆词的软换行：结束当前行；分页符前面的行是空的时不留这个空行，分页记在下一行之前
-            //    （单独一段的分页符、段首的分页符不在上一页多出一个空行，列表符号随文字到下一页）
+            // 1. 換行、分頁、拆詞的軟換行：結束目前行；分頁符前面的行是空的時不留這個空行，分頁記在下一行之前
+            //    （單獨一段的分頁符、段首的分頁符不在上一頁多出一個空行，列表符號隨文字到下一頁）
             if (piece.type == PieceType.PAGE_BREAK && line.pieces.isEmpty()) {
                 line.breaksBefore++;
                 continue;
@@ -787,7 +787,7 @@ public final class AjWordPdfWriter {
                 line = new Line(left, lineWidth);
                 continue;
             }
-            // 2. 制表符：宽度为到下一个制表位的距离；图片：不超过正文可用高度
+            // 2. 製表符：寬度為到下一個製表位的距離；圖片：不超過正文可用高度
             if (piece.type == PieceType.TAB) {
                 float position = line.offset + line.contentWidth;
                 float stop = (float) (Math.floor(position / TAB_STOP) + 1) * TAB_STOP;
@@ -795,12 +795,12 @@ public final class AjWordPdfWriter {
             } else if (piece.type == PieceType.IMAGE) {
                 piece = scaleImage(piece, piece.width, imageHeight);
             }
-            // 3. 放得下，或行尾的空格：放入当前行
+            // 3. 放得下，或行尾的空格：放入目前行
             if (line.contentWidth + piece.width <= line.available + 0.01f || piece.type == PieceType.SPACE) {
                 line.add(piece);
                 continue;
             }
-            // 4. 放不下：一行都放不下的词按字拆开，图片按本行剩余宽度缩小，其余换到下一行
+            // 4. 放不下：一行都放不下的詞按字拆開，圖片按本行剩餘寬度縮小，其餘換到下一行
             if (line.pieces.isEmpty() || onlySpaces(line)) {
                 if (piece.type == PieceType.TEXT && piece.text.codePointCount(0, piece.text.length()) > 1) {
                     splitWord(piece, line.available - line.contentWidth, lineWidth, queue);
@@ -809,10 +809,10 @@ public final class AjWordPdfWriter {
                 if (piece.type == PieceType.IMAGE) {
                     piece = scaleImage(piece, Math.max(1, line.available - line.contentWidth), imageHeight);
                 }
-                line.add(piece); // 单个字比整行宽：独占一行
+                line.add(piece); // 單個字比整行寬：獨佔一行
                 continue;
             }
-            // 5. 避头：闭合标点不放在行首，连同上一个字一起换到下一行
+            // 5. 避頭：閉合標點不放在行首，連同上一個字一起換到下一行
             Piece previous = line.pieces.get(line.pieces.size() - 1);
             if (isNoLineStart(piece) && previous.type == PieceType.TEXT && line.pieces.size() > 1) {
                 line.pieces.remove(line.pieces.size() - 1);
@@ -828,7 +828,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 图片能占的高度：正文可用高度扣除段前段后、段落标记的下降高度；行距为倍数时再按倍数折算，使整行不超过正文可用高度
+     * 圖片能佔的高度：正文可用高度扣除段前段後、段落標記的下降高度；行距為倍數時再按倍數折算，使整行不超過正文可用高度
      */
     private float imageMaxHeight(ParagraphLayout layout, JSONObject style, Style markStyle) {
         float height = bodyHeight - layout.spaceAbove - layout.spaceBelow - markStyle.size * descent;
@@ -840,7 +840,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 不能放在行首的标点：中文的逗号、句号、顿号、分号、冒号、问号、叹号、右括号、右引号等
+     * 不能放在行首的標點：中文的逗號、句號、頓號、分號、冒號、問號、歎號、右括號、右引號等
      */
     private static boolean isNoLineStart(Piece piece) {
         return piece.type == PieceType.TEXT && !piece.text.isEmpty() && NO_LINE_START.indexOf(piece.text.charAt(0)) >= 0;
@@ -856,11 +856,11 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 把比整行还宽的词一次按字拆成几段放回队首：第一段放满当前行剩余的宽度，其余每段放满一整行，段与段之间软换行；
-     * 最后一段之后不换行，后面的片可以接着放
+     * 把比整行還寬的詞一次按字拆成幾段放回隊首：第一段放滿目前行剩餘的寬度，其餘每段放滿一整行，段與段之間軟換行；
+     * 最後一段之後不換行，後面的片可以接著放
      *
-     * @param available 当前行剩余的宽度
-     * @param lineWidth 后续行的可用宽度
+     * @param available 目前行剩餘的寬度
+     * @param lineWidth 後續行的可用寬度
      */
     private void splitWord(Piece piece, float available, float lineWidth, Deque<Piece> queue) {
         float size = renderSize(piece.style);
@@ -891,7 +891,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 结束一行：去掉行尾空格，算行高、基线，按对齐方式定位每一片
+     * 結束一行：去掉行尾空格，算行高、基線，按對齊方式定位每一片
      */
     private void finishLine(ParagraphLayout layout, Line line, JSONObject style, Style markStyle, boolean lastLine) {
         // 1. 去掉行尾空格
@@ -899,7 +899,7 @@ public final class AjWordPdfWriter {
             Piece removed = line.pieces.remove(line.pieces.size() - 1);
             line.contentWidth -= removed.width;
         }
-        // 2. 行高：文字取上升、下降的最大值，图片底部在基线上；空行取段落标记的字号
+        // 2. 行高：文字取上升、下降的最大值，圖片底部在基線上；空行取段落標記的字號
         float maxAscent = 0;
         float maxDescent = 0;
         for (Piece piece : line.pieces) {
@@ -919,7 +919,7 @@ public final class AjWordPdfWriter {
         int rule = style.getIntValue("spacingRule");
         float height = natural;
         if (lineSpacing != null && lineSpacing > 0) {
-            if (rule == 2) { // 固定值：图片从基线往上不超过行顶，超出时等比缩小，不盖住上一行、页眉
+            if (rule == 2) { // 固定值：圖片從基線往上不超過行頂，超出時等比縮小，不蓋住上一行、頁首
                 height = lineSpacing.floatValue();
                 float room = Math.max(1, height - maxDescent);
                 for (int k = 0; k < line.pieces.size(); k++) {
@@ -932,14 +932,14 @@ public final class AjWordPdfWriter {
                 }
             } else if (rule == 1) { // 最小值
                 height = Math.max(natural, lineSpacing.floatValue());
-            } else { // 倍数
+            } else { // 倍數
                 height = natural * lineSpacing.floatValue();
             }
         }
         line.ascent = maxAscent;
         line.descent = maxDescent;
         line.height = height;
-        // 3. 对齐：左、中、右；两端对齐（最后一行左对齐）把剩余宽度分到片之间
+        // 3. 對齊：左、中、右；兩端對齊（最後一行左對齊）把剩餘寬度分到片之間
         int align = style.getIntValue("horizontalAlign");
         float free = Math.max(0, line.available - line.contentWidth);
         float x = line.offset;
@@ -962,14 +962,14 @@ public final class AjWordPdfWriter {
     // ========== 表格 ==========
 
     /**
-     * 排版表格：列宽、各单元格的内容、行高
+     * 排版表格：列寬、各單元格的內容、行高
      */
     private TableBox layoutTable(AjWordDocBody body, int tableStart, float availableWidth) {
         JSONObject definition = tableSource.getJSONObject(body.chars.get(tableStart).tableId);
         definition = definition != null ? definition : new JSONObject();
         List<int[]> rows = body.rows(tableStart);
         JSONArray rowDefinitions = definition.getJSONArray("tableRows") != null ? definition.getJSONArray("tableRows") : new JSONArray();
-        // 1. 列宽：取 tableColumns，没有时按最多的单元格数平分；超出可用宽度时等比缩小
+        // 1. 列寬：取 tableColumns，沒有時按最多的單元格數平分；超出可用寬度時等比縮小
         int columnCount = 0;
         for (int[] row : rows) {
             columnCount = Math.max(columnCount, body.cells(row[0]).size());
@@ -994,7 +994,7 @@ public final class AjWordPdfWriter {
         int align = definition.getIntValue("align");
         table.offset = align == 1 ? (availableWidth - total) / 2 : align == 2 ? availableWidth - total : 0;
         table.borderDefaults = definition.getJSONObject("borderDefaults");
-        // 2. 单元格：被合并覆盖的不排版；内容按单元格内宽排版
+        // 2. 單元格：被合併覆蓋的不排版；內容按單元格內寬排版
         float[] minHeights = new float[rows.size()];
         boolean[] exact = new boolean[rows.size()];
         for (int r = 0; r < rows.size(); r++) {
@@ -1006,7 +1006,7 @@ public final class AjWordPdfWriter {
             JSONObject trHeight = rowDefinition.getJSONObject("trHeight");
             Double rowHeight = trHeight != null ? AjWordDocxWriter.points(trHeight.getJSONObject("val")) : null;
             if (rowHeight != null && rowHeight > 0) {
-                // 超过正文可用高度时按可用高度算，避免切出空白页
+                // 超過正文可用高度時按可用高度算，避免切出空白頁
                 minHeights[r] = Math.min(rowHeight.floatValue(), bodyHeight);
                 exact[r] = trHeight.getIntValue("hRule") == 2;
             }
@@ -1032,8 +1032,8 @@ public final class AjWordPdfWriter {
                 table.addCell(cell);
             }
         }
-        // 3. 行高：固定值按设置；否则取单行单元格所需高度与最小值的较大者；
-        //    跨行的单元格不够高时加到其中最靠下的非固定行高的行，都是固定值时内容被裁掉
+        // 3. 行高：固定值按設定；否則取單行單元格所需高度與最小值的較大者；
+        //    跨行的單元格不夠高時加到其中最靠下的非固定行高的行，都是固定值時內容被裁掉
         for (int r = 0; r < rows.size(); r++) {
             table.rowHeights[r] = minHeights[r];
         }
@@ -1060,7 +1060,7 @@ public final class AjWordPdfWriter {
                 }
             }
         }
-        // 4. 表头行里有跨行合并跨出表头时，续页只重复合并之前的表头行（都跨出时不重复），不重复半个合并单元格
+        // 4. 表頭行裡有跨行合併跨出表頭時，續頁只重複合併之前的表頭行（都跨出時不重複），不重複半個合併單元格
         boolean crossed = true;
         while (crossed && table.headerRows > 0) {
             crossed = false;
@@ -1089,22 +1089,22 @@ public final class AjWordPdfWriter {
         private final float[] rowHeights;
         private final List<Cell> cells = new ArrayList<>();
         /**
-         * 从第一行起连续的表头行数（跨页重复）
+         * 從第一行起連續的表頭行數（跨頁重複）
          */
         private int headerRows;
         /**
-         * 相对可用区域左边的偏移：表格居中、右对齐
+         * 相對可用區域左邊的偏移：表格居中、右對齊
          */
         private float offset;
         private JSONObject borderDefaults;
 
         /**
-         * 按起始行分组的单元格、最大跨行数：画某几行时只看相关的单元格
+         * 按起始行分組的單元格、最大跨行數：畫某幾行時只看相關的單元格
          */
         private final List<List<Cell>> cellsByRow = new ArrayList<>();
         private int maxRowSpan = 1;
         /**
-         * 行高确定后（{@link #finish}）算出：每个格子所属的单元格（没有单元格的为 null）、各行顶边到表格顶边的距离
+         * 行高確定後（{@link #finish}）算出：每個格子所屬的單元格（沒有單元格的為 null）、各行頂邊到表格頂邊的距離
          */
         private Cell[][] grid;
         private float[] rowTops;
@@ -1169,12 +1169,12 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 分页的行组：跨行合并的几行为一组；表头行与其后的第一组合在一起，不单独留在页尾
+         * 分頁的行組：跨行合併的幾行為一組；表頭行與其後的第一組合在一起，不單獨留在頁尾
          *
-         * @return 每组 {起始行, 结束行}
+         * @return 每組 {起始行, 結束行}
          */
         private List<int[]> units() {
-            // 1. 每行起始的单元格最远跨到哪一行
+            // 1. 每行起始的單元格最遠跨到哪一行
             int[] spanEnds = new int[rowHeights.length];
             for (int r = 0; r < rowHeights.length; r++) {
                 spanEnds[r] = r;
@@ -1182,7 +1182,7 @@ public final class AjWordPdfWriter {
             for (Cell cell : cells) {
                 spanEnds[cell.row] = Math.max(spanEnds[cell.row], cell.row + cell.rowSpan - 1);
             }
-            // 2. 连续的行只要有跨过来的合并，就并成一组
+            // 2. 連續的行只要有跨過來的合併，就併成一組
             List<int[]> units = new ArrayList<>();
             int r = 0;
             while (r < rowHeights.length) {
@@ -1197,7 +1197,7 @@ public final class AjWordPdfWriter {
                 int[] first = units.remove(0);
                 int[] second = units.remove(0);
                 units.add(0, new int[]{first[0], second[1]});
-                // 表头行跨多组时继续合并
+                // 表頭行跨多組時繼續合併
                 while (units.size() > 1 && units.get(0)[1] < headerRows) {
                     int[] merged = units.remove(0);
                     int[] next = units.remove(0);
@@ -1208,14 +1208,14 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 画一段行：rows 的 [fromRow, toRow]，从 fromRow 顶边往下 skip 处起、高 height 的部分（切开的超高行只画其中一段）。
-         * 先画各单元格的背景、内容（按在整个单元格里的位置画，裁剪在本段可见的部分里，跨页的合并单元格、切开的行续画），
-         * 再画边框：每条边只画一次，按两侧的单元格定（{@link #edge}）
+         * 畫一段行：rows 的 [fromRow, toRow]，從 fromRow 頂邊往下 skip 處起、高 height 的部分（切開的超高行只畫其中一段）。
+         * 先畫各單元格的背景、內容（按在整個單元格里的位置畫，裁剪在本段可見的部分裡，跨頁的合併單元格、切開的行續畫），
+         * 再畫邊框：每條邊只畫一次，按兩側的單元格定（{@link #edge}）
          */
         private void drawRows(PDPageContentStream cs, float x, float yTop, RowsBox box) throws IOException {
             float rowsTop = yTop + box.skip;
             float sliceBottom = yTop - box.height;
-            // 只看可能落在本段里的单元格：起始行在 [fromRow - 最大跨行数 + 1, toRow] 之间
+            // 只看可能落在本段裡的單元格：起始行在 [fromRow - 最大跨行數 + 1, toRow] 之間
             for (int r = Math.max(0, box.fromRow - maxRowSpan + 1); r <= Math.min(box.toRow, rowHeights.length - 1); r++) {
                 for (Cell cell : cellsByRow.get(r)) {
                     drawCell(cs, cell, x, rowsTop, yTop, sliceBottom, box.fromRow, box.toRow);
@@ -1227,7 +1227,7 @@ public final class AjWordPdfWriter {
 
         private void drawCell(PDPageContentStream cs, Cell cell, float x, float rowsTop, float yTop, float sliceBottom,
                               int fromRow, int toRow) throws IOException {
-            // 0. 本段里可见的部分；不在本段里的单元格不画
+            // 0. 本段裡可見的部分；不在本段裡的單元格不畫
             int last = cell.row + cell.rowSpan - 1;
             if (last < fromRow || cell.row > toRow) {
                 return;
@@ -1247,7 +1247,7 @@ public final class AjWordPdfWriter {
                 cs.addRect(cellX, visibleBottom, cellWidth, visibleTop - visibleBottom);
                 cs.fill();
             }
-            // 2. 内容：按垂直对齐定位，只画与可见部分相交的行（段落逐行、嵌套表格逐行判断，跨多页的单元格每页只写本页的行）
+            // 2. 內容：按垂直對齊定位，只畫與可見部分相交的行（段落逐行、巢狀表格逐行判斷，跨多頁的單元格每頁只寫本頁的行）
             if (cell.content.isEmpty()) {
                 return;
             }
@@ -1259,7 +1259,7 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 画嵌套表格 rows 里与 [visibleBottom, visibleTop] 相交的行
+         * 畫巢狀表格 rows 裡與 [visibleBottom, visibleTop] 相交的行
          */
         private void drawVisibleRows(PDPageContentStream cs, float x, float yTop, RowsBox rows, float visibleTop,
                                      float visibleBottom) throws IOException {
@@ -1281,7 +1281,7 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 单元格内容顶边到单元格顶边的距离：上内边距，加上垂直居中、靠下时的偏移
+         * 單元格內容頂邊到單元格頂邊的距離：上內邊距，加上垂直居中、靠下時的偏移
          */
         private float contentTop(Cell cell) {
             float available = height(cell.row, cell.row + cell.rowSpan - 1) - cell.paddingTop - cell.paddingBottom;
@@ -1292,8 +1292,8 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 横线：本段的顶边、行与行之间、底边（下面紧接着同一表格的行时由下一段画）；同一单元格跨过的行之间不画。
-         * 顶边、底边是切口（上、下面的行不在本页）时，只按本段这一侧的单元格定
+         * 橫線：本段的頂邊、行與行之間、底邊（下面緊接著同一表格的行時由下一段畫）；同一單元格跨過的行之間不畫。
+         * 頂邊、底邊是切口（上、下面的行不在本頁）時，只按本段這一側的單元格定
          */
         private void drawHorizontalEdges(PDPageContentStream cs, float x, float rowsTop, float yTop, float sliceBottom,
                                          RowsBox box) throws IOException {
@@ -1336,7 +1336,7 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 竖线：各行的列与列之间、左右两边；同一单元格跨过的列之间不画；上下相连、样式相同的连成一条画
+         * 豎線：各行的列與列之間、左右兩邊；同一單元格跨過的列之間不畫；上下相連、樣式相同的連成一條畫
          */
         private void drawVerticalEdges(PDPageContentStream cs, float x, float rowsTop, float yTop, float sliceBottom,
                                        RowsBox box) throws IOException {
@@ -1374,12 +1374,12 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 两格之间的一条边：两格都声明了这条边时取宽的（无边框算 0，一样宽时取下面、右边的），只有一格声明时用它；
-         * 都没有声明时用表格的 borderDefaults，没有 borderDefaults 时为细线网格。邻格的默认边框不会盖住声明的虚线、无边框
+         * 兩格之間的一條邊：兩格都宣告瞭這條邊時取寬的（無邊框算 0，一樣寬時取下面、右邊的），只有一格宣告時用它；
+         * 都沒有宣告時用表格的 borderDefaults，沒有 borderDefaults 時為細線網格。鄰格的預設邊框不會蓋住宣告的虛線、無邊框
          *
-         * @param first  上面、左边的单元格，可为 null
-         * @param second 下面、右边的单元格，可为 null
-         * @return 无边框时为 null
+         * @param first  上面、左邊的單元格，可為 null
+         * @param second 下面、右邊的單元格，可為 null
+         * @return 無邊框時為 null
          */
         private Border edge(Cell first, String firstKey, Cell second, String secondKey, String defaultKey) {
             boolean firstDeclared = first != null && first.definition.containsKey(firstKey);
@@ -1402,14 +1402,14 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 第 row 行从顶边往下 skip 处起、最多 max 高的一段在哪里切开：尽量不切开单元格里的一行文字（或一个嵌套表格），
-         * 找不到这样的位置时按 max 切
+         * 第 row 行從頂邊往下 skip 處起、最多 max 高的一段在哪裡切開：儘量不切開單元格里的一行文字（或一個巢狀表格），
+         * 找不到這樣的位置時按 max 切
          *
          * @return 本段的高度
          */
         private float cut(int row, float skip, float max) {
             float limit = skip + max;
-            // 1. 与本段相交的不可切开的块：相对本行顶边的 {上边, 下边}
+            // 1. 與本段相交的不可切開的塊：相對本行頂邊的 {上邊, 下邊}
             List<float[]> blocks = new ArrayList<>();
             for (int r = Math.max(0, row - maxRowSpan + 1); r <= row; r++) {
                 for (Cell cell : cellsByRow.get(r)) {
@@ -1430,7 +1430,7 @@ public final class AjWordPdfWriter {
                     }
                 }
             }
-            // 2. 切口落在某块中间时上移到该块的上边，直到不切开任何块
+            // 2. 切口落在某塊中間時上移到該塊的上邊，直到不切開任何塊
             float position = limit;
             boolean moved = true;
             while (moved) {
@@ -1448,14 +1448,14 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 两条边框样式是否相同（相连时连成一条画）
+     * 兩條邊框樣式是否相同（相連時連成一條畫）
      */
     private static boolean same(Border a, Border b) {
         return a == b || (a != null && b != null && a.width == b.width && a.dash == b.dash && Arrays.equals(a.color, b.color));
     }
 
     /**
-     * 表格的一个单元格（合并区域的起始格）
+     * 表格的一個單元格（合併區域的起始格）
      */
     private static final class Cell {
 
@@ -1486,7 +1486,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 边框：颜色、宽度（磅）、线型（1 实线、2 点线、3 虚线）
+     * 邊框：顏色、寬度（磅）、線型（1 實線、2 點線、3 虛線）
      */
     private static final class Border {
 
@@ -1501,7 +1501,7 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * @return 无边框（null、宽度不大于 0）时为 null
+         * @return 無邊框（null、寬度不大於 0）時為 null
          */
         private static Border of(JSONObject definition) {
             if (definition == null) {
@@ -1537,10 +1537,10 @@ public final class AjWordPdfWriter {
         }
     }
 
-    // ========== 图片 ==========
+    // ========== 圖片 ==========
 
     /**
-     * 图片片：大小取 docTransform.size，断行时再按所在行的宽度、正文可用高度缩小（{@link #scaleImage}）；读不到、格式不支持时返回 null
+     * 圖片片：大小取 docTransform.size，斷行時再按所在行的寬度、正文可用高度縮小（{@link #scaleImage}）；讀不到、格式不支援時返回 null
      */
     private Piece imagePiece(JSONObject block, Style style) {
         JSONObject drawing = block != null ? drawings.getJSONObject(block.getString("blockId")) : null;
@@ -1559,7 +1559,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 图片超出给定的宽、高时等比缩小，否则原样返回
+     * 圖片超出給定的寬、高時等比縮小，否則原樣返回
      */
     private static Piece scaleImage(Piece piece, float maxWidth, float maxHeight) {
         float scale = Math.min(1, Math.min(maxWidth / piece.width, maxHeight / piece.height));
@@ -1573,7 +1573,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 读取图片：data URI 直接解码，地址经 imageLoader 读取；同一来源在本次导出内只读一次
+     * 讀取圖片：data URI 直接解碼，地址經 imageLoader 讀取；同一來源在本次匯出內只讀一次
      */
     private PDImageXObject image(String source) {
         if (images.containsKey(source)) {
@@ -1588,7 +1588,7 @@ public final class AjWordPdfWriter {
                 image = PDImageXObject.createFromByteArray(document, content, "image");
             }
         } catch (IOException | RuntimeException ex) {
-            log.warn("[image][图片无法读取或格式不支持，不画：{}]", ex.getMessage());
+            log.warn("[image][圖片無法讀取或格式不支援，不畫：{}]", ex.getMessage());
         }
         images.put(source, image);
         return image;
@@ -1597,7 +1597,7 @@ public final class AjWordPdfWriter {
     // ========== 文字 ==========
 
     /**
-     * 文字样式
+     * 文字樣式
      */
     private static final class Style {
 
@@ -1609,14 +1609,14 @@ public final class AjWordPdfWriter {
         private int[] color;
         private int[] background;
         /**
-         * 上下标：2 下标、3 上标
+         * 上下標：2 下標、3 上標
          */
         private int verticalAlign;
 
     }
 
     /**
-     * 字符的样式：标题样式的字号、粗体、颜色打底，文字样式段（ts）覆盖
+     * 字元的樣式：標題樣式的字號、粗體、顏色打底，文字樣式段（ts）覆蓋
      */
     private Style style(JSONObject run, Integer namedStyleType, Map<JSONObject, Style> cache) {
         JSONObject key = run != null ? run : NO_RUN;
@@ -1654,7 +1654,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 没有文字样式段时的缓存键
+     * 沒有文字樣式段時的快取鍵
      */
     private static final JSONObject NO_RUN = new JSONObject();
 
@@ -1675,7 +1675,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 字体里没有的字符换成 ?（字体也没有 ? 时去掉），控制字符去掉
+     * 字型裡沒有的字元換成 ?（字型也沒有 ? 時去掉），控制字元去掉
      */
     private String sanitize(String text) {
         StringBuilder sb = new StringBuilder(text.length());
@@ -1693,7 +1693,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 画一行：列表符号、各片；相邻且样式相同的文字合成一段画
+     * 畫一行：列表符號、各片；相鄰且樣式相同的文字合成一段畫
      */
     private void drawLine(PDPageContentStream cs, Line line, float x, float yTop) throws IOException {
         float baseline = yTop - line.height + line.descent;
@@ -1712,7 +1712,7 @@ public final class AjWordPdfWriter {
                 k++;
                 continue;
             }
-            // 合并相邻、同样式、紧挨着的文字片
+            // 合併相鄰、同樣式、緊挨著的文字片
             StringBuilder text = new StringBuilder(piece.text);
             float width = piece.width;
             int j = k + 1;
@@ -1732,7 +1732,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 画一段文字：底色、文字（粗体用描边模拟，斜体用倾斜矩阵）、下划线、删除线
+     * 畫一段文字：底色、文字（粗體用描邊模擬，斜體用傾斜矩陣）、下劃線、刪除線
      */
     private void drawText(PDPageContentStream cs, String text, Style style, float x, float baseline, float width) throws IOException {
         if (text.isEmpty()) {
@@ -1762,7 +1762,7 @@ public final class AjWordPdfWriter {
         if (style.bold) {
             cs.setRenderingMode(RenderingMode.FILL);
         }
-        // 3. 下划线、删除线
+        // 3. 下劃線、刪除線
         if (style.underline || style.strike) {
             cs.setStrokingColor(color[0] / 255f, color[1] / 255f, color[2] / 255f);
             cs.setLineWidth(Math.max(0.5f, size * 0.05f));
@@ -1781,36 +1781,36 @@ public final class AjWordPdfWriter {
         }
     }
 
-    // ========== 版面对象 ==========
+    // ========== 版面物件 ==========
 
     /**
-     * 可绘制、高度固定的块
+     * 可繪製、高度固定的塊
      */
     private interface Box {
 
         float height();
 
         /**
-         * @param x    左边
-         * @param yTop 顶边（PDF 坐标，向上为正）
+         * @param x    左邊
+         * @param yTop 頂邊（PDF 座標，向上為正）
          */
         void draw(PDPageContentStream cs, float x, float yTop) throws IOException;
 
     }
 
     /**
-     * 正文里待分页的项：一行、分页符、表格
+     * 正文裡待分頁的項：一行、分頁符、表格
      */
     private interface Item {
     }
 
     /**
-     * 分页符
+     * 分頁符
      */
     private static final class BreakItem implements Item {
 
         /**
-         * 是否硬分页符：是时总是另起一页；否（段前分页）时在页首不再另起
+         * 是否硬分頁符：是時總是另起一頁；否（段前分頁）時在頁首不再另起
          */
         private final boolean hard;
 
@@ -1821,7 +1821,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 表格：分页时按行组放
+     * 表格：分頁時按行組放
      */
     private static final class TableItem implements Item {
 
@@ -1834,7 +1834,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 段落的一行，连同段前（第一行）、段后（最后一行）的间距
+     * 段落的一行，連同段前（第一行）、段後（最後一行）的間距
      */
     private final class LineItem implements Item, Box {
 
@@ -1861,7 +1861,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 依次排列的几行（单元格、页眉页脚里的一个段落）
+     * 依次排列的幾行（單元格、頁首頁尾裡的一個段落）
      */
     private static final class StackBox implements Box {
 
@@ -1888,7 +1888,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 水平偏移后的块（居中、右对齐的表格）
+     * 水平偏移後的塊（居中、右對齊的表格）
      */
     private static final class OffsetBox implements Box {
 
@@ -1913,7 +1913,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 表格的几行；切开的超高行为其中一段
+     * 表格的幾行；切開的超高行為其中一段
      */
     private static final class RowsBox implements Box {
 
@@ -1921,16 +1921,16 @@ public final class AjWordPdfWriter {
         private final int fromRow;
         private final int toRow;
         /**
-         * 本段从 fromRow 顶边往下多少开始、本段的高度：不切开时为 0、几行的总高
+         * 本段從 fromRow 頂邊往下多少開始、本段的高度：不切開時為 0、幾行的總高
          */
         private final float skip;
         private final float height;
         /**
-         * 顶边上面紧接着的行（同一页上前一段的最后一行），没有时为 -1（表格顶边或续页的切口）
+         * 頂邊上面緊接著的行（同一頁上前一段的最後一行），沒有時為 -1（表格頂邊或續頁的切口）
          */
         private int aboveRow = -1;
         /**
-         * 是否画底边：下面紧接着同一表格的行时，共用的横线由下一段画
+         * 是否畫底邊：下面緊接著同一表格的行時，共用的橫線由下一段畫
          */
         private boolean bottomEdge = true;
 
@@ -1947,7 +1947,7 @@ public final class AjWordPdfWriter {
         }
 
         /**
-         * 是否画到 toRow 的底边（没有在行中间切开）
+         * 是否畫到 toRow 的底邊（沒有在行中間切開）
          */
         private boolean reachesEnd() {
             return skip + height >= table.height(fromRow, toRow) - 0.01f;
@@ -1966,7 +1966,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 放在页上的块：x 相对正文区域左边，yTop 为顶边
+     * 放在頁上的塊：x 相對正文區域左邊，yTop 為頂邊
      */
     private static final class Placed {
 
@@ -1988,29 +1988,29 @@ public final class AjWordPdfWriter {
     private static final class Line {
 
         /**
-         * 行的起点（相对段落左边）、可用宽度
+         * 行的起點（相對段落左邊）、可用寬度
          */
         private final float offset;
         private final float available;
         private final List<Piece> pieces = new ArrayList<>();
         private float contentWidth;
         /**
-         * 各片的位置（相对段落左边），结束一行时算出
+         * 各片的位置（相對段落左邊），結束一行時算出
          */
         private float[] xs = new float[0];
         private float ascent;
         private float descent;
         private float height;
         /**
-         * 本行之后是否分页（硬分页符）
+         * 本行之後是否分頁（硬分頁符）
          */
         private boolean breakAfter;
         /**
-         * 本行之前的硬分页符个数：分页符前面没有内容时记在这里，不另排一个空行
+         * 本行之前的硬分頁符個數：分頁符前面沒有內容時記在這裡，不另排一個空行
          */
         private int breaksBefore;
         /**
-         * 列表符号及其位置
+         * 列表符號及其位置
          */
         private Piece marker;
         private float markerX;
@@ -2030,13 +2030,13 @@ public final class AjWordPdfWriter {
     private enum PieceType {
         TEXT, SPACE, TAB, IMAGE, PAGE_BREAK, LINE_BREAK,
         /**
-         * 拆开过宽的词时插入：只用来换行，结束一行时去掉
+         * 拆開過寬的詞時插入：只用來換行，結束一行時去掉
          */
         LINE_BREAK_SOFT
     }
 
     /**
-     * 排版的最小单位：一个中文字、一个西文词、一个空格、制表符、图片、分页符
+     * 排版的最小單位：一箇中文字、一個西文詞、一個空格、製表符、圖片、分頁符
      */
     private static final class Piece {
 
@@ -2064,7 +2064,7 @@ public final class AjWordPdfWriter {
     // ========== 工具 ==========
 
     /**
-     * [start, end) 里有没有可见内容：文字、制表符、分页符、图片块（只有段落结束符等结构字符时为 false）
+     * [start, end) 裡有沒有可見內容：文字、製表符、分頁符、圖片塊（只有段落結束符等結構字元時為 false）
      */
     private static boolean hasContent(AjWordDocBody body, int start, int end) {
         for (int i = start; i < end; i++) {
@@ -2077,7 +2077,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 从表格开始符起找配对的表格结束符（嵌套表格按层数配对），找不到时取 end - 1
+     * 從表格開始符起找配對的表格結束符（巢狀表格按層數配對），找不到時取 end - 1
      */
     private static int findTableEnd(AjWordDocBody body, int tableStart, int end) {
         int depth = 0;
@@ -2093,7 +2093,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 文字样式里的下划线、删除线等装饰（key 对应的对象 s 为 1）是否开启
+     * 文字樣式裡的下劃線、刪除線等裝飾（key 對應的物件 s 為 1）是否開啟
      */
     private static boolean decorated(JSONObject ts, String key) {
         JSONObject decoration = ts.getJSONObject(key);
@@ -2101,7 +2101,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * RRGGBB 转成 RGB；为 null 时返回 null
+     * RRGGBB 轉成 RGB；為 null 時返回 null
      */
     private static int[] rgb(String hex) {
         if (hex == null || hex.length() != 6) {
@@ -2121,7 +2121,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 编号 a、b … z、aa、ab …
+     * 編號 a、b … z、aa、ab …
      */
     private static String letters(int number) {
         StringBuilder sb = new StringBuilder();
@@ -2135,7 +2135,7 @@ public final class AjWordPdfWriter {
     }
 
     /**
-     * 小写罗马数字 i、ii … ；超过 3999 时用阿拉伯数字
+     * 小寫羅馬數字 i、ii … ；超過 3999 時用阿拉伯數字
      */
     private static String roman(int number) {
         if (number <= 0 || number >= 4000) {

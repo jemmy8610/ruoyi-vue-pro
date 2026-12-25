@@ -5,7 +5,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 社交客戶端 Response VO")
+@Schema(description = "管理後台 - 社交客戶端 Response VO")
 @Data
 public class SocialClientRespVO {
 
@@ -15,7 +15,7 @@ public class SocialClientRespVO {
     @Schema(description = "應用名", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao商城")
     private String name;
 
-    @Schema(description = "社交平臺的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "31")
+    @Schema(description = "社交平台的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "31")
     private Integer socialType;
 
     @Schema(description = "使用者型別，參見 UserTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")

@@ -25,16 +25,16 @@ import static cn.hutool.core.util.RandomUtil.randomInt;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
 /**
- * 代码生成器的 Builder，负责：
- * 1. 将数据库的表 {@link TableInfo} 定义，构建成 {@link CodegenTableDO}
- * 2. 将数据库的列 {@link TableField} 构定义，建成 {@link CodegenColumnDO}
+ * 程式碼產生器的 Builder，負責：
+ * 1. 將資料庫的表 {@link TableInfo} 定義，構建成 {@link CodegenTableDO}
+ * 2. 將資料庫的列 {@link TableField} 構定義，建成 {@link CodegenColumnDO}
  */
 @Component
 public class CodegenBuilder {
 
     /**
-     * 字段名与 {@link CodegenColumnListConditionEnum} 的默认映射
-     * 注意，字段的匹配以后缀的方式
+     * 欄位名與 {@link CodegenColumnListConditionEnum} 的預設對映
+     * 注意，欄位的匹配以字尾的方式
      */
     private static final Map<String, CodegenColumnListConditionEnum> COLUMN_LIST_OPERATION_CONDITION_MAPPINGS =
             MapUtil.<String, CodegenColumnListConditionEnum>builder()
@@ -44,8 +44,8 @@ public class CodegenBuilder {
                     .build();
 
     /**
-     * 字段名与 {@link CodegenColumnHtmlTypeEnum} 的默认映射
-     * 注意，字段的匹配以后缀的方式
+     * 欄位名與 {@link CodegenColumnHtmlTypeEnum} 的預設對映
+     * 注意，欄位的匹配以字尾的方式
      */
     private static final Map<String, CodegenColumnHtmlTypeEnum> COLUMN_HTML_TYPE_MAPPINGS =
             MapUtil.<String, CodegenColumnHtmlTypeEnum>builder()
@@ -62,49 +62,49 @@ public class CodegenBuilder {
                     .build();
 
     /**
-     * 多租户编号的字段名
+     * 多租戶編號的欄位名
      */
     public static final String TENANT_ID_FIELD = "tenantId";
     /**
-     * {@link cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO} 的字段
+     * {@link cn.iocoder.yudao.framework.mybatis.core.dataobject.BaseDO} 的欄位
      */
     public static final Set<String> BASE_DO_FIELDS = new HashSet<>();
     /**
-     * 新增操作，不需要传递的字段
+     * 新增操作，不需要傳遞的欄位
      */
     private static final Set<String> CREATE_OPERATION_EXCLUDE_COLUMN = Sets.newHashSet("id");
     /**
-     * 修改操作，不需要传递的字段
+     * 修改操作，不需要傳遞的欄位
      */
     private static final Set<String> UPDATE_OPERATION_EXCLUDE_COLUMN = Sets.newHashSet();
     /**
-     * 列表操作的条件，不需要传递的字段
+     * 列表操作的條件，不需要傳遞的欄位
      */
     private static final Set<String> LIST_OPERATION_EXCLUDE_COLUMN = Sets.newHashSet("id");
     /**
-     * 列表操作的结果，不需要返回的字段
+     * 列表操作的結果，不需要返回的欄位
      */
     private static final Set<String> LIST_OPERATION_RESULT_EXCLUDE_COLUMN = Sets.newHashSet();
 
     static {
         Arrays.stream(ReflectUtil.getFields(BaseDO.class)).forEach(field -> BASE_DO_FIELDS.add(field.getName()));
         BASE_DO_FIELDS.add(TENANT_ID_FIELD);
-        // 处理 OPERATION 相关的字段
+        // 處理 OPERATION 相關的欄位
         CREATE_OPERATION_EXCLUDE_COLUMN.addAll(BASE_DO_FIELDS);
         UPDATE_OPERATION_EXCLUDE_COLUMN.addAll(BASE_DO_FIELDS);
         LIST_OPERATION_EXCLUDE_COLUMN.addAll(BASE_DO_FIELDS);
-        LIST_OPERATION_EXCLUDE_COLUMN.remove("createTime"); // 创建时间，还是可能需要传递的
+        LIST_OPERATION_EXCLUDE_COLUMN.remove("createTime"); // 建立時間，還是可能需要傳遞的
         LIST_OPERATION_RESULT_EXCLUDE_COLUMN.addAll(BASE_DO_FIELDS);
-        LIST_OPERATION_RESULT_EXCLUDE_COLUMN.remove("createTime"); // 创建时间，还是需要返回的
+        LIST_OPERATION_RESULT_EXCLUDE_COLUMN.remove("createTime"); // 建立時間，還是需要返回的
     }
 
     /**
-     * 将数据库的表 {@link TableInfo} 构建成 {@link CodegenTableDO}
+     * 將資料庫的表 {@link TableInfo} 構建成 {@link CodegenTableDO}
      *
-     * 表定义只取表名和表注释，其余字段由 {@link #initTableDefault(CodegenTableDO)} 初始化
+     * 表定義只取表名和表註解，其餘欄位由 {@link #initTableDefault(CodegenTableDO)} 初始化
      *
-     * @param tableInfo 数据库的表
-     * @return 表定义
+     * @param tableInfo 資料庫的表
+     * @return 表定義
      */
     public CodegenTableDO buildTable(TableInfo tableInfo) {
         CodegenTableDO table = new CodegenTableDO()
@@ -114,21 +114,21 @@ public class CodegenBuilder {
     }
 
     /**
-     * 初始化 Table 表的默认字段
+     * 初始化 Table 表的預設欄位
      *
-     * @param table 表定义
+     * @param table 表定義
      */
     private void initTableDefault(CodegenTableDO table) {
-        // 以 system_dept 举例子。moduleName 为 system、businessName 为 dept、className 为 Dept
-        // 如果希望以 System 前缀，则可以手动在【代码生成 - 修改生成配置 - 基本信息】，将实体类名称改为 SystemDept 即可
+        // 以 system_dept 舉例子。moduleName 為 system、businessName 為 dept、className 為 Dept
+        // 如果希望以 System 字首，則可以手動在【程式碼產生 - 修改產生設定 - 基本資訊】，將實體類名稱改為 SystemDept 即可
         String tableName = table.getTableName().toLowerCase();
-        // 第一步，_ 前缀的前面，作为 module 名字；第二步，moduleName 必须小写；
+        // 第一步，_ 字首的前面，作為 module 名字；第二步，moduleName 必須小寫；
         table.setModuleName(subBefore(tableName, '_', false).toLowerCase());
-        // 第一步，第一个 _ 前缀的后面，作为 module 名字; 第二步，可能存在多个 _ 的情况，转换成驼峰; 第三步，businessName 必须小写；
+        // 第一步，第一個 _ 字首的後面，作為 module 名字; 第二步，可能存在多個 _ 的情況，轉換成駝峰; 第三步，businessName 必須小寫；
         table.setBusinessName(toCamelCase(subAfter(tableName, '_', false)).toLowerCase());
-        // 驼峰 + 首字母大写；第一步，第一个 _ 前缀的后面，作为 class 名字；第二步，驼峰命名
+        // 駝峰 + 首字母大寫；第一步，第一個 _ 字首的後面，作為 class 名字；第二步，駝峰命名
         table.setClassName(upperFirst(toCamelCase(subAfter(tableName, '_', false))));
-        // 去除结尾的表，作为类描述；注释中的英文引号替换为中文引号，避免破坏生成代码中的字符串字面量
+        // 去除結尾的表，作為類描述；註解中的英文引號替換為中文引號，避免破壞生成程式碼中的字串字面量
         table.setClassComment(StrUtil.removeSuffixIgnoreCase(sanitizeComment(table.getTableComment()), "表"));
         table.setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
     }
@@ -140,25 +140,25 @@ public class CodegenBuilder {
             column.setTableId(tableId);
             column.setOrdinalPosition(index++);
             column.setColumnComment(sanitizeComment(column.getColumnComment()));
-            // 特殊处理：Byte => Integer
+            // 特殊處理：Byte => Integer
             if (Byte.class.getSimpleName().equals(column.getJavaType())) {
                 column.setJavaType(Integer.class.getSimpleName());
             }
-            // 初始化 Column 列的默认字段
-            processColumnOperation(column); // 处理 CRUD 相关的字段的默认值
-            processColumnUI(column); // 处理 UI 相关的字段的默认值
-            processColumnExample(column); // 处理字段的 swagger example 示例
+            // 初始化 Column 列的預設欄位
+            processColumnOperation(column); // 處理 CRUD 相關的欄位的預設值
+            processColumnUI(column); // 處理 UI 相關的欄位的預設值
+            processColumnExample(column); // 處理欄位的 swagger example 示例
         }
         return columns;
     }
 
     /**
-     * 将数据库的列 {@link TableField} 转换成 {@link CodegenColumnDO}，只带表结构相关的字段
+     * 將資料庫的列 {@link TableField} 轉換成 {@link CodegenColumnDO}，只帶表結構相關的欄位
      *
-     * 数据类型、是否可空取自 metaInfo，Java 类型取自 columnType；columnType 为空时 Java 类型保持为空
+     * 資料型別、是否可空取自 metaInfo，Java 型別取自 columnType；columnType 為空時 Java 型別保持為空
      *
-     * @param tableField 数据库的列
-     * @return 字段定义
+     * @param tableField 資料庫的列
+     * @return 欄位定義
      */
     private CodegenColumnDO buildColumn(TableField tableField) {
         TableField.MetaInfo metaInfo = tableField.getMetaInfo();
@@ -174,73 +174,73 @@ public class CodegenBuilder {
     }
 
     /**
-     * 按字段名和是否主键，设置新增、修改、列表查询、列表结果的默认开关
+     * 按欄位名和是否主鍵，設定新增、修改、列表查詢、列表結果的預設開關
      *
-     * 主键新增时不传，修改时必传，不作为列表查询条件。查询条件按字段名后缀匹配，未匹配时使用等于。
+     * 主鍵新增時不傳，修改時必傳，不作為列表查詢條件。查詢條件按欄位名字尾匹配，未匹配時使用等於。
      *
-     * @param column 字段
+     * @param column 欄位
      */
     private void processColumnOperation(CodegenColumnDO column) {
-        // 处理 createOperation 字段
+        // 處理 createOperation 欄位
         column.setCreateOperation(!CREATE_OPERATION_EXCLUDE_COLUMN.contains(column.getJavaField())
-                && !column.getPrimaryKey()); // 对于主键，创建时无需传递
-        // 处理 updateOperation 字段
+                && !column.getPrimaryKey()); // 對於主鍵，建立時無需傳遞
+        // 處理 updateOperation 欄位
         column.setUpdateOperation(!UPDATE_OPERATION_EXCLUDE_COLUMN.contains(column.getJavaField())
-                || column.getPrimaryKey()); // 对于主键，更新时需要传递
-        // 处理 listOperation 字段
+                || column.getPrimaryKey()); // 對於主鍵，更新時需要傳遞
+        // 處理 listOperation 欄位
         column.setListOperation(!LIST_OPERATION_EXCLUDE_COLUMN.contains(column.getJavaField())
-                && !column.getPrimaryKey()); // 对于主键，列表过滤不需要传递
-        // 处理 listOperationCondition 字段
+                && !column.getPrimaryKey()); // 對於主鍵，列表過濾不需要傳遞
+        // 處理 listOperationCondition 欄位
         COLUMN_LIST_OPERATION_CONDITION_MAPPINGS.entrySet().stream()
                 .filter(entry -> StrUtil.endWithIgnoreCase(column.getJavaField(), entry.getKey()))
                 .findFirst().ifPresent(entry -> column.setListOperationCondition(entry.getValue().getCondition()));
         if (column.getListOperationCondition() == null) {
             column.setListOperationCondition(CodegenColumnListConditionEnum.EQ.getCondition());
         }
-        // 处理 listOperationResult 字段
+        // 處理 listOperationResult 欄位
         column.setListOperationResult(!LIST_OPERATION_RESULT_EXCLUDE_COLUMN.contains(column.getJavaField()));
     }
 
     /**
-     * 按字段名后缀和 Java 类型，设置前端的默认显示类型
+     * 按欄位名字尾和 Java 型別，設定前端的預設顯示型別
      *
-     * Java 类型的规则优先于字段名后缀。都未匹配时使用文本框。
+     * Java 型別的規則優先於欄位名字尾。都未匹配時使用文字框。
      *
-     * @param column 字段
+     * @param column 欄位
      */
     private void processColumnUI(CodegenColumnDO column) {
-        // 基于后缀进行匹配
+        // 基於字尾進行匹配
         COLUMN_HTML_TYPE_MAPPINGS.entrySet().stream()
                 .filter(entry -> StrUtil.endWithIgnoreCase(column.getJavaField(), entry.getKey()))
                 .findFirst().ifPresent(entry -> column.setHtmlType(entry.getValue().getType()));
-        // 如果是 Boolean 类型时，设置为 radio 类型.
+        // 如果是 Boolean 型別時，設定為 radio 型別.
         if (Boolean.class.getSimpleName().equals(column.getJavaType())) {
             column.setHtmlType(CodegenColumnHtmlTypeEnum.RADIO.getType());
         }
-        // 如果是 LocalDateTime 类型，则设置为 datetime 类型
+        // 如果是 LocalDateTime 型別，則設定為 datetime 型別
         if (LocalDateTime.class.getSimpleName().equals(column.getJavaType())) {
             column.setHtmlType(CodegenColumnHtmlTypeEnum.DATETIME.getType());
         }
-        // 兜底，设置默认为 input 类型
+        // 兜底，設定預設為 input 型別
         if (column.getHtmlType() == null) {
             column.setHtmlType(CodegenColumnHtmlTypeEnum.INPUT.getType());
         }
     }
 
     /**
-     * 处理字段的 swagger example 示例
+     * 處理欄位的 swagger example 示例
      *
-     * @param column 字段
+     * @param column 欄位
      */
     private void processColumnExample(CodegenColumnDO column) {
-        // id、price、count 等可能是整数的后缀
+        // id、price、count 等可能是整數的字尾
         if (StrUtil.endWithAnyIgnoreCase(column.getJavaField(), "id", "price", "count")) {
             column.setExample(String.valueOf(randomInt(1, Short.MAX_VALUE)));
             return;
         }
         // name
         if (StrUtil.endWithIgnoreCase(column.getJavaField(), "name")) {
-            column.setExample(randomEle(new String[]{"张三", "李四", "王五", "赵六", "芋艿"}));
+            column.setExample(randomEle(new String[]{"張三", "李四", "王五", "趙六", "芋艿"}));
             return;
         }
         // status
@@ -255,20 +255,20 @@ public class CodegenBuilder {
         }
         // reason
         if (StrUtil.endWithIgnoreCase(column.getColumnName(), "reason")) {
-            column.setExample(randomEle(new String[]{"不喜欢", "不对", "不好", "不香"}));
+            column.setExample(randomEle(new String[]{"不喜歡", "不對", "不好", "不香"}));
             return;
         }
         // description、memo、remark
         if (StrUtil.endWithAnyIgnoreCase(column.getColumnName(), "description", "memo", "remark")) {
-            column.setExample(randomEle(new String[]{"你猜", "随便", "你说的对"}));
+            column.setExample(randomEle(new String[]{"你猜", "隨便", "你說的對"}));
         }
     }
 
     /**
-     * 将注释中的英文引号替换为中文引号，避免破坏生成代码中的字符串字面量
+     * 將註解中的英文引號替換為中文引號，避免破壞生成程式碼中的字串字面量
      *
-     * @param comment 原始注释
-     * @return 清理后的注释
+     * @param comment 原始註解
+     * @return 清理後的註解
      */
     @VisibleForTesting
     String sanitizeComment(String comment) {

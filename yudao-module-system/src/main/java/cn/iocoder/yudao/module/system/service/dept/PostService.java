@@ -80,7 +80,7 @@ public interface PostService {
     PostDO getPost(Long id);
 
     /**
-     * 校驗崗位們是否有效。如下情況，視為無效：
+     * 驗證崗位們是否有效。如下情況，視為無效：
      * 1. 崗位編號不存在
      * 2. 崗位被禁用
      *

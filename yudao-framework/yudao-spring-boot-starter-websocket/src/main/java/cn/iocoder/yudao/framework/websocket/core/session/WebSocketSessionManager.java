@@ -5,14 +5,14 @@ import org.springframework.web.socket.WebSocketSession;
 import java.util.Collection;
 
 /**
- * {@link WebSocketSession} 管理器的接口
+ * {@link WebSocketSession} 管理器的介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface WebSocketSessionManager {
 
     /**
-     * 添加 Session
+     * 新增 Session
      *
      * @param session Session
      */
@@ -26,26 +26,26 @@ public interface WebSocketSessionManager {
     void removeSession(WebSocketSession session);
 
     /**
-     * 获得指定编号的 Session
+     * 獲得指定編號的 Session
      *
-     * @param id Session 编号
+     * @param id Session 編號
      * @return Session
      */
     WebSocketSession getSession(String id);
 
     /**
-     * 获得指定用户类型的 Session 列表
+     * 獲得指定使用者型別的 Session 列表
      *
-     * @param userType 用户类型
+     * @param userType 使用者型別
      * @return Session 列表
      */
     Collection<WebSocketSession> getSessionList(Integer userType);
 
     /**
-     * 获得指定用户编号的 Session 列表
+     * 獲得指定使用者編號的 Session 列表
      *
-     * @param userType 用户类型
-     * @param userId 用户编号
+     * @param userType 使用者型別
+     * @param userId 使用者編號
      * @return Session 列表
      */
     Collection<WebSocketSession> getSessionList(Integer userType, Long userId);

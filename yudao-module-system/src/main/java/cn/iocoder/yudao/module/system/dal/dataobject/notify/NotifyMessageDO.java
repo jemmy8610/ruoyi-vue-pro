@@ -43,40 +43,40 @@ public class NotifyMessageDO extends BaseDO {
      */
     private Integer userType;
 
-    // ========= 模板相關欄位 =========
+    // ========= 範本相關欄位 =========
 
     /**
-     * 模版編號
+     * 範本編號
      *
      * 關聯 {@link NotifyTemplateDO#getId()}
      */
     private Long templateId;
     /**
-     * 模版編碼
+     * 範本編碼
      *
      * 關聯 {@link NotifyTemplateDO#getCode()}
      */
     private String templateCode;
     /**
-     * 模版型別
+     * 範本型別
      *
      * 冗餘 {@link NotifyTemplateDO#getType()}
      */
     private Integer templateType;
     /**
-     * 模版傳送人名稱
+     * 範本傳送人名稱
      *
      * 冗餘 {@link NotifyTemplateDO#getNickname()}
      */
     private String templateNickname;
     /**
-     * 模版內容
+     * 範本內容
      *
      * 基於 {@link NotifyTemplateDO#getContent()} 格式化後的內容
      */
     private String templateContent;
     /**
-     * 模版引數
+     * 範本引數
      *
      * 基於 {@link NotifyTemplateDO#getParams()} 輸入後的引數
      */

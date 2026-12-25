@@ -15,7 +15,7 @@ import org.hibernate.validator.constraints.Length;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理後臺 - 租戶建立/修改 Request VO")
+@Schema(description = "管理後台 - 租戶建立/修改 Request VO")
 @Data
 public class TenantSaveReqVO {
 

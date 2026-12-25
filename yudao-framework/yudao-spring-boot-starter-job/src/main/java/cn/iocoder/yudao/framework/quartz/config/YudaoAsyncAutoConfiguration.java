@@ -10,10 +10,10 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.core.task.SimpleAsyncTaskExecutor;
 
 /**
- * 异步任务 Configuration
+ * 非同步任務 Configuration
  */
 @AutoConfiguration
-@EnableAsync(proxyTargetClass = true) // proxyTargetClass=true：与 @EnableTransactionManagement(proxyTargetClass = true) 保持一致，否则会有 https://github.com/YunaiV/ruoyi-vue-pro/pull/1223 问题
+@EnableAsync(proxyTargetClass = true) // proxyTargetClass=true：與 @EnableTransactionManagement(proxyTargetClass = true) 保持一致，否則會有 https://github.com/YunaiV/ruoyi-vue-pro/pull/1223 問題
 public class YudaoAsyncAutoConfiguration {
 
     @Bean
@@ -23,14 +23,14 @@ public class YudaoAsyncAutoConfiguration {
             @Override
             @SuppressWarnings("PatternVariableCanBeUsed")
             public Object postProcessBeforeInitialization(Object bean, String beanName) throws BeansException {
-                // 处理 ThreadPoolTaskExecutor
+                // 處理 ThreadPoolTaskExecutor
                 if (bean instanceof ThreadPoolTaskExecutor) {
                     ThreadPoolTaskExecutor executor = (ThreadPoolTaskExecutor) bean;
                     executor.setTaskDecorator(TtlRunnable::get);
                     return executor;
                 }
-                // 处理 SimpleAsyncTaskExecutor
-                // 参考 https://t.zsxq.com/CBoks 增加
+                // 處理 SimpleAsyncTaskExecutor
+                // 參考 https://t.zsxq.com/CBoks 增加
                 if (bean instanceof SimpleAsyncTaskExecutor) {
                     SimpleAsyncTaskExecutor executor = (SimpleAsyncTaskExecutor) bean;
                     executor.setTaskDecorator(TtlRunnable::get);

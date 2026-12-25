@@ -14,9 +14,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 基于 MyBatis Plus 多租户的功能，实现 DB 层面的多租户的功能
+ * 基於 MyBatis Plus 多租戶的功能，實現 DB 層面的多租戶的功能
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class TenantDatabaseInterceptor implements TenantLineHandler {
 
@@ -29,11 +29,11 @@ public class TenantDatabaseInterceptor implements TenantLineHandler {
     private final Map<String, Boolean> ignoreTables = new HashMap<>();
 
     public TenantDatabaseInterceptor(TenantProperties properties) {
-        // 不同 DB 下，大小写的习惯不同，所以需要都添加进去
+        // 不同 DB 下，大小寫的習慣不同，所以需要都新增進去
         properties.getIgnoreTables().forEach(table -> {
             addIgnoreTable(table, true);
         });
-        // 在 OracleKeyGenerator 中，生成主键时，会查询这个表，查询这个表后，会自动拼接 TENANT_ID 导致报错
+        // 在 OracleKeyGenerator 中，生成主鍵時，會查詢這個表，查詢這個表後，會自動拼接 TENANT_ID 導致報錯
         addIgnoreTable("DUAL", true);
     }
 
@@ -44,11 +44,11 @@ public class TenantDatabaseInterceptor implements TenantLineHandler {
 
     @Override
     public boolean ignoreTable(String tableName) {
-        // 情况一，全局忽略多租户
+        // 情況一，全域性忽略多租戶
         if (TenantContextHolder.isIgnore()) {
             return true;
         }
-        // 情况二，忽略多租户的表
+        // 情況二，忽略多租戶的表
         tableName = SqlParserUtils.removeWrapperSymbol(tableName);
         Boolean ignore = ignoreTables.get(tableName.toLowerCase());
         if (ignore == null) {
@@ -66,22 +66,22 @@ public class TenantDatabaseInterceptor implements TenantLineHandler {
     }
 
     /**
-     * 按表对应的实体，计算是否忽略租户
+     * 按表對應的實體，計算是否忽略租戶
      *
-     * 按顺序判断：非 MyBatis Plus 管理的表忽略；继承 TenantBaseDO 的实体不忽略，即使同时带 @TenantIgnore；
-     * 其余实体带 @TenantIgnore 时忽略，否则不忽略。结果由调用方写入 ignoreTables 缓存。
+     * 按順序判斷：非 MyBatis Plus 管理的表忽略；繼承 TenantBaseDO 的實體不忽略，即使同時帶 @TenantIgnore；
+     * 其餘實體帶 @TenantIgnore 時忽略，否則不忽略。結果由呼叫方寫入 ignoreTables 快取。
      */
     private boolean computeIgnoreTable(String tableName) {
-        // 找不到的表，说明不是 yudao 项目里的，不进行拦截（忽略租户）
+        // 找不到的表，說明不是 yudao 專案裡的，不進行攔截（忽略租戶）
         TableInfo tableInfo = TableInfoHelper.getTableInfo(tableName);
         if (tableInfo == null) {
             return true;
         }
-        // 如果继承了 TenantBaseDO 基类，显然不忽略租户
+        // 如果繼承了 TenantBaseDO 基類，顯然不忽略租戶
         if (TenantBaseDO.class.isAssignableFrom(tableInfo.getEntityType())) {
             return false;
         }
-        // 如果添加了 @TenantIgnore 注解，则忽略租户
+        // 如果新增了 @TenantIgnore 註解，則忽略租戶
         TenantIgnore tenantIgnore = tableInfo.getEntityType().getAnnotation(TenantIgnore.class);
         return tenantIgnore != null;
     }

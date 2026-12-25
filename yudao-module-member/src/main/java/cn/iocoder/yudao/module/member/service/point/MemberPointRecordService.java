@@ -7,36 +7,36 @@ import cn.iocoder.yudao.module.member.dal.dataobject.point.MemberPointRecordDO;
 import cn.iocoder.yudao.module.member.enums.point.MemberPointBizTypeEnum;
 
 /**
- * 用户积分记录 Service 接口
+ * 使用者積分記錄 Service 介面
  *
  * @author QingX
  */
 public interface MemberPointRecordService {
 
     /**
-     * 【管理员】获得积分记录分页
+     * 【管理員】獲得積分記錄分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 积分记录分页
+     * @param pageReqVO 分頁查詢
+     * @return 積分記錄分頁
      */
     PageResult<MemberPointRecordDO> getPointRecordPage(MemberPointRecordPageReqVO pageReqVO);
 
     /**
-     * 【会员】获得积分记录分页
+     * 【會員】獲得積分記錄分頁
      *
-     * @param userId 用户编号
-     * @param pageReqVO 分页查询
-     * @return 积分记录分页
+     * @param userId 使用者編號
+     * @param pageReqVO 分頁查詢
+     * @return 積分記錄分頁
      */
     PageResult<MemberPointRecordDO> getPointRecordPage(Long userId, AppMemberPointRecordPageReqVO pageReqVO);
 
     /**
-     * 创建用户积分记录
+     * 建立使用者積分記錄
      *
-     * @param userId  用户ID
-     * @param point   变动积分
-     * @param bizType 业务类型
-     * @param bizId   业务编号
+     * @param userId  使用者ID
+     * @param point   變動積分
+     * @param bizType 業務型別
+     * @param bizId   業務編號
      */
     void createPointRecord(Long userId, Integer point, MemberPointBizTypeEnum bizType, String bizId);
 }

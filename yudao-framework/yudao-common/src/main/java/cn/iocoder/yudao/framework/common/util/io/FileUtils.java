@@ -7,53 +7,53 @@ import lombok.SneakyThrows;
 import java.io.File;
 
 /**
- * 文件工具类
+ * 檔案工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class FileUtils {
 
     /**
-     * 创建临时文件
-     * 该文件会在 JVM 退出时，进行删除
+     * 建立臨時檔案
+     * 該檔案會在 JVM 退出時，進行刪除
      *
-     * @param data 文件内容
-     * @return 文件
+     * @param data 檔案內容
+     * @return 檔案
      */
     @SneakyThrows
     public static File createTempFile(String data) {
         File file = createTempFile();
-        // 写入内容
+        // 寫入內容
         FileUtil.writeUtf8String(data, file);
         return file;
     }
 
     /**
-     * 创建临时文件
-     * 该文件会在 JVM 退出时，进行删除
+     * 建立臨時檔案
+     * 該檔案會在 JVM 退出時，進行刪除
      *
-     * @param data 文件内容
-     * @return 文件
+     * @param data 檔案內容
+     * @return 檔案
      */
     @SneakyThrows
     public static File createTempFile(byte[] data) {
         File file = createTempFile();
-        // 写入内容
+        // 寫入內容
         FileUtil.writeBytes(data, file);
         return file;
     }
 
     /**
-     * 创建临时文件，无内容
-     * 该文件会在 JVM 退出时，进行删除
+     * 建立臨時檔案，無內容
+     * 該檔案會在 JVM 退出時，進行刪除
      *
-     * @return 文件
+     * @return 檔案
      */
     @SneakyThrows
     public static File createTempFile() {
-        // 创建文件，通过 UUID 保证唯一
+        // 建立檔案，透過 UUID 保證唯一
         File file = File.createTempFile(IdUtil.simpleUUID(), null);
-        // 标记 JVM 退出时，自动删除
+        // 標記 JVM 退出時，自動刪除
         file.deleteOnExit();
         return file;
     }

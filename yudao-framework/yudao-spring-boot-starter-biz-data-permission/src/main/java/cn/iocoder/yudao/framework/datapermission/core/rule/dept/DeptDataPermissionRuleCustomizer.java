@@ -1,19 +1,19 @@
 package cn.iocoder.yudao.framework.datapermission.core.rule.dept;
 
 /**
- * {@link DeptDataPermissionRule} 的自定义配置接口
+ * {@link DeptDataPermissionRule} 的自定義配置介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @FunctionalInterface
 public interface DeptDataPermissionRuleCustomizer {
 
     /**
-     * 自定义该权限规则
-     * 1. 调用 {@link DeptDataPermissionRule#addDeptColumn(Class, String)} 方法，配置基于 dept_id 的过滤规则
-     * 2. 调用 {@link DeptDataPermissionRule#addUserColumn(Class, String)} 方法，配置基于 user_id 的过滤规则
+     * 自定義該許可權規則
+     * 1. 呼叫 {@link DeptDataPermissionRule#addDeptColumn(Class, String)} 方法，配置基於 dept_id 的過濾規則
+     * 2. 呼叫 {@link DeptDataPermissionRule#addUserColumn(Class, String)} 方法，配置基於 user_id 的過濾規則
      *
-     * @param rule 权限规则
+     * @param rule 許可權規則
      */
     void customize(DeptDataPermissionRule rule);
 

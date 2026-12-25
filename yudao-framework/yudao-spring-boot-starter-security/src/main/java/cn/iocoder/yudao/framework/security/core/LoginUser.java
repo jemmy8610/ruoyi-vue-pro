@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 登录用户信息
+ * 登入使用者資訊
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class LoginUser {
@@ -22,42 +22,42 @@ public class LoginUser {
     public static final String INFO_KEY_DEPT_ID = "deptId";
 
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long id;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 关联 {@link UserTypeEnum}
+     * 關聯 {@link UserTypeEnum}
      */
     private Integer userType;
     /**
-     * 额外的用户信息
+     * 額外的使用者資訊
      */
     private Map<String, String> info;
     /**
-     * 租户编号
+     * 租戶編號
      */
     private Long tenantId;
     /**
-     * 授权范围
+     * 授權範圍
      */
     private List<String> scopes;
     /**
-     * 过期时间
+     * 過期時間
      */
     private LocalDateTime expiresTime;
 
     // ========== 上下文 ==========
     /**
-     * 上下文字段，不进行持久化
+     * 上下文欄位，不進行持久化
      *
-     * 1. 用于基于 LoginUser 维度的临时缓存
+     * 1. 用於基於 LoginUser 維度的臨時快取
      */
     @JsonIgnore
     private Map<String, Object> context;
     /**
-     * 访问的租户编号
+     * 訪問的租戶編號
      */
     private Long visitTenantId;
 

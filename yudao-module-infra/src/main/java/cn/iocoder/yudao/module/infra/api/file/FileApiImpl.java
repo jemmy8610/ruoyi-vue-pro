@@ -8,9 +8,9 @@ import org.springframework.validation.annotation.Validated;
 import java.util.List;
 
 /**
- * 文件 API 实现类
+ * 檔案 API 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated

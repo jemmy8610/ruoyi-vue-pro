@@ -17,12 +17,12 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * 多租户 JobHandler AOP
- * 任务执行时，会按照租户逐个执行 Job 的逻辑
+ * 多租戶 JobHandler AOP
+ * 任務執行時，會按照租戶逐個執行 Job 的邏輯
  *
- * 注意，需要保证 JobHandler 的幂等性。因为 Job 因为某个租户执行失败重试时，之前执行成功的租户也会再次执行。
+ * 注意，需要保證 JobHandler 的冪等性。因為 Job 因為某個租戶執行失敗重試時，之前執行成功的租戶也會再次執行。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Aspect
 @RequiredArgsConstructor
@@ -33,22 +33,22 @@ public class TenantJobAspect {
 
     @Around("@annotation(tenantJob)")
     public String around(ProceedingJoinPoint joinPoint, TenantJob tenantJob) {
-        // 获得租户列表
+        // 獲得租戶列表
         List<Long> tenantIds = tenantFrameworkService.getTenantIdList();
         if (CollUtil.isEmpty(tenantIds)) {
             return null;
         }
 
-        // 逐个租户，执行 Job
+        // 逐個租戶，執行 Job
         Map<Long, String> results = new ConcurrentHashMap<>();
         tenantIds.parallelStream().forEach(tenantId -> {
-            // TODO 芋艿：先通过 parallel 实现并行；1）多个租户，是一条执行日志；2）异常的情况
+            // TODO 芋艿：先透過 parallel 實現並行；1）多個租戶，是一條執行日誌；2）異常的情況
             TenantUtils.execute(tenantId, () -> {
                 try {
                     Object result = joinPoint.proceed();
                     results.put(tenantId, StrUtil.toStringOrEmpty(result));
                 } catch (Throwable e) {
-                    log.error("[execute][租户({}) 执行 Job 发生异常", tenantId, e);
+                    log.error("[execute][租戶({}) 執行 Job 發生異常", tenantId, e);
                     results.put(tenantId, ExceptionUtil.getRootCauseMessage(e));
                 }
             });

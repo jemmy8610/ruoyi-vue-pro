@@ -25,22 +25,22 @@ import { ImageUpload, FileUpload } from "#/components/upload";
 import { $t } from '#/locales';
 
 const props = defineProps<{
-   studentId?: number // 学生编号（主表的关联字段）
+   studentId?: number // 學生編號（主表的關聯欄位）
 }>()
 
- const list = ref<StudentApi.StudentContact[]>([]) // 列表的数据
+ const list = ref<StudentApi.StudentContact[]>([]) // 列表的資料
 const tableRef = ref<VxeTableInstance>();
-/** 添加学生联系人 */
+/** 新增學生聯絡人 */
 async function handleAdd() {
   await tableRef.value?.insertAt({} as StudentApi.StudentContact, -1);
 }
 
-/** 删除学生联系人 */
+/** 刪除學生聯絡人 */
 async function onDelete(row: StudentApi.StudentContact) {
   await tableRef.value?.remove(row);
 }
 
-/** 获取当前子表数据，新增行不提交表格生成的临时编号 */
+/** 取得目前子表資料，新增行不提交表格生成的臨時編號 */
 function getData(): Partial<StudentApi.StudentContact>[] {
   const table = tableRef.value;
   if (!table) {
@@ -53,7 +53,7 @@ function getData(): Partial<StudentApi.StudentContact>[] {
   );
 }
 
-/** 校验子表必填字段 */
+/** 驗證子表必填欄位 */
 function validate(): boolean {
   for (const [index, row] of getData().entries()) {
     if (
@@ -62,7 +62,7 @@ function validate(): boolean {
       (typeof row.name === 'string' && String(row.name).trim() === '') ||
       (Array.isArray(row.name) && row.name.length === 0)
     ) {
-      ElMessage.error(`第 ${index + 1} 行：名字不能为空`);
+      ElMessage.error(`第 ${index + 1} 行：名字不能為空`);
       return false;
     }
     if (
@@ -71,7 +71,7 @@ function validate(): boolean {
       (typeof row.description === 'string' && String(row.description).trim() === '') ||
       (Array.isArray(row.description) && row.description.length === 0)
     ) {
-      ElMessage.error(`第 ${index + 1} 行：简介不能为空`);
+      ElMessage.error(`第 ${index + 1} 行：簡介不能為空`);
       return false;
     }
     if (
@@ -80,7 +80,7 @@ function validate(): boolean {
       (typeof row.birthday === 'string' && String(row.birthday).trim() === '') ||
       (Array.isArray(row.birthday) && row.birthday.length === 0)
     ) {
-      ElMessage.error(`第 ${index + 1} 行：出生日期不能为空`);
+      ElMessage.error(`第 ${index + 1} 行：出生日期不能為空`);
       return false;
     }
     if (
@@ -89,7 +89,7 @@ function validate(): boolean {
       (typeof row.sex === 'string' && String(row.sex).trim() === '') ||
       (Array.isArray(row.sex) && row.sex.length === 0)
     ) {
-      ElMessage.error(`第 ${index + 1} 行：性别不能为空`);
+      ElMessage.error(`第 ${index + 1} 行：性別不能為空`);
       return false;
     }
     if (
@@ -98,7 +98,7 @@ function validate(): boolean {
       (typeof row.enabled === 'string' && String(row.enabled).trim() === '') ||
       (Array.isArray(row.enabled) && row.enabled.length === 0)
     ) {
-      ElMessage.error(`第 ${index + 1} 行：是否有效不能为空`);
+      ElMessage.error(`第 ${index + 1} 行：是否有效不能為空`);
       return false;
     }
     if (
@@ -107,7 +107,7 @@ function validate(): boolean {
       (typeof row.avatar === 'string' && String(row.avatar).trim() === '') ||
       (Array.isArray(row.avatar) && row.avatar.length === 0)
     ) {
-      ElMessage.error(`第 ${index + 1} 行：头像不能为空`);
+      ElMessage.error(`第 ${index + 1} 行：頭像不能為空`);
       return false;
     }
     if (
@@ -116,7 +116,7 @@ function validate(): boolean {
       (typeof row.memo === 'string' && String(row.memo).trim() === '') ||
       (Array.isArray(row.memo) && row.memo.length === 0)
     ) {
-      ElMessage.error(`第 ${index + 1} 行：备注不能为空`);
+      ElMessage.error(`第 ${index + 1} 行：備註不能為空`);
       return false;
     }
   }
@@ -125,7 +125,7 @@ function validate(): boolean {
 
 defineExpose({ getData, validate });
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
+/** 監聽主表的關聯欄位的變化，載入對應的子表資料 */
 watch(
     () => props.studentId,
     async (val) => {
@@ -146,7 +146,7 @@ watch(
                     <ElInput v-model="row.name" />
                   </template>
                 </VxeColumn>
-                <VxeColumn field="description" title="简介" align="center">
+                <VxeColumn field="description" title="簡介" align="center">
                   <template #default="{row}">
                     <ElInput v-model="row.description" type="textarea" />
                   </template>
@@ -161,9 +161,9 @@ watch(
                     />
                   </template>
                 </VxeColumn>
-                <VxeColumn field="sex" title="性别" align="center">
+                <VxeColumn field="sex" title="性別" align="center">
                   <template #default="{row}">
-                    <ElSelect v-model="row.sex" placeholder="请选择性别">
+                    <ElSelect v-model="row.sex" placeholder="請選擇性別">
                           <ElOption
                               v-for="dict in getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number')"
                               :key="dict.value"
@@ -186,7 +186,7 @@ watch(
                     </ElRadioGroup>
                   </template>
                 </VxeColumn>
-                <VxeColumn field="avatar" title="头像" align="center">
+                <VxeColumn field="avatar" title="頭像" align="center">
                   <template #default="{row}">
                     <ImageUpload v-model="row.avatar" />
                   </template>
@@ -196,7 +196,7 @@ watch(
                     <FileUpload v-model="row.video" />
                   </template>
                 </VxeColumn>
-                <VxeColumn field="memo" title="备注" align="center">
+                <VxeColumn field="memo" title="備註" align="center">
                   <template #default="{row}">
                     <ElInput v-model="row.memo" type="textarea" />
                   </template>
@@ -217,7 +217,7 @@ watch(
   </VxeTable>
   <div class="flex justify-center mt-4">
     <ElButton :icon="Plus" type="primary" plain @click="handleAdd" v-access:code="['infra:student:create']">
-      {{ $t('ui.actionTitle.create', ['学生联系人']) }}
+      {{ $t('ui.actionTitle.create', ['學生聯絡人']) }}
     </ElButton>
   </div>
 </template>

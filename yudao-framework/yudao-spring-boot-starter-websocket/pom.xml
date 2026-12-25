@@ -12,7 +12,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>WebSocket 框架，支持多节点的广播</description>
+    <description>WebSocket 框架，支援多節點的廣播</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
 
@@ -22,11 +22,11 @@
             <artifactId>yudao-common</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- Web 相關 -->
         <dependency>
-            <!-- 为什么是 websocket 依赖 security 呢？而不是 security 拓展 websocket 呢？
-                 因为 websocket 和 LoginUser 当前登录的用户有一定的相关性，具体可见 WebSocketSessionManagerImpl 逻辑。
-                 如果让 security 拓展 websocket 的话，会导致 websocket 组件的封装很散，进而增大理解成本。
+            <!-- 為什麼是 websocket 依賴 security 呢？而不是 security 拓展 websocket 呢？
+                 因為 websocket 和 LoginUser 目前登入的使用者有一定的相關性，具體可見 WebSocketSessionManagerImpl 邏輯。
+                 如果讓 security 拓展 websocket 的話，會導致 websocket 元件的封裝很散，進而增大理解成本。
             -->
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-security</artifactId>
@@ -38,7 +38,7 @@
             <artifactId>spring-boot-starter-websocket</artifactId>
         </dependency>
 
-        <!-- 消息队列相关 -->
+        <!-- 訊息佇列相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-mq</artifactId>
@@ -59,17 +59,17 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- 业务组件 -->
+        <!-- 業務元件 -->
         <dependency>
-            <!-- 为什么要依赖 tenant 组件？
-                因为广播某个类型的用户时候，需要根据租户过滤下，避免广播到别的租户！
+            <!-- 為什麼要依賴 tenant 元件？
+                因為廣播某個型別的使用者時候，需要根據租戶過濾下，避免廣播到別的租戶！
             -->
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-biz-tenant</artifactId>
             <scope>provided</scope>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- Test 測試相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-test</artifactId>

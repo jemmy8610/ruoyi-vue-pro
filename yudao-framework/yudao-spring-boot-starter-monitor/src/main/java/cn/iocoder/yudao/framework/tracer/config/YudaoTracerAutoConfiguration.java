@@ -15,13 +15,13 @@ import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 
 /**
- * Tracer 配置类
+ * Tracer 配置類
  *
  * @author mashu
  */
 @AutoConfiguration
 @ConditionalOnClass(name = {
-        "io.opentelemetry.api.trace.Tracer", // 来自 opentelemetry-api.jar
+        "io.opentelemetry.api.trace.Tracer", // 來自 opentelemetry-api.jar
         "jakarta.servlet.Filter"
 })
 @EnableConfigurationProperties(TracerProperties.class)
@@ -44,7 +44,7 @@ public class YudaoTracerAutoConfiguration {
     }
 
     /**
-     * 创建 TraceFilter 过滤器，响应 header 设置 traceId
+     * 建立 TraceFilter 過濾器，響應 header 設定 traceId
      */
     @Bean
     public FilterRegistrationBean<TraceFilter> traceFilter() {

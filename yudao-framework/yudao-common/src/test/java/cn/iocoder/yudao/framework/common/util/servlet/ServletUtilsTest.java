@@ -11,9 +11,9 @@ import java.io.IOException;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link ServletUtils} 的单元测试类：输出文件时，响应头要在写内容之前设置
+ * {@link ServletUtils} 的單元測試類：輸出檔案時，響應頭要在寫內容之前設定
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ServletUtilsTest {
 
@@ -21,14 +21,14 @@ public class ServletUtilsTest {
 
     @Test
     public void testWriteAttachment_defaultContentType() throws IOException {
-        // 准备参数
+        // 準備引數
         RecordingResponse response = new RecordingResponse();
 
-        // 调用
-        ServletUtils.writeAttachment(response, "凭证导入模板.xlsx", CONTENT);
-        // 断言：写内容时，默认的内容类型、中文附件名、内容长度都已设置
+        // 呼叫
+        ServletUtils.writeAttachment(response, "憑證匯入範本.xlsx", CONTENT);
+        // 斷言：寫內容時，預設的內容型別、中文附件名、內容長度都已設定
         assertEquals("application/octet-stream", response.contentTypeOnWrite);
-        assertEquals("attachment;filename=%E5%87%AD%E8%AF%81%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx",
+        assertEquals("attachment;filename=%E6%86%91%E8%AD%89%E5%8C%AF%E5%85%A5%E7%AF%84%E6%9C%AC.xlsx",
                 response.contentDispositionOnWrite);
         assertEquals(CONTENT.length, response.contentLengthOnWrite);
         assertArrayEquals(CONTENT, response.mock.getContentAsByteArray());
@@ -36,14 +36,14 @@ public class ServletUtilsTest {
 
     @Test
     public void testWriteAttachment_contentType() throws IOException {
-        // 准备参数
+        // 準備引數
         RecordingResponse response = new RecordingResponse();
 
-        // 调用
-        ServletUtils.writeAttachment(response, "销售报表 2026.pdf", "application/pdf", CONTENT);
-        // 断言：使用指定的内容类型，附件名按 UTF-8 编码（空格编码为 +）
+        // 呼叫
+        ServletUtils.writeAttachment(response, "銷售報表 2026.pdf", "application/pdf", CONTENT);
+        // 斷言：使用指定的內容型別，附件名按 UTF-8 編碼（空格編碼為 +）
         assertEquals("application/pdf", response.contentTypeOnWrite);
-        assertEquals("attachment;filename=%E9%94%80%E5%94%AE%E6%8A%A5%E8%A1%A8+2026.pdf",
+        assertEquals("attachment;filename=%E9%8A%B7%E5%94%AE%E5%A0%B1%E8%A1%A8+2026.pdf",
                 response.contentDispositionOnWrite);
         assertEquals(CONTENT.length, response.contentLengthOnWrite);
         assertArrayEquals(CONTENT, response.mock.getContentAsByteArray());
@@ -51,20 +51,20 @@ public class ServletUtilsTest {
 
     @Test
     public void testWriteInline() throws IOException {
-        // 准备参数
+        // 準備引數
         RecordingResponse response = new RecordingResponse();
 
-        // 调用
-        ServletUtils.writeInline(response, "打印预览.pdf", "application/pdf", CONTENT);
-        // 断言：Content-Disposition 为 inline，浏览器直接打开
+        // 呼叫
+        ServletUtils.writeInline(response, "列印預覽.pdf", "application/pdf", CONTENT);
+        // 斷言：Content-Disposition 為 inline，瀏覽器直接開啟
         assertEquals("application/pdf", response.contentTypeOnWrite);
-        assertEquals("inline;filename=%E6%89%93%E5%8D%B0%E9%A2%84%E8%A7%88.pdf", response.contentDispositionOnWrite);
+        assertEquals("inline;filename=%E5%88%97%E5%8D%B0%E9%A0%90%E8%A6%BD.pdf", response.contentDispositionOnWrite);
         assertEquals(CONTENT.length, response.contentLengthOnWrite);
         assertArrayEquals(CONTENT, response.mock.getContentAsByteArray());
     }
 
     /**
-     * 第一次写内容时，记录当时已设置的响应头
+     * 第一次寫內容時，記錄當時已設定的響應頭
      */
     private static class RecordingResponse extends HttpServletResponseWrapper {
 

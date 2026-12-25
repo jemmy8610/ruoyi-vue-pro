@@ -8,11 +8,11 @@ import cn.iocoder.yudao.framework.ratelimiter.core.keyresolver.RateLimiterKeyRes
 import org.aspectj.lang.JoinPoint;
 
 /**
- * Server 节点级别的限流 Key 解析器，使用方法名 + 方法参数 + IP，组装成一个 Key
+ * Server 節點層級的限流 Key 解析器，使用方法名 + 方法引數 + IP，組裝成一個 Key
  *
- * 为了避免 Key 过长，使用 MD5 进行“压缩”
+ * 為了避免 Key 過長，使用 MD5 進行“壓縮”
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ServerNodeRateLimiterKeyResolver implements RateLimiterKeyResolver {
 

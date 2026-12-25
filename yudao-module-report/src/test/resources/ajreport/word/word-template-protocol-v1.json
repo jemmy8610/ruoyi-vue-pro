@@ -7,7 +7,7 @@
       "description": "3 detail rows with repeatHeaderRow=true, header/body inline tokens, SDT control in body, and SDT + qualified/unqualified tokens + _index inside loop cells",
       "inputSnapshot": {
         "id": "tpl-case-1-multi-rows",
-        "title": "采购合同明细模板",
+        "title": "採購合同明細範本",
         "tableSource": {
           "tbl_items": {
             "tableId": "tbl_items",
@@ -818,7 +818,7 @@
           }
         },
         "body": {
-          "dataStream": "合同编号：${contract.no} 甲方：【请输入甲方名称】\r\u001a\u001b\u001c序号\r\n\u001d\u001c品名\r\n\u001d\u001c规格\r\n\u001d\u001c单价\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${items.name}\r\n\u001d\u001c#{spec}\r\n\u001d\u001c请输入单价\r\n\u001d\u000e\u001b\u001c合计\r\n\u001d\u001c共 #{summary.count} 项\r\n\u001d\u001c\r\n\u001d\u001c${summary.total}\r\n\u001d\u000e\u000f签署日期：#{contract.signDate}\r\n",
+          "dataStream": "合同編號：${contract.no} 甲方：【請輸入甲方名稱】\r\u001a\u001b\u001c序號\r\n\u001d\u001c品名\r\n\u001d\u001c規格\r\n\u001d\u001c單價\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${items.name}\r\n\u001d\u001c#{spec}\r\n\u001d\u001c請輸入單價\r\n\u001d\u000e\u001b\u001c合計\r\n\u001d\u001c共 #{summary.count} 項\r\n\u001d\u001c\r\n\u001d\u001c${summary.total}\r\n\u001d\u000e\u000f簽署日期：#{contract.signDate}\r\n",
           "paragraphs": [
             {
               "startIndex": 32,
@@ -970,11 +970,11 @@
                 "kind": "text",
                 "yudaoKind": "text",
                 "placement": "inline",
-                "alias": "甲方名称",
+                "alias": "甲方名稱",
                 "tag": "partyA",
                 "lock": "sdtLocked",
                 "showingPlaceholder": true,
-                "placeholder": "【请输入甲方名称】",
+                "placeholder": "【請輸入甲方名稱】",
                 "required": true,
                 "bindingPath": "contract.partyA",
                 "sdtValue": "",
@@ -994,11 +994,11 @@
                 "kind": "text",
                 "yudaoKind": "number",
                 "placement": "inline",
-                "alias": "单价",
+                "alias": "單價",
                 "tag": "price",
                 "lock": "sdtLocked",
                 "showingPlaceholder": true,
-                "placeholder": "【请输入单价】",
+                "placeholder": "【請輸入單價】",
                 "required": false,
                 "bindingPath": "items.price",
                 "sdtValue": "",
@@ -1039,7 +1039,7 @@
           "hdr_default": {
             "headerId": "hdr_default",
             "body": {
-              "dataStream": "单据号：${contract.no}\r\n",
+              "dataStream": "單據號：${contract.no}\r\n",
               "paragraphs": [
                 {
                   "startIndex": 18,
@@ -1064,17 +1064,17 @@
         },
         "items": [
           {
-            "name": "AI推理服务器",
+            "name": "AI推理伺服器",
             "spec": "8xGPU",
             "price": 128000
           },
           {
-            "name": "高速交换机",
+            "name": "高速交換機",
             "spec": "400GbE",
             "price": 32000
           },
           {
-            "name": "光纤模块",
+            "name": "光纖模組",
             "spec": "QSFP-DD",
             "price": 1500
           }
@@ -1086,7 +1086,7 @@
       },
       "expectedSnapshot": {
         "id": "tpl-case-1-multi-rows",
-        "title": "采购合同明细模板",
+        "title": "採購合同明細範本",
         "tableSource": {
           "tbl_items": {
             "tableId": "tbl_items",
@@ -2387,7 +2387,7 @@
           }
         },
         "body": {
-          "dataStream": "合同编号：HT-2026-001 甲方：深圳智算科技有限公司\r\u001a\u001b\u001c序号\r\n\u001d\u001c品名\r\n\u001d\u001c规格\r\n\u001d\u001c单价\r\n\u001d\u000e\u001b\u001c1\r\n\u001d\u001cAI推理服务器\r\n\u001d\u001c8xGPU\r\n\u001d\u001c128000\r\n\u001d\u000e\u001b\u001c2\r\n\u001d\u001c高速交换机\r\n\u001d\u001c400GbE\r\n\u001d\u001c32000\r\n\u001d\u000e\u001b\u001c3\r\n\u001d\u001c光纤模块\r\n\u001d\u001cQSFP-DD\r\n\u001d\u001c1500\r\n\u001d\u000e\u001b\u001c合计\r\n\u001d\u001c共 3 项\r\n\u001d\u001c\r\n\u001d\u001c161500\r\n\u001d\u000e\u000f签署日期：2026-05-18\r\n",
+          "dataStream": "合同編號：HT-2026-001 甲方：深圳智算科技有限公司\r\u001a\u001b\u001c序號\r\n\u001d\u001c品名\r\n\u001d\u001c規格\r\n\u001d\u001c單價\r\n\u001d\u000e\u001b\u001c1\r\n\u001d\u001cAI推理伺服器\r\n\u001d\u001c8xGPU\r\n\u001d\u001c128000\r\n\u001d\u000e\u001b\u001c2\r\n\u001d\u001c高速交換機\r\n\u001d\u001c400GbE\r\n\u001d\u001c32000\r\n\u001d\u000e\u001b\u001c3\r\n\u001d\u001c光纖模組\r\n\u001d\u001cQSFP-DD\r\n\u001d\u001c1500\r\n\u001d\u000e\u001b\u001c合計\r\n\u001d\u001c共 3 項\r\n\u001d\u001c\r\n\u001d\u001c161500\r\n\u001d\u000e\u000f簽署日期：2026-05-18\r\n",
           "paragraphs": [
             {
               "startIndex": 30,
@@ -2608,11 +2608,11 @@
                 "kind": "text",
                 "yudaoKind": "text",
                 "placement": "inline",
-                "alias": "甲方名称",
+                "alias": "甲方名稱",
                 "tag": "partyA",
                 "lock": "sdtLocked",
                 "showingPlaceholder": false,
-                "placeholder": "【请输入甲方名称】",
+                "placeholder": "【請輸入甲方名稱】",
                 "required": true,
                 "bindingPath": "contract.partyA",
                 "sdtValue": "深圳智算科技有限公司",
@@ -2651,7 +2651,7 @@
           "hdr_default": {
             "headerId": "hdr_default",
             "body": {
-              "dataStream": "单据号：HT-2026-001\r\n",
+              "dataStream": "單據號：HT-2026-001\r\n",
               "paragraphs": [
                 {
                   "startIndex": 15,
@@ -2677,32 +2677,32 @@
         "docxHasTblHeader": true,
         "cellTexts": [
           [
-            "序号",
+            "序號",
             "品名",
-            "规格",
-            "单价"
+            "規格",
+            "單價"
           ],
           [
             "1",
-            "AI推理服务器",
+            "AI推理伺服器",
             "8xGPU",
             "128000"
           ],
           [
             "2",
-            "高速交换机",
+            "高速交換機",
             "400GbE",
             "32000"
           ],
           [
             "3",
-            "光纤模块",
+            "光纖模組",
             "QSFP-DD",
             "1500"
           ],
           [
-            "合计",
-            "共 3 项",
+            "合計",
+            "共 3 項",
             "",
             "161500"
           ]
@@ -2714,7 +2714,7 @@
       "description": "Single detail row expansion with repeatHeaderRow=true and mixed token syntaxes",
       "inputSnapshot": {
         "id": "tpl-case-2-single-row",
-        "title": "单行明细模板",
+        "title": "單行明細範本",
         "tableSource": {
           "tbl_single_item": {
             "tableId": "tbl_single_item",
@@ -3280,7 +3280,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c名称\r\n\u001d\u001c数量\r\n\u001d\u001c金额\r\n\u001d\u000e\u001b\u001c#{_index}\r\n\u001d\u001c${name}\r\n\u001d\u001c${items.qty}\r\n\u001d\u001c#{#items.amount}\r\n\u001d\u000e\u000f\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c名稱\r\n\u001d\u001c數量\r\n\u001d\u001c金額\r\n\u001d\u000e\u001b\u001c#{_index}\r\n\u001d\u001c${name}\r\n\u001d\u001c${items.qty}\r\n\u001d\u001c#{#items.amount}\r\n\u001d\u000e\u000f\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -3388,7 +3388,7 @@
       "data": {
         "items": [
           {
-            "name": "企业版年度订阅",
+            "name": "企業版年度訂閱",
             "qty": 1,
             "amount": "98000"
           }
@@ -3396,7 +3396,7 @@
       },
       "expectedSnapshot": {
         "id": "tpl-case-2-single-row",
-        "title": "单行明细模板",
+        "title": "單行明細範本",
         "tableSource": {
           "tbl_single_item": {
             "tableId": "tbl_single_item",
@@ -3962,7 +3962,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c名称\r\n\u001d\u001c数量\r\n\u001d\u001c金额\r\n\u001d\u000e\u001b\u001c1\r\n\u001d\u001c企业版年度订阅\r\n\u001d\u001c1\r\n\u001d\u001c98000\r\n\u001d\u000e\u000f\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c名稱\r\n\u001d\u001c數量\r\n\u001d\u001c金額\r\n\u001d\u000e\u001b\u001c1\r\n\u001d\u001c企業版年度訂閱\r\n\u001d\u001c1\r\n\u001d\u001c98000\r\n\u001d\u000e\u000f\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -4070,14 +4070,14 @@
         "docxHasTblHeader": true,
         "cellTexts": [
           [
-            "序号",
-            "名称",
-            "数量",
-            "金额"
+            "序號",
+            "名稱",
+            "數量",
+            "金額"
           ],
           [
             "1",
-            "企业版年度订阅",
+            "企業版年度訂閱",
             "1",
             "98000"
           ]
@@ -4089,7 +4089,7 @@
       "description": "Zero items with emptyStrategy=keep-blank clears inline tokens and loop SDTs into 1 blank row",
       "inputSnapshot": {
         "id": "tpl-case-3-zero-keep-blank",
-        "title": "空明细保留空行模板",
+        "title": "空明細保留空行範本",
         "tableSource": {
           "tbl_zero_blank": {
             "tableId": "tbl_zero_blank",
@@ -4530,7 +4530,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c品名\r\n\u001d\u001c金额\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${items.name}\r\n\u001d\u001c【请输入金额】\r\n\u001d\u000e\u000f\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c品名\r\n\u001d\u001c金額\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${items.name}\r\n\u001d\u001c【請輸入金額】\r\n\u001d\u000e\u000f\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -4617,11 +4617,11 @@
                 "kind": "text",
                 "yudaoKind": "text",
                 "placement": "inline",
-                "alias": "金额",
+                "alias": "金額",
                 "tag": "amount",
                 "lock": "sdtLocked",
                 "showingPlaceholder": true,
-                "placeholder": "【请输入金额】",
+                "placeholder": "【請輸入金額】",
                 "required": false,
                 "bindingPath": "items.amount",
                 "sdtValue": "",
@@ -4663,7 +4663,7 @@
       },
       "expectedSnapshot": {
         "id": "tpl-case-3-zero-keep-blank",
-        "title": "空明细保留空行模板",
+        "title": "空明細保留空行範本",
         "tableSource": {
           "tbl_zero_blank": {
             "tableId": "tbl_zero_blank",
@@ -5104,7 +5104,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c品名\r\n\u001d\u001c金额\r\n\u001d\u000e\u001b\u001c\r\n\u001d\u001c\r\n\u001d\u001c\r\n\u001d\u000e\u000f\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c品名\r\n\u001d\u001c金額\r\n\u001d\u000e\u001b\u001c\r\n\u001d\u001c\r\n\u001d\u001c\r\n\u001d\u000e\u000f\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -5196,9 +5196,9 @@
         "docxHasTblHeader": true,
         "cellTexts": [
           [
-            "序号",
+            "序號",
             "品名",
-            "金额"
+            "金額"
           ],
           [
             "",
@@ -5213,7 +5213,7 @@
       "description": "Zero items with emptyStrategy=placeholder renders custom emptyPlaceholderText in cell 0",
       "inputSnapshot": {
         "id": "tpl-case-4-zero-placeholder",
-        "title": "空明细占位文本模板",
+        "title": "空明細佔位文字範本",
         "tableSource": {
           "tbl_zero_placeholder": {
             "tableId": "tbl_zero_placeholder",
@@ -5654,7 +5654,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c品名\r\n\u001d\u001c金额\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${name}\r\n\u001d\u001c${amount}\r\n\u001d\u000e\u000f\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c品名\r\n\u001d\u001c金額\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${name}\r\n\u001d\u001c${amount}\r\n\u001d\u000e\u000f\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -5739,7 +5739,7 @@
           {
             "id": "YUDAO_DOCS_TEMPLATE_RESOURCE",
             "name": "YUDAO_DOCS_TEMPLATE_RESOURCE",
-            "data": "{\"tableRowLoops\":{\"tbl_zero_placeholder:1\":{\"tableId\":\"tbl_zero_placeholder\",\"rowIndex\":1,\"listKey\":\"items\",\"repeatHeaderRow\":true,\"emptyStrategy\":\"placeholder\",\"emptyPlaceholderText\":\"本次无采购明细\"}}}"
+            "data": "{\"tableRowLoops\":{\"tbl_zero_placeholder:1\":{\"tableId\":\"tbl_zero_placeholder\",\"rowIndex\":1,\"listKey\":\"items\",\"repeatHeaderRow\":true,\"emptyStrategy\":\"placeholder\",\"emptyPlaceholderText\":\"本次無採購明細\"}}}"
           }
         ]
       },
@@ -5748,7 +5748,7 @@
       },
       "expectedSnapshot": {
         "id": "tpl-case-4-zero-placeholder",
-        "title": "空明细占位文本模板",
+        "title": "空明細佔位文字範本",
         "tableSource": {
           "tbl_zero_placeholder": {
             "tableId": "tbl_zero_placeholder",
@@ -6189,7 +6189,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c品名\r\n\u001d\u001c金额\r\n\u001d\u000e\u001b\u001c本次无采购明细\r\n\u001d\u001c\r\n\u001d\u001c\r\n\u001d\u000e\u000f\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c品名\r\n\u001d\u001c金額\r\n\u001d\u000e\u001b\u001c本次無採購明細\r\n\u001d\u001c\r\n\u001d\u001c\r\n\u001d\u000e\u000f\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -6281,12 +6281,12 @@
         "docxHasTblHeader": true,
         "cellTexts": [
           [
-            "序号",
+            "序號",
             "品名",
-            "金额"
+            "金額"
           ],
           [
-            "本次无采购明细",
+            "本次無採購明細",
             "",
             ""
           ]
@@ -6298,7 +6298,7 @@
       "description": "Zero items with emptyStrategy=remove removes detail row while preserving header row and shifting trailing paragraphs",
       "inputSnapshot": {
         "id": "tpl-case-5-zero-remove",
-        "title": "空明细移除行模板",
+        "title": "空明細移除行範本",
         "tableSource": {
           "tbl_zero_remove": {
             "tableId": "tbl_zero_remove",
@@ -6739,7 +6739,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c品名\r\n\u001d\u001c金额\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${name}\r\n\u001d\u001c${amount}\r\n\u001d\u000e\u000f备注：${remark}\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c品名\r\n\u001d\u001c金額\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${name}\r\n\u001d\u001c${amount}\r\n\u001d\u000e\u000f備註：${remark}\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -6830,11 +6830,11 @@
       },
       "data": {
         "items": [],
-        "remark": "无明细附件"
+        "remark": "無明細附件"
       },
       "expectedSnapshot": {
         "id": "tpl-case-5-zero-remove",
-        "title": "空明细移除行模板",
+        "title": "空明細移除行範本",
         "tableSource": {
           "tbl_zero_remove": {
             "tableId": "tbl_zero_remove",
@@ -7088,7 +7088,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c品名\r\n\u001d\u001c金额\r\n\u001d\u000e\u000f备注：无明细附件\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c品名\r\n\u001d\u001c金額\r\n\u001d\u000e\u000f備註：無明細附件\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -7156,9 +7156,9 @@
         "docxHasTblHeader": true,
         "cellTexts": [
           [
-            "序号",
+            "序號",
             "品名",
-            "金额"
+            "金額"
           ]
         ]
       }
@@ -7168,7 +7168,7 @@
       "description": "2 detail rows with repeatHeaderRow=false clears tableRows[0].repeatHeaderRow to 0 and omits <w:tblHeader/> in DOCX",
       "inputSnapshot": {
         "id": "tpl-case-6-repeat-header-disabled",
-        "title": "禁用重复表头模板",
+        "title": "禁用重複表頭範本",
         "tableSource": {
           "tbl_no_repeat": {
             "tableId": "tbl_no_repeat",
@@ -7609,7 +7609,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c阶段名称\r\n\u001d\u001c付款比例\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${stage}\r\n\u001d\u001c${ratio}\r\n\u001d\u000e\u000f\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c階段名稱\r\n\u001d\u001c付款比例\r\n\u001d\u000e\u001b\u001c${_index}\r\n\u001d\u001c${stage}\r\n\u001d\u001c${ratio}\r\n\u001d\u000e\u000f\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -7705,14 +7705,14 @@
             "ratio": "40%"
           },
           {
-            "stage": "终验款",
+            "stage": "終驗款",
             "ratio": "60%"
           }
         ]
       },
       "expectedSnapshot": {
         "id": "tpl-case-6-repeat-header-disabled",
-        "title": "禁用重复表头模板",
+        "title": "禁用重複表頭範本",
         "tableSource": {
           "tbl_no_repeat": {
             "tableId": "tbl_no_repeat",
@@ -8340,7 +8340,7 @@
           }
         },
         "body": {
-          "dataStream": "\u001a\u001b\u001c序号\r\n\u001d\u001c阶段名称\r\n\u001d\u001c付款比例\r\n\u001d\u000e\u001b\u001c1\r\n\u001d\u001c首付款\r\n\u001d\u001c40%\r\n\u001d\u000e\u001b\u001c2\r\n\u001d\u001c终验款\r\n\u001d\u001c60%\r\n\u001d\u000e\u000f\r\n",
+          "dataStream": "\u001a\u001b\u001c序號\r\n\u001d\u001c階段名稱\r\n\u001d\u001c付款比例\r\n\u001d\u000e\u001b\u001c1\r\n\u001d\u001c首付款\r\n\u001d\u001c40%\r\n\u001d\u000e\u001b\u001c2\r\n\u001d\u001c終驗款\r\n\u001d\u001c60%\r\n\u001d\u000e\u000f\r\n",
           "paragraphs": [
             {
               "startIndex": 5,
@@ -8456,8 +8456,8 @@
         "docxHasTblHeader": false,
         "cellTexts": [
           [
-            "序号",
-            "阶段名称",
+            "序號",
+            "階段名稱",
             "付款比例"
           ],
           [
@@ -8467,7 +8467,7 @@
           ],
           [
             "2",
-            "终验款",
+            "終驗款",
             "60%"
           ]
         ]
@@ -8478,7 +8478,7 @@
       "description": "1-row table at rowIndex=0 with 0 items and emptyStrategy=remove safely falls back to 1 blank row so <w:tbl> never has 0 rows",
       "inputSnapshot": {
         "id": "tpl-case-7-single-row-remove-fallback",
-        "title": "单行表移除兜底模板",
+        "title": "單行表移除兜底範本",
         "tableSource": {
           "tbl_only_one_row": {
             "tableId": "tbl_only_one_row",
@@ -8802,7 +8802,7 @@
       },
       "expectedSnapshot": {
         "id": "tpl-case-7-single-row-remove-fallback",
-        "title": "单行表移除兜底模板",
+        "title": "單行表移除兜底範本",
         "tableSource": {
           "tbl_only_one_row": {
             "tableId": "tbl_only_one_row",

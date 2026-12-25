@@ -20,7 +20,7 @@ import java.util.Set;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 許可權")
+@Tag(name = "管理後台 - 許可權")
 @RestController
 @RequestMapping("/system/permission")
 public class PermissionController {

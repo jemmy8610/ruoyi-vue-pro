@@ -33,20 +33,20 @@ public class SocialWxaSubscribeMessageSendReqDTO {
     private Integer userType;
 
     /**
-     * 訊息模版標題
+     * 訊息範本標題
      */
-    @NotEmpty(message = "訊息模版標題不能為空")
+    @NotEmpty(message = "訊息範本標題不能為空")
     private String templateTitle;
 
     /**
-     * 點選模板卡片後的跳轉頁面，僅限本小程式內的頁面
+     * 點選範本卡片後的跳轉頁面，僅限本小程式內的頁面
      *
-     * 支援帶引數，（示例 index?foo=bar ）。該欄位不填則模板無跳轉。
+     * 支援帶引數，（示例 index?foo=bar ）。該欄位不填則範本無跳轉。
      */
     private String page;
 
     /**
-     * 模板內容的引數
+     * 範本內容的引數
      */
     private Map<String, String> messages;
 

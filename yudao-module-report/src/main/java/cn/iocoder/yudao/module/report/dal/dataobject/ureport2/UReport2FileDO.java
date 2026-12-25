@@ -7,12 +7,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * UReport2 报表模板 DO
+ * UReport2 報表範本 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("report_ureport_file")
-@KeySequence("report_ureport_file_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("report_ureport_file_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -20,18 +20,18 @@ import lombok.*;
 public class UReport2FileDO extends TenantBaseDO {
 
     /**
-     * 编号，数据库自增
+     * 編號，資料庫自增
      */
     @TableId
     private Long id;
     /**
-     * 模板名称，不包含存储前缀
+     * 範本名稱，不包含儲存字首
      *
-     * 例如说：demo.ureport.xml
+     * 例如說：demo.ureport.xml
      */
     private String name;
     /**
-     * 模板内容，UReport2 的 XML 格式
+     * 範本內容，UReport2 的 XML 格式
      */
     @ToString.Exclude
     private String content;

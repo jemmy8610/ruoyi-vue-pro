@@ -19,23 +19,23 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * Sftp 文件客户端
+ * Sftp 檔案客戶端
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
 
     /**
-     * 连接超时时间，单位：毫秒
+     * 連線超時時間，單位：毫秒
      */
     private static final Long CONNECTION_TIMEOUT = 3000L;
     /**
-     * 读写超时时间，单位：毫秒
+     * 讀寫超時時間，單位：毫秒
      */
     private static final Long SO_TIMEOUT = 10000L;
 
     static {
-        // 某些旧的 sftp 服务器仅支持 ssh-dss 协议，该协议并不安全，默认不支持该协议，按需添加
+        // 某些舊的 sftp 伺服器僅支援 ssh-dss 協議，該協議並不安全，預設不支援該協議，按需新增
         JSch.setConfig("server_host_key", JSch.getConfig("server_host_key") + ",ssh-dss");
     }
 
@@ -47,7 +47,7 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
 
     @Override
     protected void doInit() {
-        // 初始化 Sftp 对象
+        // 初始化 Sftp 物件
         FtpConfig ftpConfig = new FtpConfig(config.getHost(), config.getPort(), config.getUsername(), config.getPassword(),
                 CharsetUtil.CHARSET_UTF_8, null, null);
         ftpConfig.setConnectionTimeout(CONNECTION_TIMEOUT);
@@ -57,34 +57,34 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
 
     @Override
     public String upload(byte[] content, String path, String type) {
-        // 执行写入
+        // 執行寫入
         String filePath = getFilePath(path);
         String fileName = FileUtil.getName(filePath);
         String dir = StrUtil.removeSuffix(filePath, fileName);
         reconnectIfTimeout();
-        sftp.mkDirs(dir); // 需要创建父目录，不然会报错
+        sftp.mkDirs(dir); // 需要建立父目錄，不然會報錯
         boolean success = sftp.upload(dir, fileName, new ByteArrayInputStream(content));
         if (!success) {
-            throw new JschRuntimeException(StrUtil.format("上传文件到目标目录 ({}) 失败", filePath));
+            throw new JschRuntimeException(StrUtil.format("上傳檔案到目標目錄 ({}) 失敗", filePath));
         }
-        // 拼接返回路径
+        // 拼接返回路徑
         return super.formatFileUrl(config.getDomain(), path);
     }
 
     @Override
     public String upload(InputStream content, long size, String path, String type) {
-        // 执行写入：使用独立通道边读边写，完成后断开通道
+        // 執行寫入：使用獨立通道邊讀邊寫，完成後斷開通道
         String filePath = getFilePath(path);
         String fileName = FileUtil.getName(filePath);
         String dir = StrUtil.removeSuffix(filePath, fileName);
         Sftp streamSftp = openStreamSftp();
         try {
-            streamSftp.mkDirs(dir); // 需要创建父目录，不然会报错
+            streamSftp.mkDirs(dir); // 需要建立父目錄，不然會報錯
             streamSftp.upload(dir, fileName, content);
         } finally {
             streamSftp.close();
         }
-        // 拼接返回路径
+        // 拼接返回路徑
         return super.formatFileUrl(config.getDomain(), path);
     }
 
@@ -106,7 +106,7 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
 
     @Override
     public InputStream getStream(String path) {
-        // 读取流期间会占用通道，使用同一会话下的独立通道；关闭流时断开通道
+        // 讀取流期間會佔用通道，使用同一會話下的獨立通道；關閉流時斷開通道
         Sftp streamSftp = openStreamSftp();
         try {
             InputStream input = streamSftp.getClient().get(getFilePath(path));
@@ -132,9 +132,9 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
     }
 
     /**
-     * 打开文件流读写使用的独立通道：ChannelSftp 不是线程安全的，传输期间不占用共享通道
+     * 開啟檔案流讀寫使用的獨立通道：ChannelSftp 不是執行緒安全的，傳輸期間不佔用共享通道
      *
-     * @return 基于独立通道的 Sftp，使用完成后关闭
+     * @return 基於獨立通道的 Sftp，使用完成後關閉
      */
     synchronized Sftp openStreamSftp() {
         reconnectIfTimeout();
@@ -148,7 +148,7 @@ public class SftpFileClient extends AbstractFileClient<SftpFileClientConfig> {
     }
 
     private String getFilePath(String path) {
-        // 远程路径固定使用 /，不随服务端操作系统变化（Windows 的 \ 会被 JSch 当作转义符）
+        // 遠端路徑固定使用 /，不隨服務端作業系統變化（Windows 的 \ 會被 JSch 當作轉義符）
         return config.getBasePath() + StrUtil.SLASH + path;
     }
 

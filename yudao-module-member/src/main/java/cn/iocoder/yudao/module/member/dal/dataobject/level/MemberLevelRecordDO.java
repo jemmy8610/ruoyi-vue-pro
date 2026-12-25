@@ -8,14 +8,14 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 会员等级记录 DO
+ * 會員等級記錄 DO
  *
- * 用户每次等级发生变更时，记录一条日志
+ * 使用者每次等級發生變更時，記錄一條日誌
  *
  * @author owen
  */
 @TableName("member_level_record")
-@KeySequence("member_level_record_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("member_level_record_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -23,26 +23,26 @@ import lombok.*;
 public class MemberLevelRecordDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 用户编号
+     * 使用者編號
      *
-     * 关联 {@link MemberUserDO#getId()} 字段
+     * 關聯 {@link MemberUserDO#getId()} 欄位
      */
     private Long userId;
     /**
-     * 等级编号
+     * 等級編號
      *
-     * 关联 {@link MemberLevelDO#getId()} 字段
+     * 關聯 {@link MemberLevelDO#getId()} 欄位
      */
     private Long levelId;
     /**
-     * 会员等级
+     * 會員等級
      *
-     * 冗余 {@link MemberLevelDO#getLevel()} 字段
+     * 冗餘 {@link MemberLevelDO#getLevel()} 欄位
      */
     private Integer level;
     /**
@@ -50,15 +50,15 @@ public class MemberLevelRecordDO extends BaseDO {
      */
     private Integer discountPercent;
     /**
-     * 升级经验
+     * 升級經驗
      */
     private Integer experience;
     /**
-     * 会员此时的经验
+     * 會員此時的經驗
      */
     private Integer userExperience;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
     /**

@@ -11,7 +11,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 管理後臺使用者 Mapper
+ * 管理後台使用者 Mapper
  *
  * @author 芋道原始碼
  */

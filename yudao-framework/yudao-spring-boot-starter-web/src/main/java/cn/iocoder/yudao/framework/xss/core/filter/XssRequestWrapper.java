@@ -8,9 +8,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Xss 请求 Wrapper
+ * Xss 請求 Wrapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class XssRequestWrapper extends HttpServletRequestWrapper {
 

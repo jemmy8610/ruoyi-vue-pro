@@ -3,7 +3,7 @@ package cn.iocoder.yudao.module.system.controller.admin.dict.vo.type;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 字典型別精簡資訊 Response VO")
+@Schema(description = "管理後台 - 字典型別精簡資訊 Response VO")
 @Data
 public class DictTypeSimpleRespVO {
 

@@ -1,16 +1,16 @@
-// LiveKit 房间 Token 校验与网关管理 Token 签发：仅支持 HS256，与后端 LiveKitClient.signJoinToken 保持一致
+// LiveKit 房間 Token 驗證與閘道器管理 Token 簽發：僅支援 HS256，與後端 LiveKitClient.signJoinToken 保持一致
 import { createHmac, timingSafeEqual } from 'node:crypto'
 
-const MAX_TOKEN_LENGTH = 4096 // 拒绝超长 Token，避免无意义的解析开销
-const USER_IDENTITY_PATTERN = /^[1-9]\d{0,18}$/ // 业务 identity：数字 userId，与后端 buildIdentity 一致
-const MAX_ROOM_LENGTH = 128 // 房间名长度上限
+const MAX_TOKEN_LENGTH = 4096 // 拒絕超長 Token，避免無意義的解析開銷
+const USER_IDENTITY_PATTERN = /^[1-9]\d{0,18}$/ // 業務 identity：數字 userId，與後端 buildIdentity 一致
+const MAX_ROOM_LENGTH = 128 // 房間名長度上限
 
-/** 房间 Token 校验失败；status 为返回给客户端的 HTTP 状态码 */
+/** 房間 Token 驗證失敗；status 為返回給客戶端的 HTTP 狀態碼 */
 export class TokenError extends Error {
   /**
-   * @param {string} code 错误码
-   * @param {string} message 错误说明（不包含 Token 内容）
-   * @param {number} status HTTP 状态码
+   * @param {string} code 錯誤碼
+   * @param {string} message 錯誤說明（不包含 Token 內容）
+   * @param {number} status HTTP 狀態碼
    */
   constructor(code, message, status = 401) {
     super(message)
@@ -20,10 +20,10 @@ export class TokenError extends Error {
 }
 
 /**
- * 解码 JWT 的 JSON 段
+ * 解碼 JWT 的 JSON 段
  *
  * @param {string} segment base64url 段
- * @returns {Record<string, any>} JSON 对象
+ * @returns {Record<string, any>} JSON 物件
  */
 function decodeSegment(segment) {
   try {
@@ -32,59 +32,59 @@ function decodeSegment(segment) {
       return value
     }
   } catch {
-    // 统一按格式错误处理
+    // 統一按格式錯誤處理
   }
-  throw new TokenError('invalid_token', 'Token 格式错误')
+  throw new TokenError('invalid_token', 'Token 格式錯誤')
 }
 
 /**
- * 计算 HS256 签名
+ * 計算 HS256 簽名
  *
  * @param {string} signingInput header.payload
- * @param {string} secret 签名密钥
- * @returns {Buffer} 签名字节
+ * @param {string} secret 簽名金鑰
+ * @returns {Buffer} 簽名位元組
  */
 function sign(signingInput, secret) {
   return createHmac('sha256', secret).update(signingInput).digest()
 }
 
 /**
- * 校验后端签发的 LiveKit 房间 Token，并以 Token 内的房间与身份为准
+ * 驗證後端簽發的 LiveKit 房間 Token，並以 Token 內的房間與身份為準
  *
- * @param {string | undefined} token 房间 Token
- * @param {{ apiKey: string, apiSecret: string, clockSkewSec: number }} config 网关配置
- * @param {number} nowSec 当前时间（秒），便于测试
- * @returns {{ room: string, identity: string, name: string, exp: number }} 授权信息
+ * @param {string | undefined} token 房間 Token
+ * @param {{ apiKey: string, apiSecret: string, clockSkewSec: number }} config 閘道器配置
+ * @param {number} nowSec 目前時間（秒），便於測試
+ * @returns {{ room: string, identity: string, name: string, exp: number }} 授權資訊
  */
 export function verifyRoomToken(token, config, nowSec = Math.floor(Date.now() / 1000)) {
   if (typeof token !== 'string' || !token || token.length > MAX_TOKEN_LENGTH) {
-    throw new TokenError('missing_token', '缺少房间 Token')
+    throw new TokenError('missing_token', '缺少房間 Token')
   }
   const parts = token.split('.')
   if (parts.length !== 3 || parts.some(part => !/^[\w-]+$/.test(part))) {
-    throw new TokenError('invalid_token', 'Token 格式错误')
+    throw new TokenError('invalid_token', 'Token 格式錯誤')
   }
   const header = decodeSegment(parts[0])
   if (header.alg !== 'HS256' || (header.typ !== undefined && header.typ !== 'JWT')) {
-    throw new TokenError('invalid_token', '仅支持 HS256 Token')
+    throw new TokenError('invalid_token', '僅支援 HS256 Token')
   }
   const expected = sign(`${parts[0]}.${parts[1]}`, config.apiSecret)
   const actual = Buffer.from(parts[2], 'base64url')
   if (actual.length !== expected.length || !timingSafeEqual(actual, expected)) {
-    throw new TokenError('invalid_signature', 'Token 签名无效')
+    throw new TokenError('invalid_signature', 'Token 簽名無效')
   }
   const payload = decodeSegment(parts[1])
   if (payload.iss !== config.apiKey) {
-    throw new TokenError('invalid_issuer', 'Token 签发方不匹配')
+    throw new TokenError('invalid_issuer', 'Token 簽發方不匹配')
   }
   if (typeof payload.exp !== 'number' || payload.exp + config.clockSkewSec <= nowSec) {
-    throw new TokenError('token_expired', 'Token 已过期')
+    throw new TokenError('token_expired', 'Token 已過期')
   }
   if (typeof payload.nbf !== 'number' || payload.nbf - config.clockSkewSec > nowSec) {
     throw new TokenError('token_not_active', 'Token 尚未生效')
   }
   if (typeof payload.sub !== 'string' || !USER_IDENTITY_PATTERN.test(payload.sub)) {
-    throw new TokenError('invalid_identity', 'Token 身份不是业务用户', 403)
+    throw new TokenError('invalid_identity', 'Token 身份不是業務使用者', 403)
   }
   const video = payload.video
   if (!video || typeof video !== 'object'
@@ -92,11 +92,11 @@ export function verifyRoomToken(token, config, nowSec = Math.floor(Date.now() / 
     || typeof video.room !== 'string' || !video.room || video.room.length > MAX_ROOM_LENGTH
     || video.canPublish !== true || video.canSubscribe !== true
     || video.hidden === true || video.recorder === true) {
-    throw new TokenError('insufficient_grant', 'Token 缺少进房、发布或订阅授权', 403)
+    throw new TokenError('insufficient_grant', 'Token 缺少進房、釋出或訂閱授權', 403)
   }
   if (Array.isArray(video.canPublishSources)
     && !(video.canPublishSources.includes('camera') && video.canPublishSources.includes('microphone'))) {
-    throw new TokenError('insufficient_grant', 'Token 不允许发布摄像头和麦克风', 403)
+    throw new TokenError('insufficient_grant', 'Token 不允許釋出攝像頭和麥克風', 403)
   }
   return {
     room: video.room,
@@ -107,10 +107,10 @@ export function verifyRoomToken(token, config, nowSec = Math.floor(Date.now() / 
 }
 
 /**
- * 签发调用 LiveKit Server API 的短期管理 Token
+ * 簽發呼叫 LiveKit Server API 的短期管理 Token
  *
- * @param {{ apiKey: string, apiSecret: string }} config 网关配置
- * @param {Record<string, any>} video 授权，如 { roomAdmin: true, room }
+ * @param {{ apiKey: string, apiSecret: string }} config 閘道器配置
+ * @param {Record<string, any>} video 授權，如 { roomAdmin: true, room }
  * @param {number} ttlSec 有效期（秒）
  * @returns {string} JWT
  */

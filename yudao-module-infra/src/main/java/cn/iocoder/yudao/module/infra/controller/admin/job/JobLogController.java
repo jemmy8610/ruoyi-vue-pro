@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - 定时任务日志")
+@Tag(name = "管理後台 - 排程任務日誌")
 @RestController
 @RequestMapping("/infra/job-log")
 @Validated
@@ -39,8 +39,8 @@ public class JobLogController {
     private JobLogService jobLogService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得定时任务日志")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得排程任務日誌")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:job:query')")
     public CommonResult<JobLogRespVO> getJobLog(@RequestParam("id") Long id) {
         JobLogDO jobLog = jobLogService.getJobLog(id);
@@ -48,7 +48,7 @@ public class JobLogController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得定时任务日志分页")
+    @Operation(summary = "獲得排程任務日誌分頁")
     @PreAuthorize("@ss.hasPermission('infra:job:query')")
     public CommonResult<PageResult<JobLogRespVO>> getJobLogPage(@Valid JobLogPageReqVO pageVO) {
         PageResult<JobLogDO> pageResult = jobLogService.getJobLogPage(pageVO);
@@ -56,15 +56,15 @@ public class JobLogController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出定时任务日志 Excel")
+    @Operation(summary = "匯出排程任務日誌 Excel")
     @PreAuthorize("@ss.hasPermission('infra:job:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportJobLogExcel(@Valid JobLogPageReqVO exportReqVO,
                                   HttpServletResponse response) throws IOException {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<JobLogDO> list = jobLogService.getJobLogPage(exportReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "任务日志.xls", "数据", JobLogRespVO.class,
+        // 匯出 Excel
+        ExcelUtils.write(response, "任務日誌.xls", "資料", JobLogRespVO.class,
                 BeanUtils.toBean(list, JobLogRespVO.class));
     }
 

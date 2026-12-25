@@ -1,7 +1,7 @@
 import type { PageParam, PageResult } from '@/http/types'
 import { http } from '@/http/http'
 
-/** 学生联系人信息 */
+/** 學生聯絡人資訊 */
 export interface StudentContact {
   id?: number
   studentId: number
@@ -16,7 +16,7 @@ export interface StudentContact {
   createTime?: number
 }
 
-/** 学生班主任信息 */
+/** 學生班主任資訊 */
 export interface StudentTeacher {
   id?: number
   studentId: number
@@ -31,7 +31,7 @@ export interface StudentTeacher {
   createTime?: number
 }
 
-/** 学生信息 */
+/** 學生資訊 */
 export interface Student {
   id?: number
   name: string
@@ -45,81 +45,81 @@ export interface Student {
   createTime?: number
 }
 
-/** 获取学生分页列表 */
+/** 取得學生分頁列表 */
 export function getStudentPage(params: PageParam) {
   return http.get<PageResult<Student>>('/infra/student/page', params)
 }
 
-/** 获取学生详情 */
+/** 取得學生詳情 */
 export function getStudent(id: number) {
   return http.get<Student>(`/infra/student/get?id=${id}`)
 }
 
-/** 创建学生 */
+/** 建立學生 */
 export function createStudent(data: Student) {
   return http.post<number>('/infra/student/create', data)
 }
 
-/** 更新学生 */
+/** 更新學生 */
 export function updateStudent(data: Student) {
   return http.put<boolean>('/infra/student/update', data)
 }
 
-/** 删除学生 */
+/** 刪除學生 */
 export function deleteStudent(id: number) {
   return http.delete<boolean>(`/infra/student/delete?id=${id}`)
 }
 
-// ==================== 子表：学生联系人 ====================
+// ==================== 子表：學生聯絡人 ====================
 
-/** 获取学生联系人分页列表 */
+/** 取得學生聯絡人分頁列表 */
 export function getStudentContactPage(params: PageParam & { studentId: number }) {
   return http.get<PageResult<StudentContact>>('/infra/student/student-contact/page', params)
 }
 
-/** 获取学生联系人详情 */
+/** 取得學生聯絡人詳情 */
 export function getStudentContact(id: number) {
   return http.get<StudentContact>(`/infra/student/student-contact/get?id=${id}`)
 }
 
-/** 创建学生联系人 */
+/** 建立學生聯絡人 */
 export function createStudentContact(data: StudentContact) {
   return http.post<number>('/infra/student/student-contact/create', data)
 }
 
-/** 更新学生联系人 */
+/** 更新學生聯絡人 */
 export function updateStudentContact(data: StudentContact) {
   return http.put<boolean>('/infra/student/student-contact/update', data)
 }
 
-/** 删除学生联系人 */
+/** 刪除學生聯絡人 */
 export function deleteStudentContact(id: number) {
   return http.delete<boolean>(`/infra/student/student-contact/delete?id=${id}`)
 }
 
-// ==================== 子表：学生班主任 ====================
+// ==================== 子表：學生班主任 ====================
 
-/** 获取学生班主任分页列表 */
+/** 取得學生班主任分頁列表 */
 export function getStudentTeacherPage(params: PageParam & { studentId: number }) {
   return http.get<PageResult<StudentTeacher>>('/infra/student/student-teacher/page', params)
 }
 
-/** 获取学生班主任详情 */
+/** 取得學生班主任詳情 */
 export function getStudentTeacher(id: number) {
   return http.get<StudentTeacher>(`/infra/student/student-teacher/get?id=${id}`)
 }
 
-/** 创建学生班主任 */
+/** 建立學生班主任 */
 export function createStudentTeacher(data: StudentTeacher) {
   return http.post<number>('/infra/student/student-teacher/create', data)
 }
 
-/** 更新学生班主任 */
+/** 更新學生班主任 */
 export function updateStudentTeacher(data: StudentTeacher) {
   return http.put<boolean>('/infra/student/student-teacher/update', data)
 }
 
-/** 删除学生班主任 */
+/** 刪除學生班主任 */
 export function deleteStudentTeacher(id: number) {
   return http.delete<boolean>(`/infra/student/student-teacher/delete?id=${id}`)
 }

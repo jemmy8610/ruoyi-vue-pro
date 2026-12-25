@@ -33,10 +33,10 @@ public class SocialUserBindReqDTO {
     private Integer userType;
 
     /**
-     * 社交平臺的型別
+     * 社交平台的型別
      */
     @InEnum(SocialTypeEnum.class)
-    @NotNull(message = "社交平臺的型別不能為空")
+    @NotNull(message = "社交平台的型別不能為空")
     private Integer socialType;
     /**
      * 授權碼
@@ -51,7 +51,7 @@ public class SocialUserBindReqDTO {
     /**
      * 發起授權時的回撥地址
      *
-     * 網頁授權換取令牌時需與發起授權時一致；小程式等直接使用 code 的平臺為空
+     * 網頁授權換取權杖時需與發起授權時一致；小程式等直接使用 code 的平台為空
      */
     private String redirectUri;
 

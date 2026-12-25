@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 import java.util.Set;
 
-@Schema(description = "管理後臺 - 登入使用者的許可權資訊 Response VO，額外包括使用者資訊和角色列表")
+@Schema(description = "管理後台 - 登入使用者的許可權資訊 Response VO，額外包括使用者資訊和角色列表")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -50,12 +50,12 @@ public class AuthPermissionInfoRespVO {
         @Schema(description = "使用者帳號", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")
         private String username;
 
-        @Schema(description = "使用者郵箱", example = "yudao@iocoder.cn")
+        @Schema(description = "使用者信箱", example = "yudao@iocoder.cn")
         private String email;
 
     }
 
-    @Schema(description = "管理後臺 - 登入使用者的選單資訊 Response VO")
+    @Schema(description = "管理後台 - 登入使用者的選單資訊 Response VO")
     @Data
     @NoArgsConstructor
     @AllArgsConstructor

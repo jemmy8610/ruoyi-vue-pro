@@ -25,7 +25,7 @@ public class YudaoRateLimiterConfiguration {
         return new RateLimiterRedisDAO(redissonClient);
     }
 
-    // ========== 各种 RateLimiterRedisDAO Bean ==========
+    // ========== 各種 RateLimiterRedisDAO Bean ==========
 
     @Bean
     public DefaultRateLimiterKeyResolver defaultRateLimiterKeyResolver() {

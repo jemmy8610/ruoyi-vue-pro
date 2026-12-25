@@ -22,12 +22,12 @@ import java.lang.reflect.Field;
 import java.util.Map;
 
 /**
- * 文件配置表
+ * 檔案設定表
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "infra_file_config", autoResultMap = true)
-@KeySequence("infra_file_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_file_config_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -36,7 +36,7 @@ import java.util.Map;
 public class FileConfigDO extends BaseDO {
 
     /**
-     * 配置编号，数据库自增
+     * 配置編號，資料庫自增
      */
     private Long id;
     /**
@@ -44,19 +44,19 @@ public class FileConfigDO extends BaseDO {
      */
     private String name;
     /**
-     * 存储器
+     * 儲存器
      *
-     * 枚举 {@link FileStorageEnum}
+     * 列舉 {@link FileStorageEnum}
      */
     private Integer storage;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
     /**
-     * 是否为主配置
+     * 是否為主設定
      *
-     * 由于我们可以配置多个文件配置，默认情况下，使用主配置进行文件的上传
+     * 由於我們可以配置多個檔案設定，預設情況下，使用主設定進行檔案的上傳
      */
     private Boolean master;
 
@@ -84,15 +84,15 @@ public class FileConfigDO extends BaseDO {
                 return config;
             }
 
-            // 兼容老版本的包路径
+            // 相容老版本的包路徑
             Map<String, Object> values = JsonUtils.parseObjectQuietly(json, new TypeReference<Map<String, Object>>() {});
             Object type = values != null ? values.get("@class") : null;
             if (!(type instanceof String)) {
-                throw new IllegalArgumentException("缺少 FileClientConfig 类型");
+                throw new IllegalArgumentException("缺少 FileClientConfig 型別");
             }
             String className = StrUtil.subAfter((String) type, ".", true);
             if (StrUtil.isEmpty(className)) {
-                throw new IllegalArgumentException("缺少 FileClientConfig 类型");
+                throw new IllegalArgumentException("缺少 FileClientConfig 型別");
             }
             switch (className) {
                 case "DBFileClientConfig":
@@ -106,7 +106,7 @@ public class FileConfigDO extends BaseDO {
                 case "S3FileClientConfig":
                     return JsonUtils.parseObject2(json, S3FileClientConfig.class);
                 default:
-                    throw new IllegalArgumentException("未知的 FileClientConfig 类型");
+                    throw new IllegalArgumentException("未知的 FileClientConfig 型別");
             }
         }
 

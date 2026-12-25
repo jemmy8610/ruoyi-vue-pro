@@ -27,7 +27,7 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.USER_POINT
 
 
 /**
- * 积分记录 Service 实现类
+ * 積分記錄 Service 實現類
  *
  * @author QingX
  */
@@ -44,17 +44,17 @@ public class MemberPointRecordServiceImpl implements MemberPointRecordService {
 
     @Override
     public PageResult<MemberPointRecordDO> getPointRecordPage(MemberPointRecordPageReqVO pageReqVO) {
-        // 根据用户昵称查询出用户 ids
+        // 根據使用者暱稱查詢出使用者 ids
         Set<Long> userIds = null;
         if (StringUtils.isNotBlank(pageReqVO.getNickname())) {
             List<MemberUserDO> users = memberUserService.getUserListByNickname(pageReqVO.getNickname());
-            // 如果查询用户结果为空直接返回无需继续查询
+            // 如果查詢使用者結果為空直接返回無需繼續查詢
             if (CollUtil.isEmpty(users)) {
                 return PageResult.empty();
             }
             userIds = convertSet(users, MemberUserDO::getId);
         }
-        // 执行查询
+        // 執行查詢
         return memberPointRecordMapper.selectPage(pageReqVO, userIds);
     }
 
@@ -69,13 +69,13 @@ public class MemberPointRecordServiceImpl implements MemberPointRecordService {
         if (point == 0) {
             return;
         }
-        // 1. 校验用户积分余额
+        // 1. 驗證使用者積分餘額
         MemberUserDO user = memberUserService.getUser(userId);
         Integer userPoint = ObjectUtil.defaultIfNull(user.getPoint(), 0);
-        int totalPoint = userPoint + point; // 用户变动后的积分
+        int totalPoint = userPoint + point; // 使用者變動後的積分
         if (totalPoint < 0) {
-            // 特殊：下单抵扣积分时，积分不足需抛出异常，使订单一起回滚。否则并发下单时，后一笔未扣积分却下单成功
-            // 其它业务（例如说取消订单时，扣除已赠送的积分）保持原逻辑：积分不足时，打印日志后跳过
+            // 特殊：下單抵扣積分時，積分不足需丟擲異常，使訂單一起回滾。否則併發下單時，後一筆未扣積分卻下單成功
+            // 其它業務（例如說取消訂單時，扣除已贈送的積分）保持原邏輯：積分不足時，列印日誌後跳過
             if (bizType == MemberPointBizTypeEnum.ORDER_USE) {
                 throw exception(USER_POINT_NOT_ENOUGH);
             }
@@ -84,14 +84,14 @@ public class MemberPointRecordServiceImpl implements MemberPointRecordService {
             return;
         }
 
-        // 2. 更新用户积分
+        // 2. 更新使用者積分
         boolean success = memberUserService.updateUserPoint(userId, point);
         if (!success) {
             throw exception(USER_POINT_NOT_ENOUGH);
         }
-        totalPoint = memberUserService.getUser(userId).getPoint(); // 重新读取变动后的积分，避免并发时使用旧积分
+        totalPoint = memberUserService.getUser(userId).getPoint(); // 重新讀取變動後的積分，避免併發時使用舊積分
 
-        // 3. 增加积分记录
+        // 3. 增加積分記錄
         MemberPointRecordDO record = new MemberPointRecordDO()
                 .setUserId(userId).setBizId(bizId).setBizType(bizType.getType())
                 .setTitle(bizType.getName()).setDescription(StrUtil.format(bizType.getDescription(), point))

@@ -16,9 +16,9 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link SftpFileClient} 文件流读写的单元测试：使用同一会话下的独立通道，关闭时断开
+ * {@link SftpFileClient} 檔案流讀寫的單元測試：使用同一會話下的獨立通道，關閉時斷開
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SftpFileClientStreamTest {
 
@@ -28,7 +28,7 @@ public class SftpFileClientStreamTest {
 
     @BeforeEach
     public void setUp() {
-        // 不建立真实连接：跳过构造方法，只注入配置和共享会话
+        // 不建立真實連線：跳過構造方法，只注入配置和共享會話
         client = mock(SftpFileClient.class, CALLS_REAL_METHODS);
         sharedSftp = mock(Sftp.class);
         streamSftp = mock(Sftp.class);
@@ -43,18 +43,18 @@ public class SftpFileClientStreamTest {
 
     @Test
     public void testGetStream_dedicatedChannelClosedOnClose() throws Exception {
-        // 准备参数：独立通道返回文件流
+        // 準備引數：獨立通道返回檔案流
         ChannelSftp channel = mock(ChannelSftp.class);
         when(streamSftp.getClient()).thenReturn(channel);
         when(channel.get("/upload/docs/a.txt")).thenReturn(new ByteArrayInputStream(new byte[]{1, 2}));
 
-        // 调用
+        // 呼叫
         try (InputStream input = client.getStream("docs/a.txt")) {
             assertArrayEquals(new byte[]{1, 2}, input.readAllBytes());
             verify(streamSftp, never()).close();
         }
 
-        // 断言：关闭流时断开独立通道，不使用共享通道读取，也不整文件读取
+        // 斷言：關閉流時斷開獨立通道，不使用共享通道讀取，也不整檔案讀取
         verify(streamSftp).close();
         verifyNoInteractions(sharedSftp);
         verify(client, never()).getContent(anyString());
@@ -62,26 +62,26 @@ public class SftpFileClientStreamTest {
 
     @Test
     public void testGetStream_closeChannelWhenFileMissing() throws Exception {
-        // 准备参数：文件不存在
+        // 準備引數：檔案不存在
         ChannelSftp channel = mock(ChannelSftp.class);
         when(streamSftp.getClient()).thenReturn(channel);
         when(channel.get(anyString())).thenThrow(new SftpException(ChannelSftp.SSH_FX_NO_SUCH_FILE, "No such file"));
 
-        // 调用，并断言：抛出异常并断开独立通道
+        // 呼叫，並斷言：丟擲異常並斷開獨立通道
         assertThrows(JschRuntimeException.class, () -> client.getStream("docs/missing.txt"));
         verify(streamSftp).close();
     }
 
     @Test
     public void testUpload_streamOnDedicatedChannel() {
-        // 准备参数
+        // 準備引數
         InputStream content = new ByteArrayInputStream(new byte[]{1, 2, 3});
         String dir = "/upload/docs/";
 
-        // 调用
+        // 呼叫
         String url = client.upload(content, 3, "docs/a.txt", "text/plain");
 
-        // 断言：创建目录后通过独立通道边读边写，完成后断开，不使用共享通道
+        // 斷言：建立目錄後透過獨立通道邊讀邊寫，完成後斷開，不使用共享通道
         assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/docs/a.txt", url);
         verify(streamSftp).mkDirs(dir);
         verify(streamSftp).upload(dir, "a.txt", content);
@@ -91,11 +91,11 @@ public class SftpFileClientStreamTest {
 
     @Test
     public void testUpload_closeChannelWhenFailed() {
-        // 准备参数：上传中断
+        // 準備引數：上傳中斷
         when(streamSftp.upload(anyString(), anyString(), any(InputStream.class)))
                 .thenThrow(new JschRuntimeException("Broken pipe"));
 
-        // 调用，并断言：异常向上抛出，独立通道已断开
+        // 呼叫，並斷言：異常向上丟擲，獨立通道已斷開
         assertThrows(JschRuntimeException.class, () -> client.upload(new ByteArrayInputStream(new byte[]{1}),
                 1, "docs/a.txt", "text/plain"));
         verify(streamSftp).close();

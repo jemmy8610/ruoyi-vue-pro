@@ -8,12 +8,12 @@ import cn.iocoder.yudao.framework.tenant.core.context.TenantContextHolder;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 
 /**
- * 多租户 {@link AbstractRedisMessage} 拦截器
+ * 多租戶 {@link AbstractRedisMessage} 攔截器
  *
- * 1. Producer 发送消息时，将 {@link TenantContextHolder} 租户编号，添加到消息的 Header 中
- * 2. Consumer 消费消息时，将消息的 Header 的租户编号，添加到 {@link TenantContextHolder} 中
+ * 1. Producer 傳送訊息時，將 {@link TenantContextHolder} 租戶編號，新增到訊息的 Header 中
+ * 2. Consumer 消費訊息時，將訊息的 Header 的租戶編號，新增到 {@link TenantContextHolder} 中
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class TenantRedisMessageInterceptor implements RedisMessageInterceptor {
 
@@ -35,7 +35,7 @@ public class TenantRedisMessageInterceptor implements RedisMessageInterceptor {
 
     @Override
     public void consumeMessageAfter(AbstractRedisMessage message) {
-        // 注意，Consumer 是一个逻辑的入口，所以不考虑原本上下文就存在租户编号的情况
+        // 注意，Consumer 是一個邏輯的入口，所以不考慮原本上下文就存在租戶編號的情況
         TenantContextHolder.clear();
     }
 

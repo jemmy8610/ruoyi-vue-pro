@@ -22,11 +22,11 @@ import java.lang.annotation.*;
 public @interface InEnum {
 
     /**
-     * @return 实现 ArrayValuable 接口的类
+     * @return 實現 ArrayValuable 介面的類
      */
     Class<? extends ArrayValuable<?>> value();
 
-    String message() default "必须在指定范围 {value}";
+    String message() default "必須在指定範圍 {value}";
 
     Class<?>[] groups() default {};
 

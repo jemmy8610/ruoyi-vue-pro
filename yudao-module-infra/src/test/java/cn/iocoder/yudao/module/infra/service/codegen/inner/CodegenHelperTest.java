@@ -10,9 +10,9 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link CodegenHelper} 的单元测试
+ * {@link CodegenHelper} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class CodegenHelperTest {
 
@@ -40,7 +40,7 @@ public class CodegenHelperTest {
         assertFalse(codegenHelper.hasCollectionListCondition(List.of(column("String", "checkbox"))));
         assertTrue(codegenHelper.hasCollectionDictListResult(List.of(collection)));
         assertTrue(codegenHelper.hasSubCollectionDictListResult(List.of(List.of(scalar), List.of(collection))));
-        // 表单中的集合字段
+        // 表單中的集合欄位
         assertEquals(List.of(collection), codegenHelper.getCollectionFormColumns(List.of(scalar, collection)));
         assertTrue(codegenHelper.hasCollectionFormColumn(List.of(collection)));
         assertFalse(codegenHelper.hasCollectionFormColumn(List.of(column("String", "checkbox"))));
@@ -54,7 +54,7 @@ public class CodegenHelperTest {
         assertEquals("String", codegenHelper.getJavaType(column("String", "input")));
         assertEquals("string[]", codegenHelper.getCollectionTsType(column("String", "checkbox")));
         assertEquals("number[]", codegenHelper.getCollectionTsType(column("Integer", "checkbox")));
-        // Long：前端使用字符串表示元素，接口返回的安全范围内的 Long 仍为 number
+        // Long：前端使用字串表示元素，介面返回的安全範圍內的 Long 仍為 number
         assertEquals("(number | string)[]", codegenHelper.getCollectionTsType(column("Long", "checkbox")));
     }
 
@@ -63,11 +63,11 @@ public class CodegenHelperTest {
         CodegenColumnDO dict = column("Integer", "checkbox").setDictType("system_user_sex")
                 .setListOperationResult(true).setCreateOperation(true);
         CodegenColumnDO noDict = column("Long", "checkbox").setDictType("").setListOperationResult(true);
-        // 设置字典：MultiDictConvert 双向转换；未设置字典：JsonConvert 仅导出
+        // 設定字典：MultiDictConvert 雙向轉換；未設定字典：JsonConvert 僅匯出
         assertEquals("MultiDictConvert", codegenHelper.getExcelConverter(dict));
         assertEquals("JsonConvert", codegenHelper.getExcelConverter(noDict));
         assertNull(codegenHelper.getExcelConverter(column("String", "input")));
-        // 不同场景的转换器
+        // 不同場景的轉換器
         List<CodegenColumnDO> columns = List.of(dict, noDict, column("String", "input").setCreateOperation(true));
         assertEquals(List.of(JsonConvert.class.getName(), MultiDictConvert.class.getName()),
                 codegenHelper.getExcelConverterClassNames(columns, CodegenHelper.EXCEL_SCENE_RESP));
@@ -83,7 +83,7 @@ public class CodegenHelperTest {
                 .setCreateOperation(true);
         CodegenColumnDO birthday = column("LocalDateTime", "datetime").setNullable(true).setUpdateOperation(true);
         CodegenColumnDO readonly = column("String", "editor").setNullable(false);
-        // 组件：主键不渲染 input；非表单字段不计入
+        // 元件：主鍵不渲染 input；非表單欄位不計入
         assertFalse(codegenHelper.hasFormHtmlType(List.of(id, readonly), "input"));
         assertFalse(codegenHelper.hasFormHtmlType(List.of(id, readonly), "editor"));
         assertTrue(codegenHelper.hasFormHtmlType(List.of(id, sex), "select"));
@@ -93,7 +93,7 @@ public class CodegenHelperTest {
         assertTrue(codegenHelper.hasFormDateColumn(List.of(sex, birthday)));
         assertFalse(codegenHelper.hasFormDateColumn(List.of(sex)));
         assertTrue(codegenHelper.hasSubFormDateColumn(List.of(List.of(sex), List.of(birthday))));
-        // 必填：主键、非表单字段不计入；排除子表的 join 字段后再判断
+        // 必填：主鍵、非表單欄位不計入；排除子表的 join 欄位後再判斷
         assertTrue(codegenHelper.hasFormRequiredColumn(List.of(id, join, sex)));
         List<CodegenColumnDO> formColumns = codegenHelper.excludeColumn(List.of(id, join, sex, readonly), join);
         assertEquals(List.of(id, sex, readonly), formColumns);

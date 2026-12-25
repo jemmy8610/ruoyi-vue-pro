@@ -19,7 +19,7 @@ public interface DictTypeConstants {
     String LOGIN_RESULT = "system_login_result"; // 登入結果
 
     String SMS_CHANNEL_CODE = "system_sms_channel_code"; // 簡訊渠道編碼
-    String SMS_TEMPLATE_TYPE = "system_sms_template_type"; // 簡訊模板型別
+    String SMS_TEMPLATE_TYPE = "system_sms_template_type"; // 簡訊範本型別
     String SMS_SEND_STATUS = "system_sms_send_status"; // 簡訊傳送狀態
     String SMS_RECEIVE_STATUS = "system_sms_receive_status"; // 簡訊接收狀態
 

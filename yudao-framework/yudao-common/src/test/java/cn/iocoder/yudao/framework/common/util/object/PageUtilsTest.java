@@ -10,18 +10,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@link PageUtils} 的单元测试
+ * {@link PageUtils} 的單元測試
  */
 public class PageUtilsTest {
 
     @Test
     public void testBuildPageResult() {
-        // 准备参数
+        // 準備引數
         PageParam pageParam = new PageParam();
         pageParam.setPageSize(2);
         List<Integer> list = List.of(1, 2, 3);
 
-        // 调用并断言首页和末页
+        // 呼叫並斷言首頁和末頁
         PageResult<Integer> result = PageUtils.buildPageResult(pageParam, list);
         assertEquals(3L, result.getTotal());
         assertEquals(List.of(1, 2), result.getList());

@@ -55,21 +55,21 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.CODEGEN_MAS
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.CODEGEN_MASTER_TABLE_NAME_DUPLICATE;
 
 /**
- * 代码生成的引擎，用于具体生成代码
- * 目前基于 {@link org.apache.velocity.app.Velocity} 模板引擎实现
+ * 程式碼產生的引擎，用於具體生成程式碼
+ * 目前基於 {@link org.apache.velocity.app.Velocity} 範本引擎實現
  *
- * 考虑到 Java 模板引擎的框架非常多，Freemarker、Velocity、Thymeleaf 等等，所以我们采用 hutool 封装的 {@link cn.hutool.extra.template.Template} 抽象
+ * 考慮到 Java 範本引擎的框架非常多，Freemarker、Velocity、Thymeleaf 等等，所以我們採用 hutool 封裝的 {@link cn.hutool.extra.template.Template} 抽象
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Component
 public class CodegenEngine {
 
     /**
-     * 后端的模板配置
+     * 後端的範本配置
      *
-     * key：模板在 resources 的地址
-     * value：生成的路径
+     * key：範本在 resources 的地址
+     * value：生成的路徑
      */
     private static final Map<String, String> SERVER_TEMPLATES = MapUtil.<String, String>builder(new LinkedHashMap<>()) // 有序
             // Java module-biz(server) Main
@@ -82,11 +82,11 @@ public class CodegenEngine {
             .put(javaTemplatePath("controller/controller"), javaModuleImplControllerFilePath())
             .put(javaTemplatePath("dal/do"),
                     javaModuleImplMainFilePath("dal/dataobject/${table.businessName}/${table.className}DO"))
-            .put(javaTemplatePath("dal/do_sub"), // 特殊：主子表专属逻辑
+            .put(javaTemplatePath("dal/do_sub"), // 特殊：主子表專屬邏輯
                     javaModuleImplMainFilePath("dal/dataobject/${table.businessName}/${subTable.className}DO"))
             .put(javaTemplatePath("dal/mapper"),
                     javaModuleImplMainFilePath("dal/mysql/${table.businessName}/${table.className}Mapper"))
-            .put(javaTemplatePath("dal/mapper_sub"), // 特殊：主子表专属逻辑
+            .put(javaTemplatePath("dal/mapper_sub"), // 特殊：主子表專屬邏輯
                     javaModuleImplMainFilePath("dal/mysql/${table.businessName}/${subTable.className}Mapper"))
             .put(javaTemplatePath("dal/mapper.xml"), mapperXmlFilePath())
             .put(javaTemplatePath("service/serviceImpl"),
@@ -97,18 +97,18 @@ public class CodegenEngine {
             .put(javaTemplatePath("test/serviceTest"),
                     javaModuleImplTestFilePath("service/${table.businessName}/${table.className}ServiceImplTest"))
             // Java module-api Main
-            .put(javaTemplatePath("enums/errorcode"), javaModuleApiMainFilePath("enums/ErrorCodeConstants_手动操作"))
+            .put(javaTemplatePath("enums/errorcode"), javaModuleApiMainFilePath("enums/ErrorCodeConstants_手動操作"))
             // SQL
             .put("codegen/sql/sql.vm", "sql/sql.sql")
             .put("codegen/sql/h2.vm", "sql/h2.sql")
             .build();
 
     /**
-     * 前端的配置模版
+     * 前端的配置範本
      *
-     * key1：UI 模版的类型 {@link CodegenFrontTypeEnum#getType()}
-     * key2：模板在 resources 的地址
-     * value：生成的路径
+     * key1：UI 範本的型別 {@link CodegenFrontTypeEnum#getType()}
+     * key2：範本在 resources 的地址
+     * value：生成的路徑
      */
     private static final Table<Integer, String, String> FRONT_TEMPLATES = ImmutableTable.<Integer, String, String>builder()
             // VUE2_ELEMENT_UI
@@ -118,15 +118,15 @@ public class CodegenEngine {
                     vueFilePath("api/${table.moduleName}/${table.businessName}/index.js"))
             .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/form.vue"),
                     vueFilePath("views/${table.moduleName}/${table.businessName}/${simpleClassName}Form.vue"))
-            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/form_sub_normal.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/form_sub_normal.vue"),  // 特殊：主子表專屬邏輯
                     vueFilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}Form.vue"))
-            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/form_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/form_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vueFilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}Form.vue"))
-            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/form_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/form_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vueFilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}Form.vue"))
-            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/list_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/list_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vueFilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}List.vue"))
-            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/list_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE2_ELEMENT_UI.getType(), vueTemplatePath("views/components/list_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vueFilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}List.vue"))
             // VUE3_ELEMENT_PLUS
             .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/index.vue"),
@@ -135,15 +135,15 @@ public class CodegenEngine {
                     vue3FilePath("views/${table.moduleName}/${table.businessName}/${simpleClassName}Form.vue"))
             .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/import.vue"),
                     vue3FilePath("views/${table.moduleName}/${table.businessName}/${simpleClassName}ImportForm.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/form_sub_normal.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/form_sub_normal.vue"),  // 特殊：主子表專屬邏輯
                     vue3FilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}Form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/form_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/form_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3FilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}Form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/form_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/form_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3FilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}Form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/list_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/list_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3FilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}List.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/list_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("views/components/list_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3FilePath("views/${table.moduleName}/${table.businessName}/components/${subSimpleClassName}List.vue"))
             .put(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType(), vue3TemplatePath("api/api.ts"),
                     vue3FilePath("api/${table.moduleName}/${table.businessName}/index.ts"))
@@ -187,15 +187,15 @@ public class CodegenEngine {
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/import-form.vue"))
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("api/api.ts"),
                     vue3VbenFilePath("api/${table.moduleName}/${table.businessName}/index.ts"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_SCHEMA.getType(), vue3Vben5AntdSchemaTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
             // VUE3_VBEN5_ANTD
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/index.vue"),
@@ -206,15 +206,15 @@ public class CodegenEngine {
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/import-form.vue"))
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("api/api.ts"),
                     vue3VbenFilePath("api/${table.moduleName}/${table.businessName}/index.ts"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTD_GENERAL.getType(), vue3Vben5AntdGeneralTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
             // VUE3_VBEN5_EP_SCHEMA
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/data.ts"),
@@ -227,15 +227,15 @@ public class CodegenEngine {
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/import-form.vue"))
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("api/api.ts"),
                     vue3VbenFilePath("api/${table.moduleName}/${table.businessName}/index.ts"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_SCHEMA.getType(), vue3Vben5EpSchemaTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
             // VUE3_VBEN5_EP
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/index.vue"),
@@ -246,15 +246,15 @@ public class CodegenEngine {
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/import-form.vue"))
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("api/api.ts"),
                     vue3VbenFilePath("api/${table.moduleName}/${table.businessName}/index.ts"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_EP_GENERAL.getType(), vue3Vben5EpGeneralTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
             // VUE3_VBEN5_ANTDV_NEXT_SCHEMA
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/data.ts"),
@@ -267,15 +267,15 @@ public class CodegenEngine {
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/import-form.vue"))
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("api/api.ts"),
                     vue3VbenFilePath("api/${table.moduleName}/${table.businessName}/index.ts"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_SCHEMA.getType(), vue3Vben5AntdvNextSchemaTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
             // VUE3_VBEN5_ANTDV_NEXT_GENERAL
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/index.vue"),
@@ -286,15 +286,15 @@ public class CodegenEngine {
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/import-form.vue"))
             .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("api/api.ts"),
                     vue3VbenFilePath("api/${table.moduleName}/${table.businessName}/index.ts"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/form_sub_normal.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/form_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/form_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-form.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/list_sub_inner.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
-            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表专属逻辑
+            .put(CodegenFrontTypeEnum.VUE3_VBEN5_ANTDV_NEXT_GENERAL.getType(), vue3Vben5AntdvNextGeneralTemplatePath("views/modules/list_sub_erp.vue"),  // 特殊：主子表專屬邏輯
                     vue3VbenFilePath("views/${table.moduleName}/${table.businessName}/modules/${subSimpleClassName_strikeCase}-list.vue"))
             .build();
 
@@ -302,41 +302,41 @@ public class CodegenEngine {
     private CodegenProperties codegenProperties;
 
     /**
-     * 是否使用 jakarta 包，用于解决 Spring Boot 2.X 和 3.X 的兼容性问题
+     * 是否使用 jakarta 包，用於解決 Spring Boot 2.X 和 3.X 的相容性問題
      *
      * true  - 使用 jakarta.validation.constraints.*
      * false - 使用 javax.validation.constraints.*
      */
-    @Setter // 允许设置的原因，是因为单测需要手动改变
+    @Setter // 允許設定的原因，是因為單測需要手動改變
     private Boolean jakartaEnable;
 
     /**
-     * 是否为 yudao-cloud 项目，用于解决 Boot 和 Cloud 的 api 模块兼容性问题
+     * 是否為 yudao-cloud 專案，用於解決 Boot 和 Cloud 的 api 模組相容性問題
      *
-     * true  - 需要有 yudao-module-xxx-api 模块
+     * true  - 需要有 yudao-module-xxx-api 模組
      * false - 不需要有，使用 api、enum 包即可
      */
     @Setter
     private Boolean cloudEnable;
 
     /**
-     * 模板引擎，由 hutool 实现
+     * 範本引擎，由 hutool 實現
      */
     private final TemplateEngine templateEngine;
     /**
-     * 全局通用变量映射
+     * 全域性通用變數對映
      */
     private final Map<String, Object> globalBindingMap = new HashMap<>();
 
     public CodegenEngine() {
-        // 初始化 TemplateEngine 属性
+        // 初始化 TemplateEngine 屬性
         TemplateConfig config = new TemplateConfig();
         config.setResourceMode(TemplateConfig.ResourceMode.CLASSPATH);
         this.templateEngine = new VelocityEngine(config);
-        // 设置 javaxEnable，按照是否使用 JDK17 来判断
+        // 設定 javaxEnable，按照是否使用 JDK17 來判斷
         this.jakartaEnable = SystemUtil.getJavaInfo().isJavaVersionAtLeast(1700) // 17.00 * 100
                 && ClassUtils.isPresent("jakarta.annotation.Resource", ClassUtils.getDefaultClassLoader());
-        // 设置 cloudEnable，按照是否使用 Spring Cloud 来判断
+        // 設定 cloudEnable，按照是否使用 Spring Cloud 來判斷
         this.cloudEnable = ClassUtils.isPresent("cn.iocoder.yudao.module.infra.framework.rpc.config.RpcConfiguration",
                 ClassUtils.getDefaultClassLoader());
     }
@@ -344,26 +344,26 @@ public class CodegenEngine {
     @PostConstruct
     @VisibleForTesting
     void initGlobalBindingMap() {
-        // 全局配置
+        // 全域性配置
         globalBindingMap.put("basePackage", codegenProperties.getBasePackage());
         globalBindingMap.put("baseFrameworkPackage", codegenProperties.getBasePackage()
-                + '.' + "framework"); // 用于后续获取测试类的 package 地址
+                + '.' + "framework"); // 用於後續取得測試類的 package 地址
         globalBindingMap.put("jakartaPackage", jakartaEnable ? "jakarta" : "javax");
         globalBindingMap.put("voType", codegenProperties.getVoType());
         globalBindingMap.put("deleteBatchEnable", codegenProperties.getDeleteBatchEnable());
         globalBindingMap.put("importEnable", codegenProperties.getImportEnable());
-        // 全局 Java Bean
+        // 全域性 Java Bean
         globalBindingMap.put("CommonResultClassName", CommonResult.class.getName());
         globalBindingMap.put("PageResultClassName", PageResult.class.getName());
-        // VO 类，独有字段
+        // VO 類，獨有欄位
         globalBindingMap.put("PageParamClassName", PageParam.class.getName());
         globalBindingMap.put("DictFormatClassName", DictFormat.class.getName());
-        // DO 类，独有字段
+        // DO 類，獨有欄位
         globalBindingMap.put("BaseDOClassName", BaseDO.class.getName());
         globalBindingMap.put("baseDOFields", CodegenBuilder.BASE_DO_FIELDS);
         globalBindingMap.put("QueryWrapperClassName", LambdaQueryWrapperX.class.getName());
         globalBindingMap.put("BaseMapperClassName", BaseMapperX.class.getName());
-        // Util 工具类
+        // Util 工具類
         globalBindingMap.put("ServiceExceptionUtilClassName", ServiceExceptionUtil.class.getName());
         globalBindingMap.put("DateUtilsClassName", DateUtils.class.getName());
         globalBindingMap.put("ExcelUtilsClassName", ExcelUtils.class.getName());
@@ -374,81 +374,81 @@ public class CodegenEngine {
         globalBindingMap.put("OperateTypeEnumClassName", OperateTypeEnum.class.getName());
         globalBindingMap.put("BeanUtils", BeanUtils.class.getName());
         globalBindingMap.put("CollectionUtilsClassName", CollectionUtils.class.getName());
-        // 模板 Helper：集合（多选）字段等通用逻辑
+        // 範本 Helper：集合（多選）欄位等通用邏輯
         globalBindingMap.put("codegenHelper", new CodegenHelper());
         globalBindingMap.put("JacksonTypeHandlerClassName", Jackson3TypeHandler.class.getName());
         globalBindingMap.put("JsonUtilsClassName", JsonUtils.class.getName());
     }
 
     /**
-     * 生成代码
+     * 生成程式碼
      *
-     * @param dbType         数据库类型
-     * @param table          表定义
-     * @param columns        table 的字段定义数组
-     * @param subTables      子表数组，当且仅当主子表时使用
-     * @param subColumnsList subTables 的字段定义数组
-     * @return 生成的代码，key 是路径，value 是对应代码
+     * @param dbType         資料庫型別
+     * @param table          表定義
+     * @param columns        table 的欄位定義陣列
+     * @param subTables      子表陣列，當且僅當主子表時使用
+     * @param subColumnsList subTables 的欄位定義陣列
+     * @return 生成的程式碼，key 是路徑，value 是對應程式碼
      */
     public Map<String, String> execute(DbType dbType, CodegenTableDO table, List<CodegenColumnDO> columns,
                                        List<CodegenTableDO> subTables, List<List<CodegenColumnDO>> subColumnsList) {
         // 1.1 初始化 bindMap 上下文
         Map<String, Object> bindingMap = initBindingMap(dbType, table, columns, subTables, subColumnsList);
-        // 1.2 获得模版
+        // 1.2 獲得範本
         Map<String, String> templates = getTemplates(table.getFrontType());
 
-        // 2. 执行生成
+        // 2. 執行生成
         Map<String, String> result = Maps.newLinkedHashMapWithExpectedSize(templates.size()); // 有序
         Map<String, String> generatedSources = Maps.newHashMapWithExpectedSize(templates.size());
         templates.forEach((vmPath, filePath) -> {
-            // 2.1 特殊：主子表、Uniapp 树表使用独立页面模版
+            // 2.1 特殊：主子表、Uniapp 樹表使用獨立頁面範本
             if (isVue3AdminUniappTemplate(vmPath) && !matchVue3AdminUniappTemplate(table, vmPath)) {
                 return;
             }
-            // 2.2 特殊：主子表专属逻辑
+            // 2.2 特殊：主子表專屬邏輯
             if (isSubTemplate(vmPath)) {
                 generateSubCode(table, subTables, result, generatedSources, vmPath, filePath, bindingMap);
                 return;
-                // 2.3 特殊：树表专属逻辑
+                // 2.3 特殊：樹表專屬邏輯
             } else if (isPageReqVOTemplate(vmPath)) {
-                // 减少多余的类生成，例如说 PageVO.java 类
+                // 減少多餘的類生成，例如說 PageVO.java 類
                 if (CodegenTemplateTypeEnum.isTree(table.getTemplateType())) {
                     return;
                 }
             } else if (isListReqVOTemplate(vmPath)) {
-                // 减少多余的类生成，例如说 ListVO.java 类
+                // 減少多餘的類生成，例如說 ListVO.java 類
                 if (!CodegenTemplateTypeEnum.isTree(table.getTemplateType())) {
                     return;
                 }
             } else if (isImportTemplate(vmPath)) {
-                // 关闭 import 时，跳过 ImportExcelVO / ImportRespVO 的生成
+                // 關閉 import 時，跳過 ImportExcelVO / ImportRespVO 的生成
                 if (!Boolean.TRUE.equals(codegenProperties.getImportEnable())) {
                     return;
                 }
             }
-            // 2.4 默认生成
+            // 2.4 預設生成
             generateCode(result, generatedSources, vmPath, filePath, bindingMap);
         });
         return result;
     }
 
     /**
-     * 渲染一个模板，并按格式化后的文件路径放入结果
+     * 渲染一個範本，並按格式化後的檔案路徑放入結果
      *
-     * 生成前会登记文件路径。不同模板生成到同一路径时抛出异常，避免后生成的文件覆盖先生成的。
+     * 生成前會登記檔案路徑。不同範本生成到同一路徑時丟擲異常，避免後生成的檔案覆蓋先生成的。
      *
-     * @param result           生成结果，key 是文件路径，value 是代码
-     * @param generatedSources 已生成的文件路径及来源模板
-     * @param vmPath           模板路径
-     * @param filePath         带占位符的文件路径
-     * @param bindingMap       模板变量
+     * @param result           生成結果，key 是檔案路徑，value 是程式碼
+     * @param generatedSources 已生成的檔案路徑及來源範本
+     * @param vmPath           範本路徑
+     * @param filePath         帶佔位符的檔案路徑
+     * @param bindingMap       範本變數
      */
     private void generateCode(Map<String, String> result, Map<String, String> generatedSources, String vmPath,
                               String filePath, Map<String, Object> bindingMap) {
         filePath = formatFilePath(filePath, bindingMap);
         registerGeneratedSource(generatedSources, filePath, vmPath, bindingMap);
         String content = templateEngine.getTemplate(vmPath).render(bindingMap);
-        // 格式化代码
+        // 格式化程式碼
         content = prettyCode(content, vmPath);
         result.put(filePath, content);
     }
@@ -460,33 +460,33 @@ public class CodegenEngine {
                 + (bindingMap.containsKey("subIndex") ? "[subIndex=" + bindingMap.get("subIndex") + "]" : "");
         String previousSource = generatedSources.putIfAbsent(filePath, source);
         if (previousSource != null) {
-            throw new IllegalStateException(String.format("生成文件路径重复：%s，来源模板：%s、%s",
+            throw new IllegalStateException(String.format("生成檔案路徑重複：%s，來源範本：%s、%s",
                     filePath, previousSource, source));
         }
     }
 
     /**
-     * 按子表逐个渲染子表模板
+     * 按子表逐個渲染子表範本
      *
-     * 只渲染与主表模板类型匹配的 _normal、_erp、_inner 模板。
-     * 渲染每个子表前，把子表下标 subIndex 放入共享的 bindingMap，全部渲染后再移除。
+     * 只渲染與主表範本型別匹配的 _normal、_erp、_inner 範本。
+     * 渲染每個子表前，把子表下標 subIndex 放入共享的 bindingMap，全部渲染後再移除。
      *
-     * @param table            主表定义
-     * @param subTables        子表数组
-     * @param result           生成结果
-     * @param generatedSources 已生成的文件路径及来源模板
-     * @param vmPath           模板路径
-     * @param filePath         带占位符的文件路径
-     * @param bindingMap       模板变量
+     * @param table            主表定義
+     * @param subTables        子表陣列
+     * @param result           生成結果
+     * @param generatedSources 已生成的檔案路徑及來源範本
+     * @param vmPath           範本路徑
+     * @param filePath         帶佔位符的檔案路徑
+     * @param bindingMap       範本變數
      */
     private void generateSubCode(CodegenTableDO table, List<CodegenTableDO> subTables,
                                  Map<String, String> result, Map<String, String> generatedSources, String vmPath,
                                  String filePath, Map<String, Object> bindingMap) {
-        // 没有子表，所以不生成
+        // 沒有子表，所以不生成
         if (CollUtil.isEmpty(subTables)) {
             return;
         }
-        // 主子表的模式匹配。目的：过滤掉个性化的模版
+        // 主子表的模式匹配。目的：過濾掉個性化的範本
         if (vmPath.contains("_normal")
                 && ObjUtil.notEqual(table.getTemplateType(), CodegenTemplateTypeEnum.MASTER_NORMAL.getType())) {
             return;
@@ -500,7 +500,7 @@ public class CodegenEngine {
             return;
         }
 
-        // 逐个生成
+        // 逐個生成
         for (int i = 0; i < subTables.size(); i++) {
             bindingMap.put("subIndex", i);
             generateCode(result, generatedSources, vmPath, filePath, bindingMap);
@@ -509,29 +509,29 @@ public class CodegenEngine {
     }
 
     /**
-     * 格式化生成后的代码
+     * 格式化生成後的程式碼
      *
-     * 因为尽量让 vm 模版简单，所以统一的处理都在这个方法。
-     * 如果不处理，Vue 的 Pretty 格式校验可能会报错
+     * 因為儘量讓 vm 範本簡單，所以統一的處理都在這個方法。
+     * 如果不處理，Vue 的 Pretty 格式驗證可能會報錯
      *
-     * @param content 格式化前的代码
-     * @param vmPath 模板路径
-     * @return 格式化后的代码
+     * @param content 格式化前的程式碼
+     * @param vmPath 範本路徑
+     * @return 格式化後的程式碼
      */
     private String prettyCode(String content, String vmPath) {
-        // Vue 界面：去除字段后面多余的 , 逗号，解决前端的 Pretty 代码格式检查的报错（需要排除 vben5、vue3_admin_uniapp）
+        // Vue 介面：去除欄位後面多餘的 , 逗號，解決前端的 Pretty 程式碼格式檢查的報錯（需要排除 vben5、vue3_admin_uniapp）
         if (!StrUtil.containsAny(vmPath, "vben5", "vue3_admin_uniapp")) {
             content = content.replaceAll(",\\r?\\n}", "\n}").replaceAll(",\\r?\\n  }", "\n  }");
         }
-        // Vue 界面：去除多的 dateFormatter，只有一个的情况下，说明没使用到
+        // Vue 介面：去除多的 dateFormatter，只有一個的情況下，說明沒使用到
         if (StrUtil.count(content, "dateFormatter") == 1) {
             content = StrUtils.removeLineContains(content, "dateFormatter");
         }
-        // Vue2 界面：修正 $refs
+        // Vue2 介面：修正 $refs
         if (StrUtil.count(content, "this.refs") >= 1) {
             content = content.replace("this.refs", "this.$refs");
         }
-        // Vue 界面：去除多的 dict 相关，只有一个的情况下，说明没使用到
+        // Vue 介面：去除多的 dict 相關，只有一個的情況下，說明沒使用到
         if (StrUtil.count(content, "getIntDictOptions") == 1) {
             content = content.replace("getIntDictOptions, ", "");
         }
@@ -544,7 +544,7 @@ public class CodegenEngine {
         if (StrUtil.count(content, "DICT_TYPE.") == 0) {
             content = StrUtils.removeLineContains(content, "DICT_TYPE");
         }
-        // Vue3 Admin UniApp：清理空白行，并补充文件末尾换行，满足 ESLint 格式要求
+        // Vue3 Admin UniApp：清理空白行，並補充檔案末尾換行，滿足 ESLint 格式要求
         if (vmPath.contains("vue3_admin_uniapp")) {
             content = content.replaceAll("(?m)^[\\t ]+$", "");
             if (!content.endsWith("\n")) {
@@ -555,43 +555,43 @@ public class CodegenEngine {
     }
 
     /**
-     * 在全局变量的基础上，构建一张表的模板变量
+     * 在全域性變數的基礎上，構建一張表的範本變數
      *
-     * 包括类名、权限前缀，以及树表、主子表、VO 模式各自需要的变量。
-     * 主子表时会校验子表类名不与主表、其它子表重复。主表合并子表字段时，还会校验子表字段名不与主表字段重名。
+     * 包括類名、許可權字首，以及樹表、主子表、VO 模式各自需要的變數。
+     * 主子表時會驗證子表類名不與主表、其它子表重複。主表合併子表欄位時，還會驗證子表欄位名不與主表欄位重名。
      *
-     * @param dbType         数据库类型
-     * @param table          表定义
-     * @param columns        字段定义数组
-     * @param subTables      子表数组，非主子表时为空
-     * @param subColumnsList 子表的字段定义数组
-     * @return 模板变量
+     * @param dbType         資料庫型別
+     * @param table          表定義
+     * @param columns        欄位定義陣列
+     * @param subTables      子表陣列，非主子表時為空
+     * @param subColumnsList 子表的欄位定義陣列
+     * @return 範本變數
      */
     private Map<String, Object> initBindingMap(DbType dbType, CodegenTableDO table, List<CodegenColumnDO> columns,
                                                List<CodegenTableDO> subTables, List<List<CodegenColumnDO>> subColumnsList) {
-        // 创建 bindingMap
+        // 建立 bindingMap
         Map<String, Object> bindingMap = new HashMap<>(globalBindingMap);
         bindingMap.put("dbType", dbType);
         bindingMap.put("table", table);
         bindingMap.put("columns", columns);
-        bindingMap.put("primaryColumn", CollectionUtils.findFirst(columns, CodegenColumnDO::getPrimaryKey)); // 主键字段
+        bindingMap.put("primaryColumn", CollectionUtils.findFirst(columns, CodegenColumnDO::getPrimaryKey)); // 主鍵欄位
         bindingMap.put("sceneEnum", CodegenSceneEnum.valueOf(table.getScene()));
-        // className 相关
-        // 去掉指定前缀，将 TestDictType 转换成 DictType. 因为在 create 等方法后，不需要带上 Test 前缀
+        // className 相關
+        // 去掉指定字首，將 TestDictType 轉換成 DictType. 因為在 create 等方法後，不需要帶上 Test 字首
         String className = table.getClassName();
         String simpleClassName = equalsAnyIgnoreCase(table.getClassName(), table.getModuleName()) ? table.getClassName()
                 : removePrefix(table.getClassName(), upperFirst(table.getModuleName()));
         String classNameVar = lowerFirst(simpleClassName);
         bindingMap.put("simpleClassName", simpleClassName);
-        bindingMap.put("simpleClassName_underlineCase", toUnderlineCase(simpleClassName)); // 将 DictType 转换成 dict_type
-        bindingMap.put("classNameVar", classNameVar); // 将 DictType 转换成 dictType，用于变量
-        // 将 DictType 转换成 dict-type
+        bindingMap.put("simpleClassName_underlineCase", toUnderlineCase(simpleClassName)); // 將 DictType 轉換成 dict_type
+        bindingMap.put("classNameVar", classNameVar); // 將 DictType 轉換成 dictType，用於變數
+        // 將 DictType 轉換成 dict-type
         String simpleClassNameStrikeCase = toSymbolCase(simpleClassName, '-');
         bindingMap.put("simpleClassName_strikeCase", simpleClassNameStrikeCase);
-        // permission 前缀
+        // permission 字首
         bindingMap.put("permissionPrefix", table.getModuleName() + ":" + simpleClassNameStrikeCase);
 
-        // 特殊：树表专属逻辑
+        // 特殊：樹表專屬邏輯
         if (CodegenTemplateTypeEnum.isTree(table.getTemplateType())) {
             CodegenColumnDO treeParentColumn = CollUtil.findOne(columns,
                     column -> ObjUtil.equals(column.getId(), table.getTreeParentColumnId()));
@@ -603,9 +603,9 @@ public class CodegenEngine {
             bindingMap.put("treeNameColumn_javaField_underlineCase", toUnderlineCase(treeNameColumn.getJavaField()));
         }
 
-        // 特殊：主子表专属逻辑
+        // 特殊：主子表專屬邏輯
         if (CollUtil.isNotEmpty(subTables)) {
-            // 创建 bindingMap
+            // 建立 bindingMap
             bindingMap.put("subTables", subTables);
             bindingMap.put("subColumnsList", subColumnsList);
             List<CodegenColumnDO> subPrimaryColumns = new ArrayList<>();
@@ -627,11 +627,11 @@ public class CodegenEngine {
                 CodegenTableDO subTable = subTables.get(i);
                 List<CodegenColumnDO> subColumns = subColumnsList.get(i);
                 subPrimaryColumns.add(CollectionUtils.findFirst(subColumns, CodegenColumnDO::getPrimaryKey)); //
-                CodegenColumnDO subColumn = CollectionUtils.findFirst(subColumns, // 关联的字段
+                CodegenColumnDO subColumn = CollectionUtils.findFirst(subColumns, // 關聯的欄位
                         column -> ObjUtil.equals(column.getId(), subTable.getSubJoinColumnId()));
                 subJoinColumns.add(subColumn);
-                subJoinColumnStrikeCases.add(toSymbolCase(subColumn.getJavaField(), '-')); // 将 DictType 转换成 dict-type
-                // className 相关
+                subJoinColumnStrikeCases.add(toSymbolCase(subColumn.getJavaField(), '-')); // 將 DictType 轉換成 dict-type
+                // className 相關
                 String subSimpleClassName = removePrefix(subTable.getClassName(), upperFirst(subTable.getModuleName()));
                 if (!masterSymbols.add(subSimpleClassName)) {
                     throw exception(CODEGEN_MASTER_TABLE_NAME_DUPLICATE, subSimpleClassName);
@@ -643,9 +643,9 @@ public class CodegenEngine {
                     throw exception(CODEGEN_MASTER_TABLE_FIELD_DUPLICATE, subFieldName);
                 }
                 subSimpleClassNames.add(subSimpleClassName);
-                simpleClassNameUnderlineCases.add(toUnderlineCase(subSimpleClassName)); // 将 DictType 转换成 dict_type
-                subClassNameVars.add(subClassNameVar); // 将 DictType 转换成 dictType，用于变量
-                subSimpleClassNameStrikeCases.add(toSymbolCase(subSimpleClassName, '-')); // 将 DictType 转换成 dict-type
+                simpleClassNameUnderlineCases.add(toUnderlineCase(subSimpleClassName)); // 將 DictType 轉換成 dict_type
+                subClassNameVars.add(subClassNameVar); // 將 DictType 轉換成 dictType，用於變數
+                subSimpleClassNameStrikeCases.add(toSymbolCase(subSimpleClassName, '-')); // 將 DictType 轉換成 dict-type
             }
             bindingMap.put("subPrimaryColumns", subPrimaryColumns);
             bindingMap.put("subJoinColumns", subJoinColumns);
@@ -656,7 +656,7 @@ public class CodegenEngine {
             bindingMap.put("subSimpleClassName_strikeCases", subSimpleClassNameStrikeCases);
         }
 
-        // 多个 vm 公用的 VO 变量
+        // 多個 vm 公用的 VO 變數
         if (ObjUtil.equals(codegenProperties.getVoType(), CodegenVOTypeEnum.VO.getType())) {
             String prefixClass = CodegenSceneEnum.valueOf(table.getScene()).getPrefixClass();
             bindingMap.put("saveReqVOClass", prefixClass + className + "SaveReqVO");
@@ -675,19 +675,19 @@ public class CodegenEngine {
     }
 
     /**
-     * 获得要渲染的模板，key 是模板路径，value 是带占位符的文件路径
+     * 獲得要渲染的範本，key 是範本路徑，value 是帶佔位符的檔案路徑
      *
-     * 由后端模板和前端类型对应的前端模板组成。
-     * Boot 项目去掉 api、server 子模块目录。关闭单元测试时去掉单测和 H2 SQL 模板。不使用 VO 模式时去掉 RespVO、SaveReqVO 模板。
+     * 由後端範本和前端型別對應的前端範本組成。
+     * Boot 專案去掉 api、server 子模組目錄。關閉單元測試時去掉單測和 H2 SQL 範本。不使用 VO 模式時去掉 RespVO、SaveReqVO 範本。
      *
-     * @param frontType 前端类型
-     * @return 模板集合
+     * @param frontType 前端型別
+     * @return 範本集合
      */
     private Map<String, String> getTemplates(Integer frontType) {
         Map<String, String> templates = new LinkedHashMap<>();
         templates.putAll(SERVER_TEMPLATES);
         templates.putAll(FRONT_TEMPLATES.row(frontType));
-        // 如果是 Boot 项目，则不使用 api/server 模块
+        // 如果是 Boot 專案，則不使用 api/server 模組
         if (Boolean.FALSE.equals(cloudEnable)) {
             SERVER_TEMPLATES.forEach((templatePath, filePath) -> {
                 filePath = StrUtil.replace(filePath, "/yudao-module-${table.moduleName}-api", "");
@@ -695,12 +695,12 @@ public class CodegenEngine {
                 templates.put(templatePath, filePath);
             });
         }
-        // 如果禁用单元测试，则移除对应的模版
+        // 如果禁用單元測試，則移除對應的範本
         if (Boolean.FALSE.equals(codegenProperties.getUnitTestEnable())) {
             templates.remove(javaTemplatePath("test/serviceTest"));
             templates.remove("codegen/sql/h2.vm");
         }
-        // 如果禁用 VO 类型，则移除对应的模版
+        // 如果禁用 VO 型別，則移除對應的範本
         if (ObjUtil.notEqual(codegenProperties.getVoType(), CodegenVOTypeEnum.VO.getType())) {
             templates.remove(javaTemplatePath("controller/vo/respVO"));
             templates.remove(javaTemplatePath("controller/vo/saveReqVO"));
@@ -709,13 +709,13 @@ public class CodegenEngine {
     }
 
     /**
-     * 把文件路径中的占位符替换为模板变量的值
+     * 把檔案路徑中的佔位符替換為範本變數的值
      *
-     * bindingMap 中有 subIndex 时，按该下标替换子表相关的占位符。
+     * bindingMap 中有 subIndex 時，按該下標替換子表相關的佔位符。
      *
-     * @param filePath   带占位符的文件路径
-     * @param bindingMap 模板变量
-     * @return 文件路径
+     * @param filePath   帶佔位符的檔案路徑
+     * @param bindingMap 範本變數
+     * @return 檔案路徑
      */
     @SuppressWarnings("unchecked")
     private String formatFilePath(String filePath, Map<String, Object> bindingMap) {
@@ -725,16 +725,16 @@ public class CodegenEngine {
                 getStr(bindingMap, "classNameVar"));
         filePath = StrUtil.replace(filePath, "${simpleClassName}",
                 getStr(bindingMap, "simpleClassName"));
-        // sceneEnum 包含的字段
+        // sceneEnum 包含的欄位
         CodegenSceneEnum sceneEnum = (CodegenSceneEnum) bindingMap.get("sceneEnum");
         filePath = StrUtil.replace(filePath, "${sceneEnum.prefixClass}", sceneEnum.getPrefixClass());
         filePath = StrUtil.replace(filePath, "${sceneEnum.basePackage}", sceneEnum.getBasePackage());
-        // table 包含的字段
+        // table 包含的欄位
         CodegenTableDO table = (CodegenTableDO) bindingMap.get("table");
         filePath = StrUtil.replace(filePath, "${table.moduleName}", table.getModuleName());
         filePath = StrUtil.replace(filePath, "${table.businessName}", table.getBusinessName());
         filePath = StrUtil.replace(filePath, "${table.className}", table.getClassName());
-        // 特殊：主子表专属逻辑
+        // 特殊：主子表專屬邏輯
         Integer subIndex = (Integer) bindingMap.get("subIndex");
         if (subIndex != null) {
             CodegenTableDO subTable = ((List<CodegenTableDO>) bindingMap.get("subTables")).get(subIndex);
@@ -776,14 +776,14 @@ public class CodegenEngine {
     }
 
     private static String javaModuleFilePath(String path, String module, String src) {
-        return "yudao-module-${table.moduleName}/" + // 顶级模块
-                "yudao-module-${table.moduleName}-" + module + "/" + // 子模块
+        return "yudao-module-${table.moduleName}/" + // 頂級模組
+                "yudao-module-${table.moduleName}-" + module + "/" + // 子模組
                 "src/" + src + "/java/${basePackage}/module/${table.moduleName}/" + path + ".java";
     }
 
     private static String mapperXmlFilePath() {
-        return "yudao-module-${table.moduleName}/" + // 顶级模块
-                "yudao-module-${table.moduleName}-server/" + // 子模块
+        return "yudao-module-${table.moduleName}/" + // 頂級模組
+                "yudao-module-${table.moduleName}-server/" + // 子模組
                 "src/main/resources/mapper/${table.businessName}/${table.className}Mapper.xml";
     }
 
@@ -792,7 +792,7 @@ public class CodegenEngine {
     }
 
     private static String vueFilePath(String path) {
-        return "yudao-ui-${sceneEnum.basePackage}-vue2/" + // 顶级目录
+        return "yudao-ui-${sceneEnum.basePackage}-vue2/" + // 頂級目錄
                 "src/" + path;
     }
 
@@ -801,7 +801,7 @@ public class CodegenEngine {
     }
 
     private static String vue3FilePath(String path) {
-        return "yudao-ui-${sceneEnum.basePackage}-vue3/" + // 顶级目录
+        return "yudao-ui-${sceneEnum.basePackage}-vue3/" + // 頂級目錄
                 "src/" + path;
     }
 
@@ -810,12 +810,12 @@ public class CodegenEngine {
     }
 
     private static String vue3UniappFilePath(String path) {
-        return "yudao-ui-${sceneEnum.basePackage}-uniapp/" + // 顶级目录
+        return "yudao-ui-${sceneEnum.basePackage}-uniapp/" + // 頂級目錄
                 "src/" + path;
     }
 
     private static String vue3VbenFilePath(String path) {
-        return "yudao-ui-${sceneEnum.basePackage}-vben/" + // 顶级目录
+        return "yudao-ui-${sceneEnum.basePackage}-vben/" + // 頂級目錄
                 "src/" + path;
     }
 
@@ -856,14 +856,14 @@ public class CodegenEngine {
     }
 
     /**
-     * 匹配 Uniapp 不同表类型的专用页面模版
+     * 匹配 Uniapp 不同表型別的專用頁面範本
      */
     private static boolean matchVue3AdminUniappTemplate(CodegenTableDO table, String path) {
         boolean tree = CodegenTemplateTypeEnum.isTree(table.getTemplateType());
         boolean masterSubmit = ObjectUtils.equalsAny(table.getTemplateType(),
                 CodegenTemplateTypeEnum.MASTER_NORMAL.getType(), CodegenTemplateTypeEnum.MASTER_INNER.getType());
         boolean masterErp = ObjUtil.equals(table.getTemplateType(), CodegenTemplateTypeEnum.MASTER_ERP.getType());
-        // 1. 专用模板：只在对应的表类型下生成
+        // 1. 專用範本：只在對應的表型別下生成
         if (path.contains("_tree")) {
             return tree;
         }
@@ -873,12 +873,12 @@ public class CodegenEngine {
         if (path.contains("_erp")) {
             return masterErp;
         }
-        // 2. 通用模板：已由专用模板替代的页面不再生成
-        // 2.1 树表使用 _tree 的列表页，跳过通用列表页
+        // 2. 通用範本：已由專用範本替代的頁面不再生成
+        // 2.1 樹表使用 _tree 的列表頁，跳過通用列表頁
         if (tree && path.endsWith("views/index.vue.vm")) {
             return false;
         }
-        // 2.2 主子表使用 detail_master、_erp 的详情页，跳过通用详情页。其它通用模板照常生成
+        // 2.2 主子表使用 detail_master、_erp 的詳情頁，跳過通用詳情頁。其它通用範本照常生成
         return !(masterSubmit || masterErp) || !path.endsWith("views/detail/index.vue.vm");
     }
 

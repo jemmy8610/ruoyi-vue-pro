@@ -12,9 +12,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * AJ 数据集 Mapper
+ * AJ 資料集 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface AjDataSetMapper extends BaseMapperX<AjDataSetDO> {

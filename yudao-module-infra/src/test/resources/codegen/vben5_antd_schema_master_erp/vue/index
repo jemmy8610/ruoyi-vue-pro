@@ -31,22 +31,22 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 刷新表格 */
+/** 重新整理表格 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建学生 */
+/** 建立學生 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 编辑学生 */
+/** 編輯學生 */
 function handleEdit(row: InfraStudentApi.Student) {
   formModalApi.setData(row).open();
 }
 
-/** 删除学生 */
+/** 刪除學生 */
 async function handleDelete(row: InfraStudentApi.Student) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
@@ -61,7 +61,7 @@ async function handleDelete(row: InfraStudentApi.Student) {
   }
 }
 
-/** 批量删除学生 */
+/** 批次刪除學生 */
 async function handleDeleteBatch() {
   await confirm($t('ui.actionMessage.deleteBatchConfirm'));
   const hideLoading = message.loading({
@@ -87,10 +87,10 @@ function handleRowCheckboxChange({
   checkedIds.value = records.map((item) => item.id!);
 }
 
-/** 导出表格 */
+/** 匯出表格 */
 async function handleExport() {
   const data = await exportStudent(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '学生.xls', source: data });
+  downloadFileFromBlobPart({ fileName: '學生.xls', source: data });
 }
 
 
@@ -137,12 +137,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
   <Page auto-content-height>
     <FormModal @success="handleRefresh" />
    <div>
-    <Grid table-title="学生列表">
+    <Grid table-title="學生列表">
       <template #toolbar-tools>
         <TableAction
           :actions="[
             {
-              label: $t('ui.actionTitle.create', ['学生']),
+              label: $t('ui.actionTitle.create', ['學生']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:student:create'],
@@ -192,12 +192,12 @@ const [Grid, gridApi] = useVbenVxeGrid({
         />
       </template>
     </Grid>
-     <!-- 子表的表单 -->
+     <!-- 子表的表單 -->
     <Tabs v-model:active-key="subTabsName" class="mt-2">
-          <Tabs.TabPane key="studentContact" tab="学生联系人" force-render>
+          <Tabs.TabPane key="studentContact" tab="學生聯絡人" force-render>
             <StudentContactList :student-id="selectStudent?.id" />
           </Tabs.TabPane>
-          <Tabs.TabPane key="studentTeacher" tab="学生班主任" force-render>
+          <Tabs.TabPane key="studentTeacher" tab="學生班主任" force-render>
             <StudentTeacherList :student-id="selectStudent?.id" />
           </Tabs.TabPane>
     </Tabs>

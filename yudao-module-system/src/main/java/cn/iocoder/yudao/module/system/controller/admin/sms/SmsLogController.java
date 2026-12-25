@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 簡訊日誌")
+@Tag(name = "管理後台 - 簡訊日誌")
 @RestController
 @RequestMapping("/system/sms-log")
 @Validated

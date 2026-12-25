@@ -31,41 +31,41 @@ import java.util.List;
 import java.util.Properties;
 
 /**
- * Redis 消息队列 Consumer 配置类
+ * Redis 訊息佇列 Consumer 配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
-@EnableScheduling // 启用定时任务，用于 RedisPendingMessageResendJob 重发消息
+@EnableScheduling // 啟用排程任務，用於 RedisPendingMessageResendJob 重發訊息
 @AutoConfiguration(after = YudaoRedisAutoConfiguration.class)
 public class YudaoRedisMQConsumerAutoConfiguration {
 
     /**
-     * 创建 Redis Pub/Sub 广播消费的容器
+     * 建立 Redis Pub/Sub 廣播消費的容器
      */
     @Bean
-    @ConditionalOnBean(AbstractRedisChannelMessageListener.class) // 只有 AbstractChannelMessageListener 存在的时候，才需要注册 Redis pubsub 监听
+    @ConditionalOnBean(AbstractRedisChannelMessageListener.class) // 只有 AbstractChannelMessageListener 存在的時候，才需要註冊 Redis pubsub 監聽
     public RedisMessageListenerContainer redisMessageListenerContainer(
             RedisMQTemplate redisMQTemplate, List<AbstractRedisChannelMessageListener<?>> listeners) {
-        // 创建 RedisMessageListenerContainer 对象
+        // 建立 RedisMessageListenerContainer 物件
         RedisMessageListenerContainer container = new RedisMessageListenerContainer();
-        // 设置 RedisConnection 工厂。
+        // 設定 RedisConnection 工廠。
         container.setConnectionFactory(redisMQTemplate.getRedisTemplate().getRequiredConnectionFactory());
-        // 添加监听器
+        // 新增監聽器
         listeners.forEach(listener -> {
             listener.setRedisMQTemplate(redisMQTemplate);
             container.addMessageListener(listener, new ChannelTopic(listener.getChannel()));
-            log.info("[redisMessageListenerContainer][注册 Channel({}) 对应的监听器({})]",
+            log.info("[redisMessageListenerContainer][註冊 Channel({}) 對應的監聽器({})]",
                     listener.getChannel(), listener.getClass().getName());
         });
         return container;
     }
 
     /**
-     * 创建 Redis Stream 重新消费的任务
+     * 建立 Redis Stream 重新消費的任務
      */
     @Bean
-    @ConditionalOnBean(AbstractRedisStreamMessageListener.class) // 只有 AbstractStreamMessageListener 存在的时候，才需要重新投递 Redis Stream 的 pending 消息
+    @ConditionalOnBean(AbstractRedisStreamMessageListener.class) // 只有 AbstractStreamMessageListener 存在的時候，才需要重新投遞 Redis Stream 的 pending 訊息
     public RedisPendingMessageResendJob redisPendingMessageResendJob(List<AbstractRedisStreamMessageListener<?>> listeners,
                                                                      RedisMQTemplate redisTemplate,
                                                                      RedissonClient redissonClient) {
@@ -74,7 +74,7 @@ public class YudaoRedisMQConsumerAutoConfiguration {
     }
 
     /**
-     * 创建 Redis Stream 消息清理任务
+     * 建立 Redis Stream 訊息清理任務
      */
     @Bean
     @ConditionalOnBean(AbstractRedisStreamMessageListener.class)
@@ -86,77 +86,77 @@ public class YudaoRedisMQConsumerAutoConfiguration {
     }
 
     /**
-     * 创建 Redis Stream 集群消费的容器
+     * 建立 Redis Stream 叢集消費的容器
      *
-     * 基础知识：<a href="https://www.geek-book.com/src/docs/redis/redis/redis.io/commands/xreadgroup.html">Redis Stream 的 xreadgroup 命令</a>
+     * 基礎知識：<a href="https://www.geek-book.com/src/docs/redis/redis/redis.io/commands/xreadgroup.html">Redis Stream 的 xreadgroup 命令</a>
      */
     @Bean(initMethod = "start", destroyMethod = "stop")
-    @ConditionalOnBean(AbstractRedisStreamMessageListener.class) // 只有 AbstractStreamMessageListener 存在的时候，才需要创建 Redis Stream 集群消费的容器
+    @ConditionalOnBean(AbstractRedisStreamMessageListener.class) // 只有 AbstractStreamMessageListener 存在的時候，才需要建立 Redis Stream 叢集消費的容器
     public StreamMessageListenerContainer<String, ObjectRecord<String, String>> redisStreamMessageListenerContainer(
             RedisMQTemplate redisMQTemplate, List<AbstractRedisStreamMessageListener<?>> listeners) {
         RedisTemplate<String, ?> redisTemplate = redisMQTemplate.getRedisTemplate();
         checkRedisVersion(redisTemplate);
-        // 第一步，创建 StreamMessageListenerContainer 容器
-        // 创建 options 配置
+        // 第一步，建立 StreamMessageListenerContainer 容器
+        // 建立 options 配置
         StreamMessageListenerContainer.StreamMessageListenerContainerOptions<String, ObjectRecord<String, String>> containerOptions =
                 StreamMessageListenerContainer.StreamMessageListenerContainerOptions.builder()
-                        .batchSize(10) // 一次性最多拉取多少条消息
-                        .targetType(String.class) // 目标类型。统一使用 String，通过自己封装的 AbstractStreamMessageListener 去反序列化
+                        .batchSize(10) // 一次性最多拉取多少條訊息
+                        .targetType(String.class) // 目標型別。統一使用 String，透過自己封裝的 AbstractStreamMessageListener 去反序列化
                         .build();
-        // 创建 container 对象
+        // 建立 container 物件
         StreamMessageListenerContainer<String, ObjectRecord<String, String>> container =
                 StreamMessageListenerContainer.create(redisMQTemplate.getRedisTemplate().getRequiredConnectionFactory(), containerOptions);
 
-        // 第二步，注册监听器，消费对应的 Stream 主题
+        // 第二步，註冊監聽器，消費對應的 Stream 主題
         String consumerName = buildConsumerName();
         listeners.parallelStream().forEach(listener -> {
-            log.info("[redisStreamMessageListenerContainer][开始注册 StreamKey({}) 对应的监听器({})]",
+            log.info("[redisStreamMessageListenerContainer][開始註冊 StreamKey({}) 對應的監聽器({})]",
                     listener.getStreamKey(), listener.getClass().getName());
-            // 创建 listener 对应的消费者分组
+            // 建立 listener 對應的消費者分組
             try {
                 redisTemplate.opsForStream().createGroup(listener.getStreamKey(), listener.getGroup());
             } catch (Exception ignore) {
             }
-            // 设置 listener 对应的 redisTemplate
+            // 設定 listener 對應的 redisTemplate
             listener.setRedisMQTemplate(redisMQTemplate);
-            // 创建 Consumer 对象
+            // 建立 Consumer 物件
             Consumer consumer = Consumer.from(listener.getGroup(), consumerName);
-            // 设置 Consumer 消费进度，以最小消费进度为准
+            // 設定 Consumer 消費進度，以最小消費進度為準
             StreamOffset<String> streamOffset = StreamOffset.create(listener.getStreamKey(), ReadOffset.lastConsumed());
-            // 设置 Consumer 监听
+            // 設定 Consumer 監聽
             StreamMessageListenerContainer.StreamReadRequestBuilder<String> builder = StreamMessageListenerContainer.StreamReadRequest
                     .builder(streamOffset).consumer(consumer)
-                    .autoAcknowledge(false) // 不自动 ack
-                    .cancelOnError(throwable -> false); // 默认配置，发生异常就取消消费，显然不符合预期；因此，我们设置为 false
+                    .autoAcknowledge(false) // 不自動 ack
+                    .cancelOnError(throwable -> false); // 預設配置，發生異常就取消消費，顯然不符合預期；因此，我們設定為 false
             container.register(builder.build(), listener);
-            log.info("[redisStreamMessageListenerContainer][完成注册 StreamKey({}) 对应的监听器({})]",
+            log.info("[redisStreamMessageListenerContainer][完成註冊 StreamKey({}) 對應的監聽器({})]",
                     listener.getStreamKey(), listener.getClass().getName());
         });
         return container;
     }
 
     /**
-     * 构建消费者名字，使用本地 IP + 进程编号的方式。
-     * 参考自 RocketMQ clientId 的实现
+     * 構建消費者名字，使用本地 IP + 程序編號的方式。
+     * 參考自 RocketMQ clientId 的實現
      *
-     * @return 消费者名字
+     * @return 消費者名字
      */
     public static String buildConsumerName() {
         return String.format("%s@%d", SystemUtil.getHostInfo().getAddress(), SystemUtil.getCurrentPID());
     }
 
     /**
-     * 校验 Redis 版本号，是否满足最低的版本号要求！
+     * 驗證 Redis 版本號，是否滿足最低的版本號要求！
      */
     public static void checkRedisVersion(RedisTemplate<String, ?> redisTemplate) {
-        // 获得 Redis 版本
+        // 獲得 Redis 版本
         Properties info = redisTemplate.execute((RedisCallback<Properties>) RedisServerCommands::info);
         String version = MapUtil.getStr(info, "redis_version");
-        // 校验最低版本必须大于等于 5.0.0
+        // 驗證最低版本必須大於等於 5.0.0
         int majorVersion = Integer.parseInt(StrUtil.subBefore(version, '.', false));
         if (majorVersion < 5) {
-            throw new IllegalStateException(StrUtil.format("您当前的 Redis 版本为 {}，小于最低要求的 5.0.0 版本！" +
-                    "请参考 {} 文档进行安装。", version, DocumentEnum.REDIS_INSTALL.getUrl()));
+            throw new IllegalStateException(StrUtil.format("您目前的 Redis 版本為 {}，小於最低要求的 5.0.0 版本！" +
+                    "請參考 {} 文件進行安裝。", version, DocumentEnum.REDIS_INSTALL.getUrl()));
         }
     }
 

@@ -6,7 +6,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 多租户 Job 注解
+ * 多租戶 Job 註解
  */
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)

@@ -19,7 +19,7 @@ public class DemoJob implements JobHandler {
     @Override
     @TenantJob // 標記多租戶
     public String execute(String param) {
-        System.out.println("當前租戶：" + TenantContextHolder.getTenantId());
+        System.out.println("目前租戶：" + TenantContextHolder.getTenantId());
         List<AdminUserDO> users = adminUserMapper.selectList();
         return "使用者數量：" + users.size();
     }

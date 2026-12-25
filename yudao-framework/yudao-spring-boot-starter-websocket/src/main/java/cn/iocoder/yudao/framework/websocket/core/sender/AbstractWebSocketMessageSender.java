@@ -22,11 +22,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * WebSocketMessageSender 实现类
+ * WebSocketMessageSender 實現類
  *
- * local 直接本节点投递；Redis、RocketMQ、Kafka、RabbitMQ 先广播，各节点消费后调用 {@link #send(WebSocketPushMessage)} 投递
+ * local 直接本節點投遞；Redis、RocketMQ、Kafka、RabbitMQ 先廣播，各節點消費後呼叫 {@link #send(WebSocketPushMessage)} 投遞
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -50,14 +50,14 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
     }
 
     /**
-     * 发送 WebSocket 消息
+     * 傳送 WebSocket 訊息
      *
-     * @param sessionId Session 编号，可为空
-     * @param userType 用户类型
-     * @param userId 用户编号，为空时发送给该用户类型的全部连接
-     * @param messageType 消息类型
-     * @param messageContent 消息内容，JSON 格式
-     * @return 事件编号
+     * @param sessionId Session 編號，可為空
+     * @param userType 使用者型別
+     * @param userId 使用者編號，為空時傳送給該使用者型別的全部連線
+     * @param messageType 訊息型別
+     * @param messageContent 訊息內容，JSON 格式
+     * @return 事件編號
      */
     public String send(String sessionId, Integer userType, Long userId,
                        String messageType, String messageContent) {
@@ -68,9 +68,9 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
     }
 
     /**
-     * 发布消息：补全 eventId、租户、时间后，调用 {@link #doPublish(WebSocketPushMessage)}
+     * 釋出訊息：補全 eventId、租戶、時間後，呼叫 {@link #doPublish(WebSocketPushMessage)}
      *
-     * @param message 消息
+     * @param message 訊息
      */
     public void publish(WebSocketPushMessage message) {
         if (StrUtil.isEmpty(message.getEventId())) {
@@ -86,60 +86,60 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
     }
 
     /**
-     * 执行发布，默认本节点投递；Redis、RocketMQ、Kafka、RabbitMQ 重写为集群广播
+     * 執行釋出，預設本節點投遞；Redis、RocketMQ、Kafka、RabbitMQ 重寫為叢集廣播
      *
-     * @param message 消息
+     * @param message 訊息
      */
     protected void doPublish(WebSocketPushMessage message) {
         send(message);
     }
 
     /**
-     * 发送消息到本节点的连接
+     * 傳送訊息到本節點的連線
      *
-     * local 直接调用；Redis、RocketMQ、Kafka、RabbitMQ 的 Consumer 消费广播消息后调用
+     * local 直接呼叫；Redis、RocketMQ、Kafka、RabbitMQ 的 Consumer 消費廣播訊息後呼叫
      *
-     * @param message 消息
+     * @param message 訊息
      */
     public void send(WebSocketPushMessage message) {
-        // 1. 兼容旧版本消息：未携带 tenantId 时，使用 MQ 租户拦截器恢复的上下文租户；未携带 eventId 时，补本地编号
+        // 1. 相容舊版本訊息：未攜帶 tenantId 時，使用 MQ 租戶攔截器恢復的上下文租戶；未攜帶 eventId 時，補本地編號
         if (message.getTenantId() == null) {
             message.setTenantId(TenantContextHolder.getTenantId());
         }
         if (StrUtil.isEmpty(message.getEventId())) {
             message.setEventId(IdUtil.fastSimpleUUID());
         }
-        // 2. 投递到本节点的 WebSocket 连接
+        // 2. 投遞到本節點的 WebSocket 連線
         doSend(getSessionList(message), message);
     }
 
     /**
-     * 获得消息要投递的本节点 Session
+     * 獲得訊息要投遞的本節點 Session
      *
-     * 按指定 Session、指定用户、指定用户类型的优先级匹配，结果都按消息的租户过滤。
+     * 按指定 Session、指定使用者、指定使用者型別的優先順序匹配，結果都按訊息的租戶過濾。
      *
-     * @param message 消息
-     * @return Session 列表，没有匹配时返回空列表
+     * @param message 訊息
+     * @return Session 列表，沒有匹配時返回空列表
      */
     private List<WebSocketSession> getSessionList(WebSocketPushMessage message) {
         Long tenantId = message.getTenantId();
         List<WebSocketSession> sessions = Collections.emptyList();
-        // 情况一：指定 Session。校验租户，避免伪造 sessionId 跨租户投递
+        // 情況一：指定 Session。驗證租戶，避免偽造 sessionId 跨租戶投遞
         if (StrUtil.isNotEmpty(message.getSessionId())) {
             WebSocketSession session = sessionManager.getSession(message.getSessionId());
             if (session != null) {
                 sessions = filterByTenant(Collections.singletonList(session), tenantId);
             }
-        // 情况二：指定用户
+        // 情況二：指定使用者
         } else if (message.getUserType() != null && message.getUserId() != null) {
             sessions = filterByTenant(sessionManager.getSessionList(message.getUserType(), message.getUserId()), tenantId);
-        // 情况三：指定用户类型。WebSocketSessionManager 按上下文租户过滤，这里切换为消息的租户；租户为空时为系统级广播
+        // 情況三：指定使用者型別。WebSocketSessionManager 按上下文租戶過濾，這裡切換為訊息的租戶；租戶為空時為系統級廣播
         } else if (message.getUserType() != null) {
             sessions = filterByTenant(TenantUtils.execute(tenantId,
                     () -> sessionManager.getSessionList(message.getUserType())), tenantId);
         }
         if (CollUtil.isEmpty(sessions) && log.isDebugEnabled()) {
-            log.debug("[send][sessionId({}) userType({}) userId({}) messageType({}) messageContent({}) 未匹配到会话]",
+            log.debug("[send][sessionId({}) userType({}) userId({}) messageType({}) messageContent({}) 未匹配到會話]",
                     message.getSessionId(), message.getUserType(), message.getUserId(),
                     message.getMessageType(), message.getMessageContent());
         }
@@ -147,13 +147,13 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
     }
 
     /**
-     * 按租户过滤 Session
+     * 按租戶過濾 Session
      *
-     * 租户为空表示系统级消息，不过滤。
+     * 租戶為空表示系統級訊息，不過濾。
      *
      * @param sessions Session 列表
-     * @param tenantId 消息的租户编号
-     * @return 过滤后的 Session 列表
+     * @param tenantId 訊息的租戶編號
+     * @return 過濾後的 Session 列表
      */
     private static List<WebSocketSession> filterByTenant(Collection<WebSocketSession> sessions, Long tenantId) {
         if (CollUtil.isEmpty(sessions)) {
@@ -169,31 +169,31 @@ public abstract class AbstractWebSocketMessageSender implements WebSocketMessage
     }
 
     /**
-     * 发送消息的具体实现
+     * 傳送訊息的具體實現
      *
      * @param sessions Session 列表
-     * @param message 消息
+     * @param message 訊息
      */
     public void doSend(Collection<WebSocketSession> sessions, WebSocketPushMessage message) {
         JsonWebSocketMessage jsonMessage = new JsonWebSocketMessage().setType(message.getMessageType())
                 .setContent(message.getMessageContent());
-        String payload = JsonUtils.toJsonString(jsonMessage); // 关键，使用 JSON 序列化
+        String payload = JsonUtils.toJsonString(jsonMessage); // 關鍵，使用 JSON 序列化
         sessions.forEach(session -> {
-            // 1. 各种校验，保证 Session 可以被发送
+            // 1. 各種驗證，保證 Session 可以被髮送
             if (session == null) {
-                log.error("[doSend][session 为空, message({})]", jsonMessage);
+                log.error("[doSend][session 為空, message({})]", jsonMessage);
                 return;
             }
             if (!session.isOpen()) {
-                log.error("[doSend][session({}) 已关闭, message({})]", session.getId(), jsonMessage);
+                log.error("[doSend][session({}) 已關閉, message({})]", session.getId(), jsonMessage);
                 return;
             }
-            // 2. 执行发送。并发由 ConcurrentWebSocketSessionDecorator 保证
+            // 2. 執行傳送。併發由 ConcurrentWebSocketSessionDecorator 保證
             try {
                 session.sendMessage(new TextMessage(payload));
-                log.info("[doSend][session({}) 发送消息成功，message({})]", session.getId(), jsonMessage);
+                log.info("[doSend][session({}) 傳送訊息成功，message({})]", session.getId(), jsonMessage);
             } catch (IOException ex) {
-                log.error("[doSend][session({}) 发送消息失败，message({})]", session.getId(), jsonMessage, ex);
+                log.error("[doSend][session({}) 傳送訊息失敗，message({})]", session.getId(), jsonMessage, ex);
             }
         });
     }

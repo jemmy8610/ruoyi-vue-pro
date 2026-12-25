@@ -85,32 +85,32 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 /**
- * {@link AjShareAccessController} 的单元测试
+ * {@link AjShareAccessController} 的單元測試
  *
- * 「接口方法」分组的用例同宿主 OAuth2OpenControllerTest：直接调用接口方法，服务用 Mock。数据报表（Excel、Word、PDF）共用 document 开头的四个匿名接口，
- * 访问令牌校验 validateDocumentAccess 是它们的门闩，每个用例都显式给出通过或拒绝：拒绝时不查内容、不取数、不写文件；
- * 通过时下游只按校验令牌时确认的那一行报表的编号和类型取内容，并在分享所属的租户下执行。
- * 令牌本身（签名、过期、撤销、报表重建）见 AjShareAccessServiceImplTest，真实取数链路见文档域的匿名分享测试
+ * 「介面方法」分組的用例同宿主 OAuth2OpenControllerTest：直接呼叫介面方法，服務用 Mock。資料報表（Excel、Word、PDF）共用 document 開頭的四個匿名介面，
+ * 訪問權杖驗證 validateDocumentAccess 是它們的門閂，每個用例都顯式給出透過或拒絕：拒絕時不查內容、不取數、不寫檔案；
+ * 透過時下游只按驗證權杖時確認的那一行報表的編號和型別取內容，並在分享所屬的租戶下執行。
+ * 權杖本身（簽名、過期、撤銷、報表重建）見 AjShareAccessServiceImplTest，真實取數鏈路見文件域的匿名分享測試
  *
- * HTTP 用例挂上宿主真实的过滤链：YudaoWebSecurityConfigurerAdapter（@PermitAll 免登录）、TenantSecurityWebFilter（@TenantIgnore 免租户）
- * 和 /admin-api 前缀，异常同样交给宿主 GlobalExceptionHandler 转成 CommonResult；验证不带登录令牌、不带租户头的请求能进入匿名接口，
- * 同样的请求访问管理端分享接口被拒绝；请求体按 @Valid 校验；缺少访问令牌时由令牌校验拒绝。
- * 租户只取自分享记录：带其它租户的请求头、已登录其它租户的用户打开分享，都在分享所属的租户下执行
+ * HTTP 用例掛上宿主真實的過濾鏈：YudaoWebSecurityConfigurerAdapter（@PermitAll 免登入）、TenantSecurityWebFilter（@TenantIgnore 免租戶）
+ * 和 /admin-api 字首，異常同樣交給宿主 GlobalExceptionHandler 轉成 CommonResult；驗證不帶登入權杖、不帶租戶頭的請求能進入匿名介面，
+ * 同樣的請求訪問管理端分享介面被拒絕；請求體按 @Valid 驗證；缺少訪問權杖時由權杖驗證拒絕。
+ * 租戶只取自分享記錄：帶其它租戶的請求頭、已登入其它租戶的使用者開啟分享，都在分享所屬的租戶下執行
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
 
     /**
-     * 分享所属的租户
+     * 分享所屬的租戶
      */
     private static final Long SHARE_TENANT_ID = 2L;
     /**
-     * 其它租户：请求头、登录用户所在的租户
+     * 其它租戶：請求頭、登入使用者所在的租戶
      */
     private static final Long OTHER_TENANT_ID = 1L;
     /**
-     * 令牌校验通过的报表编号：下游一律按它取内容
+     * 權杖驗證透過的報表編號：下游一律按它取內容
      */
     private static final Long EXCEL_ID = 11L;
     private static final Long WORD_ID = 22L;
@@ -118,7 +118,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
     private static final Long PRINT_ID = 7L;
     private static final String API_PREFIX = "/admin-api/report/aj/share-access";
     /**
-     * 数据报表匿名详情、预览响应的全部字段（白名单）：不含编号、版本号、审计时间
+     * 資料報表匿名詳情、預覽響應的全部欄位（白名單）：不含編號、版本號、審計時間
      */
     private static final Set<String> PUBLIC_KEYS = new HashSet<>(Arrays.asList(
             "reportName", "reportType", "reportCode", "setCodes", "setParam", "content"));
@@ -138,12 +138,12 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
     private OAuth2TokenCommonApi oauth2TokenApi;
 
     /**
-     * 令牌校验时所在的租户：接口按分享记录定位租户后切换
+     * 權杖驗證時所在的租戶：介面按分享記錄定位租戶後切換
      */
     private final List<Long> tenantIdsInGate = new ArrayList<>();
 
     /**
-     * HTTP 用例手工创建的 Spring 上下文，用例结束后关闭
+     * HTTP 用例手工建立的 Spring 上下文，用例結束後關閉
      */
     private final List<GenericWebApplicationContext> contexts = new ArrayList<>();
 
@@ -152,23 +152,23 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         contexts.forEach(GenericWebApplicationContext::close);
     }
 
-    // ========== 接口方法 ==========
+    // ========== 介面方法 ==========
 
     @Test
     public void testDocument_invalidToken_rejectedBeforeContent() {
-        // 令牌无效、过期，或分享已撤销、已过期：统一“链接已失效”，不查内容、不取数、不写文件
-        // mock 方法：按令牌定位租户时一律抛出链接失效异常
+        // 權杖無效、過期，或分享已撤銷、已過期：統一“連結已失效”，不查內容、不取數、不寫檔案
+        // mock 方法：按權杖定位租戶時一律丟擲連結失效異常
         when(shareAccessService.getTenantIdByAccessToken(any())).thenThrow(exception(AJ_SHARE_LINK_INVALID));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        // 调用，并断言异常：导出、详情、预览、打印四个接口（含令牌为空）均被拒绝
+        // 呼叫，並斷言異常：匯出、詳情、預覽、列印四個介面（含權杖為空）均被拒絕
         assertServiceException(() -> controller.exportDocument("bad-token", exportReq(), response), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.exportDocument(null, exportReq(), response), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.getDocument("bad-token"), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.previewDocument("bad-token", exportReq()), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.printDocument("bad-token", exportReq(), response), AJ_SHARE_LINK_INVALID);
 
-        // 断言：没有查内容，也没有写文件
+        // 斷言：沒有查內容，也沒有寫檔案
         verify(shareAccessService, never()).validateDocumentAccess(any());
         verify(shareAccessService, never()).validateAccess(any(), any());
         verifyNoInteractions(documentService, reportService);
@@ -178,65 +178,65 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
 
     @Test
     public void testExportDocument_validToken() throws Exception {
-        // mock 方法：令牌有效，导出返回预置的文件
+        // mock 方法：權杖有效，匯出返回預置的檔案
         mockValidToken("good-token");
         when(documentService.exportDocumentForShare(EXCEL_ID, "excel", "{\"sales\":{\"year\":\"2026\"}}", "excel"))
-                .thenReturn(new AjDocumentExportBO("销售报表.xlsx", new byte[]{1, 2},
+                .thenReturn(new AjDocumentExportBO("銷售報表.xlsx", new byte[]{1, 2},
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        // 调用
+        // 呼叫
         controller.exportDocument("good-token", exportReq(), response);
 
-        // 报表编号、类型只取自校验令牌时确认的报表（请求体没有、也不接受报表编码和类型）；在分享所属的租户下执行
+        // 報表編號、型別只取自驗證權杖時確認的報表（請求體沒有、也不接受報表編碼和型別）；在分享所屬的租戶下執行
         verify(documentService).exportDocumentForShare(EXCEL_ID, "excel", "{\"sales\":{\"year\":\"2026\"}}", "excel");
         assertEquals(Collections.singletonList(SHARE_TENANT_ID), tenantIdsInGate);
-        // 文件：类型、文件名（UTF-8 编码）、长度都在写出内容前设置
+        // 檔案：型別、檔名（UTF-8 編碼）、長度都在寫出內容前設定
         assertArrayEquals(new byte[]{1, 2}, response.getContentAsByteArray());
         assertEquals("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", response.getContentType());
-        assertEquals("attachment;filename=" + HttpUtils.encodeUtf8("销售报表.xlsx"), response.getHeader("Content-Disposition"));
+        assertEquals("attachment;filename=" + HttpUtils.encodeUtf8("銷售報表.xlsx"), response.getHeader("Content-Disposition"));
         assertEquals(2, response.getContentLength());
     }
 
     @Test
     public void testGetAndPreviewDocument_validToken() {
-        // mock 方法：令牌有效，已保存的 Excel 与共用的预览结果
+        // mock 方法：權杖有效，已儲存的 Excel 與共用的預覽結果
         mockValidToken("good-token");
         mockSavedExcel();
         when(documentService.previewDocumentForShare(EXCEL_ID, "excel", null)).thenReturn(adminPreview());
 
-        // 详情：内容同管理端，带报表名称、类型
+        // 詳情：內容同管理端，帶報表名稱、型別
         AjShareDocumentRespVO detail = controller.getDocument("good-token").getData();
         assertEquals("[]", detail.getContent());
         assertEquals(Collections.singletonList("sales"), detail.getSetCodes());
         assertEquals("{}", detail.getSetParam());
-        assertEquals("销售报表", detail.getReportName());
+        assertEquals("銷售報表", detail.getReportName());
         assertEquals("excel", detail.getReportType());
-        // 预览：内容取自共用的预览结果；请求体可省略
+        // 預覽：內容取自共用的預覽結果；請求體可省略
         AjShareDocumentRespVO preview = controller.previewDocument("good-token", null).getData();
-        assertEquals("[{\"name\":\"展开后\"}]", preview.getContent());
+        assertEquals("[{\"name\":\"展開後\"}]", preview.getContent());
         assertEquals("{\"sales\":{}}", preview.getSetParam());
-        assertEquals("销售报表", preview.getReportName());
-        // 还没保存过内容：返回空
+        assertEquals("銷售報表", preview.getReportName());
+        // 還沒儲存過內容：返回空
         when(documentService.getDocumentForShare(EXCEL_ID, "excel")).thenReturn(null);
         assertNull(controller.getDocument("good-token").getData());
         assertEquals(Arrays.asList(SHARE_TENANT_ID, SHARE_TENANT_ID, SHARE_TENANT_ID), tenantIdsInGate);
     }
 
-    // ========== HTTP：宿主过滤链 ==========
+    // ========== HTTP：宿主過濾鏈 ==========
 
     @Test
     public void testHttp_anonymousOnlyShareAccess() throws Exception {
-        // mock 方法：令牌有效、已保存的 Excel，验码返回令牌
+        // mock 方法：權杖有效、已儲存的 Excel，驗碼返回權杖
         mockValidToken("good-token");
         mockSavedExcel();
         when(shareAccessService.getTenantIdByShareCode("code1")).thenReturn(SHARE_TENANT_ID);
         when(shareAccessService.verify(any())).thenReturn(new AjShareVerifyRespVO("token", 900));
-        // 准备参数：挂载宿主过滤链的 MockMvc（默认配置）
+        // 準備引數：掛載宿主過濾鏈的 MockMvc（預設配置）
         MockMvc mvc = buildMockMvc(null);
 
-        // 不带登录令牌、租户头：匿名接口放行，交给访问令牌校验；响应只有公开字段，不含编号、版本号、审计时间
-        //（下游返回的对象带着编号、版本号、审计时间，见 mockSavedExcel：由匿名响应对象的字段白名单挡住）
+        // 不帶登入權杖、租戶頭：匿名介面放行，交給訪問權杖驗證；響應只有公開欄位，不含編號、版本號、審計時間
+        //（下游返回的物件帶著編號、版本號、審計時間，見 mockSavedExcel：由匿名響應物件的欄位白名單擋住）
         JSONObject detail = perform(mvc, get(API_PREFIX + "/document").header("Aj-Share-Token", "good-token"));
         assertEquals(0, detail.getIntValue("code"), detail.toJSONString());
         assertEquals(PUBLIC_KEYS, detail.getJSONObject("data").keySet());
@@ -245,52 +245,52 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
                 .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"code1\",\"password\":\"abcd\"}"));
         assertEquals("token", verify.getJSONObject("data").getString("accessToken"));
 
-        // 同样的匿名请求访问管理端分享接口：未登录
+        // 同樣的匿名請求訪問管理端分享介面：未登入
         JSONObject page = perform(mvc, get("/admin-api/report/aj/share/page"));
         assertEquals(UNAUTHORIZED.getCode().intValue(), page.getIntValue("code"), page.toJSONString());
     }
 
     @Test
     public void testHttp_requestValidation() throws Exception {
-        // 准备参数：挂载宿主过滤链的 MockMvc（默认配置）
+        // 準備引數：掛載宿主過濾鏈的 MockMvc（預設配置）
         MockMvc mvc = buildMockMvc(null);
 
-        // 分享编码为空、查询参数超长：按 @Valid 拒绝，不进入令牌校验和取数
+        // 分享編碼為空、查詢引數超長：按 @Valid 拒絕，不進入權杖驗證和取數
         JSONObject verify = perform(mvc, post(API_PREFIX + "/verify").contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"\"}"));
         assertEquals(BAD_REQUEST.getCode().intValue(), verify.getIntValue("code"), verify.toJSONString());
-        assertTrue(verify.getString("msg").contains("分享编码不能为空"), verify.toJSONString());
+        assertTrue(verify.getString("msg").contains("分享編碼不能為空"), verify.toJSONString());
         String longParam = "{\"setParam\":\"" + StrUtil.repeat('a', 8193) + "\"}";
         for (String path : Arrays.asList("/document-preview", "/document-export", "/document-print")) {
             JSONObject result = perform(mvc, post(API_PREFIX + path).header("Aj-Share-Token", "good-token")
                     .contentType(MediaType.APPLICATION_JSON).content(longParam));
             assertEquals(BAD_REQUEST.getCode().intValue(), result.getIntValue("code"), result.toJSONString());
-            assertTrue(result.getString("msg").contains("查询参数长度不能超过 8192"), result.toJSONString());
+            assertTrue(result.getString("msg").contains("查詢引數長度不能超過 8192"), result.toJSONString());
         }
 
-        // 断言：校验失败的请求没有进入业务服务
+        // 斷言：驗證失敗的請求沒有進入業務服務
         verifyNoInteractions(shareAccessService, documentService);
     }
 
     @Test
     public void testHttp_tokenHeaderFromConfig() throws Exception {
-        // 准备参数：没有令牌时令牌校验拒绝；请求头名取自配置 yudao.report.ajreport.share.token-header，不配置时是前端使用的 Aj-Share-Token
+        // 準備引數：沒有權杖時權杖驗證拒絕；請求頭名取自配置 yudao.report.ajreport.share.token-header，不配置時是前端使用的 Aj-Share-Token
         when(shareAccessService.getTenantIdByAccessToken(isNull())).thenThrow(exception(AJ_SHARE_LINK_INVALID));
-        // mock 方法：默认令牌和自定义令牌均校验通过
+        // mock 方法：預設權杖和自定義權杖均驗證透過
         mockValidToken("good-token");
         mockValidToken("custom-token");
         MockMvc defaultMvc = buildMockMvc(null);
 
-        // 没有请求头：令牌为空，定位租户时即拒绝，不查内容
+        // 沒有請求頭：權杖為空，定位租戶時即拒絕，不查內容
         JSONObject missing = perform(defaultMvc, get(API_PREFIX + "/document"));
         assertEquals(AJ_SHARE_LINK_INVALID.getCode().intValue(), missing.getIntValue("code"), missing.toJSONString());
         verify(shareAccessService, never()).validateDocumentAccess(isNull());
         verifyNoInteractions(documentService, reportService);
-        // 默认请求头
-        // 调用，并断言：默认请求头携带令牌时通过
+        // 預設請求頭
+        // 呼叫，並斷言：預設請求頭攜帶權杖時透過
         assertEquals(0, perform(defaultMvc, get(API_PREFIX + "/document").header("Aj-Share-Token", "good-token")).getIntValue("code"));
         verify(shareAccessService).validateDocumentAccess("good-token");
 
-        // 配置了其他请求头：按配置的请求头取令牌，默认请求头不再生效
+        // 配置了其他請求頭：按配置的請求頭取權杖，預設請求頭不再生效
         MockMvc customMvc = buildMockMvc("X-Share-Token");
         assertEquals(0, perform(customMvc, get(API_PREFIX + "/document").header("X-Share-Token", "custom-token")
                 .header("Aj-Share-Token", "ignored")).getIntValue("code"));
@@ -300,17 +300,17 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
 
     @Test
     public void testHttp_otherTenantHeader_usesShareTenant() throws Exception {
-        // mock 方法：分享属于 SHARE_TENANT_ID，记录基本信息、令牌校验时所在的租户
+        // mock 方法：分享屬於 SHARE_TENANT_ID，記錄基本資訊、權杖驗證時所在的租戶
         mockValidToken("good-token");
         mockSavedExcel();
         when(shareAccessService.getTenantIdByShareCode("code1")).thenReturn(SHARE_TENANT_ID);
         when(shareAccessService.getShareInfo("code1")).thenAnswer(invocation -> {
             tenantIdsInGate.add(TenantContextHolder.getTenantId());
-            return new AjShareInfoRespVO("excel", "销售报表", false);
+            return new AjShareInfoRespVO("excel", "銷售報表", false);
         });
         MockMvc mvc = buildMockMvc(null);
 
-        // 匿名请求带着其它租户的请求头：不采用请求头，按分享记录的租户执行
+        // 匿名請求帶著其它租戶的請求頭：不採用請求頭，按分享記錄的租戶執行
         JSONObject info = perform(mvc, get(API_PREFIX + "/get").param("code", "code1")
                 .header("tenant-id", OTHER_TENANT_ID));
         assertEquals(0, info.getIntValue("code"), info.toJSONString());
@@ -318,13 +318,13 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
                 .header("tenant-id", OTHER_TENANT_ID));
         assertEquals(0, detail.getIntValue("code"), detail.toJSONString());
         assertEquals(Arrays.asList(SHARE_TENANT_ID, SHARE_TENANT_ID), tenantIdsInGate);
-        // 请求结束后，不残留切换的租户
+        // 請求結束後，不殘留切換的租戶
         assertNull(TenantContextHolder.getTenantId());
     }
 
     @Test
     public void testHttp_loginUserOfOtherTenant_usesShareTenant() throws Exception {
-        // mock 方法：登录用户属于 OTHER_TENANT_ID，分享属于 SHARE_TENANT_ID
+        // mock 方法：登入使用者屬於 OTHER_TENANT_ID，分享屬於 SHARE_TENANT_ID
         mockValidToken("good-token");
         mockSavedExcel();
         OAuth2AccessTokenCheckRespDTO accessToken = new OAuth2AccessTokenCheckRespDTO();
@@ -334,13 +334,13 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         when(oauth2TokenApi.checkAccessToken("login-token")).thenReturn(accessToken);
         MockMvc mvc = buildMockMvc(null);
 
-        // 已登录其它租户的用户打开分享（前端带着自己的租户头）：仍按分享记录的租户执行
+        // 已登入其它租戶的使用者開啟分享（前端帶著自己的租戶頭）：仍按分享記錄的租戶執行
         JSONObject detail = perform(mvc, get(API_PREFIX + "/document").header("Aj-Share-Token", "good-token")
                 .header("Authorization", "Bearer login-token").header("tenant-id", OTHER_TENANT_ID));
         assertEquals(0, detail.getIntValue("code"), detail.toJSONString());
         assertEquals(Collections.singletonList(SHARE_TENANT_ID), tenantIdsInGate);
 
-        // 登录用户带着第三个租户的请求头：宿主照常拒绝越权，不进入分享接口
+        // 登入使用者帶著第三個租戶的請求頭：宿主照常拒絕越權，不進入分享介面
         JSONObject forbidden = perform(mvc, get(API_PREFIX + "/document").header("Aj-Share-Token", "good-token")
                 .header("Authorization", "Bearer login-token").header("tenant-id", 3L));
         assertEquals(FORBIDDEN.getCode().intValue(), forbidden.getIntValue("code"), forbidden.toJSONString());
@@ -349,7 +349,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
 
     @Test
     public void testHttp_dashboardDataPage_anonymousInShareTenant() throws Exception {
-        // mock 方法：分享属于 SHARE_TENANT_ID；分页取数记录所在的租户，返回当页 1 行、总数 21
+        // mock 方法：分享屬於 SHARE_TENANT_ID；分頁取數記錄所在的租戶，返回當頁 1 行、總數 21
         when(shareAccessService.getTenantIdByAccessToken("good-token")).thenReturn(SHARE_TENANT_ID);
         when(shareAccessService.getDashboardDataPage(eq("good-token"), any())).thenAnswer(invocation -> {
             tenantIdsInGate.add(TenantContextHolder.getTenantId());
@@ -363,7 +363,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         MockMvc mvc = buildMockMvc(null);
         String body = "{\"chartType\":\"widget-table\",\"setCode\":\"s1\",\"contextData\":{\"pageNo\":3,\"pageSize\":10}}";
 
-        // 匿名请求（带着其它租户的请求头）：按分享记录的租户取数，返回 {list, total}
+        // 匿名請求（帶著其它租戶的請求頭）：按分享記錄的租戶取數，返回 {list, total}
         JSONObject result = perform(mvc, post(API_PREFIX + "/dashboard-data-page").header("Aj-Share-Token", "good-token")
                 .header("tenant-id", OTHER_TENANT_ID).contentType(MediaType.APPLICATION_JSON).content(body));
         assertEquals(0, result.getIntValue("code"), result.toJSONString());
@@ -372,39 +372,39 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         assertEquals(Collections.singletonList(SHARE_TENANT_ID), tenantIdsInGate);
         assertNull(TenantContextHolder.getTenantId());
 
-        // 不带令牌：链接已失效，不取数
+        // 不帶權杖：連結已失效，不取數
         JSONObject invalid = perform(mvc, post(API_PREFIX + "/dashboard-data-page")
                 .contentType(MediaType.APPLICATION_JSON).content(body));
         assertEquals(AJ_SHARE_LINK_INVALID.getCode().intValue(), invalid.getIntValue("code"), invalid.toJSONString());
         verify(shareAccessService, times(1)).getDashboardDataPage(any(), any());
     }
 
-    // ========== 数据报表的统一路由：GET /document、POST /document-preview、/document-export、/document-print ==========
+    // ========== 資料報表的統一路由：GET /document、POST /document-preview、/document-export、/document-print ==========
 
     @Test
     public void testDocument_typeAndIdFromValidatedRow() throws Exception {
-        // mock 方法：两个令牌分别对应 Word、PDF 报表的分享；下游按类型返回各自公开的内容
+        // mock 方法：兩個權杖分別對應 Word、PDF 報表的分享；下游按型別返回各自公開的內容
         mockValidDocumentToken("word-token", WORD_ID, "doc", "word");
         mockValidDocumentToken("pdf-token", PDF_ID, "pdf_a", "pdf");
         when(documentService.getDocumentForShare(WORD_ID, "word"))
-                .thenReturn(new AjDocumentDesignRespVO().setReportName("销售报告").setReportType("word"));
+                .thenReturn(new AjDocumentDesignRespVO().setReportName("銷售報告").setReportType("word"));
         when(documentService.previewDocumentForShare(WORD_ID, "word", "{\"sales\":{\"year\":\"2026\"}}"))
-                .thenReturn(new AjDocumentDesignRespVO().setReportName("销售报告").setReportType("word").setContent("{\"body\":{}}"));
+                .thenReturn(new AjDocumentDesignRespVO().setReportName("銷售報告").setReportType("word").setContent("{\"body\":{}}"));
         when(documentService.printDocumentForShare(WORD_ID, "word", null))
                 .thenReturn(new AjDocumentExportBO("doc.pdf", new byte[]{3, 4, 5}, "application/pdf"));
         when(documentService.exportDocumentForShare(WORD_ID, "word", null, null))
                 .thenReturn(new AjDocumentExportBO("doc.docx", new byte[]{6},
                         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"));
         when(documentService.previewDocumentForShare(PDF_ID, "pdf", null))
-                // 下游对象特意带上编号、查询参数、数据集编码、报表编码、版本号：匿名响应只能传出名称、类型和公开快照
-                .thenReturn(new AjDocumentDesignRespVO().setReportName("发票套打").setReportType("pdf")
+                // 下游物件特意帶上編號、查詢引數、資料集編碼、報表編碼、版本號：匿名響應只能傳出名稱、型別和公開快照
+                .thenReturn(new AjDocumentDesignRespVO().setReportName("發票套打").setReportType("pdf")
                         .setId(PDF_ID).setReportId(PDF_ID).setVersion(3)
                         .setReportCode("pdf_a").setContent("{\"publicSnapshot\":1}").setSetParam("{}")
                         .setSetCodes(Collections.singletonList("s1")));
 
-        // Word：下游收到的编号、类型都是校验令牌时确认的那一行的；详情只有名称、类型，预览多了填好数据的文档
+        // Word：下游收到的編號、型別都是驗證權杖時確認的那一行的；詳情只有名稱、型別，預覽多了填好資料的文件
         AjShareDocumentRespVO wordDetail = controller.getDocument("word-token").getData();
-        assertEquals("销售报告", wordDetail.getReportName());
+        assertEquals("銷售報告", wordDetail.getReportName());
         assertEquals("word", wordDetail.getReportType());
         assertNull(wordDetail.getContent());
         assertNull(wordDetail.getSetParam());
@@ -413,7 +413,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         AjShareDocumentRespVO wordPreview = controller.previewDocument("word-token", exportReq().setExportType(null)).getData();
         assertEquals("{\"body\":{}}", wordPreview.getContent());
         assertNull(wordPreview.getSetParam());
-        // 打印：浏览器直接打开（inline）；导出：附件。请求体可省略，此时查询参数、导出类型都以 null 传给下游
+        // 列印：瀏覽器直接開啟（inline）；匯出：附件。請求體可省略，此時查詢引數、匯出型別都以 null 傳給下游
         MockHttpServletResponse printResponse = new MockHttpServletResponse();
         controller.printDocument("word-token", null, printResponse);
         assertArrayEquals(new byte[]{3, 4, 5}, printResponse.getContentAsByteArray());
@@ -424,17 +424,17 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         assertArrayEquals(new byte[]{6}, exportResponse.getContentAsByteArray());
         assertEquals("attachment;filename=" + HttpUtils.encodeUtf8("doc.docx"), exportResponse.getHeader("Content-Disposition"));
         verify(documentService).exportDocumentForShare(WORD_ID, "word", null, null);
-        // PDF：预览只有名称、类型和服务层组装的公开快照
+        // PDF：預覽只有名稱、型別和服務層組裝的公開快照
         AjShareDocumentRespVO pdfPreview = controller.previewDocument("pdf-token", null).getData();
         assertEquals(AjShareDocumentRespVO.class, pdfPreview.getClass());
-        assertEquals("发票套打", pdfPreview.getReportName());
+        assertEquals("發票套打", pdfPreview.getReportName());
         assertEquals("pdf", pdfPreview.getReportType());
         assertEquals("{\"publicSnapshot\":1}", pdfPreview.getContent());
         assertNull(pdfPreview.getSetParam());
         assertNull(pdfPreview.getSetCodes());
         assertNull(pdfPreview.getReportCode());
 
-        // 断言：每次都在分享所属的租户下校验；没有按别的报表编号、别的类型调用过下游
+        // 斷言：每次都在分享所屬的租戶下驗證；沒有按別的報表編號、別的型別呼叫過下游
         assertEquals(Arrays.asList(SHARE_TENANT_ID, SHARE_TENANT_ID, SHARE_TENANT_ID, SHARE_TENANT_ID, SHARE_TENANT_ID), tenantIdsInGate);
         verify(documentService, never()).getDocumentForShare(eq(EXCEL_ID), any());
         verify(documentService, never()).previewDocumentForShare(any(), eq("excel"), any());
@@ -444,20 +444,20 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
 
     @Test
     public void testDocument_nonDocumentToken_rejectedBeforeContent() {
-        // mock 方法：令牌能定位到租户，但它是打印模板（或大屏）的分享：按数据报表校验被拒；按 print 校验能通过（只用来证明没有被调用）
+        // mock 方法：權杖能定位到租戶，但它是列印範本（或大屏）的分享：按資料報表驗證被拒；按 print 驗證能透過（只用來證明沒有被呼叫）
         when(shareAccessService.getTenantIdByAccessToken("print-token")).thenReturn(SHARE_TENANT_ID);
         when(shareAccessService.validateDocumentAccess("print-token")).thenThrow(exception(AJ_SHARE_LINK_INVALID));
         lenient().when(shareAccessService.validateAccess("print-token", "print"))
                 .thenReturn(new AjReportDO().setId(PRINT_ID).setCode("tpl").setType("print"));
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        // 调用，并断言异常：四个数据报表接口都被拒绝
+        // 呼叫，並斷言異常：四個資料報表介面都被拒絕
         assertServiceException(() -> controller.getDocument("print-token"), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.previewDocument("print-token", exportReq()), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.exportDocument("print-token", exportReq(), response), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.printDocument("print-token", null, response), AJ_SHARE_LINK_INVALID);
 
-        // 断言：不会退而求其次按别的类型放行；没有查内容、没有取数、没有写文件
+        // 斷言：不會退而求其次按別的型別放行；沒有查內容、沒有取數、沒有寫檔案
         verify(shareAccessService, times(4)).validateDocumentAccess("print-token");
         verify(shareAccessService, never()).validateAccess(any(), any());
         verifyNoInteractions(documentService, printService, reportService);
@@ -467,12 +467,12 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
 
     @Test
     public void testHttp_documentRoutes_anonymousBinding() throws Exception {
-        // mock 方法：Word 分享的令牌有效；下游返回的对象特意多带了编号、版本号、审计时间
+        // mock 方法：Word 分享的權杖有效；下游返回的物件特意多帶了編號、版本號、審計時間
         mockValidDocumentToken("word-token", WORD_ID, "doc", "word");
         when(documentService.getDocumentForShare(WORD_ID, "word"))
-                .thenReturn(new AjDocumentDesignRespVO().setReportName("销售报告").setReportType("word"));
+                .thenReturn(new AjDocumentDesignRespVO().setReportName("銷售報告").setReportType("word"));
         AjDocumentDesignRespVO preview = new AjDocumentDesignRespVO().setId(WORD_ID).setReportId(WORD_ID).setVersion(3)
-                .setReportName("销售报告").setReportType("word").setContent("{\"body\":{}}")
+                .setReportName("銷售報告").setReportType("word").setContent("{\"body\":{}}")
                 .setCreateTime(LocalDateTime.now()).setUpdateTime(LocalDateTime.now());
         when(documentService.previewDocumentForShare(WORD_ID, "word", "{}")).thenReturn(preview);
         when(documentService.exportDocumentForShare(WORD_ID, "word", "{}", "word"))
@@ -482,12 +482,12 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
                 .thenReturn(new AjDocumentExportBO("doc.pdf", new byte[]{3, 4, 5}, "application/pdf"));
         MockMvc mvc = buildMockMvc(null);
 
-        // 详情：不带登录令牌、租户头即可进入
+        // 詳情：不帶登入權杖、租戶頭即可進入
         JSONObject detail = perform(mvc, get(API_PREFIX + "/document").header("Aj-Share-Token", "word-token"));
         assertEquals(0, detail.getIntValue("code"), detail.toJSONString());
         assertEquals("word", detail.getJSONObject("data").getString("reportType"));
         assertNull(detail.getJSONObject("data").get("content"));
-        // 预览：请求体里夹带的报表编码、类型、编号一律忽略，下游收到的仍是校验令牌时确认的那一行；响应只有白名单字段
+        // 預覽：請求體裡夾帶的報表編碼、型別、編號一律忽略，下游收到的仍是驗證權杖時確認的那一行；響應只有白名單欄位
         JSONObject previewResult = perform(mvc, post(API_PREFIX + "/document-preview").header("Aj-Share-Token", "word-token")
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"setParam\":\"{}\",\"reportCode\":\"other\",\"reportType\":\"excel\",\"type\":\"pdf\",\"reportId\":99}"));
@@ -495,12 +495,12 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         assertEquals(PUBLIC_KEYS, previewResult.getJSONObject("data").keySet());
         assertEquals("{\"body\":{}}", previewResult.getJSONObject("data").getString("content"));
         verify(documentService).previewDocumentForShare(WORD_ID, "word", "{}");
-        // 导出：附件；导出类型原样传给下游
+        // 匯出：附件；匯出型別原樣傳給下游
         MockHttpServletResponse exported = mvc.perform(post(API_PREFIX + "/document-export").header("Aj-Share-Token", "word-token")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"setParam\":\"{}\",\"exportType\":\"word\"}")).andReturn().getResponse();
         assertArrayEquals(new byte[]{6}, exported.getContentAsByteArray());
         assertEquals("attachment;filename=" + HttpUtils.encodeUtf8("doc.docx"), exported.getHeader("Content-Disposition"));
-        // 打印：没有请求体也可以，返回浏览器直接打开的 PDF
+        // 列印：沒有請求體也可以，返回瀏覽器直接開啟的 PDF
         MockHttpServletResponse printed = mvc.perform(post(API_PREFIX + "/document-print").header("Aj-Share-Token", "word-token"))
                 .andReturn().getResponse();
         assertArrayEquals(new byte[]{3, 4, 5}, printed.getContentAsByteArray());
@@ -509,7 +509,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         assertEquals(Arrays.asList(SHARE_TENANT_ID, SHARE_TENANT_ID, SHARE_TENANT_ID, SHARE_TENANT_ID), tenantIdsInGate);
         assertNull(TenantContextHolder.getTenantId());
 
-        // 按格式分段的旧路由已经没有了：不是匿名接口，未登录的请求进不来，也不会进入令牌校验
+        // 按格式分段的舊路由已經沒有了：不是匿名介面，未登入的請求進不來，也不會進入權杖驗證
         for (RequestBuilder request : Arrays.<RequestBuilder>asList(
                 get(API_PREFIX + "/excel").header("Aj-Share-Token", "word-token"),
                 get(API_PREFIX + "/word").header("Aj-Share-Token", "word-token"),
@@ -527,7 +527,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
 
     @Test
     public void testHttp_documentExportType() throws Exception {
-        // mock 方法：Excel 分享的令牌有效；没有请求体、只有查询参数时下游都按预置返回
+        // mock 方法：Excel 分享的權杖有效；沒有請求體、只有查詢引數時下游都按預置返回
         mockValidToken("good-token");
         when(documentService.exportDocumentForShare(EXCEL_ID, "excel", null, null))
                 .thenReturn(new AjDocumentExportBO("xls.xlsx", new byte[]{1}, MediaType.APPLICATION_OCTET_STREAM_VALUE));
@@ -535,21 +535,21 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
                 .thenReturn(new AjDocumentExportBO("xls.pdf", new byte[]{2}, MediaType.APPLICATION_OCTET_STREAM_VALUE));
         MockMvc mvc = buildMockMvc(null);
 
-        // 导出类型不在 excel、pdf、word 之内：按 @Valid 拒绝，不进入令牌校验和取数（预览、打印共用同一个请求对象，同样拒绝）
+        // 匯出型別不在 excel、pdf、word 之內：按 @Valid 拒絕，不進入權杖驗證和取數（預覽、列印共用同一個請求物件，同樣拒絕）
         for (String path : Arrays.asList("/document-export", "/document-preview", "/document-print")) {
             JSONObject invalid = perform(mvc, post(API_PREFIX + path).header("Aj-Share-Token", "good-token")
                     .contentType(MediaType.APPLICATION_JSON).content("{\"exportType\":\"xls\"}"));
             assertEquals(BAD_REQUEST.getCode().intValue(), invalid.getIntValue("code"), invalid.toJSONString());
-            assertTrue(invalid.getString("msg").contains("导出类型必须是"), invalid.toJSONString());
+            assertTrue(invalid.getString("msg").contains("匯出型別必須是"), invalid.toJSONString());
         }
         verifyNoInteractions(shareAccessService, documentService);
 
-        // 没有请求体：查询参数、导出类型都以 null 传给下游（Excel 报表缺导出类型时由下游的处理类拒绝，这里只看传参）
+        // 沒有請求體：查詢引數、匯出型別都以 null 傳給下游（Excel 報表缺匯出型別時由下游的處理類拒絕，這裡只看傳參）
         MockHttpServletResponse noBody = mvc.perform(post(API_PREFIX + "/document-export").header("Aj-Share-Token", "good-token"))
                 .andReturn().getResponse();
         assertArrayEquals(new byte[]{1}, noBody.getContentAsByteArray());
         verify(documentService).exportDocumentForShare(EXCEL_ID, "excel", null, null);
-        // 合法的导出类型：原样传给下游，与报表类型是两回事（Excel 报表导出 PDF）
+        // 合法的匯出型別：原樣傳給下游，與報表型別是兩回事（Excel 報表匯出 PDF）
         MockHttpServletResponse pdf = mvc.perform(post(API_PREFIX + "/document-export").header("Aj-Share-Token", "good-token")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"setParam\":\"{}\",\"exportType\":\"pdf\"}")).andReturn().getResponse();
         assertArrayEquals(new byte[]{2}, pdf.getContentAsByteArray());
@@ -557,80 +557,80 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         verify(documentService).exportDocumentForShare(EXCEL_ID, "excel", "{}", "pdf");
     }
 
-    // ========== 打印模板：GET /print、POST /print-data ==========
+    // ========== 列印範本：GET /print、POST /print-data ==========
 
     @Test
     public void testPrint_tokenNotPrintType_rejected() {
-        // mock 方法：令牌能定位到租户，但它是 Excel 分享：按数据报表校验通过、按 print 校验被拒
+        // mock 方法：權杖能定位到租戶，但它是 Excel 分享：按資料報表驗證透過、按 print 驗證被拒
         when(shareAccessService.getTenantIdByAccessToken("excel-token")).thenReturn(SHARE_TENANT_ID);
         lenient().when(shareAccessService.validateDocumentAccess("excel-token"))
-                .thenReturn(new AjReportDO().setId(EXCEL_ID).setCode("xls").setType("excel")); // 只用来证明没有被调用
+                .thenReturn(new AjReportDO().setId(EXCEL_ID).setCode("xls").setType("excel")); // 只用來證明沒有被呼叫
         when(shareAccessService.validateAccess("excel-token", "print")).thenThrow(exception(AJ_SHARE_LINK_INVALID));
 
-        // 调用，并断言异常：两个打印接口都只认 print 类型的令牌
+        // 呼叫，並斷言異常：兩個列印介面都只認 print 型別的權杖
         assertServiceException(() -> controller.getPrint("excel-token"), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.getPrintData("excel-token", printReq()), AJ_SHARE_LINK_INVALID);
         verify(shareAccessService, times(2)).validateAccess("excel-token", "print");
-        verify(shareAccessService, never()).validateDocumentAccess("excel-token"); // 不会退而求其次按别的类型放行
+        verify(shareAccessService, never()).validateDocumentAccess("excel-token"); // 不會退而求其次按別的型別放行
 
-        // 令牌为空、无效：定位租户时就被拒绝
+        // 權杖為空、無效：定位租戶時就被拒絕
         when(shareAccessService.getTenantIdByAccessToken(isNull())).thenThrow(exception(AJ_SHARE_LINK_INVALID));
         assertServiceException(() -> controller.getPrint(null), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> controller.getPrintData(null, null), AJ_SHARE_LINK_INVALID);
 
-        // 断言：没有读取模板，也没有取数
+        // 斷言：沒有讀取範本，也沒有取數
         verifyNoInteractions(printService, documentService, reportService);
     }
 
     @Test
     public void testGetPrint_validToken() {
-        // mock 方法：令牌有效，模板关联了数据集
+        // mock 方法：權杖有效，範本關聯了資料集
         mockValidPrintToken("print-token");
         when(printService.getPrintForShare(PRINT_ID)).thenReturn(savedPrint("order_list"));
 
-        // 调用
+        // 呼叫
         AjSharePrintRespVO resp = controller.getPrint("print-token").getData();
 
-        // 断言：模板编号只取自校验令牌时确认的报表；返回名称、固定类型 print、版式内容和是否关联数据集，不含数据集编码、编号、备注
-        assertEquals("发货单", resp.getReportName());
+        // 斷言：範本編號只取自驗證權杖時確認的報表；返回名稱、固定型別 print、版式內容和是否關聯資料集，不含資料集編碼、編號、備註
+        assertEquals("發貨單", resp.getReportName());
         assertEquals("print", resp.getReportType());
         assertEquals("{\"paper\":{},\"template\":{}}", resp.getContent());
         assertTrue(resp.isDataSetBound());
         assertEquals(Collections.singletonList(SHARE_TENANT_ID), tenantIdsInGate);
         verify(shareAccessService).validateAccess("print-token", "print");
 
-        // 没有关联数据集（空、空白）：dataSetBound 为 false
+        // 沒有關聯資料集（空、空白）：dataSetBound 為 false
         when(printService.getPrintForShare(PRINT_ID)).thenReturn(savedPrint(null));
         assertFalse(controller.getPrint("print-token").getData().isDataSetBound());
         when(printService.getPrintForShare(PRINT_ID)).thenReturn(savedPrint(" "));
         assertFalse(controller.getPrint("print-token").getData().isDataSetBound());
-        // 模板读不到（已被删除等）：返回空
+        // 範本讀不到（已被刪除等）：返回空
         when(printService.getPrintForShare(PRINT_ID)).thenReturn(null);
         assertNull(controller.getPrint("print-token").getData());
     }
 
     @Test
     public void testGetPrintData_validToken() {
-        // mock 方法：令牌有效，取数返回两行
+        // mock 方法：權杖有效，取數返回兩行
         mockValidPrintToken("print-token");
         List<JSONObject> rows = Arrays.asList(new JSONObject().fluentPut("orderNo", "SO001"),
                 new JSONObject().fluentPut("orderNo", "SO002"));
         when(printService.getPrintDataForShare(PRINT_ID, "{\"order_list\":{\"orderNo\":\"SO001\"}}")).thenReturn(rows);
         when(printService.getPrintDataForShare(PRINT_ID, null)).thenReturn(Collections.<JSONObject>emptyList());
 
-        // 调用：带查询参数；请求体可省略
+        // 呼叫：帶查詢引數；請求體可省略
         AjSharePrintReqVO reqVO = printReq();
         assertSame(rows, controller.getPrintData("print-token", reqVO).getData());
         assertTrue(controller.getPrintData("print-token", null).getData().isEmpty());
 
-        // 断言：模板编号只取自校验令牌时确认的报表，在分享所属的租户下执行
+        // 斷言：範本編號只取自驗證權杖時確認的報表，在分享所屬的租戶下執行
         assertEquals(Arrays.asList(SHARE_TENANT_ID, SHARE_TENANT_ID), tenantIdsInGate);
         verify(printService, never()).getPrintDataForShare(eq(99L), any());
     }
 
     @Test
     public void testHttp_printAnonymous() throws Exception {
-        // mock 方法：令牌有效、模板关联了数据集；非 print 令牌被拒
+        // mock 方法：權杖有效、範本關聯了資料集；非 print 權杖被拒
         mockValidPrintToken("print-token");
         when(printService.getPrintForShare(PRINT_ID)).thenReturn(savedPrint("order_list"));
         when(printService.getPrintDataForShare(PRINT_ID, "{\"order_list\":{\"orderNo\":\"SO001\"}}"))
@@ -639,14 +639,14 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         when(shareAccessService.validateAccess("excel-token", "print")).thenThrow(exception(AJ_SHARE_LINK_INVALID));
         MockMvc mvc = buildMockMvc(null);
 
-        // 不带登录令牌、租户头：打印接口放行，响应只有公开字段（没有数据集编码、编号、版本号、备注）
+        // 不帶登入權杖、租戶頭：列印介面放行，響應只有公開欄位（沒有資料集編碼、編號、版本號、備註）
         JSONObject detail = perform(mvc, get(API_PREFIX + "/print").header("Aj-Share-Token", "print-token"));
         assertEquals(0, detail.getIntValue("code"), detail.toJSONString());
         assertEquals(new HashSet<>(Arrays.asList("reportName", "reportType", "content", "dataSetBound")),
                 detail.getJSONObject("data").keySet());
         assertEquals("print", detail.getJSONObject("data").getString("reportType"));
         assertTrue(detail.getJSONObject("data").getBooleanValue("dataSetBound"));
-        // 取数：按分享所属的租户（带着其它租户的请求头也一样），返回行列表
+        // 取數：按分享所屬的租戶（帶著其它租戶的請求頭也一樣），返回行列表
         JSONObject data = perform(mvc, post(API_PREFIX + "/print-data").header("Aj-Share-Token", "print-token")
                 .header("tenant-id", OTHER_TENANT_ID).contentType(MediaType.APPLICATION_JSON)
                 .content("{\"setParam\":\"{\\\"order_list\\\":{\\\"orderNo\\\":\\\"SO001\\\"}}\"}"));
@@ -655,7 +655,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         assertEquals(Arrays.asList(SHARE_TENANT_ID, SHARE_TENANT_ID), tenantIdsInGate);
         assertNull(TenantContextHolder.getTenantId());
 
-        // 令牌类型不是 print：链接已失效，不读模板
+        // 權杖型別不是 print：連結已失效，不讀範本
         JSONObject wrongType = perform(mvc, get(API_PREFIX + "/print").header("Aj-Share-Token", "excel-token"));
         assertEquals(AJ_SHARE_LINK_INVALID.getCode().intValue(), wrongType.getIntValue("code"), wrongType.toJSONString());
         JSONObject wrongTypeData = perform(mvc, post(API_PREFIX + "/print-data").header("Aj-Share-Token", "excel-token")
@@ -664,15 +664,15 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         verify(printService, times(1)).getPrintForShare(any());
         verify(printService, times(1)).getPrintDataForShare(any(), any());
 
-        // 查询参数超长：按 @Valid 拒绝，不进入令牌校验和取数
+        // 查詢引數超長：按 @Valid 拒絕，不進入權杖驗證和取數
         JSONObject tooLong = perform(mvc, post(API_PREFIX + "/print-data").header("Aj-Share-Token", "print-token")
                 .contentType(MediaType.APPLICATION_JSON).content("{\"setParam\":\"" + StrUtil.repeat('a', 8193) + "\"}"));
         assertEquals(BAD_REQUEST.getCode().intValue(), tooLong.getIntValue("code"), tooLong.toJSONString());
-        assertTrue(tooLong.getString("msg").contains("查询参数长度不能超过 8192"), tooLong.toJSONString());
+        assertTrue(tooLong.getString("msg").contains("查詢引數長度不能超過 8192"), tooLong.toJSONString());
         verify(printService, times(1)).getPrintDataForShare(any(), any());
     }
 
-    // ========== 辅助 ==========
+    // ========== 輔助 ==========
 
     private static AjSharePrintReqVO printReq() {
         AjSharePrintReqVO reqVO = new AjSharePrintReqVO();
@@ -688,14 +688,14 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 令牌有效：对应报表 xls 的 Excel 分享，属于 SHARE_TENANT_ID，并记录校验时所在的租户
+     * 權杖有效：對應報表 xls 的 Excel 分享，屬於 SHARE_TENANT_ID，並記錄驗證時所在的租戶
      */
     private void mockValidToken(String token) {
         mockValidDocumentToken(token, EXCEL_ID, "xls", "excel");
     }
 
     /**
-     * 令牌有效：对应一张数据报表（Excel、Word、PDF）的分享，属于 SHARE_TENANT_ID，并记录校验时所在的租户
+     * 權杖有效：對應一張資料報表（Excel、Word、PDF）的分享，屬於 SHARE_TENANT_ID，並記錄驗證時所在的租戶
      */
     private void mockValidDocumentToken(String token, Long reportId, String reportCode, String reportType) {
         when(shareAccessService.getTenantIdByAccessToken(token)).thenReturn(SHARE_TENANT_ID);
@@ -706,18 +706,18 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 已保存的 Excel 的匿名详情。这里特意多带了编号、版本号、审计时间（真实的处理类不会给）：证明即使下游多给了，匿名响应里也没有
+     * 已儲存的 Excel 的匿名詳情。這裡特意多帶了編號、版本號、審計時間（真實的處理類不會給）：證明即使下游多給了，匿名響應裡也沒有
      */
     private void mockSavedExcel() {
         AjDocumentDesignRespVO excel = new AjDocumentDesignRespVO().setId(EXCEL_ID).setReportId(EXCEL_ID)
-                .setReportCode("xls").setReportName("销售报表").setReportType("excel")
+                .setReportCode("xls").setReportName("銷售報表").setReportType("excel")
                 .setSetCodes(Collections.singletonList("sales")).setSetParam("{}").setContent("[]").setVersion(3)
                 .setCreateTime(LocalDateTime.now()).setUpdateTime(LocalDateTime.now());
         when(documentService.getDocumentForShare(EXCEL_ID, "excel")).thenReturn(excel);
     }
 
     /**
-     * 令牌有效：对应报表 tpl 的打印模板分享，属于 SHARE_TENANT_ID，并记录校验时所在的租户
+     * 權杖有效：對應報表 tpl 的列印範本分享，屬於 SHARE_TENANT_ID，並記錄驗證時所在的租戶
      */
     private void mockValidPrintToken(String token) {
         when(shareAccessService.getTenantIdByAccessToken(token)).thenReturn(SHARE_TENANT_ID);
@@ -731,10 +731,10 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         AjPrintRespVO print = new AjPrintRespVO();
         print.setId(7L);
         print.setCode("tpl");
-        print.setName("发货单");
+        print.setName("發貨單");
         print.setContent("{\"paper\":{},\"template\":{}}");
         print.setSetCode(setCode);
-        print.setRemark("内部备注");
+        print.setRemark("內部備註");
         print.setVersion(4);
         print.setCreateTime(LocalDateTime.now());
         print.setUpdateTime(LocalDateTime.now());
@@ -742,18 +742,18 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 共用的预览结果：管理端的 Response VO，带编号、版本号、审计时间
+     * 共用的預覽結果：管理端的 Response VO，帶編號、版本號、審計時間
      */
     private static AjDocumentDesignRespVO adminPreview() {
         AjDocumentDesignRespVO preview = new AjDocumentDesignRespVO();
         preview.setId(1L);
         preview.setReportId(1L);
         preview.setReportCode("xls");
-        preview.setReportName("销售报表");
+        preview.setReportName("銷售報表");
         preview.setReportType("excel");
         preview.setSetCodes(Collections.singletonList("sales"));
         preview.setSetParam("{\"sales\":{}}");
-        preview.setContent("[{\"name\":\"展开后\"}]");
+        preview.setContent("[{\"name\":\"展開後\"}]");
         preview.setVersion(3);
         preview.setCreateTime(LocalDateTime.now());
         preview.setUpdateTime(LocalDateTime.now());
@@ -766,9 +766,9 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * 挂载匿名接口、管理端分享接口，以及宿主的租户上下文、Spring Security、租户校验三个过滤器（同运行时的先后顺序）
+     * 掛載匿名介面、管理端分享介面，以及宿主的租戶上下文、Spring Security、租戶驗證三個過濾器（同執行時的先後順序）
      *
-     * @param tokenHeader 配置的访问令牌请求头名；为空时不配置，走默认值
+     * @param tokenHeader 配置的訪問權杖請求頭名；為空時不配置，走預設值
      */
     private MockMvc buildMockMvc(String tokenHeader) {
         GenericWebApplicationContext context = new GenericWebApplicationContext(new MockServletContext());
@@ -778,7 +778,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         }
         AnnotationConfigUtils.registerAnnotationConfigProcessors(context);
         WebProperties webProperties = new WebProperties();
-        new WebFrameworkUtils(webProperties); // 登录过滤器按地址前缀取用户类型
+        new WebFrameworkUtils(webProperties); // 登入過濾器按地址字首取使用者型別
         SecurityProperties securityProperties = new SecurityProperties();
         GlobalExceptionHandler globalExceptionHandler = new GlobalExceptionHandler("test", mock(ApiErrorLogCommonApi.class));
         context.registerBean(WebProperties.class, () -> webProperties);
@@ -788,7 +788,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         context.registerBean(AccessDeniedHandlerImpl.class);
         context.registerBean(TokenAuthenticationFilter.class, () -> new TokenAuthenticationFilter(securityProperties,
                 globalExceptionHandler, oauth2TokenApi));
-        context.registerBean(SecurityConfiguration.class); // 本模块的 AuthorizeRequestsCustomizer
+        context.registerBean(SecurityConfiguration.class); // 本模組的 AuthorizeRequestsCustomizer
         context.registerBean(WebMvcConfig.class);
         context.registerBean(WebSecurityConfig.class);
         context.registerBean(YudaoWebSecurityConfigurerAdapter.class);
@@ -796,7 +796,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
         context.getBeanFactory().registerSingleton("ajShareController", new AjShareController());
         context.refresh();
         contexts.add(context);
-        // 租户校验过滤器：忽略租户的地址由宿主按 @TenantIgnore 收集
+        // 租戶驗證過濾器：忽略租戶的地址由宿主按 @TenantIgnore 收集
         YudaoTenantAutoConfiguration tenantConfiguration = new YudaoTenantAutoConfiguration();
         context.getAutowireCapableBeanFactory().autowireBean(tenantConfiguration);
         Filter tenantSecurityFilter = tenantConfiguration.tenantSecurityWebFilter(new TenantProperties(), webProperties,
@@ -808,7 +808,7 @@ public class AjShareAccessControllerTest extends BaseMockitoUnitTest {
     }
 
     /**
-     * Spring MVC：请求映射用宿主的 /admin-api 前缀规则（YudaoWebAutoConfiguration#webMvcRegistrations）
+     * Spring MVC：請求對映用宿主的 /admin-api 字首規則（YudaoWebAutoConfiguration#webMvcRegistrations）
      */
     @Configuration
     static class WebMvcConfig extends DelegatingWebMvcConfiguration {

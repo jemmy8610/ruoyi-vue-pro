@@ -14,9 +14,9 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * List<String> 的类型转换器实现类，对应数据库的 varchar 类型
+ * List<String> 的型別轉換器實現類，對應資料庫的 varchar 型別
  *
- * @author 永不言败
+ * @author 永不言敗
  * @since 2022 3/23 12:50:15
  */
 @MappedJdbcTypes(JdbcType.VARCHAR)
@@ -27,7 +27,7 @@ public class StringListTypeHandler implements TypeHandler<List<String>> {
 
     @Override
     public void setParameter(PreparedStatement ps, int i, List<String> strings, JdbcType jdbcType) throws SQLException {
-        // 设置占位符
+        // 設定佔位符
         ps.setString(i, CollUtil.join(strings, COMMA));
     }
 

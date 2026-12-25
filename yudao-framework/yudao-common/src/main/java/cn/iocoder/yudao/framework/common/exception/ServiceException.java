@@ -5,25 +5,25 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 业务逻辑异常 Exception
+ * 業務邏輯異常 Exception
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 public final class ServiceException extends RuntimeException {
 
     /**
-     * 业务错误码
+     * 業務錯誤碼
      *
      * @see ServiceErrorCodeRange
      */
     private Integer code;
     /**
-     * 错误提示
+     * 錯誤提示
      */
     private String message;
 
     /**
-     * 空构造方法，避免反序列化问题
+     * 空構造方法，避免反序列化問題
      */
     public ServiceException() {
     }

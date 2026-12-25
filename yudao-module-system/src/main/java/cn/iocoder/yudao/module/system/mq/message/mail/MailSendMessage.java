@@ -8,7 +8,7 @@ import java.io.File;
 import java.util.Collection;
 
 /**
- * 郵箱傳送訊息
+ * 信箱傳送訊息
  *
  * @author 芋道原始碼
  */

@@ -18,9 +18,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link AdminAuthQrcodeServiceImpl} 的单元测试类
+ * {@link AdminAuthQrcodeServiceImpl} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import(AdminAuthQrcodeServiceImpl.class)
 public class AdminAuthQrcodeServiceImplTest extends BaseDbUnitTest {
@@ -32,9 +32,9 @@ public class AdminAuthQrcodeServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateAuthQrcode() {
-        // 调用
+        // 呼叫
         AuthQrcodeCreateRespVO result = authQrcodeService.createAuthQrcode();
-        // 校验：二维码不包含领取凭证，Redis 只保存凭证摘要。
+        // 驗證：QR Code不包含領取憑證，Redis 只儲存憑證摘要。
         assertTrue(result.getQrcodeId().matches("[a-f0-9]{32}"));
         assertTrue(result.getSecret().matches("[a-f0-9]{32}"));
         assertNotEquals(result.getQrcodeId(), result.getSecret());
@@ -46,28 +46,28 @@ public class AdminAuthQrcodeServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testConfirmAuthQrcode() {
-        // 准备参数
+        // 準備引數
         String qrcodeId = randomString();
         Long userId = randomLongId();
 
-        // 调用
+        // 呼叫
         authQrcodeService.confirmAuthQrcode(qrcodeId, userId);
-        // 校验
+        // 驗證
         verify(authQrcodeRedisDAO).confirm(qrcodeId, userId);
     }
 
     @Test
     public void testPollAuthQrcode() {
-        // 准备参数与 mock
+        // 準備引數與 mock
         AuthQrcodePollReqVO reqVO = new AuthQrcodePollReqVO().setSecret(randomString());
         reqVO.setQrcodeId(randomString());
         Pair<AuthQrcodeStatusEnum, Long> expected = Pair.of(AuthQrcodeStatusEnum.CONFIRMED, randomLongId());
         when(authQrcodeRedisDAO.poll(reqVO.getQrcodeId(), DigestUtil.sha256Hex(reqVO.getSecret())))
                 .thenReturn(expected);
 
-        // 调用
+        // 呼叫
         Pair<AuthQrcodeStatusEnum, Long> result = authQrcodeService.pollAuthQrcode(reqVO);
-        // 校验：领取时同样使用摘要，不把原始凭证传入 Redis。
+        // 驗證：領取時同樣使用摘要，不把原始憑證傳入 Redis。
         assertEquals(expected, result);
         verify(authQrcodeRedisDAO).poll(reqVO.getQrcodeId(), DigestUtil.sha256Hex(reqVO.getSecret()));
     }

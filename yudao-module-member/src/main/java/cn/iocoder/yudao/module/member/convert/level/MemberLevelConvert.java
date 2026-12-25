@@ -13,7 +13,7 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 
 /**
- * 会员等级 Convert
+ * 會員等級 Convert
  *
  * @author owen
  */

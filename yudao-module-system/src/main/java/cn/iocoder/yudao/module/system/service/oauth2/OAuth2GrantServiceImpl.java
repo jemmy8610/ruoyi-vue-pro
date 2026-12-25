@@ -50,21 +50,21 @@ public class OAuth2GrantServiceImpl implements OAuth2GrantService {
                                                                     String redirectUri, String state) {
         OAuth2CodeDO codeDO = oauth2CodeService.consumeAuthorizationCode(code);
         Assert.notNull(codeDO, "授權碼不能為空"); // 防禦性程式設計
-        // 校驗 clientId 是否匹配
+        // 驗證 clientId 是否匹配
         if (!StrUtil.equals(clientId, codeDO.getClientId())) {
             throw exception(ErrorCodeConstants.OAUTH2_GRANT_CLIENT_ID_MISMATCH);
         }
-        // 校驗 redirectUri 是否匹配
+        // 驗證 redirectUri 是否匹配
         if (!StrUtil.equals(redirectUri, codeDO.getRedirectUri())) {
             throw exception(ErrorCodeConstants.OAUTH2_GRANT_REDIRECT_URI_MISMATCH);
         }
-        // 校驗 state 是否匹配
+        // 驗證 state 是否匹配
         state = StrUtil.nullToDefault(state, ""); // 資料庫 state 為 null 時，會設定為 "" 空串
         if (!StrUtil.equals(state, codeDO.getState())) {
             throw exception(ErrorCodeConstants.OAUTH2_GRANT_STATE_MISMATCH);
         }
 
-        // 建立訪問令牌
+        // 建立訪問權杖
         return oauth2TokenService.createAccessToken(codeDO.getUserId(), codeDO.getUserType(),
                 codeDO.getClientId(), codeDO.getScopes());
     }
@@ -75,7 +75,7 @@ public class OAuth2GrantServiceImpl implements OAuth2GrantService {
         AdminUserDO user = adminAuthService.authenticate(username, password);
         Assert.notNull(user, "使用者不能為空！"); // 防禦性程式設計
 
-        // 建立訪問令牌
+        // 建立訪問權杖
         return oauth2TokenService.createAccessToken(user.getId(), UserTypeEnum.ADMIN.getValue(), clientId, scopes);
     }
 

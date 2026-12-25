@@ -30,15 +30,15 @@ import java.io.IOException;
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.invalidParamException;
 
 /**
- * API 加密过滤器，处理 {@link ApiEncrypt} 注解。
+ * API 加密過濾器，處理 {@link ApiEncrypt} 註解。
  *
- * 1. 解密请求参数
- * 2. 加密响应结果
+ * 1. 解密請求引數
+ * 2. 加密響應結果
  *
- * 疑问：为什么不使用 SpringMVC 的 RequestBodyAdvice 或 ResponseBodyAdvice 机制呢？
- * 回答：考虑到项目中会记录访问日志、异常日志，以及 HTTP API 签名等场景，最好是全局级、且提前做解析！！！
+ * 疑問：為什麼不使用 SpringMVC 的 RequestBodyAdvice 或 ResponseBodyAdvice 機制呢？
+ * 回答：考慮到專案中會記錄存取日誌、異常日誌，以及 HTTP API 簽名等場景，最好是全域性級、且提前做解析！！！
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class ApiEncryptFilter extends ApiRequestFilter {
@@ -74,8 +74,8 @@ public class ApiEncryptFilter extends ApiRequestFilter {
             this.responseSymmetricEncryptor = null;
             this.responseAsymmetricEncryptor = SecureUtil.rsa(null, apiEncryptProperties.getResponseKey());
         } else {
-            // 补充说明：如果要支持 SM2、SM4 等算法，可在此处增加对应实例的创建，并添加相应的 Maven 依赖即可。
-            throw new IllegalArgumentException("不支持的加密算法：" + apiEncryptProperties.getAlgorithm());
+            // 補充說明：如果要支援 SM2、SM4 等演算法，可在此處增加對應例項的建立，並新增相應的 Maven 依賴即可。
+            throw new IllegalArgumentException("不支援的加密演算法：" + apiEncryptProperties.getAlgorithm());
         }
     }
 
@@ -83,7 +83,7 @@ public class ApiEncryptFilter extends ApiRequestFilter {
     @SuppressWarnings("NullableProblems")
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
-        // 获取 @ApiEncrypt 注解
+        // 取得 @ApiEncrypt 註解
         ApiEncrypt apiEncrypt = getApiEncrypt(request);
         boolean requestEnable = apiEncrypt != null && apiEncrypt.request();
         boolean responseEnable = apiEncrypt != null && apiEncrypt.response();
@@ -93,7 +93,7 @@ public class ApiEncryptFilter extends ApiRequestFilter {
             return;
         }
 
-        // 1. 解密请求
+        // 1. 解密請求
         if (ObjectUtils.equalsAny(HttpMethod.valueOf(request.getMethod()),
                 HttpMethod.POST, HttpMethod.PUT, HttpMethod.DELETE)) {
             try {
@@ -101,7 +101,7 @@ public class ApiEncryptFilter extends ApiRequestFilter {
                     request = new ApiDecryptRequestWrapper(request,
                             requestSymmetricDecryptor, requestAsymmetricDecryptor);
                 } else if (requestEnable) {
-                    throw invalidParamException("请求未包含加密标头，请检查是否正确配置了加密标头");
+                    throw invalidParamException("請求未包含加密標頭，請檢查是否正確配置了加密標頭");
                 }
             } catch (Exception ex) {
                 CommonResult<?> result = globalExceptionHandler.allExceptionHandler(request, ex);
@@ -110,14 +110,14 @@ public class ApiEncryptFilter extends ApiRequestFilter {
             }
         }
 
-        // 2. 执行过滤器链
+        // 2. 執行過濾器鏈
         if (responseEnable) {
-            // 特殊：仅包装，最后执行。目的：Response 内容可以被重复读取！！！
+            // 特殊：僅包裝，最後執行。目的：Response 內容可以被重複讀取！！！
             response = new ApiEncryptResponseWrapper(response);
         }
         chain.doFilter(request, response);
 
-        // 3. 加密响应（真正执行）
+        // 3. 加密響應（真正執行）
         if (responseEnable) {
             ((ApiEncryptResponseWrapper) response).encrypt(apiEncryptProperties,
                     responseSymmetricEncryptor, responseAsymmetricEncryptor);
@@ -125,19 +125,19 @@ public class ApiEncryptFilter extends ApiRequestFilter {
     }
 
     /**
-     * 获取 @ApiEncrypt 注解
+     * 取得 @ApiEncrypt 註解
      *
-     * @param request 请求
+     * @param request 請求
      */
     @SuppressWarnings("PatternVariableCanBeUsed")
     private ApiEncrypt getApiEncrypt(HttpServletRequest request) {
         try {
-            // 特殊：兼容 SpringBoot 2.X 版本会报错的问题 https://t.zsxq.com/kqyiB
+            // 特殊：相容 SpringBoot 2.X 版本會報錯的問題 https://t.zsxq.com/kqyiB
             if (!ServletRequestPathUtils.hasParsedRequestPath(request)) {
                 ServletRequestPathUtils.parseAndCache(request);
             }
 
-            // 解析 @ApiEncrypt 注解
+            // 解析 @ApiEncrypt 註解
             HandlerExecutionChain mappingHandler = requestMappingHandlerMapping.getHandler(request);
             if (mappingHandler == null) {
                 return null;
@@ -152,7 +152,7 @@ public class ApiEncryptFilter extends ApiRequestFilter {
                 return annotation;
             }
         } catch (Exception e) {
-            log.error("[getApiEncrypt][url({}/{}) 获取 @ApiEncrypt 注解失败]",
+            log.error("[getApiEncrypt][url({}/{}) 取得 @ApiEncrypt 註解失敗]",
                     request.getRequestURI(), request.getMethod(), e);
         }
         return null;

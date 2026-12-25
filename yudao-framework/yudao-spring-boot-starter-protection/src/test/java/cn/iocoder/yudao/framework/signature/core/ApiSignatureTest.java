@@ -23,7 +23,7 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link ApiSignatureTest} 的单元测试
+ * {@link ApiSignatureTest} 的單元測試
  */
 @ExtendWith(MockitoExtension.class)
 public class ApiSignatureTest {
@@ -36,7 +36,7 @@ public class ApiSignatureTest {
 
     @Test
     public void testSignatureGet() throws IOException {
-        // 搞一个签名
+        // 搞一個簽名
         Long timestamp = System.currentTimeMillis();
         String nonce = IdUtil.randomUUID();
         String appId = "xxxxxx";
@@ -44,7 +44,7 @@ public class ApiSignatureTest {
         String signString = "k1=v1&v1=k1testappId=xxxxxx&nonce=" + nonce + "&timestamp=" + timestamp + "yyyyyy";
         String sign = DigestUtil.sha256Hex(signString);
 
-        // 准备参数
+        // 準備引數
         ApiSignature apiSignature = mock(ApiSignature.class);
         when(apiSignature.appId()).thenReturn("appId");
         when(apiSignature.timestamp()).thenReturn("timestamp");
@@ -65,9 +65,9 @@ public class ApiSignatureTest {
         when(signatureRedisDAO.getAppSecret(eq(appId))).thenReturn(appSecret);
         when(signatureRedisDAO.setNonce(eq(appId), eq(nonce), eq(120), eq(TimeUnit.SECONDS))).thenReturn(true);
 
-        // 调用
+        // 呼叫
         boolean result = apiSignatureAspect.verifySignature(apiSignature, request);
-        // 断言结果
+        // 斷言結果
         assertTrue(result);
     }
 

@@ -20,17 +20,17 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Excel 工具类
+ * Excel 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ExcelUtils {
 
     /**
-     * Long 转 String 的转换器，避免 Long 类型丢失精度
+     * Long 轉 String 的轉換器，避免 Long 型別丟失精度
      *
-     * 参考 https://t.zsxq.com/a0w1V 帖子：Fesod 写入 xlsx 时，按 supportExcelTypeKey 为 null 查找全局转换器，
-     * 所以需要返回 null，否则 registerConverter 的 LongStringConverter 不生效。关联 https://github.com/apache/fesod/issues/648
+     * 參考 https://t.zsxq.com/a0w1V 帖子：Fesod 寫入 xlsx 時，按 supportExcelTypeKey 為 null 查詢全域性轉換器，
+     * 所以需要返回 null，否則 registerConverter 的 LongStringConverter 不生效。關聯 https://github.com/apache/fesod/issues/648
      */
     private static final Converter<Long> LONG_STRING_CONVERTER = new LongStringConverter() {
 
@@ -42,49 +42,49 @@ public class ExcelUtils {
     };
 
     /**
-     * 将列表以 Excel 响应给前端
+     * 將列表以 Excel 響應給前端
      *
-     * @param response  响应
-     * @param filename  文件名
+     * @param response  響應
+     * @param filename  檔名
      * @param sheetName Excel sheet 名
-     * @param head      Excel head 头
-     * @param data      数据列表哦
-     * @param <T>       泛型，保证 head 和 data 类型的一致性
-     * @throws IOException 写入失败的情况
+     * @param head      Excel head 頭
+     * @param data      資料列表哦
+     * @param <T>       泛型，保證 head 和 data 型別的一致性
+     * @throws IOException 寫入失敗的情況
      */
     public static <T> void write(HttpServletResponse response, String filename, String sheetName,
                                  Class<T> head, List<T> data) throws IOException {
-        // 输出 Excel
+        // 輸出 Excel
         FesodSheet.write(response.getOutputStream(), head)
-                .autoCloseStream(false) // 不要自动关闭，交给 Servlet 自己处理
-                .registerWriteHandler(new ColumnWidthMatchStyleStrategy()) // 基于 column 长度，自动适配。最大 255 宽度
-                .registerWriteHandler(new SelectSheetWriteHandler(head)) // 基于固定 sheet 实现下拉框
-                .registerConverter(LONG_STRING_CONVERTER) // 避免 Long 类型丢失精度
+                .autoCloseStream(false) // 不要自動關閉，交給 Servlet 自己處理
+                .registerWriteHandler(new ColumnWidthMatchStyleStrategy()) // 基於 column 長度，自動適配。最大 255 寬度
+                .registerWriteHandler(new SelectSheetWriteHandler(head)) // 基於固定 sheet 實現下拉框
+                .registerConverter(LONG_STRING_CONVERTER) // 避免 Long 型別丟失精度
                 .sheet(sheetName).doWrite(data);
-        // 设置 header 和 contentType。写在最后的原因是，避免报错时，响应 contentType 已经被修改了
+        // 設定 header 和 contentType。寫在最後的原因是，避免報錯時，響應 contentType 已經被修改了
         response.addHeader("Content-Disposition", "attachment;filename=" + HttpUtils.encodeUtf8(filename));
         response.setContentType("application/vnd.ms-excel;charset=UTF-8");
     }
 
     /**
-     * 将动态表头和数据以 Excel 响应给前端
+     * 將動態表頭和資料以 Excel 響應給前端
      *
-     * @param response 响应
-     * @param filename 文件名
+     * @param response 響應
+     * @param filename 檔名
      * @param sheetName Excel sheet 名
-     * @param head Excel head 头
-     * @param data 数据列表
-     * @throws IOException 写入失败的情况
+     * @param head Excel head 頭
+     * @param data 資料列表
+     * @throws IOException 寫入失敗的情況
      */
     public static void write(HttpServletResponse response, String filename, String sheetName,
                              List<List<String>> head, List<List<Object>> data) throws IOException {
-        // 输出 Excel
+        // 輸出 Excel
         FesodSheet.write(response.getOutputStream())
-                .autoCloseStream(false) // 不要自动关闭，交给 Servlet 自己处理
-                .registerWriteHandler(new ColumnWidthMatchStyleStrategy()) // 基于 column 长度，自动适配。最大 255 宽度
-                .registerConverter(LONG_STRING_CONVERTER) // 避免 Long 类型丢失精度
+                .autoCloseStream(false) // 不要自動關閉，交給 Servlet 自己處理
+                .registerWriteHandler(new ColumnWidthMatchStyleStrategy()) // 基於 column 長度，自動適配。最大 255 寬度
+                .registerConverter(LONG_STRING_CONVERTER) // 避免 Long 型別丟失精度
                 .head(head).sheet(sheetName).doWrite(data);
-        // 设置 header 和 contentType。写在最后的原因是，避免报错时，响应 contentType 已经被修改了
+        // 設定 header 和 contentType。寫在最後的原因是，避免報錯時，響應 contentType 已經被修改了
         response.addHeader("Content-Disposition", "attachment;filename=" + HttpUtils.encodeUtf8(filename));
         response.setContentType("application/vnd.ms-excel;charset=UTF-8");
     }
@@ -93,21 +93,21 @@ public class ExcelUtils {
         if (file == null || file.isEmpty()) {
             return Collections.emptyList();
         }
-        // 参考 https://t.zsxq.com/zM77F 帖子，增加 try 处理，兼容 windows 场景
+        // 參考 https://t.zsxq.com/zM77F 帖子，增加 try 處理，相容 windows 場景
         try (InputStream inputStream = file.getInputStream()) {
             return FesodSheet.read(inputStream, head, null)
-                    .autoCloseStream(false) // 不要自动关闭，交给 Servlet 自己处理
+                    .autoCloseStream(false) // 不要自動關閉，交給 Servlet 自己處理
                     .doReadAllSync();
         }
     }
 
     /**
-     * 读取指定数量以内的 Excel 数据，达到上限后停止继续解析。
+     * 讀取指定數量以內的 Excel 資料，達到上限後停止繼續解析。
      *
-     * @param file Excel 文件，可为空
-     * @param head Excel 表头类型
-     * @param maxRowCount 最大读取行数
-     * @return Excel 数据
+     * @param file Excel 檔案，可為空
+     * @param head Excel 表頭型別
+     * @param maxRowCount 最大讀取行數
+     * @return Excel 資料
      */
     public static <T> List<T> read(MultipartFile file, Class<T> head, int maxRowCount) throws IOException {
         if (file == null || file.isEmpty()) {
@@ -127,7 +127,7 @@ public class ExcelUtils {
 
                 @Override
                 public void doAfterAllAnalysed(AnalysisContext context) {
-                    // 无需处理
+                    // 無需處理
                 }
 
                 @Override
@@ -141,20 +141,20 @@ public class ExcelUtils {
     }
 
     /**
-     * 读取动态表头 Excel 数据
+     * 讀取動態表頭 Excel 資料
      *
-     * @param file Excel 文件，可为空
-     * @return 按列下标存储的行数据
-     * @throws IOException 读取失败
+     * @param file Excel 檔案，可為空
+     * @return 按列下標儲存的行資料
+     * @throws IOException 讀取失敗
      */
     public static List<Map<Integer, String>> read(MultipartFile file) throws IOException {
         if (file == null || file.isEmpty()) {
             return Collections.emptyList();
         }
-        // 参考 https://t.zsxq.com/zM77F 帖子，增加 try 处理，兼容 windows 场景
+        // 參考 https://t.zsxq.com/zM77F 帖子，增加 try 處理，相容 windows 場景
         try (InputStream inputStream = file.getInputStream()) {
             return FesodSheet.read(inputStream)
-                    .autoCloseStream(false) // 不要自动关闭，交给 Servlet 自己处理
+                    .autoCloseStream(false) // 不要自動關閉，交給 Servlet 自己處理
                     .headRowNumber(1)
                     .sheet()
                     .doReadSync();

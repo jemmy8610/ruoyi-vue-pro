@@ -3,31 +3,31 @@ package cn.iocoder.yudao.module.report.framework.ajreport.core.security;
 import java.util.function.Supplier;
 
 /**
- * AJ 报表取数的安全工具类：按线程标记当前取数的访问方式，由数据集取数读取
- * 1. 匿名分享：不采用线程里的宿主登录身份，见 {@link #executeAsShare(Supplier)}
- * 2. 只接受数据集声明的参数：没有设计权限的登录用户看表，见 {@link #executeWithDeclaredParams(Supplier)}
+ * AJ 報表取數的安全工具類：按執行緒標記目前取數的訪問方式，由資料集取數讀取
+ * 1. 匿名分享：不採用執行緒裡的宿主登入身份，見 {@link #executeAsShare(Supplier)}
+ * 2. 只接受資料集宣告的引數：沒有設計許可權的登入使用者看表，見 {@link #executeWithDeclaredParams(Supplier)}
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public final class AjShareSecurityUtils {
 
     /**
-     * 当前线程正在执行匿名分享的取数，见 {@link #executeAsShare(Supplier)}
+     * 目前執行緒正在執行匿名分享的取數，見 {@link #executeAsShare(Supplier)}
      */
     private static final ThreadLocal<Boolean> SHARE_EXECUTION = new ThreadLocal<>();
     /**
-     * 当前线程的取数只接受数据集声明的参数：没有报表设计权限的登录看表取数时置位，见 {@link #executeWithDeclaredParams(Supplier)}。
-     * 与匿名分享的区别：只限参数范围，登录身份照常
+     * 目前執行緒的取數只接受資料集宣告的引數：沒有報表設計許可權的登入看表取數時置位，見 {@link #executeWithDeclaredParams(Supplier)}。
+     * 與匿名分享的區別：只限引數範圍，登入身份照常
      */
     private static final ThreadLocal<Boolean> DECLARED_PARAMS_ONLY = new ThreadLocal<>();
 
     /**
-     * 按匿名分享访问执行：匿名分享的 ForShare 服务方法（Excel 预览、导出，大屏取数）用它包住取数，执行完恢复。
-     * 取数时据此不采用线程里碰巧带着的宿主登录身份（分享接口 PermitAll，带着管理后台的令牌访问时宿主仍会解析出登录用户）；
-     * 按线程标记，不依赖请求上下文，直接调用服务时同样生效
+     * 按匿名分享訪問執行：匿名分享的 ForShare 服務方法（Excel 預覽、匯出，大屏取數）用它包住取數，執行完恢復。
+     * 取數時據此不採用執行緒裡碰巧帶著的宿主登入身份（分享介面 PermitAll，帶著管理後台的權杖訪問時宿主仍會解析出登入使用者）；
+     * 按執行緒標記，不依賴請求上下文，直接呼叫服務時同樣生效
      *
-     * @param supplier 取数
-     * @return 取数结果
+     * @param supplier 取數
+     * @return 取數結果
      */
     public static <T> T executeAsShare(Supplier<T> supplier) {
         if (Boolean.TRUE.equals(SHARE_EXECUTION.get())) {
@@ -42,24 +42,24 @@ public final class AjShareSecurityUtils {
     }
 
     /**
-     * 当前是否在执行匿名分享的取数，见 {@link #executeAsShare(Supplier)}
+     * 目前是否在執行匿名分享的取數，見 {@link #executeAsShare(Supplier)}
      */
     public static boolean isShareExecution() {
         return Boolean.TRUE.equals(SHARE_EXECUTION.get());
     }
 
     /**
-     * 按「只接受数据集声明的参数」执行：登录看表（大屏、Excel、PDF、Word 的预览与导出）时，
-     * 没有报表设计权限（见 AjReportService#validateReportViewable）的用它包住取数，执行完恢复。
-     * 请求参数只保留数据集声明的参数和分页参数，其余丢弃，见 AjDataSetServiceImpl#filterShareContext。
-     * 原因：参数值虽只作为绑定值，但 SQL 里没声明的 ${变量}、--#if 指令、前置处理脚本仍会读取请求参数，
-     * 不过滤时看表的人可以传入数据集作者没开放的变量，改变取数结果。
-     * 有报表设计权限的走设计入口，同样不限登记的数据集，按设计调试放开参数范围；这不代表有数据集的修改权限。
-     * 与匿名分享的区别：仍采用登录身份，登录用户变量、结果缓存照常；
-     * 按线程标记，Excel 单元格展开等深层取数不用逐层传参
+     * 按「只接受資料集宣告的引數」執行：登入看表（大屏、Excel、PDF、Word 的預覽與匯出）時，
+     * 沒有報表設計許可權（見 AjReportService#validateReportViewable）的用它包住取數，執行完恢復。
+     * 請求引數只保留資料集宣告的引數和分頁引數，其餘丟棄，見 AjDataSetServiceImpl#filterShareContext。
+     * 原因：引數值雖只作為繫結值，但 SQL 裡沒宣告的 ${變數}、--#if 指令、前置處理指令碼仍會讀取請求引數，
+     * 不過濾時看表的人可以傳入資料集作者沒開放的變數，改變取數結果。
+     * 有報表設計許可權的走設計入口，同樣不限登記的資料集，按設計除錯放開引數範圍；這不代表有資料集的修改許可權。
+     * 與匿名分享的區別：仍採用登入身份，登入使用者變數、結果快取照常；
+     * 按執行緒標記，Excel 單元格展開等深層取數不用逐層傳參
      *
-     * @param supplier 取数
-     * @return 取数结果
+     * @param supplier 取數
+     * @return 取數結果
      */
     public static <T> T executeWithDeclaredParams(Supplier<T> supplier) {
         if (Boolean.TRUE.equals(DECLARED_PARAMS_ONLY.get())) {
@@ -74,7 +74,7 @@ public final class AjShareSecurityUtils {
     }
 
     /**
-     * 当前取数是否只接受数据集声明的参数和分页参数：匿名分享同样限制，或在 {@link #executeWithDeclaredParams(Supplier)} 里
+     * 目前取數是否只接受資料集宣告的引數和分頁引數：匿名分享同樣限制，或在 {@link #executeWithDeclaredParams(Supplier)} 裡
      */
     public static boolean isDeclaredParamsOnly() {
         return isShareExecution() || Boolean.TRUE.equals(DECLARED_PARAMS_ONLY.get());

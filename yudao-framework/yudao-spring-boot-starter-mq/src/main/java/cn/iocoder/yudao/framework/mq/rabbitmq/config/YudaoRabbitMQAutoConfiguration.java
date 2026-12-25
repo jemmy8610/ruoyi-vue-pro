@@ -8,9 +8,9 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 
 /**
- * RabbitMQ 消息队列配置类
+ * RabbitMQ 訊息佇列配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AutoConfiguration
 @Slf4j
@@ -18,7 +18,7 @@ import org.springframework.context.annotation.Bean;
 public class YudaoRabbitMQAutoConfiguration {
 
     /**
-     * JacksonJsonMessageConverter Bean：使用 jackson 序列化消息
+     * JacksonJsonMessageConverter Bean：使用 jackson 序列化訊息
      */
     @Bean
     public MessageConverter createMessageConverter() {

@@ -37,7 +37,7 @@ public class LoginLogCreateReqDTO {
     /**
      * 使用者帳號
      *
-     * 不再強制校驗 username 非空，因為 Member 社交登入時，此時暫時沒有 username(mobile）！
+     * 不再強制驗證 username 非空，因為 Member 社交登入時，此時暫時沒有 username(mobile）！
      */
     private String username;
 

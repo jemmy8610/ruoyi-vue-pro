@@ -5,11 +5,11 @@ import cn.iocoder.yudao.framework.websocket.core.sender.WebSocketMessageSender;
 import cn.iocoder.yudao.framework.websocket.core.session.WebSocketSessionManager;
 
 /**
- * 本地的 {@link WebSocketMessageSender} 实现类
+ * 本地的 {@link WebSocketMessageSender} 實現類
  *
- * 注意：仅仅适合单机场景！！！
+ * 注意：僅僅適合單機場景！！！
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class LocalWebSocketMessageSender extends AbstractWebSocketMessageSender {
 

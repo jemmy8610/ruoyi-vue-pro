@@ -12,17 +12,17 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理後臺 - 簡訊日誌分頁 Request VO")
+@Schema(description = "管理後台 - 簡訊日誌分頁 Request VO")
 @Data
 public class SmsLogPageReqVO extends PageParam {
 
     @Schema(description = "簡訊渠道編號", example = "10")
     private Long channelId;
 
-    @Schema(description = "模板編號", example = "20")
+    @Schema(description = "範本編號", example = "20")
     private Long templateId;
 
-    @Schema(description = "手機號", example = "15601691300")
+    @Schema(description = "手機號碼", example = "15601691300")
     private String mobile;
 
     @Schema(description = "傳送狀態，參見 SmsSendStatusEnum 列舉類", example = "10")

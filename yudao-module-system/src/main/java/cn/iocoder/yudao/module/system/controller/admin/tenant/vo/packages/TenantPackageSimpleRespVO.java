@@ -5,7 +5,7 @@ import lombok.Data;
 
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理後臺 - 租戶套餐精簡 Response VO")
+@Schema(description = "管理後台 - 租戶套餐精簡 Response VO")
 @Data
 public class TenantPackageSimpleRespVO {
 

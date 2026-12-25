@@ -32,37 +32,37 @@ public class JobLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateJobLog() {
-        // 准备参数
+        // 準備引數
         JobLogDO reqVO = randomPojo(JobLogDO.class, o -> o.setExecuteIndex(1));
 
-        // 调用
+        // 呼叫
         Long id = jobLogService.createJobLog(reqVO.getJobId(), reqVO.getBeginTime(),
                 reqVO.getHandlerName(), reqVO.getHandlerParam(), reqVO.getExecuteIndex());
-        // 断言
+        // 斷言
         assertNotNull(id);
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         JobLogDO job = jobLogMapper.selectById(id);
         assertEquals(JobLogStatusEnum.RUNNING.getStatus(), job.getStatus());
     }
 
     @Test
     public void testUpdateJobLogResultAsync_success() {
-        // mock 数据
+        // mock 資料
         JobLogDO log = randomPojo(JobLogDO.class, o -> {
             o.setExecuteIndex(1);
             o.setStatus(JobLogStatusEnum.RUNNING.getStatus());
         });
         jobLogMapper.insert(log);
-        // 准备参数
+        // 準備引數
         Long logId = log.getId();
         LocalDateTime endTime = randomLocalDateTime();
         Integer duration = randomInteger();
         boolean success = true;
         String result = randomString();
 
-        // 调用
+        // 呼叫
         jobLogService.updateJobLogResultAsync(logId, endTime, duration, success, result);
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         JobLogDO dbLog = jobLogMapper.selectById(log.getId());
         assertEquals(endTime, dbLog.getEndTime());
         assertEquals(duration, dbLog.getDuration());
@@ -72,22 +72,22 @@ public class JobLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateJobLogResultAsync_failure() {
-        // mock 数据
+        // mock 資料
         JobLogDO log = randomPojo(JobLogDO.class, o -> {
             o.setExecuteIndex(1);
             o.setStatus(JobLogStatusEnum.RUNNING.getStatus());
         });
         jobLogMapper.insert(log);
-        // 准备参数
+        // 準備引數
         Long logId = log.getId();
         LocalDateTime endTime = randomLocalDateTime();
         Integer duration = randomInteger();
         boolean success = false;
         String result = randomString();
 
-        // 调用
+        // 呼叫
         jobLogService.updateJobLogResultAsync(logId, endTime, duration, success, result);
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         JobLogDO dbLog = jobLogMapper.selectById(log.getId());
         assertEquals(endTime, dbLog.getEndTime());
         assertEquals(duration, dbLog.getDuration());
@@ -97,20 +97,20 @@ public class JobLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCleanJobLog() {
-        // mock 数据
+        // mock 資料
         JobLogDO log01 = randomPojo(JobLogDO.class, o -> o.setCreateTime(addTime(Duration.ofDays(-3))))
                 .setExecuteIndex(1);
         jobLogMapper.insert(log01);
         JobLogDO log02 = randomPojo(JobLogDO.class, o -> o.setCreateTime(addTime(Duration.ofDays(-1)).withNano(0)))
                 .setExecuteIndex(1);
         jobLogMapper.insert(log02);
-        // 准备参数
+        // 準備引數
         Integer exceedDay = 2;
         Integer deleteLimit = 1;
 
-        // 调用
+        // 呼叫
         Integer count = jobLogService.cleanJobLog(exceedDay, deleteLimit);
-        // 断言
+        // 斷言
         assertEquals(1, count);
         List<JobLogDO> logs = jobLogMapper.selectList();
         assertEquals(1, logs.size());
@@ -119,50 +119,50 @@ public class JobLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetJobLog() {
-        // mock 数据
+        // mock 資料
         JobLogDO dbJobLog = randomPojo(JobLogDO.class, o -> o.setExecuteIndex(1));
         jobLogMapper.insert(dbJobLog);
-        // 准备参数
+        // 準備引數
         Long id = dbJobLog.getId();
 
-        // 调用
+        // 呼叫
         JobLogDO jobLog = jobLogService.getJobLog(id);
-        // 断言
+        // 斷言
         assertPojoEquals(dbJobLog, jobLog);
     }
 
     @Test
     public void testGetJobPage() {
-        // mock 数据
+        // mock 資料
         JobLogDO dbJobLog = randomPojo(JobLogDO.class, o -> {
             o.setExecuteIndex(1);
-            o.setHandlerName("handlerName 单元测试");
+            o.setHandlerName("handlerName 單元測試");
             o.setStatus(JobLogStatusEnum.SUCCESS.getStatus());
             o.setBeginTime(buildTime(2021, 1, 8));
             o.setEndTime(buildTime(2021, 1, 8));
         });
         jobLogMapper.insert(dbJobLog);
-        // 测试 jobId 不匹配
+        // 測試 jobId 不匹配
         jobLogMapper.insert(cloneIgnoreId(dbJobLog, o -> o.setJobId(randomLongId())));
-        // 测试 handlerName 不匹配
+        // 測試 handlerName 不匹配
         jobLogMapper.insert(cloneIgnoreId(dbJobLog, o -> o.setHandlerName(randomString())));
-        // 测试 beginTime 不匹配
+        // 測試 beginTime 不匹配
         jobLogMapper.insert(cloneIgnoreId(dbJobLog, o -> o.setBeginTime(buildTime(2021, 1, 7))));
-        // 测试 endTime 不匹配
+        // 測試 endTime 不匹配
         jobLogMapper.insert(cloneIgnoreId(dbJobLog, o -> o.setEndTime(buildTime(2021, 1, 9))));
-        // 测试 status 不匹配
+        // 測試 status 不匹配
         jobLogMapper.insert(cloneIgnoreId(dbJobLog, o -> o.setStatus(JobLogStatusEnum.FAILURE.getStatus())));
-        // 准备参数
+        // 準備引數
         JobLogPageReqVO reqVo = new JobLogPageReqVO();
         reqVo.setJobId(dbJobLog.getJobId());
-        reqVo.setHandlerName("单元");
+        reqVo.setHandlerName("單元");
         reqVo.setBeginTime(dbJobLog.getBeginTime());
         reqVo.setEndTime(dbJobLog.getEndTime());
         reqVo.setStatus(JobLogStatusEnum.SUCCESS.getStatus());
 
-        // 调用
+        // 呼叫
         PageResult<JobLogDO> pageResult = jobLogService.getJobLogPage(reqVo);
-        // 断言
+        // 斷言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbJobLog, pageResult.getList().get(0));

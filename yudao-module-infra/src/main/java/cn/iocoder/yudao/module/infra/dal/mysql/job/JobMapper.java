@@ -8,9 +8,9 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.job.JobDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 定时任务 Mapper
+ * 排程任務 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface JobMapper extends BaseMapperX<JobDO> {

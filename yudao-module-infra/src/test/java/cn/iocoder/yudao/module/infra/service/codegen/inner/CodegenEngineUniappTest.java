@@ -19,35 +19,35 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@link CodegenEngine} 的 Vue3 Admin Uniapp + Wot UI 单元测试
+ * {@link CodegenEngine} 的 Vue3 Admin Uniapp + Wot UI 單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
 
     @Test
     public void testExecute_one() {
-        // 准备参数
+        // 準備引數
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
-        // 断言
+        // 斷言
         assertResult(result, "/vue3_admin_uniapp_one");
     }
 
     @Test
     public void testExecute_dictSearch() {
-        // 准备参数
+        // 準備引數
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
 
-        // 调用并断言数字、布尔字典
+        // 呼叫並斷言數字、布林字典
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
         String searchForm = result.get("yudao-ui-admin-uniapp/src/pages-infra/demo/components/search-form.vue");
         assertFalse(searchForm.contains("<wd-radio"));
@@ -55,7 +55,7 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
         assertTrue(searchForm.contains(":columns=\"getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)\""));
         assertTrue(searchForm.contains(":columns=\"getBoolDictOptions(DICT_TYPE.INFRA_BOOLEAN_STRING)\""));
 
-        // 调用并断言字符串字典
+        // 呼叫並斷言字串字典
         columns.stream().filter(column -> "sex".equals(column.getJavaField())).findFirst().orElseThrow()
                 .setJavaType("String");
         result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
@@ -66,21 +66,21 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
 
     @Test
     public void testExecute_tree() {
-        // 准备参数
+        // 準備引數
         CodegenTableDO table = getTable("category")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.TREE.getType());
         List<CodegenColumnDO> columns = getColumnList("category");
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
-        // 断言
+        // 斷言
         assertResult(result, "/vue3_admin_uniapp_tree");
     }
 
     @Test
     public void testExecute_semantics() {
-        // 准备参数
+        // 準備引數
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.ONE.getType());
@@ -88,9 +88,9 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
         columns.stream().filter(column -> "memo".equals(column.getJavaField())).findFirst().orElseThrow()
                 .setJavaType("Float").setHtmlType("input");
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
-        // 断言
+        // 斷言
         String api = result.get("yudao-ui-admin-uniapp/src/api/infra/demo/index.ts");
         assertTrue(api.contains("birthday: number"));
         assertTrue(api.contains("createTime?: number"));
@@ -106,13 +106,13 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
 
     @Test
     public void testExecute_stringPrimaryKey() {
-        // 准备主表
+        // 準備主表
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.MASTER_ERP.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
         columns.stream().filter(CodegenColumnDO::getPrimaryKey).findFirst().orElseThrow().setJavaType("String");
-        // 准备子表
+        // 準備子表
         CodegenTableDO contactTable = getTable("contact")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType())
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
@@ -122,10 +122,10 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
         contactColumns.stream().filter(column -> ObjUtil.equals(column.getId(), 100L))
                 .findFirst().orElseThrow().setJavaType("String");
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns,
                 List.of(contactTable), List.of(contactColumns));
-        // 断言
+        // 斷言
         String api = result.get("yudao-ui-admin-uniapp/src/api/infra/demo/index.ts");
         assertTrue(api.contains("return http.post<string>('/infra/student/create', data)"));
         assertTrue(api.contains("studentId: string"));
@@ -140,15 +140,15 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
 
     @Test
     public void testExecute_treeSearch() {
-        // 准备参数
+        // 準備引數
         CodegenTableDO table = getTable("category")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.TREE.getType());
         List<CodegenColumnDO> columns = getColumnList("category");
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns, null, null);
-        // 断言
+        // 斷言
         String index = result.get("yudao-ui-admin-uniapp/src/pages-infra/demo/index.vue");
         assertTrue(index.contains("currentParentId.value === 0\n  ? list.value"));
         assertFalse(index.contains("list.value.filter"));
@@ -159,12 +159,12 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
 
     @Test
     public void testExecute_duplicateErpSymbol() {
-        // 准备主表
+        // 準備主表
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.MASTER_ERP.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
-        // 准备两个归一化名称相同的子表
+        // 準備兩個歸一化名稱相同的子表
         CodegenTableDO crmItemTable = getTable("contact").setModuleName("crm").setClassName("CrmOrderItem")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType())
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
@@ -176,22 +176,22 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
         List<CodegenColumnDO> crmItemColumns = getColumnList("contact");
         List<CodegenColumnDO> erpItemColumns = getColumnList("contact");
 
-        // 调用
+        // 呼叫
         ServiceException exception = assertThrows(ServiceException.class,
                 () -> codegenEngine.execute(DbType.MYSQL, table, columns,
                         Arrays.asList(crmItemTable, erpItemTable), Arrays.asList(crmItemColumns, erpItemColumns)));
-        // 断言
-        assertTrue(exception.getMessage().contains("主子表规范化类名(OrderItem)重复"));
+        // 斷言
+        assertTrue(exception.getMessage().contains("主子表規範化類名(OrderItem)重複"));
     }
 
     @Test
     public void testExecute_duplicateMasterSymbol() {
-        // 准备主表
+        // 準備主表
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.MASTER_NORMAL.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
-        // 准备两个规范化名称相同的子表
+        // 準備兩個規範化名稱相同的子表
         CodegenTableDO crmItemTable = getTable("contact").setModuleName("crm").setClassName("CrmOrderItem")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(100L).setSubJoinMany(true);
         CodegenTableDO erpItemTable = getTable("contact").setModuleName("erp").setClassName("ErpOrderItem")
@@ -199,11 +199,11 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
         List<CodegenColumnDO> crmItemColumns = getColumnList("contact");
         List<CodegenColumnDO> erpItemColumns = getColumnList("contact");
 
-        // 调用并断言
+        // 呼叫並斷言
         ServiceException exception = assertThrows(ServiceException.class,
                 () -> codegenEngine.execute(DbType.MYSQL, table, columns,
                         Arrays.asList(crmItemTable, erpItemTable), Arrays.asList(crmItemColumns, erpItemColumns)));
-        assertTrue(exception.getMessage().contains("主子表规范化类名(OrderItem)重复"));
+        assertTrue(exception.getMessage().contains("主子表規範化類名(OrderItem)重複"));
     }
 
     @Test
@@ -228,40 +228,40 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
 
     @Test
     public void testExecute_duplicateMasterFieldErp() {
-        // 准备主表
+        // 準備主表
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(CodegenTemplateTypeEnum.MASTER_ERP.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
-        // 准备属性名同为 items 的子表：Item 一对多、Items 一对一
+        // 準備屬性名同為 items 的子表：Item 一對多、Items 一對一
         CodegenTableDO crmItemTable = getTable("contact").setModuleName("crm").setClassName("CrmItem")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(100L).setSubJoinMany(true);
         CodegenTableDO erpItemsTable = getTable("contact").setModuleName("erp").setClassName("ErpItems")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(100L).setSubJoinMany(false);
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns,
                 Arrays.asList(crmItemTable, erpItemsTable),
                 Arrays.asList(getColumnList("contact"), getColumnList("contact")));
-        // 断言
+        // 斷言
         assertTrue(result.containsKey("yudao-ui-admin-uniapp/src/pages-infra/demo/item/form/index.vue"));
         assertTrue(result.containsKey("yudao-ui-admin-uniapp/src/pages-infra/demo/items/form/index.vue"));
     }
 
     @Test
     public void testRegisterGeneratedSource_duplicatePath() {
-        // 准备参数
+        // 準備引數
         Map<String, String> generatedSources = new HashMap<>();
         Map<String, Object> bindingMap = new HashMap<>();
         bindingMap.put("subIndex", 0);
         CodegenEngine.registerGeneratedSource(generatedSources, "same.vue", "form_sub.vm", bindingMap);
         bindingMap.put("subIndex", 1);
 
-        // 调用
+        // 呼叫
         IllegalStateException exception = assertThrows(IllegalStateException.class,
                 () -> CodegenEngine.registerGeneratedSource(generatedSources, "same.vue", "form_sub.vm", bindingMap));
-        // 断言
-        assertTrue(exception.getMessage().contains("生成文件路径重复：same.vue"));
+        // 斷言
+        assertTrue(exception.getMessage().contains("生成檔案路徑重複：same.vue"));
         assertTrue(exception.getMessage().contains("form_sub.vm[subIndex=0]"));
         assertTrue(exception.getMessage().contains("form_sub.vm[subIndex=1]"));
     }
@@ -282,12 +282,12 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
     }
 
     private void testExecute_duplicateMasterField(CodegenTemplateTypeEnum templateType) {
-        // 准备主表
+        // 準備主表
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(templateType.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
-        // 准备属性名同为 items 的子表：Item 一对多、Items 一对一
+        // 準備屬性名同為 items 的子表：Item 一對多、Items 一對一
         CodegenTableDO crmItemTable = getTable("contact").setModuleName("crm").setClassName("CrmItem")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(100L).setSubJoinMany(true);
         CodegenTableDO erpItemsTable = getTable("contact").setModuleName("erp").setClassName("ErpItems")
@@ -295,58 +295,58 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
         List<CodegenColumnDO> crmItemColumns = getColumnList("contact");
         List<CodegenColumnDO> erpItemsColumns = getColumnList("contact");
 
-        // 调用并断言
+        // 呼叫並斷言
         ServiceException exception = assertThrows(ServiceException.class,
                 () -> codegenEngine.execute(DbType.MYSQL, table, columns,
                         Arrays.asList(crmItemTable, erpItemsTable), Arrays.asList(crmItemColumns, erpItemsColumns)));
-        assertTrue(exception.getMessage().contains("主子表属性名(items)重复"));
+        assertTrue(exception.getMessage().contains("主子表屬性名(items)重複"));
     }
 
     private void testExecute_duplicateMasterFieldWithMain(CodegenTemplateTypeEnum templateType) {
-        // 准备主表
+        // 準備主表
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ELEMENT_PLUS.getType())
                 .setTemplateType(templateType.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
         columns.stream().filter(column -> "memo".equals(column.getJavaField())).findFirst().orElseThrow()
                 .setJavaField("items");
-        // 准备一对多子表 Item，生成属性名 items
+        // 準備一對多子表 Item，生成屬性名 items
         CodegenTableDO itemTable = getTable("contact").setModuleName("crm").setClassName("CrmItem")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType()).setSubJoinColumnId(100L).setSubJoinMany(true);
 
-        // 调用并断言
+        // 呼叫並斷言
         ServiceException exception = assertThrows(ServiceException.class,
                 () -> codegenEngine.execute(DbType.MYSQL, table, columns,
                         List.of(itemTable), List.of(getColumnList("contact"))));
-        assertTrue(exception.getMessage().contains("主子表属性名(items)重复"));
+        assertTrue(exception.getMessage().contains("主子表屬性名(items)重複"));
     }
 
     private void testExecute_master(CodegenTemplateTypeEnum templateType, String path) {
-        // 准备主表
+        // 準備主表
         CodegenTableDO table = getTable("student")
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setTemplateType(templateType.getType());
         List<CodegenColumnDO> columns = getColumnList("student");
-        // 准备一对多子表
+        // 準備一對多子表
         CodegenTableDO contactTable = getTable("contact")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType())
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setSubJoinColumnId(100L).setSubJoinMany(true);
         List<CodegenColumnDO> contactColumns = getColumnList("contact");
-        // 准备一对一子表
+        // 準備一對一子表
         CodegenTableDO teacherTable = getTable("teacher")
                 .setTemplateType(CodegenTemplateTypeEnum.SUB.getType())
                 .setFrontType(CodegenFrontTypeEnum.VUE3_ADMIN_UNIAPP_WOT.getType())
                 .setSubJoinColumnId(200L).setSubJoinMany(false);
         List<CodegenColumnDO> teacherColumns = getColumnList("teacher");
 
-        // 调用
+        // 呼叫
         Map<String, String> result = codegenEngine.execute(DbType.MYSQL, table, columns,
                 Arrays.asList(contactTable, teacherTable), Arrays.asList(contactColumns, teacherColumns));
-        // 断言
+        // 斷言
         assertResult(result, path);
         if (templateType != CodegenTemplateTypeEnum.MASTER_ERP) {
-            // 断言：非 ERP 模式，子表在主表表单中编辑
+            // 斷言：非 ERP 模式，子表在主表表單中編輯
             String api = result.get("yudao-ui-admin-uniapp/src/api/infra/demo/index.ts");
             assertTrue(api.contains("studentTeacher?: StudentTeacher | null"));
             String form = result.get("yudao-ui-admin-uniapp/src/pages-infra/demo/form/index.vue");
@@ -362,7 +362,7 @@ public class CodegenEngineUniappTest extends CodegenEngineAbstractTest {
             assertTrue(form.contains("birthday: undefined"));
             assertTrue(form.contains("function validateSubTables()"));
         } else {
-            // 断言：ERP 模式，子表有独立的表单页
+            // 斷言：ERP 模式，子表有獨立的表單頁
             String contactForm = result.get(
                     "yudao-ui-admin-uniapp/src/pages-infra/demo/student-contact/form/index.vue");
             assertTrue(contactForm.contains(":model-value=\"formData.birthday || Date.now()\""));

@@ -38,9 +38,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 代码生成 Service 实现类
+ * 程式碼產生 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 public class CodegenServiceImpl implements CodegenService {
@@ -67,48 +67,48 @@ public class CodegenServiceImpl implements CodegenService {
     @Transactional(rollbackFor = Exception.class)
     public List<Long> createCodegenList(String author, CodegenCreateListReqVO reqVO) {
         List<Long> ids = new ArrayList<>(reqVO.getTableNames().size());
-        // 遍历添加。虽然效率会低一点，但是没必要做成完全批量，因为不会这么大量
+        // 遍歷新增。雖然效率會低一點，但是沒必要做成完全批次，因為不會這麼大量
         reqVO.getTableNames().forEach(tableName -> ids.add(createCodegen(author, reqVO.getDataSourceConfigId(), tableName)));
         return ids;
     }
 
     private Long createCodegen(String author, Long dataSourceConfigId, String tableName) {
-        // 从数据库中，获得数据库表结构
+        // 從資料庫中，獲得資料庫表結構
         TableInfo tableInfo = databaseTableService.getTable(dataSourceConfigId, tableName);
-        // 导入
+        // 匯入
         return createCodegen0(author, dataSourceConfigId, tableInfo);
     }
 
     /**
-     * 把数据库表导入为代码生成的表定义和字段定义
+     * 把資料庫表匯入為程式碼產生的表定義和欄位定義
      *
-     * 同一数据源下的同名表只能导入一次。源表没有主键时，使用第一个字段作为生成配置的主键。
+     * 同一資料來源下的同名表只能匯入一次。源表沒有主鍵時，使用第一個欄位作為產生設定的主鍵。
      *
      * @param author             作者
-     * @param dataSourceConfigId 数据源配置编号
-     * @param tableInfo          数据库表结构
-     * @return 表定义编号
+     * @param dataSourceConfigId 資料來源設定編號
+     * @param tableInfo          資料庫表結構
+     * @return 表定義編號
      */
     private Long createCodegen0(String author, Long dataSourceConfigId, TableInfo tableInfo) {
-        // 校验导入的表和字段非空，且都有注释
+        // 驗證匯入的表和欄位非空，且都有註解
         validateTableInfo(tableInfo);
-        // 校验是否已经存在
+        // 驗證是否已經存在
         if (codegenTableMapper.selectByTableNameAndDataSourceConfigId(tableInfo.getName(),
                 dataSourceConfigId) != null) {
             throw exception(CODEGEN_TABLE_EXISTS);
         }
 
-        // 构建 CodegenTableDO 对象，插入到 DB 中
+        // 構建 CodegenTableDO 物件，插入到 DB 中
         CodegenTableDO table = codegenBuilder.buildTable(tableInfo);
         table.setDataSourceConfigId(dataSourceConfigId);
-        table.setScene(CodegenSceneEnum.ADMIN.getScene()); // 默认配置下，使用管理后台的模板
+        table.setScene(CodegenSceneEnum.ADMIN.getScene()); // 預設配置下，使用管理後台的範本
         table.setFrontType(codegenProperties.getFrontType());
         table.setAuthor(author);
         codegenTableMapper.insert(table);
 
-        // 构建 CodegenColumnDO 数组，插入到 DB 中
+        // 構建 CodegenColumnDO 陣列，插入到 DB 中
         List<CodegenColumnDO> columns = codegenBuilder.buildColumns(table.getId(), tableInfo.getFields());
-        // 如果没有主键，则使用第一个字段作为主键
+        // 如果沒有主鍵，則使用第一個欄位作為主鍵
         if (!tableInfo.isHavePrimaryKey()) {
             columns.get(0).setPrimaryKey(true);
         }
@@ -117,12 +117,12 @@ public class CodegenServiceImpl implements CodegenService {
     }
 
     /**
-     * 校验数据库表结构可以用于代码生成
+     * 驗證資料庫表結構可以用於程式碼產生
      *
-     * 表注释和字段注释会用作生成代码的类注释和字段注释，所以表必须存在且有注释，每个字段也必须有注释。
-     * 导入和同步都会调用。
+     * 表註解和欄位註解會用作生成程式碼的類註解和欄位註解，所以表必須存在且有註解，每個欄位也必須有註解。
+     * 匯入和同步都會呼叫。
      *
-     * @param tableInfo 数据库表结构
+     * @param tableInfo 資料庫表結構
      */
     @VisibleForTesting
     void validateTableInfo(TableInfo tableInfo) {
@@ -145,21 +145,21 @@ public class CodegenServiceImpl implements CodegenService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateCodegen(CodegenUpdateReqVO updateReqVO) {
-        // 校验是否已经存在
+        // 驗證是否已經存在
         if (codegenTableMapper.selectById(updateReqVO.getTable().getId()) == null) {
             throw exception(CODEGEN_TABLE_NOT_EXISTS);
         }
-        // 校验主表字段存在
+        // 驗證主表欄位存在
         if (ObjUtil.equals(updateReqVO.getTable().getTemplateType(), CodegenTemplateTypeEnum.SUB.getType())) {
             if (codegenTableMapper.selectById(updateReqVO.getTable().getMasterTableId()) == null) {
                 throw exception(CODEGEN_MASTER_TABLE_NOT_EXISTS, updateReqVO.getTable().getMasterTableId());
             }
-            if (CollUtil.findOne(updateReqVO.getColumns(),  // 关联主表的字段不存在
+            if (CollUtil.findOne(updateReqVO.getColumns(),  // 關聯主表的欄位不存在
                     column -> column.getId().equals(updateReqVO.getTable().getSubJoinColumnId())) == null) {
                 throw exception(CODEGEN_SUB_COLUMN_NOT_EXISTS, updateReqVO.getTable().getSubJoinColumnId());
             }
         }
-        // 校验树表字段存在（以该表在数据库中的真实字段为准，避免引用其它表的字段）
+        // 驗證樹表欄位存在（以該表在資料庫中的真實欄位為準，避免引用其它表的欄位）
         if (CodegenTemplateTypeEnum.isTree(updateReqVO.getTable().getTemplateType())) {
             List<CodegenColumnDO> dbColumns = codegenColumnMapper.selectListByTableId(updateReqVO.getTable().getId());
             Set<Long> columnIds = convertSet(dbColumns, CodegenColumnDO::getId);
@@ -167,10 +167,10 @@ public class CodegenServiceImpl implements CodegenService {
             validateTreeColumnExists(columnIds, updateReqVO.getTable().getTreeNameColumnId());
         }
 
-        // 更新 table 表定义
+        // 更新 table 表定義
         CodegenTableDO updateTableObj = BeanUtils.toBean(updateReqVO.getTable(), CodegenTableDO.class);
         codegenTableMapper.updateById(updateTableObj);
-        // 更新 column 字段定义
+        // 更新 column 欄位定義
         List<CodegenColumnDO> updateColumnObjs = BeanUtils.toBean(updateReqVO.getColumns(), CodegenColumnDO.class);
         updateColumnObjs.forEach(updateColumnObj -> codegenColumnMapper.updateById(updateColumnObj));
     }
@@ -178,51 +178,51 @@ public class CodegenServiceImpl implements CodegenService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void syncCodegenFromDB(Long tableId) {
-        // 校验是否已经存在
+        // 驗證是否已經存在
         CodegenTableDO table = codegenTableMapper.selectById(tableId);
         if (table == null) {
             throw exception(CODEGEN_TABLE_NOT_EXISTS);
         }
-        // 从数据库中，获得数据库表结构
+        // 從資料庫中，獲得資料庫表結構
         TableInfo tableInfo = databaseTableService.getTable(table.getDataSourceConfigId(), table.getTableName());
-        // 执行同步
+        // 執行同步
         syncCodegen0(table, tableInfo);
     }
 
     /**
-     * 把数据库表结构同步到已导入的字段定义
+     * 把資料庫表結構同步到已匯入的欄位定義
      *
-     * 按列名对比。新列新增，已删除的列删除，同名列只更新数据库结构属性，保留编号和用户配置。
-     * 删除的列仍被树表或子表配置引用时，拒绝同步。全部无变化时提示无需同步。
+     * 按列名對比。新列新增，已刪除的列刪除，同名列只更新資料庫結構屬性，保留編號和使用者配置。
+     * 刪除的列仍被樹表或子表配置引用時，拒絕同步。全部無變化時提示無需同步。
      *
-     * @param table     表定义
-     * @param tableInfo 数据库表结构
+     * @param table     表定義
+     * @param tableInfo 資料庫表結構
      */
     private void syncCodegen0(CodegenTableDO table, TableInfo tableInfo) {
-        // 1. 校验导入的表和字段非空，且都有注释
+        // 1. 驗證匯入的表和欄位非空，且都有註解
         validateTableInfo(tableInfo);
 
-        // 2. 按数据库的全部字段构建 CodegenColumnDO 数组，ordinalPosition 与导入时一致，从 1 开始
+        // 2. 按資料庫的全部欄位構建 CodegenColumnDO 陣列，ordinalPosition 與匯入時一致，從 1 開始
         List<CodegenColumnDO> newColumns = codegenBuilder.buildColumns(table.getId(), tableInfo.getFields());
-        if (!tableInfo.isHavePrimaryKey()) { // 与导入时一致：没有主键时，使用第一个字段作为主键
+        if (!tableInfo.isHavePrimaryKey()) { // 與匯入時一致：沒有主鍵時，使用第一個欄位作為主鍵
             newColumns.get(0).setPrimaryKey(true);
         }
         List<CodegenColumnDO> codegenColumns = codegenColumnMapper.selectListByTableId(table.getId());
         Map<String, CodegenColumnDO> codegenColumnMap = convertMap(codegenColumns, CodegenColumnDO::getColumnName);
 
-        // 3.1 按 columnName 分出【新增】【同名】【删除】的字段
+        // 3.1 按 columnName 分出【新增】【同名】【刪除】的欄位
         List<List<CodegenColumnDO>> diffList = diffList(codegenColumns, newColumns,
                 (oldVal, newVal) -> ObjUtil.equals(oldVal.getColumnName(), newVal.getColumnName()));
         List<CodegenColumnDO> insertColumns = diffList.get(0);
         List<CodegenColumnDO> deleteColumns = diffList.get(2);
-        // 3.2 同名字段：只更新结构有变化的，沿用旧编号，仅写入数据库结构相关的属性，保留用户配置
+        // 3.2 同名欄位：只更新結構有變化的，沿用舊編號，僅寫入資料庫結構相關的屬性，保留使用者配置
         List<CodegenColumnDO> updateColumns = new ArrayList<>();
         for (CodegenColumnDO newColumn : diffList.get(1)) {
             CodegenColumnDO codegenColumn = codegenColumnMap.get(newColumn.getColumnName());
             if (isColumnStructureEquals(codegenColumn, newColumn)) {
                 continue;
             }
-            // 注意：javaType 可在界面人工修改，且库中未记录导入时的默认值，无法区分默认值与用户配置，因此同步时不覆盖
+            // 注意：javaType 可在介面人工修改，且庫中未記錄匯入時的預設值，無法區分預設值與使用者配置，因此同步時不覆蓋
             updateColumns.add(new CodegenColumnDO().setId(codegenColumn.getId())
                     .setDataType(newColumn.getDataType())
                     .setColumnComment(newColumn.getColumnComment())
@@ -233,10 +233,10 @@ public class CodegenServiceImpl implements CodegenService {
         if (CollUtil.isEmpty(insertColumns) && CollUtil.isEmpty(updateColumns) && CollUtil.isEmpty(deleteColumns)) {
             throw exception(CODEGEN_SYNC_NONE_CHANGE);
         }
-        // 3.3 校验删除的字段，没有被树表、子表的关联配置引用，避免引用悬空
+        // 3.3 驗證刪除的欄位，沒有被樹表、子表的關聯配置引用，避免引用懸空
         validateSyncDeleteColumnsNotReferenced(table, deleteColumns);
 
-        // 4. 执行同步
+        // 4. 執行同步
         if (CollUtil.isNotEmpty(insertColumns)) {
             codegenColumnMapper.insertBatch(insertColumns);
         }
@@ -249,13 +249,13 @@ public class CodegenServiceImpl implements CodegenService {
     }
 
     /**
-     * 判断同名字段的数据库结构是否一致
+     * 判斷同名欄位的資料庫結構是否一致
      *
-     * 只比较字段类型、注释、可空、主键和序号这些数据库结构属性。
-     * 用户在界面配置的 javaType、javaField、字典等不参与比较，同步时也不覆盖。
+     * 只比較欄位型別、註解、可空、主鍵和序號這些資料庫結構屬性。
+     * 使用者在介面配置的 javaType、javaField、字典等不參與比較，同步時也不覆蓋。
      *
-     * @param column    已保存的字段
-     * @param newColumn 按数据库当前结构构建的字段
+     * @param column    已儲存的欄位
+     * @param newColumn 按資料庫目前結構構建的欄位
      * @return 是否一致
      */
     private static boolean isColumnStructureEquals(CodegenColumnDO column, CodegenColumnDO newColumn) {
@@ -267,16 +267,16 @@ public class CodegenServiceImpl implements CodegenService {
     }
 
     /**
-     * 校验同步要删除的字段，没有被表的生成配置引用
+     * 驗證同步要刪除的欄位，沒有被表的產生設定引用
      *
-     * 当前检查树表的父编号字段、名称字段，以及子表关联主表的字段。
-     * 这些配置保存的是字段编号。字段被删后配置会指向不存在的字段，生成代码时出错，所以在写库前拒绝同步。
+     * 目前檢查樹表的父編號欄位、名稱欄位，以及子表關聯主表的欄位。
+     * 這些配置儲存的是欄位編號。欄位被刪後配置會指向不存在的欄位，生成程式碼時出錯，所以在寫庫前拒絕同步。
      *
-     * @param table         表定义
-     * @param deleteColumns 数据库中已不存在、准备删除的字段
+     * @param table         表定義
+     * @param deleteColumns 資料庫中已不存在、準備刪除的欄位
      */
     private static void validateSyncDeleteColumnsNotReferenced(CodegenTableDO table, List<CodegenColumnDO> deleteColumns) {
-        // 1. 收集表配置引用的字段编号
+        // 1. 收集表配置引用的欄位編號
         Set<Long> referencedColumnIds = new HashSet<>();
         if (CodegenTemplateTypeEnum.isTree(table.getTemplateType())) {
             referencedColumnIds.add(table.getTreeParentColumnId());
@@ -285,7 +285,7 @@ public class CodegenServiceImpl implements CodegenService {
         if (ObjUtil.equals(table.getTemplateType(), CodegenTemplateTypeEnum.SUB.getType())) {
             referencedColumnIds.add(table.getSubJoinColumnId());
         }
-        // 2. 待删除的字段中有被引用的，则拒绝同步
+        // 2. 待刪除的欄位中有被引用的，則拒絕同步
         CodegenColumnDO referencedColumn = CollUtil.findOne(deleteColumns,
                 column -> referencedColumnIds.contains(column.getId()));
         if (referencedColumn != null) {
@@ -294,13 +294,13 @@ public class CodegenServiceImpl implements CodegenService {
     }
 
     /**
-     * 校验树表配置的字段，属于本表
+     * 驗證樹表配置的欄位，屬於本表
      *
-     * columnIds 由调用方按表编号从数据库查询得到，不使用请求里提交的字段。
-     * 这样能拦住不存在或属于其它表的字段编号。
+     * columnIds 由呼叫方按表編號從資料庫查詢得到，不使用請求裡提交的欄位。
+     * 這樣能攔住不存在或屬於其它表的欄位編號。
      *
-     * @param columnIds 本表已保存的字段编号
-     * @param columnId  树表配置的字段编号
+     * @param columnIds 本表已儲存的欄位編號
+     * @param columnId  樹表配置的欄位編號
      */
     private static void validateTreeColumnExists(Set<Long> columnIds, Long columnId) {
         if (!columnIds.contains(columnId)) {
@@ -311,14 +311,14 @@ public class CodegenServiceImpl implements CodegenService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteCodegen(Long tableId) {
-        // 校验是否已经存在
+        // 驗證是否已經存在
         if (codegenTableMapper.selectById(tableId) == null) {
             throw exception(CODEGEN_TABLE_NOT_EXISTS);
         }
 
-        // 删除 table 表定义
+        // 刪除 table 表定義
         codegenTableMapper.deleteById(tableId);
-        // 删除 column 字段定义
+        // 刪除 column 欄位定義
         codegenColumnMapper.deleteListByTableId(tableId);
     }
 
@@ -328,9 +328,9 @@ public class CodegenServiceImpl implements CodegenService {
         if (CollUtil.isEmpty(tableIds)) {
             return;
         }
-        // 批量删除 table 表定义
+        // 批次刪除 table 表定義
         codegenTableMapper.deleteByIds(tableIds);
-        // 批量删除 column 字段定义
+        // 批次刪除 column 欄位定義
         codegenColumnMapper.deleteListByTableId(tableIds);
     }
 
@@ -356,7 +356,7 @@ public class CodegenServiceImpl implements CodegenService {
 
     @Override
     public Map<String, String> generateCodes(Long tableId) {
-        // 校验是否已经存在
+        // 驗證是否已經存在
         CodegenTableDO table = codegenTableMapper.selectById(tableId);
         if (table == null) {
             throw exception(CODEGEN_TABLE_NOT_EXISTS);
@@ -365,24 +365,24 @@ public class CodegenServiceImpl implements CodegenService {
         if (CollUtil.isEmpty(columns)) {
             throw exception(CODEGEN_COLUMN_NOT_EXISTS);
         }
-        // 如果是树表，则校验父编号、名称字段存在
+        // 如果是樹表，則驗證父編號、名稱欄位存在
         if (CodegenTemplateTypeEnum.isTree(table.getTemplateType())) {
             Set<Long> columnIds = convertSet(columns, CodegenColumnDO::getId);
             validateTreeColumnExists(columnIds, table.getTreeParentColumnId());
             validateTreeColumnExists(columnIds, table.getTreeNameColumnId());
         }
 
-        // 如果是主子表，则加载对应的子表信息
+        // 如果是主子表，則載入對應的子表資訊
         List<CodegenTableDO> subTables = null;
         List<List<CodegenColumnDO>> subColumnsList = null;
         if (CodegenTemplateTypeEnum.isMaster(table.getTemplateType())) {
-            // 校验子表存在
+            // 驗證子表存在
             subTables = codegenTableMapper.selectListByTemplateTypeAndMasterTableId(
                     CodegenTemplateTypeEnum.SUB.getType(), tableId);
             if (CollUtil.isEmpty(subTables)) {
                 throw exception(CODEGEN_MASTER_GENERATION_FAIL_NO_SUB_TABLE);
             }
-            // 校验子表的关联字段存在
+            // 驗證子表的關聯欄位存在
             subColumnsList = new ArrayList<>();
             for (CodegenTableDO subTable : subTables) {
                 List<CodegenColumnDO> subColumns = codegenColumnMapper.selectListByTableId(subTable.getId());
@@ -393,17 +393,17 @@ public class CodegenServiceImpl implements CodegenService {
             }
         }
 
-        // 获取数据源对应的数据库类型
+        // 取得資料來源對應的資料庫型別
         DataSourceConfigDO dataSourceConfig = dataSourceConfigService.getDataSourceConfig(table.getDataSourceConfigId());
         DbType dbType = JdbcUtils.getDbType(dataSourceConfig.getUrl());
-        // 执行生成
+        // 執行生成
         return codegenEngine.execute(dbType, table, columns, subTables, subColumnsList);
     }
 
     @Override
     public List<DatabaseTableRespVO> getDatabaseTableList(Long dataSourceConfigId, String name, String comment) {
         List<TableInfo> tables = databaseTableService.getTableList(dataSourceConfigId, name, comment);
-        // 移除在 Codegen 中，已经存在的
+        // 移除在 Codegen 中，已經存在的
         Set<String> existsTables = convertSet(
                 codegenTableMapper.selectListByDataSourceConfigId(dataSourceConfigId), CodegenTableDO::getTableName);
         tables.removeIf(table -> existsTables.contains(table.getName()));

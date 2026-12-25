@@ -31,27 +31,27 @@ const formData = ref<Partial<StudentApi.Student>>({
         memo: undefined,
 });
 const rules: Record<string, Rule[]> = {
-        name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-        description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
-        birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
-        sex: [{ required: true, message: '性别不能为空', trigger: 'change' }],
-        enabled: [{ required: true, message: '是否有效不能为空', trigger: 'blur' }],
-        avatar: [{ required: true, message: '头像不能为空', trigger: 'blur' }],
-        video: [{ required: true, message: '附件不能为空', trigger: 'blur' }],
-        memo: [{ required: true, message: '备注不能为空', trigger: 'blur' }],
+        name: [{ required: true, message: '名字不能為空', trigger: 'blur' }],
+        description: [{ required: true, message: '簡介不能為空', trigger: 'blur' }],
+        birthday: [{ required: true, message: '出生日期不能為空', trigger: 'blur' }],
+        sex: [{ required: true, message: '性別不能為空', trigger: 'change' }],
+        enabled: [{ required: true, message: '是否有效不能為空', trigger: 'blur' }],
+        avatar: [{ required: true, message: '頭像不能為空', trigger: 'blur' }],
+        video: [{ required: true, message: '附件不能為空', trigger: 'blur' }],
+        memo: [{ required: true, message: '備註不能為空', trigger: 'blur' }],
 };
 const getTitle = computed(() => {
   return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['学生'])
-    : $t('ui.actionTitle.create', ['学生']);
+    ? $t('ui.actionTitle.edit', ['學生'])
+    : $t('ui.actionTitle.create', ['學生']);
 });
 
-  /** 子表的表单 */
+  /** 子表的表單 */
   const subTabsName = ref('studentContact')
       const studentContactFormRef = ref<InstanceType<typeof StudentContactForm>>()
       const studentTeacherFormRef = ref<InstanceType<typeof StudentTeacherForm>>()
 
-/** 重置表单 */
+/** 重設表單 */
 function resetForm() {
   formData.value = {
             id: undefined,
@@ -71,7 +71,7 @@ function resetForm() {
 const [Modal, modalApi] = useVbenModal({
   async onConfirm() {
     await formRef.value?.validate();
-            // 校验子表单
+            // 驗證子表單
              if (!studentContactFormRef.value?.validate()) {
               subTabsName.value = 'studentContact';
               return;
@@ -83,14 +83,14 @@ const [Modal, modalApi] = useVbenModal({
               return
             }
     modalApi.lock();
-    // 提交表单
+    // 提交表單
     const data = formData.value as StudentApi.Student;
-            // 拼接子表的数据
+            // 拼接子表的資料
             data.studentContacts = studentContactFormRef.value?.getData();
             data.studentTeacher = studentTeacherFormRef.value?.getValues();
     try {
       await (formData.value?.id ? updateStudent(data) : createStudent(data));
-      // 关闭并提示
+      // 關閉並提示
       await modalApi.close();
       emit('success');
       message.success({
@@ -105,7 +105,7 @@ const [Modal, modalApi] = useVbenModal({
       resetForm()
       return;
     }
-    // 加载数据
+    // 載入資料
     let data = modalApi.getData() as StudentApi.Student;
     if (!data) {
       return;
@@ -133,20 +133,20 @@ const [Modal, modalApi] = useVbenModal({
       :wrapper-col="{ span: 18 }"
     >
             <Form.Item label="名字" name="name">
-              <Input v-model:value="formData.name" placeholder="请输入名字" />
+              <Input v-model:value="formData.name" placeholder="請輸入名字" />
             </Form.Item>
-            <Form.Item label="简介" name="description">
-              <Textarea v-model:value="formData.description" placeholder="请输入简介" />
+            <Form.Item label="簡介" name="description">
+              <Textarea v-model:value="formData.description" placeholder="請輸入簡介" />
             </Form.Item>
             <Form.Item label="出生日期" name="birthday">
               <DatePicker
                       v-model:value="formData.birthday"
                       valueFormat="x"
-                      placeholder="选择出生日期"
+                      placeholder="選擇出生日期"
               />
             </Form.Item>
-            <Form.Item label="性别" name="sex">
-              <Select v-model:value="formData.sex" placeholder="请选择性别">
+            <Form.Item label="性別" name="sex">
+              <Select v-model:value="formData.sex" placeholder="請選擇性別">
                   <Select.Option
                           v-for="dict in getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number')"
                           :key="dict.value"
@@ -167,22 +167,22 @@ const [Modal, modalApi] = useVbenModal({
                   </Radio>
               </RadioGroup>
             </Form.Item>
-            <Form.Item label="头像" name="avatar">
+            <Form.Item label="頭像" name="avatar">
               <ImageUpload v-model:value="formData.avatar" />
             </Form.Item>
             <Form.Item label="附件" name="video">
               <FileUpload v-model:value="formData.video" />
             </Form.Item>
-            <Form.Item label="备注" name="memo">
+            <Form.Item label="備註" name="memo">
               <RichTextarea v-model="formData.memo" height="500px" />
             </Form.Item>
     </Form>
-          <!-- 子表的表单 -->
+          <!-- 子表的表單 -->
       <Tabs v-model:active-key="subTabsName">
-          <Tabs.TabPane key="studentContact" tab="学生联系人" force-render>
+          <Tabs.TabPane key="studentContact" tab="學生聯絡人" force-render>
             <StudentContactForm ref="studentContactFormRef" :student-id="formData?.id" />
           </Tabs.TabPane>
-          <Tabs.TabPane key="studentTeacher" tab="学生班主任" force-render>
+          <Tabs.TabPane key="studentTeacher" tab="學生班主任" force-render>
             <StudentTeacherForm ref="studentTeacherFormRef" :student-id="formData?.id" />
           </Tabs.TabPane>
       </Tabs>

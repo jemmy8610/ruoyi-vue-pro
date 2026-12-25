@@ -6,18 +6,18 @@ import jakarta.validation.constraints.Size;
 import lombok.Data;
 import lombok.ToString;
 
-@Schema(description = "匿名访问 - AJ 分享校验 Request VO")
+@Schema(description = "匿名訪問 - AJ 分享驗證 Request VO")
 @Data
 public class AjShareVerifyReqVO {
 
-    @Schema(description = "分享编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "aB3dE5gH")
-    @NotBlank(message = "分享编码不能为空")
-    @Size(max = 50, message = "分享编码长度不能超过 50")
+    @Schema(description = "分享編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "aB3dE5gH")
+    @NotBlank(message = "分享編碼不能為空")
+    @Size(max = 50, message = "分享編碼長度不能超過 50")
     private String code;
 
-    @Schema(description = "分享码（口令），没有设置分享码的分享可不填", example = "a1b2")
-    @Size(max = 64, message = "分享码长度不能超过 64")
-    @ToString.Exclude // 口令，不进日志
+    @Schema(description = "分享碼（口令），沒有設定分享碼的分享可不填", example = "a1b2")
+    @Size(max = 64, message = "分享碼長度不能超過 64")
+    @ToString.Exclude // 口令，不進日誌
     private String password;
 
 }

@@ -49,16 +49,16 @@ public class SmsLogDO extends BaseDO {
      */
     private String channelCode;
 
-    // ========= 模板相關欄位 =========
+    // ========= 範本相關欄位 =========
 
     /**
-     * 模板編號
+     * 範本編號
      *
      * 關聯 {@link SmsTemplateDO#getId()}
      */
     private Long templateId;
     /**
-     * 模板編碼
+     * 範本編碼
      *
      * 冗餘 {@link SmsTemplateDO#getCode()}
      */
@@ -79,7 +79,7 @@ public class SmsLogDO extends BaseDO {
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private Map<String, Object> templateParams;
     /**
-     * 簡訊 API 的模板編號
+     * 簡訊 API 的範本編號
      *
      * 冗餘 {@link SmsTemplateDO#getApiTemplateId()}
      */
@@ -88,7 +88,7 @@ public class SmsLogDO extends BaseDO {
     // ========= 手機相關欄位 =========
 
     /**
-     * 手機號
+     * 手機號碼
      */
     private String mobile;
     /**
@@ -133,7 +133,7 @@ public class SmsLogDO extends BaseDO {
     /**
      * 簡訊 API 傳送返回的序號
      *
-     * 用於和簡訊 API 平臺的傳送記錄關聯
+     * 用於和簡訊 API 平台的傳送記錄關聯
      */
     private String apiSerialNo;
 

@@ -1,18 +1,18 @@
-// LiveKit Server API（Twirp JSON）最小客户端：只调用网关需要的 Room / Ingress / Egress 接口
+// LiveKit Server API（Twirp JSON）最小客戶端：只呼叫閘道器需要的 Room / Ingress / Egress 介面
 import { signAdminToken } from './jwt.mjs'
 
-const PARTICIPANT_KINDS = ['STANDARD', 'INGRESS', 'EGRESS', 'SIP', 'AGENT'] // ParticipantInfo.Kind 枚举
-const PARTICIPANT_STATES = ['JOINING', 'JOINED', 'ACTIVE', 'DISCONNECTED'] // ParticipantInfo.State 枚举
-const TRACK_TYPES = ['AUDIO', 'VIDEO', 'DATA'] // TrackType 枚举
-const TRACK_SOURCES = ['UNKNOWN', 'CAMERA', 'MICROPHONE', 'SCREEN_SHARE', 'SCREEN_SHARE_AUDIO'] // TrackSource 枚举
-const TWIRP_CODE_PATTERN = /^[a-z_]{1,32}$/ // Twirp 错误码格式，如 not_found；不符合时按 unknown 处理
+const PARTICIPANT_KINDS = ['STANDARD', 'INGRESS', 'EGRESS', 'SIP', 'AGENT'] // ParticipantInfo.Kind 列舉
+const PARTICIPANT_STATES = ['JOINING', 'JOINED', 'ACTIVE', 'DISCONNECTED'] // ParticipantInfo.State 列舉
+const TRACK_TYPES = ['AUDIO', 'VIDEO', 'DATA'] // TrackType 列舉
+const TRACK_SOURCES = ['UNKNOWN', 'CAMERA', 'MICROPHONE', 'SCREEN_SHARE', 'SCREEN_SHARE_AUDIO'] // TrackSource 列舉
+const TWIRP_CODE_PATTERN = /^[a-z_]{1,32}$/ // Twirp 錯誤碼格式，如 not_found；不符合時按 unknown 處理
 
-/** LiveKit API 调用失败；message 只含方法、HTTP 状态与错误码，不含上游原文、Token 或推流地址 */
+/** LiveKit API 呼叫失敗；message 只含方法、HTTP 狀態與錯誤碼，不含上游原文、Token 或推流地址 */
 export class LiveKitApiError extends Error {
   /**
-   * @param {number} status HTTP 状态码
-   * @param {string} code Twirp 错误码
-   * @param {string} message 错误说明
+   * @param {number} status HTTP 狀態碼
+   * @param {string} code Twirp 錯誤碼
+   * @param {string} message 錯誤說明
    */
   constructor(status, code, message) {
     super(message)
@@ -22,11 +22,11 @@ export class LiveKitApiError extends Error {
 }
 
 /**
- * 读取 protobuf JSON 字段；兼容 snake_case 与 lowerCamelCase 输出
+ * 讀取 protobuf JSON 欄位；相容 snake_case 與 lowerCamelCase 輸出
  *
- * @param {Record<string, any>} value 对象
- * @param {string} snakeName snake_case 字段名
- * @returns {any} 字段值
+ * @param {Record<string, any>} value 物件
+ * @param {string} snakeName snake_case 欄位名
+ * @returns {any} 欄位值
  */
 function field(value, snakeName) {
   if (value[snakeName] !== undefined) {
@@ -36,11 +36,11 @@ function field(value, snakeName) {
 }
 
 /**
- * 读取枚举名；兼容名称与数字输出，缺省值按 protobuf 语义取第 0 项
+ * 讀取列舉名；相容名稱與數字輸出，預設值按 protobuf 語義取第 0 項
  *
- * @param {string | number | undefined} value 枚举值
- * @param {string[]} names 枚举名称表
- * @returns {string} 枚举名
+ * @param {string | number | undefined} value 列舉值
+ * @param {string[]} names 列舉名稱表
+ * @returns {string} 列舉名
  */
 function enumName(value, names) {
   if (typeof value === 'number') {
@@ -50,10 +50,10 @@ function enumName(value, names) {
 }
 
 /**
- * 标准化房间参与者
+ * 標準化房間參與者
  *
  * @param {Record<string, any>} participant ParticipantInfo
- * @returns {{ sid: string, identity: string, kind: string, state: string, joinedAt: number, tracks: Array<{ sid: string, type: string, source: string, muted: boolean }> }} 参与者
+ * @returns {{ sid: string, identity: string, kind: string, state: string, joinedAt: number, tracks: Array<{ sid: string, type: string, source: string, muted: boolean }> }} 參與者
  */
 function normalizeParticipant(participant) {
   return {
@@ -72,20 +72,20 @@ function normalizeParticipant(participant) {
 }
 
 /**
- * 创建 LiveKit API 客户端；服务地址只来自部署配置，不接受客户端传入
+ * 建立 LiveKit API 客戶端；服務地址只來自部署配置，不接受客戶端傳入
  *
- * @param {{ livekitHttpUrl: string, apiKey: string, apiSecret: string, requestTimeoutMs: number }} config 网关配置
+ * @param {{ livekitHttpUrl: string, apiKey: string, apiSecret: string, requestTimeoutMs: number }} config 閘道器配置
  * @returns {Record<string, Function>} API 方法
  */
 export function createLiveKitApi(config) {
   /**
-   * 调用 Twirp 接口
+   * 呼叫 Twirp 介面
    *
-   * @param {string} service 服务名，如 RoomService
+   * @param {string} service 服務名，如 RoomService
    * @param {string} method 方法名
-   * @param {Record<string, any>} body 请求体
-   * @param {Record<string, any>} video 管理 Token 授权
-   * @returns {Promise<Record<string, any>>} 响应体
+   * @param {Record<string, any>} body 請求體
+   * @param {Record<string, any>} video 管理 Token 授權
+   * @returns {Promise<Record<string, any>>} 響應體
    */
   async function call(service, method, body, video) {
     let response
@@ -102,9 +102,9 @@ export function createLiveKitApi(config) {
       })
       text = await response.text()
     } catch (error) {
-      // 网络错误 / 超时只保留类型，不透传底层信息
+      // 網路錯誤 / 超時只保留型別，不透傳底層資訊
       const code = error?.name === 'TimeoutError' ? 'timeout' : 'network_error'
-      throw new LiveKitApiError(0, code, `${service}.${method} 请求失败：${code}`)
+      throw new LiveKitApiError(0, code, `${service}.${method} 請求失敗：${code}`)
     }
     let data = {}
     try {
@@ -112,21 +112,21 @@ export function createLiveKitApi(config) {
     } catch {
       data = {}
     }
-    if (!data || typeof data !== 'object' || Array.isArray(data)) { // null、数组、数字等非对象 JSON 视为空响应，交由状态码与资源编号校验处理
+    if (!data || typeof data !== 'object' || Array.isArray(data)) { // null、陣列、數字等非物件 JSON 視為空響應，交由狀態碼與資源編號驗證處理
       data = {}
     }
     if (!response.ok) {
-      // 上游 msg 可能回显请求中的 RTMP 地址等凭证，只保留方法、HTTP 状态与规范化的 Twirp 错误码
+      // 上游 msg 可能回顯請求中的 RTMP 地址等憑證，只保留方法、HTTP 狀態與規範化的 Twirp 錯誤碼
       const code = typeof data.code === 'string' && TWIRP_CODE_PATTERN.test(data.code) ? data.code : 'unknown'
-      throw new LiveKitApiError(response.status, code, `${service}.${method} 失败：HTTP ${response.status} ${code}`)
+      throw new LiveKitApiError(response.status, code, `${service}.${method} 失敗：HTTP ${response.status} ${code}`)
     }
     return data
   }
 
   /**
-   * 判断是否为「资源不存在 / 已结束」类错误，释放资源时可忽略
+   * 判斷是否為「資源不存在 / 已結束」類錯誤，釋放資源時可忽略
    *
-   * @param {unknown} error 错误
+   * @param {unknown} error 錯誤
    * @returns {boolean} 是否可忽略
    */
   function isGone(error) {
@@ -136,10 +136,10 @@ export function createLiveKitApi(config) {
 
   return {
     /**
-     * 查询房间参与者
+     * 查詢房間參與者
      *
-     * @param {string} room 房间名
-     * @returns {Promise<ReturnType<typeof normalizeParticipant>[] | null>} 参与者；房间不存在返回 null
+     * @param {string} room 房間名
+     * @returns {Promise<ReturnType<typeof normalizeParticipant>[] | null>} 參與者；房間不存在返回 null
      */
     async listParticipants(room) {
       try {
@@ -154,10 +154,10 @@ export function createLiveKitApi(config) {
     },
 
     /**
-     * 创建 RTMP Ingress；参与者身份直接使用 Token 内的 userId，保留同 identity 互踢语义
+     * 建立 RTMP Ingress；參與者身份直接使用 Token 內的 userId，保留同 identity 互踢語義
      *
-     * @param {{ room: string, identity: string, name: string, resourceName: string }} options 参数
-     * @returns {Promise<{ ingressId: string, url: string, streamKey: string }>} Ingress 信息
+     * @param {{ room: string, identity: string, name: string, resourceName: string }} options 引數
+     * @returns {Promise<{ ingressId: string, url: string, streamKey: string }>} Ingress 資訊
      */
     async createIngress(options) {
       const data = await call('Ingress', 'CreateIngress', {
@@ -169,8 +169,8 @@ export function createLiveKitApi(config) {
         enable_transcoding: true,
       }, { ingressAdmin: true })
       const ingressId = field(data, 'ingress_id')
-      if (typeof ingressId !== 'string' || !ingressId) { // 可能已创建但拿不到编号，交由调用方按结果未知处理
-        throw new LiveKitApiError(502, 'invalid_response', 'Ingress.CreateIngress 响应缺少资源编号')
+      if (typeof ingressId !== 'string' || !ingressId) { // 可能已建立但拿不到編號，交由呼叫方按結果未知處理
+        throw new LiveKitApiError(502, 'invalid_response', 'Ingress.CreateIngress 響應缺少資源編號')
       }
       return {
         ingressId,
@@ -180,9 +180,9 @@ export function createLiveKitApi(config) {
     },
 
     /**
-     * 删除 Ingress；不存在时忽略
+     * 刪除 Ingress；不存在時忽略
      *
-     * @param {string} ingressId Ingress 编号
+     * @param {string} ingressId Ingress 編號
      * @returns {Promise<void>}
      */
     async deleteIngress(ingressId) {
@@ -196,7 +196,7 @@ export function createLiveKitApi(config) {
     },
 
     /**
-     * 列出全部 Ingress，用于启动时回收本网关残留资源
+     * 列出全部 Ingress，用於啟動時回收本閘道器殘留資源
      *
      * @returns {Promise<Array<{ ingressId: string, name: string }>>} Ingress 列表
      */
@@ -206,10 +206,10 @@ export function createLiveKitApi(config) {
     },
 
     /**
-     * 启动单个远端参与者的 Track Composite Egress，推 RTMP 到 SRS
+     * 啟動單個遠端參與者的 Track Composite Egress，推 RTMP 到 SRS
      *
-     * @param {{ room: string, audioTrackId?: string, videoTrackId?: string, url: string, encoding: Record<string, number> }} options 参数
-     * @returns {Promise<{ egressId: string }>} Egress 信息
+     * @param {{ room: string, audioTrackId?: string, videoTrackId?: string, url: string, encoding: Record<string, number> }} options 引數
+     * @returns {Promise<{ egressId: string }>} Egress 資訊
      */
     async startTrackCompositeEgress(options) {
       const data = await call('Egress', 'StartTrackCompositeEgress', {
@@ -229,16 +229,16 @@ export function createLiveKitApi(config) {
         },
       }, { roomRecord: true })
       const egressId = field(data, 'egress_id')
-      if (typeof egressId !== 'string' || !egressId) { // 可能已创建但拿不到编号，交由调用方按结果未知处理
-        throw new LiveKitApiError(502, 'invalid_response', 'Egress.StartTrackCompositeEgress 响应缺少资源编号')
+      if (typeof egressId !== 'string' || !egressId) { // 可能已建立但拿不到編號，交由呼叫方按結果未知處理
+        throw new LiveKitApiError(502, 'invalid_response', 'Egress.StartTrackCompositeEgress 響應缺少資源編號')
       }
       return { egressId }
     },
 
     /**
-     * 停止 Egress；已结束或不存在时忽略
+     * 停止 Egress；已結束或不存在時忽略
      *
-     * @param {string} egressId Egress 编号
+     * @param {string} egressId Egress 編號
      * @returns {Promise<void>}
      */
     async stopEgress(egressId) {
@@ -252,10 +252,10 @@ export function createLiveKitApi(config) {
     },
 
     /**
-     * 列出活跃 Egress
+     * 列出活躍 Egress
      *
-     * @param {string | undefined} room 房间名；为空时列出全部
-     * @returns {Promise<Array<{ egressId: string, raw: Record<string, any> }>>} 活跃 Egress
+     * @param {string | undefined} room 房間名；為空時列出全部
+     * @returns {Promise<Array<{ egressId: string, raw: Record<string, any> }>>} 活躍 Egress
      */
     async listActiveEgress(room) {
       const data = await call('Egress', 'ListEgress', room ? { room_name: room, active: true } : { active: true }, { roomRecord: true })

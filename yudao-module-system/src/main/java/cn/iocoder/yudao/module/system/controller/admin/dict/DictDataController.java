@@ -29,7 +29,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 字典資料")
+@Tag(name = "管理後台 - 字典資料")
 @RestController
 @RequestMapping("/system/dict-data")
 @Validated
@@ -73,7 +73,7 @@ public class DictDataController {
     }
 
     @GetMapping(value = {"/list-all-simple", "simple-list"})
-    @Operation(summary = "獲得全部字典資料列表", description = "一般用於管理後臺快取字典資料在本地")
+    @Operation(summary = "獲得全部字典資料列表", description = "一般用於管理後台快取字典資料在本地")
     // 無需新增許可權認證，因為前端全域性都需要
     public CommonResult<List<DictDataSimpleRespVO>> getSimpleDictDataList() {
         List<DictDataDO> list = dictDataService.getDictDataList(

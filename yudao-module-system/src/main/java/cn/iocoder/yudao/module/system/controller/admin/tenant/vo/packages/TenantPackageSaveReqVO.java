@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.util.Set;
 
-@Schema(description = "管理後臺 - 租戶套餐建立/修改 Request VO")
+@Schema(description = "管理後台 - 租戶套餐建立/修改 Request VO")
 @Data
 public class TenantPackageSaveReqVO {
 

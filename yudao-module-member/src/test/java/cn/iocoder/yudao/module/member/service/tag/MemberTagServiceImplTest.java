@@ -27,11 +27,11 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
-// TODO 芋艿：完全 review 完，在去 review 单测
+// TODO 芋艿：完全 review 完，在去 review 單測
 /**
- * {@link MemberTagServiceImpl} 的单元测试类
+ * {@link MemberTagServiceImpl} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import(MemberTagServiceImpl.class)
 public class MemberTagServiceImplTest extends BaseDbUnitTest {
@@ -47,12 +47,12 @@ public class MemberTagServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateTag_success() {
-        // 准备参数
+        // 準備引數
         MemberTagCreateReqVO reqVO = randomPojo(MemberTagCreateReqVO.class);
 
-        // 调用
+        // 呼叫
         Long tagId = tagService.createTag(reqVO);
-        // 断言
+        // 斷言
         assertNotNull(tagId);
         MemberTagDO tag = tagMapper.selectById(tagId);
         assertPojoEquals(reqVO, tag);
@@ -60,136 +60,136 @@ public class MemberTagServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateTag_success() {
-        // mock 数据
+        // mock 資料
         MemberTagDO dbTag = randomPojo(MemberTagDO.class);
-        tagMapper.insert(dbTag);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        tagMapper.insert(dbTag);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         MemberTagUpdateReqVO reqVO = randomPojo(MemberTagUpdateReqVO.class, o -> {
-            o.setId(dbTag.getId()); // 设置更新的 ID
+            o.setId(dbTag.getId()); // 設定更新的 ID
         });
 
-        // 调用
+        // 呼叫
         tagService.updateTag(reqVO);
-        // 断言
-        MemberTagDO tag = tagMapper.selectById(reqVO.getId()); // 获取最新的
+        // 斷言
+        MemberTagDO tag = tagMapper.selectById(reqVO.getId()); // 取得最新的
         assertPojoEquals(reqVO, tag);
     }
 
     @Test
     public void testUpdateTag_notExists() {
-        // 准备参数
+        // 準備引數
         MemberTagUpdateReqVO reqVO = randomPojo(MemberTagUpdateReqVO.class);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> tagService.updateTag(reqVO), TAG_NOT_EXISTS);
     }
 
     @Test
     public void testDeleteTag_success() {
-        // mock 数据
+        // mock 資料
         MemberTagDO dbTag = randomPojo(MemberTagDO.class);
-        tagMapper.insert(dbTag);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        tagMapper.insert(dbTag);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbTag.getId();
 
-        // 调用
+        // 呼叫
         tagService.deleteTag(id);
-        // 断言：数据已经被删除
+        // 斷言：資料已經被刪除
         assertNull(tagMapper.selectById(id));
     }
 
     @Test
     public void testDeleteTag_notExists() {
-        // 准备参数
+        // 準備引數
         Long id = randomLongId();
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> tagService.deleteTag(id), TAG_NOT_EXISTS);
     }
 
     @Test
     public void testCreateTag_nameExists() {
-        // mock 数据
-        MemberTagDO dbTag = randomPojo(MemberTagDO.class, o -> o.setName("高价值"));
+        // mock 資料
+        MemberTagDO dbTag = randomPojo(MemberTagDO.class, o -> o.setName("高價值"));
         tagMapper.insert(dbTag);
-        // 准备参数（名称已经被使用）
+        // 準備引數（名稱已經被使用）
         MemberTagCreateReqVO reqVO = new MemberTagCreateReqVO();
-        reqVO.setName("高价值");
+        reqVO.setName("高價值");
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> tagService.createTag(reqVO), TAG_NAME_EXISTS);
-        // 断言：没有新增标签
+        // 斷言：沒有新增標籤
         assertEquals(1, tagMapper.selectCount());
     }
 
     @Test
     public void testUpdateTag_nameExists() {
-        // mock 数据
-        MemberTagDO dbTag = randomPojo(MemberTagDO.class, o -> o.setName("高价值"));
+        // mock 資料
+        MemberTagDO dbTag = randomPojo(MemberTagDO.class, o -> o.setName("高價值"));
         tagMapper.insert(dbTag);
-        MemberTagDO otherTag = randomPojo(MemberTagDO.class, o -> o.setName("新用户"));
+        MemberTagDO otherTag = randomPojo(MemberTagDO.class, o -> o.setName("新使用者"));
         tagMapper.insert(otherTag);
-        // 准备参数（名称属于另一个标签）
+        // 準備引數（名稱屬於另一個標籤）
         MemberTagUpdateReqVO reqVO = new MemberTagUpdateReqVO().setId(dbTag.getId());
-        reqVO.setName("新用户");
+        reqVO.setName("新使用者");
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> tagService.updateTag(reqVO), TAG_NAME_EXISTS);
-        // 断言：标签没有被修改
-        assertEquals("高价值", tagMapper.selectById(dbTag.getId()).getName());
+        // 斷言：標籤沒有被修改
+        assertEquals("高價值", tagMapper.selectById(dbTag.getId()).getName());
     }
 
     @Test
     public void testUpdateTag_sameName() {
-        // mock 数据
-        MemberTagDO dbTag = randomPojo(MemberTagDO.class, o -> o.setName("高价值"));
+        // mock 資料
+        MemberTagDO dbTag = randomPojo(MemberTagDO.class, o -> o.setName("高價值"));
         tagMapper.insert(dbTag);
-        // 准备参数（名称不变）
+        // 準備引數（名稱不變）
         MemberTagUpdateReqVO reqVO = new MemberTagUpdateReqVO().setId(dbTag.getId());
-        reqVO.setName("高价值");
+        reqVO.setName("高價值");
 
-        // 调用：名称是自己的，不算重复
+        // 呼叫：名稱是自己的，不算重複
         tagService.updateTag(reqVO);
-        // 断言
-        assertEquals("高价值", tagMapper.selectById(dbTag.getId()).getName());
+        // 斷言
+        assertEquals("高價值", tagMapper.selectById(dbTag.getId()).getName());
     }
 
     @Test
     public void testDeleteTag_hasUser() {
-        // mock 数据
+        // mock 資料
         MemberTagDO dbTag = randomPojo(MemberTagDO.class);
         tagMapper.insert(dbTag);
-        // 准备参数
+        // 準備引數
         Long id = dbTag.getId();
-        // mock 方法（标签下有用户）
+        // mock 方法（標籤下有使用者）
         when(memberUserService.getUserCountByTagId(eq(id))).thenReturn(1L);
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> tagService.deleteTag(id), TAG_HAS_USER);
-        // 断言：标签没有被删除
+        // 斷言：標籤沒有被刪除
         assertNotNull(tagMapper.selectById(id));
     }
 
     @Test
     public void testGetTagPage() {
-        // mock 数据
-        MemberTagDO dbTag = randomPojo(MemberTagDO.class, o -> { // 等会查询到
+        // mock 資料
+        MemberTagDO dbTag = randomPojo(MemberTagDO.class, o -> { // 等會查詢到
             o.setName("test");
             o.setCreateTime(buildTime(2023, 2, 18));
         });
         tagMapper.insert(dbTag);
-        // 测试 name 不匹配
+        // 測試 name 不匹配
         tagMapper.insert(cloneIgnoreId(dbTag, o -> o.setName("ne")));
-        // 测试 createTime 不匹配
+        // 測試 createTime 不匹配
         tagMapper.insert(cloneIgnoreId(dbTag, o -> o.setCreateTime(null)));
-        // 准备参数
+        // 準備引數
         MemberTagPageReqVO reqVO = new MemberTagPageReqVO();
         reqVO.setName("test");
         reqVO.setCreateTime(buildBetweenTime(2023, 2, 1, 2023, 2, 28));
 
-        // 调用
+        // 呼叫
         PageResult<MemberTagDO> pageResult = tagService.getTagPage(reqVO);
-        // 断言
+        // 斷言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbTag, pageResult.getList().get(0));

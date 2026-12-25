@@ -16,9 +16,9 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * 会员 User Mapper
+ * 會員 User Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
@@ -37,7 +37,7 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
     }
 
     default PageResult<MemberUserDO> selectPage(MemberUserPageReqVO reqVO) {
-        // 处理 tagIds 过滤条件
+        // 處理 tagIds 過濾條件
         String tagIdSql = "";
         Object[] tagIdParams = new Object[0];
         if (CollUtil.isNotEmpty(reqVO.getTagIds())) {
@@ -46,7 +46,7 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
                     .collect(Collectors.joining(" OR "));
             tagIdParams = reqVO.getTagIds().toArray();
         }
-        // 分页查询
+        // 分頁查詢
         return selectPage(reqVO, new LambdaQueryWrapperX<MemberUserDO>()
                 .eqIfPresent(MemberUserDO::getId, reqVO.getId())
                 .likeIfPresent(MemberUserDO::getMobile, reqVO.getMobile())
@@ -75,10 +75,10 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
     }
 
     /**
-     * 更新用户积分（增加）
+     * 更新使用者積分（增加）
      *
-     * @param id        用户编号
-     * @param incrCount 增加积分（正数）
+     * @param id        使用者編號
+     * @param incrCount 增加積分（正數）
      */
     default void updatePointIncr(Long id, Integer incrCount) {
         Assert.isTrue(incrCount > 0);
@@ -89,18 +89,18 @@ public interface MemberUserMapper extends BaseMapperX<MemberUserDO> {
     }
 
     /**
-     * 更新用户积分（减少）
+     * 更新使用者積分（減少）
      *
-     * @param id        用户编号
-     * @param incrCount 增加积分（负数）
-     * @return 更新行数
+     * @param id        使用者編號
+     * @param incrCount 增加積分（負數）
+     * @return 更新行數
      */
     default int updatePointDecr(Long id, Integer incrCount) {
         Assert.isTrue(incrCount < 0);
         LambdaUpdateWrapper<MemberUserDO> lambdaUpdateWrapper = new LambdaUpdateWrapper<MemberUserDO>()
-                .setIncrBy(MemberUserDO::getPoint, incrCount) // 负数，所以使用 setIncrBy
+                .setIncrBy(MemberUserDO::getPoint, incrCount) // 負數，所以使用 setIncrBy
                 .eq(MemberUserDO::getId, id)
-                .ge(MemberUserDO::getPoint, -(long) incrCount); // 积分足够才扣减，避免并发扣减为负数；使用 long 避免取反溢出
+                .ge(MemberUserDO::getPoint, -(long) incrCount); // 積分足夠才扣減，避免併發扣減為負數；使用 long 避免取反溢位
         return update(null, lambdaUpdateWrapper);
     }
 

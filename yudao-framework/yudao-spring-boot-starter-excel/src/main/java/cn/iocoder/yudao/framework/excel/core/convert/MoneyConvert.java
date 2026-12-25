@@ -10,22 +10,22 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 
 /**
- * 金额转换器
+ * 金額轉換器
  *
- * 金额单位：分
+ * 金額單位：分
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class MoneyConvert implements Converter<Integer> {
 
     @Override
     public Class<?> supportJavaTypeKey() {
-        throw new UnsupportedOperationException("暂不支持，也不需要");
+        throw new UnsupportedOperationException("暫不支援，也不需要");
     }
 
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
-        throw new UnsupportedOperationException("暂不支持，也不需要");
+        throw new UnsupportedOperationException("暫不支援，也不需要");
     }
 
     @Override

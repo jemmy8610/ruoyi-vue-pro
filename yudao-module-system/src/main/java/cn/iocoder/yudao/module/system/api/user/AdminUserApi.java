@@ -25,9 +25,9 @@ public interface AdminUserApi {
     AdminUserRespDTO getUser(Long id);
 
     /**
-     * 透過手機號查詢使用者
+     * 透過手機號碼查詢使用者
      *
-     * @param mobile 手機號
+     * @param mobile 手機號碼
      * @return 使用者物件資訊
      */
     AdminUserRespDTO getUserByMobile(String mobile);
@@ -95,7 +95,7 @@ public interface AdminUserApi {
     }
 
     /**
-     * 校驗使用者是否有效。如下情況，視為無效：
+     * 驗證使用者是否有效。如下情況，視為無效：
      * 1. 使用者編號不存在
      * 2. 使用者被禁用
      *
@@ -105,7 +105,7 @@ public interface AdminUserApi {
     AdminUserRespDTO validateUser(Long id);
 
     /**
-     * 校驗使用者們是否有效。如下情況，視為無效：
+     * 驗證使用者們是否有效。如下情況，視為無效：
      * 1. 使用者編號不存在
      * 2. 使用者被禁用
      *

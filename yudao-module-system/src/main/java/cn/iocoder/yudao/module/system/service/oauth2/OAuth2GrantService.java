@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * OAuth2 授予 Service 介面
  *
- * 從功能上，和 Spring Security OAuth 的 TokenGranter 的功能，提供訪問令牌、重新整理令牌的操作
+ * 從功能上，和 Spring Security OAuth 的 TokenGranter 的功能，提供訪問權杖、重新整理權杖的操作
  *
  * 將自身的 AdminUser 使用者，授權給第三方應用，採用 OAuth2.0 的協議。
  *
@@ -27,7 +27,7 @@ public interface OAuth2GrantService {
      * @param userType 使用者型別
      * @param clientId 客戶端編號
      * @param scopes 授權範圍
-     * @return 訪問令牌
+     * @return 訪問權杖
      */
     OAuth2AccessTokenDO grantImplicit(Long userId, Integer userType,
                                       String clientId, List<String> scopes);
@@ -50,7 +50,7 @@ public interface OAuth2GrantService {
                                          String redirectUri, String state);
 
     /**
-     * 授權碼模式，第二階段，獲得 accessToken 訪問令牌
+     * 授權碼模式，第二階段，獲得 accessToken 訪問權杖
      *
      * 對應 Spring Security OAuth2 的 AuthorizationCodeTokenGranter 功能
      *
@@ -58,7 +58,7 @@ public interface OAuth2GrantService {
      * @param code 授權碼
      * @param redirectUri 重定向 URI
      * @param state 狀態
-     * @return 訪問令牌
+     * @return 訪問權杖
      */
     OAuth2AccessTokenDO grantAuthorizationCodeForAccessToken(String clientId, String code,
                                                              String redirectUri, String state);
@@ -72,7 +72,7 @@ public interface OAuth2GrantService {
      * @param password 密碼
      * @param clientId 客戶端編號
      * @param scopes 授權範圍
-     * @return 訪問令牌
+     * @return 訪問權杖
      */
     OAuth2AccessTokenDO grantPassword(String username, String password,
                                       String clientId, List<String> scopes);
@@ -82,9 +82,9 @@ public interface OAuth2GrantService {
      *
      * 對應 Spring Security OAuth2 的 ResourceOwnerPasswordTokenGranter 功能
      *
-     * @param refreshToken 重新整理令牌
+     * @param refreshToken 重新整理權杖
      * @param clientId 客戶端編號
-     * @return 訪問令牌
+     * @return 訪問權杖
      */
     OAuth2AccessTokenDO grantRefreshToken(String refreshToken, String clientId);
 
@@ -95,16 +95,16 @@ public interface OAuth2GrantService {
      *
      * @param clientId 客戶端編號
      * @param scopes 授權範圍
-     * @return 訪問令牌
+     * @return 訪問權杖
      */
     OAuth2AccessTokenDO grantClientCredentials(String clientId, List<String> scopes);
 
     /**
-     * 移除訪問令牌
+     * 移除訪問權杖
      *
      * 對應 Spring Security OAuth2 的 ConsumerTokenServices 的 revokeToken 方法
      *
-     * @param accessToken 訪問令牌
+     * @param accessToken 訪問權杖
      * @param clientId 客戶端編號
      * @return 是否移除到
      */

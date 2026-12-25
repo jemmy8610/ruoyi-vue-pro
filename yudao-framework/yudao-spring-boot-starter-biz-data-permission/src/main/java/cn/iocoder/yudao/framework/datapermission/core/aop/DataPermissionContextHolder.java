@@ -7,48 +7,48 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * {@link DataPermission} 注解的 Context 上下文
+ * {@link DataPermission} 註解的 Context 上下文
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class DataPermissionContextHolder {
 
     /**
-     * 使用 List 的原因，可能存在方法的嵌套调用
+     * 使用 List 的原因，可能存在方法的巢狀呼叫
      *
-     * 1. 直接创建子线程时，不继承，使用空 List。避免线程池中懒创建的线程，永久保留创建时的 DataPermission
-     * 2. TtlRunnable、TtlCallable 传递时，复制一份 List。避免父子线程共享同一个 List，导致子线程的入栈、出栈影响父线程
+     * 1. 直接建立子執行緒時，不繼承，使用空 List。避免執行緒池中懶建立的執行緒，永久保留建立時的 DataPermission
+     * 2. TtlRunnable、TtlCallable 傳遞時，複製一份 List。避免父子執行緒共享同一個 List，導致子執行緒的入棧、出棧影響父執行緒
      */
     private static final ThreadLocal<LinkedList<DataPermission>> DATA_PERMISSIONS =
             TransmittableThreadLocal.withInitialAndCopier(LinkedList::new,
                     parentValue -> new LinkedList<>(), parentValue -> new LinkedList<>(parentValue));
 
     /**
-     * 获得当前的 DataPermission 注解
+     * 獲得目前的 DataPermission 註解
      *
-     * @return DataPermission 注解
+     * @return DataPermission 註解
      */
     public static DataPermission get() {
         return DATA_PERMISSIONS.get().peekLast();
     }
 
     /**
-     * 入栈 DataPermission 注解
+     * 入棧 DataPermission 註解
      *
-     * @param dataPermission DataPermission 注解
+     * @param dataPermission DataPermission 註解
      */
     public static void add(DataPermission dataPermission) {
         DATA_PERMISSIONS.get().addLast(dataPermission);
     }
 
     /**
-     * 出栈 DataPermission 注解
+     * 出棧 DataPermission 註解
      *
-     * @return DataPermission 注解
+     * @return DataPermission 註解
      */
     public static DataPermission remove() {
         DataPermission dataPermission = DATA_PERMISSIONS.get().removeLast();
-        // 无元素时，清空 ThreadLocal
+        // 無元素時，清空 ThreadLocal
         if (DATA_PERMISSIONS.get().isEmpty()) {
             DATA_PERMISSIONS.remove();
         }
@@ -56,9 +56,9 @@ public class DataPermissionContextHolder {
     }
 
     /**
-     * 获得所有 DataPermission
+     * 獲得所有 DataPermission
      *
-     * @return DataPermission 队列
+     * @return DataPermission 佇列
      */
     public static List<DataPermission> getAll() {
         return DATA_PERMISSIONS.get();
@@ -67,7 +67,7 @@ public class DataPermissionContextHolder {
     /**
      * 清空上下文
      *
-     * 目前仅仅用于单测
+     * 目前僅僅用於單測
      */
     public static void clear() {
         DATA_PERMISSIONS.remove();

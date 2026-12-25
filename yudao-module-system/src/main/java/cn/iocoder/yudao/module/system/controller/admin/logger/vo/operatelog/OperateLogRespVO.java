@@ -14,7 +14,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 操作日誌 Response VO")
+@Schema(description = "管理後台 - 操作日誌 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class OperateLogRespVO implements VO {

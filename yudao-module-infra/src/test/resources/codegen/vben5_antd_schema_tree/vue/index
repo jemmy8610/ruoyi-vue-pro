@@ -25,34 +25,34 @@ const [FormModal, formModalApi] = useVbenModal({
   destroyOnClose: true,
 });
 
-/** 切换树形展开/收缩状态 */
+/** 切換樹形展開/收縮狀態 */
 const isExpanded = ref(true);
 function handleExpand() {
   isExpanded.value = !isExpanded.value;
   gridApi.grid.setAllTreeExpand(isExpanded.value);
 }
 
-/** 刷新表格 */
+/** 重新整理表格 */
 function handleRefresh() {
   gridApi.query();
 }
 
-/** 创建分类 */
+/** 建立分類 */
 function handleCreate() {
   formModalApi.setData(null).open();
 }
 
-/** 添加下级分类 */
+/** 新增下級分類 */
 function handleAppend(row: InfraCategoryApi.Category) {
   formModalApi.setData({ parentId: row.id }).open();
 }
 
-/** 编辑分类 */
+/** 編輯分類 */
 function handleEdit(row: InfraCategoryApi.Category) {
   formModalApi.setData(row).open();
 }
 
-/** 删除分类 */
+/** 刪除分類 */
 async function handleDelete(row: InfraCategoryApi.Category) {
   const hideLoading = message.loading({
     content: $t('ui.actionMessage.deleting', [row.id]),
@@ -68,10 +68,10 @@ async function handleDelete(row: InfraCategoryApi.Category) {
 }
 
 
-/** 导出表格 */
+/** 匯出表格 */
 async function handleExport() {
   const data = await exportCategory(await gridApi.formApi.getValues());
-  downloadFileFromBlobPart({ fileName: '分类.xls', source: data });
+  downloadFileFromBlobPart({ fileName: '分類.xls', source: data });
 }
 
 
@@ -114,19 +114,19 @@ const [Grid, gridApi] = useVbenVxeGrid({
 <template>
   <Page auto-content-height>
     <FormModal @success="handleRefresh" />
-    <Grid table-title="分类列表">
+    <Grid table-title="分類列表">
       <template #toolbar-tools>
         <TableAction
           :actions="[
             {
-              label: $t('ui.actionTitle.create', ['分类']),
+              label: $t('ui.actionTitle.create', ['分類']),
               type: 'primary',
               icon: ACTION_ICON.ADD,
               auth: ['infra:category:create'],
               onClick: handleCreate,
             },
             {
-              label: isExpanded ? '收缩' : '展开',
+              label: isExpanded ? '收縮' : '展開',
               type: 'primary',
               onClick: handleExpand,
             },
@@ -144,7 +144,7 @@ const [Grid, gridApi] = useVbenVxeGrid({
         <TableAction
           :actions="[
             {
-              label: '新增下级',
+              label: '新增下級',
               type: 'link',
               icon: ACTION_ICON.ADD,
               auth: ['infra:category:create'],

@@ -15,30 +15,30 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.jdbc.Sql;
 
 /**
- * 依赖内存 DB 的单元测试
+ * 依賴記憶體 DB 的單元測試
  *
- * 注意，Service 层同样适用。对于 Service 层的单元测试，我们针对自己模块的 Mapper 走的是 H2 内存数据库，针对别的模块的 Service 走的是 Mock 方法
+ * 注意，Service 層同樣適用。對於 Service 層的單元測試，我們針對自己模組的 Mapper 走的是 H2 記憶體資料庫，針對別的模組的 Service 走的是 Mock 方法
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE, classes = BaseDbUnitTest.Application.class)
-@ActiveProfiles("unit-test") // 设置使用 application-unit-test 配置文件
-@Sql(scripts = "/sql/clean.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD) // 每个单元测试结束后，清理 DB
+@ActiveProfiles("unit-test") // 設定使用 application-unit-test 設定檔
+@Sql(scripts = "/sql/clean.sql", executionPhase = Sql.ExecutionPhase.AFTER_TEST_METHOD) // 每個單元測試結束後，清理 DB
 public class BaseDbUnitTest {
 
     @Import({
-            // DB 配置类
-            YudaoDataSourceAutoConfiguration.class, // 自己的 DB 配置类
-            DataSourceAutoConfiguration.class, // Spring DB 自动配置类
-            DataSourceTransactionManagerAutoConfiguration.class, // Spring 事务自动配置类
-            DruidDataSourceAutoConfigure.class, // Druid 自动配置类
+            // DB 配置類
+            YudaoDataSourceAutoConfiguration.class, // 自己的 DB 配置類
+            DataSourceAutoConfiguration.class, // Spring DB 自動配置類
+            DataSourceTransactionManagerAutoConfiguration.class, // Spring 事務自動配置類
+            DruidDataSourceAutoConfigure.class, // Druid 自動配置類
             SqlInitializationTestConfiguration.class, // SQL 初始化
-            // MyBatis 配置类
-            YudaoMybatisAutoConfiguration.class, // 自己的 MyBatis 配置类
-            MybatisPlusAutoConfiguration.class, // MyBatis 的自动配置类
-            MybatisPlusJoinAutoConfiguration.class, // MyBatis 的Join配置类
+            // MyBatis 配置類
+            YudaoMybatisAutoConfiguration.class, // 自己的 MyBatis 配置類
+            MybatisPlusAutoConfiguration.class, // MyBatis 的自動配置類
+            MybatisPlusJoinAutoConfiguration.class, // MyBatis 的Join配置類
 
-            // 其它配置类
+            // 其它配置類
             SpringUtil.class
     })
     public static class Application {

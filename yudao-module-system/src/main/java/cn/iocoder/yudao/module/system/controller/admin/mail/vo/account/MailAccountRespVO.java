@@ -5,14 +5,14 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 郵箱帳號 Response VO")
+@Schema(description = "管理後台 - 信箱帳號 Response VO")
 @Data
 public class MailAccountRespVO {
 
     @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "郵箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudaoyuanma@123.com")
+    @Schema(description = "信箱", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudaoyuanma@123.com")
     private String mail;
 
     @Schema(description = "使用者名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "yudao")

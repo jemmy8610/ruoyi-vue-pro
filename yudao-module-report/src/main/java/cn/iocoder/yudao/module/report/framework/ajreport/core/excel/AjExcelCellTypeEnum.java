@@ -1,38 +1,38 @@
 package cn.iocoder.yudao.module.report.framework.ajreport.core.excel;
 
 /**
- * 单元格类型，移植自 AJ-Report 的 CellType
+ * 單元格型別，移植自 AJ-Report 的 CellType
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public enum AjExcelCellTypeEnum {
 
     /**
-     * 动态合并单元格
+     * 動態合併單元格
      */
     DYNAMIC_MERGE,
     /**
-     * 动态单元格
+     * 動態單元格
      */
     DYNAMIC,
     /**
-     * 静态单元格
+     * 靜態單元格
      */
     STATIC,
     /**
-     * 静态扩展单元格
+     * 靜態擴充套件單元格
      */
     STATIC_AUTO,
     /**
-     * 静态合并单元格
+     * 靜態合併單元格
      */
     STATIC_MERGE,
     /**
-     * 静态合并扩展单元格
+     * 靜態合併擴充套件單元格
      */
     STATIC_MERGE_AUTO,
     /**
-     * 空白单元格
+     * 空白單元格
      */
     BLANK
 

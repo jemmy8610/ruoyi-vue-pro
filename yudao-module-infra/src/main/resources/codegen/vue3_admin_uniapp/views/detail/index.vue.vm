@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 頂部導航欄 -->
     <wd-navbar
-      title="${table.classComment}详情"
+      title="${table.classComment}詳情"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 详情内容 -->
+    <!-- 詳情內容 -->
     <view>
       <wd-cell-group border>
 #foreach($column in $columns)
@@ -20,7 +20,7 @@
         </wd-cell>
     #elseif ($column.javaType == "LocalDateTime")
         <wd-cell title="${comment}" :value="formatDateTime(formData?.${javaField}) || '-'" />
-    #elseif ($codegenHelper.isCollection($column))## 多选字段（无字典）：数组拼接展示
+    #elseif ($codegenHelper.isCollection($column))## 多選欄位（無字典）：陣列拼接展示
         <wd-cell title="${comment}" :value="formData?.${javaField}?.join('、') || '-'" />
     #else
         <wd-cell title="${comment}" :value="formData?.${javaField} ?? '-'" />
@@ -30,20 +30,20 @@
       </wd-cell-group>
     </view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作按鈕 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['${permissionPrefix}:update'])"
           class="flex-1" type="warning" @click="handleEdit"
         >
-          编辑
+          編輯
         </wd-button>
         <wd-button
           v-if="hasAccessByCodes(['${permissionPrefix}:delete'])"
           class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
         >
-          删除
+          刪除
         </wd-button>
       </view>
     </view>
@@ -98,35 +98,35 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<${simpleClassName}>() // 详情数据
-const deleting = ref(false) // 删除状态
+const formData = ref<${simpleClassName}>() // 詳情資料
+const deleting = ref(false) // 刪除狀態
 
-/** 返回上一页 */
+/** 返回上一頁 */
 function handleBack() {
   navigateBackPlus('/pages-${table.moduleName}/${table.businessName}/index')
 }
 
-/** 加载${table.classComment}详情 */
+/** 載入${table.classComment}詳情 */
 async function getDetail() {
   if (!props.id || deleting.value) {
     return
   }
   try {
-    toast.loading('加载中...')
+    toast.loading('載入中...')
     formData.value = await get${simpleClassName}(props.id)
   } finally {
     toast.close()
   }
 }
 
-/** 编辑${table.classComment} */
+/** 編輯${table.classComment} */
 function handleEdit() {
   uni.navigateTo({
     url: `/pages-${table.moduleName}/${table.businessName}/form/index?id=#[[${]]#props.id#[[}]]#`,
   })
 }
 
-/** 删除${table.classComment} */
+/** 刪除${table.classComment} */
 async function handleDelete() {
   if (!props.id) {
     return
@@ -134,7 +134,7 @@ async function handleDelete() {
   try {
     await dialog.confirm({
       title: '提示',
-      msg: '确定要删除该${table.classComment}吗？',
+      msg: '確定要刪除該${table.classComment}嗎？',
     })
   } catch {
     return
@@ -142,7 +142,7 @@ async function handleDelete() {
   deleting.value = true
   try {
     await delete${simpleClassName}(props.id)
-    toast.success('删除成功')
+    toast.success('刪除成功')
     uni.$emit('${table.moduleName}:${table.businessName}:reload')
     delay(handleBack)
   } finally {
@@ -156,7 +156,7 @@ onMounted(() => {
   getDetail()
 })
 
-/** 卸载 */
+/** 解除安裝 */
 onUnload(() => {
   uni.$off('${table.moduleName}:${table.businessName}:reload', getDetail)
 })

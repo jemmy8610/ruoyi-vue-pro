@@ -1,12 +1,12 @@
 import { defHttp } from '@/utils/http/axios'
 #set ($baseURL = "/${table.moduleName}/${simpleClassName_strikeCase}")
 
-// 查询${table.classComment}列表
+// 查詢${table.classComment}列表
 export function get${simpleClassName}Page(params) {
   return defHttp.get({ url: '${baseURL}/page', params })
 }
 
-// 查询${table.classComment}详情
+// 查詢${table.classComment}詳情
 export function get${simpleClassName}(id: number) {
   return defHttp.get({ url: `${baseURL}/get?id=${id}` })
 }
@@ -21,23 +21,23 @@ export function update${simpleClassName}(data) {
   return defHttp.put({ url: '${baseURL}/update', data })
 }
 
-// 删除${table.classComment}
+// 刪除${table.classComment}
 export function delete${simpleClassName}(id: number) {
   return defHttp.delete({ url: `${baseURL}/delete?id=${id}` })
 }
 
-// 导出${table.classComment} Excel
+// 匯出${table.classComment} Excel
 export function export${simpleClassName}(params) {
   return defHttp.download({ url: '${baseURL}/export-excel', params }, '${table.classComment}.xls')
 }
 #if ($importEnable)
 
-// 下载${table.classComment}导入模板
+// 下載${table.classComment}匯入範本
 export function import${simpleClassName}Template() {
-  return defHttp.download({ url: '${baseURL}/get-import-template' }, '${table.classComment}导入模板.xls')
+  return defHttp.download({ url: '${baseURL}/get-import-template' }, '${table.classComment}匯入範本.xls')
 }
 
-// 导入${table.classComment}
+// 匯入${table.classComment}
 export function import${simpleClassName}(data: FormData) {
   return defHttp.post({ url: '${baseURL}/import', data })
 }

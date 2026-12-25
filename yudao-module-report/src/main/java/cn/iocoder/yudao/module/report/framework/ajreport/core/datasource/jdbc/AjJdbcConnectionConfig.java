@@ -12,32 +12,32 @@ import static cn.iocoder.yudao.module.report.dal.dataobject.ajreport.datasource.
 import static cn.iocoder.yudao.module.report.dal.dataobject.ajreport.datasource.AjDataSourceDO.CONFIG_KEY_USERNAME;
 
 /**
- * AJ-Report 关系型数据源的连接配置
+ * AJ-Report 關係型資料來源的連線配置
  *
- * 由 {@link #of} 从连接配置 JSON（{@code AjDataSourceDO.config}，或测试连接时提交的配置）转换，交给 {@link AjJdbcManager} 建连接池、测试连接。
- * 只在内存里使用：不落库、不返回前端、不写日志（{@link #toString()} 不输出连接串和口令）。
- * 不放进 DO：DO 的 config 是 JSON 原文，结构随类型变化；本类只是运行时的连接参数
+ * 由 {@link #of} 從連線配置 JSON（{@code AjDataSourceDO.config}，或測試連線時提交的配置）轉換，交給 {@link AjJdbcManager} 建連線池、測試連線。
+ * 只在記憶體裡使用：不落庫、不返回前端、不寫日誌（{@link #toString()} 不輸出連線串和口令）。
+ * 不放進 DO：DO 的 config 是 JSON 原文，結構隨型別變化；本類只是執行時的連線引數
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @AllArgsConstructor
 public class AjJdbcConnectionConfig {
 
     /**
-     * 数据源类型，AjDataSourceTypeEnum 的 type
+     * 資料來源型別，AjDataSourceTypeEnum 的 type
      */
     private String sourceType;
     /**
-     * JDBC 驱动类名
+     * JDBC 驅動類名
      */
     private String driverName;
     /**
-     * JDBC 连接串
+     * JDBC 連線串
      */
     private String jdbcUrl;
     /**
-     * 用户名
+     * 使用者名稱
      */
     private String username;
     /**
@@ -46,11 +46,11 @@ public class AjJdbcConnectionConfig {
     private String password;
 
     /**
-     * 由连接配置 JSON 转换：驱动类、连接串去首尾空白；不校验必填项（保存、测试连接时由 {@link AjJdbcManager#validateConfig} 校验）
+     * 由連線配置 JSON 轉換：驅動類、連線串去首尾空白；不驗證必填項（儲存、測試連線時由 {@link AjJdbcManager#validateConfig} 驗證）
      *
-     * @param type   数据源类型
-     * @param config 连接配置 JSON
-     * @return 连接配置
+     * @param type   資料來源型別
+     * @param config 連線配置 JSON
+     * @return 連線配置
      */
     public static AjJdbcConnectionConfig of(AjDataSourceTypeEnum type, JSONObject config) {
         return new AjJdbcConnectionConfig(type.getType(), StrUtil.trim(config.getString(CONFIG_KEY_DRIVER_NAME)),
@@ -58,7 +58,7 @@ public class AjJdbcConnectionConfig {
     }
 
     @Override
-    public String toString() { // 不输出口令
+    public String toString() { // 不輸出口令
         return "AjJdbcConnectionConfig(sourceType=" + sourceType + ", driverName=" + driverName + ")";
     }
 

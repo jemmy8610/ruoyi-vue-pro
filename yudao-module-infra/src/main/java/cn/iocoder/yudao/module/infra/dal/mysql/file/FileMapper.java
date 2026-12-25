@@ -8,9 +8,9 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.file.FileDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 文件操作 Mapper
+ * 檔案操作 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface FileMapper extends BaseMapperX<FileDO> {

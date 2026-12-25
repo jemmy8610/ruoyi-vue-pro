@@ -26,9 +26,9 @@ import java.util.Collections;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link JdbcUtils} 的单元测试
+ * {@link JdbcUtils} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class JdbcUtilsTest {
 
@@ -137,11 +137,11 @@ public class JdbcUtilsTest {
 
     @Test
     public void testGetDbType_unregisteredProductName() {
-        // 产品名未登记时，按明确的原生驱动 URL 识别，与 getDbType(url) 的归类一致
+        // 產品名未登記時，按明確的原生驅動 URL 識別，與 getDbType(url) 的歸類一致
         assertEquals(DbType.POSTGRE_SQL, JdbcUtils.getDbType(
                 new FakeDataSource("HighGo", "jdbc:highgo://127.0.0.1:5866/highgo").getDataSource()));
 
-        // 完全未识别的产品：明确异常，而不是 NPE；异常信息不包含 URL
+        // 完全未識別的產品：明確異常，而不是 NPE；異常資訊不包含 URL
         FakeDataSource sqlite = new FakeDataSource("SQLite", "jdbc:sqlite:/tmp/test.db?user=root&password=secret");
         IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
                 () -> JdbcUtils.getDbType(sqlite.getDataSource()));
@@ -151,7 +151,7 @@ public class JdbcUtilsTest {
 
     @Test
     public void testGetDbType_mariaDB() {
-        // 产品名 MariaDB 已登记：原生驱动、p6spy 包装、MySQL 驱动 URL 均识别为 MARIADB
+        // 產品名 MariaDB 已登記：原生驅動、p6spy 包裝、MySQL 驅動 URL 均識別為 MARIADB
         assertEquals(DbType.MARIADB, JdbcUtils.getDbType(
                 new FakeDataSource("MariaDB", "jdbc:mariadb://127.0.0.1:3306/a").getDataSource()));
         assertEquals(DbType.MARIADB, JdbcUtils.getDbType(
@@ -179,13 +179,13 @@ public class JdbcUtilsTest {
 
     @Test
     public void testThrowIfDataAccessExceptionInTransaction() {
-        // 准备参数
+        // 準備引數
         QueryTimeoutException dataAccessException = new QueryTimeoutException("redis read timeout");
         IllegalStateException otherException = new IllegalStateException("other failed");
 
-        // 调用：非事务内，不抛出
+        // 呼叫：非事務內，不丟擲
         assertDoesNotThrow(() -> JdbcUtils.throwIfDataAccessExceptionInTransaction(dataAccessException));
-        // 调用：事务内，只抛出数据访问异常
+        // 呼叫：事務內，只丟擲資料訪問異常
         TransactionSynchronizationManager.setActualTransactionActive(true);
         try {
             assertSame(dataAccessException, assertThrows(QueryTimeoutException.class,
@@ -204,7 +204,7 @@ public class JdbcUtilsTest {
     }
 
     /**
-     * 基于 JDK 动态代理的数据源，只提供识别 DB 类型所需的元数据，并记录获取连接的次数
+     * 基於 JDK 動態代理的資料來源，只提供識別 DB 型別所需的後設資料，並記錄取得連線的次數
      */
     private static class FakeDataSource implements InvocationHandler {
 

@@ -12,9 +12,9 @@ import org.springframework.context.annotation.Bean;
 import java.util.List;
 
 /**
- * 基于部门的数据权限 AutoConfiguration
+ * 基於部門的資料許可權 AutoConfiguration
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AutoConfiguration
 @ConditionalOnClass(LoginUser.class)
@@ -24,9 +24,9 @@ public class YudaoDeptDataPermissionAutoConfiguration {
     @Bean
     public DeptDataPermissionRule deptDataPermissionRule(PermissionCommonApi permissionApi,
                                                          List<DeptDataPermissionRuleCustomizer> customizers) {
-        // 创建 DeptDataPermissionRule 对象
+        // 建立 DeptDataPermissionRule 物件
         DeptDataPermissionRule rule = new DeptDataPermissionRule(permissionApi);
-        // 补全表配置
+        // 補全表配置
         customizers.forEach(customizer -> customizer.customize(rule));
         return rule;
     }

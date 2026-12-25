@@ -7,9 +7,9 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 /**
- * Key Value 的键值对
+ * Key Value 的鍵值對
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @NoArgsConstructor

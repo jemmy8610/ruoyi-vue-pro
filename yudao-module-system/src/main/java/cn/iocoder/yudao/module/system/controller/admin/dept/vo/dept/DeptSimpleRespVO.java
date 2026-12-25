@@ -5,7 +5,7 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Schema(description = "管理後臺 - 部門精簡資訊 Response VO")
+@Schema(description = "管理後台 - 部門精簡資訊 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor

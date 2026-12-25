@@ -7,12 +7,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 签到记录 DO
+ * 簽到記錄 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("member_sign_in_record")
-@KeySequence("member_sign_in_record_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("member_sign_in_record_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -20,24 +20,24 @@ import lombok.*;
 public class MemberSignInRecordDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 签到用户
+     * 簽到使用者
      */
     private Long userId;
     /**
-     * 第几天签到
+     * 第幾天簽到
      */
     private Integer day;
     /**
-     * 签到的积分
+     * 簽到的積分
      */
     private Integer point;
     /**
-     * 签到的经验
+     * 簽到的經驗
      */
     private Integer experience;
 

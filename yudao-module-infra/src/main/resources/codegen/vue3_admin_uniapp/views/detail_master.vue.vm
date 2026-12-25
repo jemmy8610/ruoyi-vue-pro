@@ -1,15 +1,15 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 頂部導航欄 -->
     <wd-navbar
-      title="${table.classComment}详情"
+      title="${table.classComment}詳情"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
     <view class="pb-160rpx">
-      <!-- 主表详情 -->
-      <wd-cell-group border title="${table.classComment}信息">
+      <!-- 主表詳情 -->
+      <wd-cell-group border title="${table.classComment}資訊">
 #foreach($column in $columns)
 #if ($column.primaryKey || $column.listOperationResult || $column.createOperation || $column.updateOperation)
 #if ($column.dictType && "" != $column.dictType)
@@ -18,7 +18,7 @@
         </wd-cell>
 #elseif ($column.javaType == "LocalDateTime")
         <wd-cell title="${column.columnComment}" :value="formatDateTime(formData?.${column.javaField}) || '-'" />
-## 多选字段（无字典）：数组拼接展示
+## 多選欄位（無字典）：陣列拼接展示
 #elseif ($codegenHelper.isCollection($column))
         <wd-cell title="${column.columnComment}" :value="formData?.${column.javaField}?.join('、') || '-'" />
 #else
@@ -40,7 +40,7 @@
       <view class="px-24rpx">
 #if ($subTable.subJoinMany)
         <view v-if="!${subClassNameVar}s.length" class="rounded-12rpx bg-white py-40rpx text-center text-26rpx text-[#999]">
-          暂无${subTable.classComment}
+          暫無${subTable.classComment}
         </view>
         <view
           v-for="item in ${subClassNameVar}s"
@@ -50,9 +50,9 @@
 #foreach ($column in $subColumns)
 #if ($column.listOperationResult && !$column.primaryKey)
           <view class="mb-8rpx text-28rpx text-[#666]">
-#if ($codegenHelper.isCollection($column) && $column.dictType && "" != $column.dictType)## 多选字段（字典）：展示字典标签，与主表一致
+#if ($codegenHelper.isCollection($column) && $column.dictType && "" != $column.dictType)## 多選欄位（字典）：展示字典標籤，與主表一致
             ${column.columnComment}：<dict-tag :type="DICT_TYPE.${column.dictType.toUpperCase()}" :value="item.${column.javaField}" />
-#elseif ($codegenHelper.isCollection($column))## 多选字段（无字典）：数组拼接展示
+#elseif ($codegenHelper.isCollection($column))## 多選欄位（無字典）：陣列拼接展示
             ${column.columnComment}：{{ item.${column.javaField}?.join('、') || '-' }}
 #else
             ${column.columnComment}：{{ item.${column.javaField} ?? '-' }}
@@ -67,9 +67,9 @@
 #foreach ($column in $subColumns)
 #if ($column.listOperationResult && !$column.primaryKey)
             <view class="mb-8rpx text-28rpx text-[#666]">
-#if ($codegenHelper.isCollection($column) && $column.dictType && "" != $column.dictType)## 多选字段（字典）：展示字典标签，与主表一致
+#if ($codegenHelper.isCollection($column) && $column.dictType && "" != $column.dictType)## 多選欄位（字典）：展示字典標籤，與主表一致
               ${column.columnComment}：<dict-tag :type="DICT_TYPE.${column.dictType.toUpperCase()}" :value="${subClassNameVar}.${column.javaField}" />
-#elseif ($codegenHelper.isCollection($column))## 多选字段（无字典）：数组拼接展示
+#elseif ($codegenHelper.isCollection($column))## 多選欄位（無字典）：陣列拼接展示
               ${column.columnComment}：{{ ${subClassNameVar}.${column.javaField}?.join('、') || '-' }}
 #else
               ${column.columnComment}：{{ ${subClassNameVar}.${column.javaField} ?? '-' }}
@@ -79,7 +79,7 @@
 #end
           </template>
           <view v-else class="text-center text-26rpx text-[#999]">
-            暂无${subTable.classComment}
+            暫無${subTable.classComment}
           </view>
         </view>
 #end
@@ -87,20 +87,20 @@
 #end
     </view>
 
-    <!-- 底部操作按钮 -->
+    <!-- 底部操作按鈕 -->
     <view class="yd-detail-footer">
       <view class="yd-detail-footer-actions">
         <wd-button
           v-if="hasAccessByCodes(['${permissionPrefix}:update'])"
           class="flex-1" type="warning" @click="handleEdit"
         >
-          编辑
+          編輯
         </wd-button>
         <wd-button
           v-if="hasAccessByCodes(['${permissionPrefix}:delete'])"
           class="flex-1" type="danger" :loading="deleting" @click="handleDelete"
         >
-          删除
+          刪除
         </wd-button>
       </view>
     </view>
@@ -124,7 +124,7 @@
 #set ($hasDateTime = 1)
 #end
 #end
-#if ($codegenHelper.hasSubCollectionDictListResult($subColumnsList))## 子表的多选字段（字典）使用 dict-tag 展示
+#if ($codegenHelper.hasSubCollectionDictListResult($subColumnsList))## 子表的多選欄位（字典）使用 dict-tag 展示
 #set ($hasDict = 1)
 #end
 import type {
@@ -175,25 +175,25 @@ definePage({
 const { hasAccessByCodes } = useAccess()
 const dialog = useDialog()
 const toast = useToast()
-const formData = ref<${simpleClassName}>() // 主表数据
+const formData = ref<${simpleClassName}>() // 主表資料
 #foreach ($subTable in $subTables)
 #set ($index = $foreach.count - 1)
 #set ($subSimpleClassName = $subSimpleClassNames.get($index))
 #set ($subClassNameVar = $subClassNameVars.get($index))
 #if ($subTable.subJoinMany)
-const ${subClassNameVar}s = ref<${subSimpleClassName}[]>([]) // ${subTable.classComment}数据
+const ${subClassNameVar}s = ref<${subSimpleClassName}[]>([]) // ${subTable.classComment}資料
 #else
-const ${subClassNameVar} = ref<${subSimpleClassName} | null>(null) // ${subTable.classComment}数据
+const ${subClassNameVar} = ref<${subSimpleClassName} | null>(null) // ${subTable.classComment}資料
 #end
 #end
-const deleting = ref(false) // 删除状态
+const deleting = ref(false) // 刪除狀態
 
-/** 返回上一页 */
+/** 返回上一頁 */
 function handleBack() {
   navigateBackPlus('/pages-${table.moduleName}/${table.businessName}/index')
 }
 
-/** 加载主表和子表详情 */
+/** 載入主表和子表詳情 */
 async function getDetail() {
   if (!props.id || deleting.value) {
     return
@@ -224,25 +224,25 @@ async function getDetail() {
 #end
 }
 
-/** 编辑${table.classComment} */
+/** 編輯${table.classComment} */
 function handleEdit() {
   uni.navigateTo({ url: `/pages-${table.moduleName}/${table.businessName}/form/index?id=#[[${]]#props.id#[[}]]#` })
 }
 
-/** 删除${table.classComment} */
+/** 刪除${table.classComment} */
 async function handleDelete() {
   if (!props.id) {
     return
   }
   try {
-    await dialog.confirm({ title: '提示', msg: '确定要删除该${table.classComment}吗？' })
+    await dialog.confirm({ title: '提示', msg: '確定要刪除該${table.classComment}嗎？' })
   } catch {
     return
   }
   deleting.value = true
   try {
     await delete${simpleClassName}(props.id)
-    toast.success('删除成功')
+    toast.success('刪除成功')
     uni.$emit('${table.moduleName}:${table.businessName}:reload')
     delay(handleBack)
   } finally {
@@ -250,7 +250,7 @@ async function handleDelete() {
   }
 }
 
-/** 进入页面加载（含编辑返回后刷新） */
+/** 進入頁面載入（含編輯返回後重新整理） */
 onShow(() => {
   getDetail()
 })

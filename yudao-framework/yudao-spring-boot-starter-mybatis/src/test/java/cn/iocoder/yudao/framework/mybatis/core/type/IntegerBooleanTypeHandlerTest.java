@@ -19,15 +19,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link IntegerBooleanTypeHandler} 的单元测试
+ * {@link IntegerBooleanTypeHandler} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class IntegerBooleanTypeHandlerTest {
 
     private final IntegerBooleanTypeHandler handler = new IntegerBooleanTypeHandler();
 
-    // ========== 写入 ==========
+    // ========== 寫入 ==========
 
     @Test
     public void testSetParameter_true() throws SQLException {
@@ -52,7 +52,7 @@ public class IntegerBooleanTypeHandlerTest {
     public void testSetParameter_nullWithoutJdbcType() throws SQLException {
         PreparedStatement ps = mock(PreparedStatement.class);
 
-        // MyBatis 未指定 jdbcType 时，可能传入 null 或 jdbcTypeForNull 默认的 OTHER
+        // MyBatis 未指定 jdbcType 時，可能傳入 null 或 jdbcTypeForNull 預設的 OTHER
         handler.setParameter(ps, 1, null, null);
         handler.setParameter(ps, 2, null, JdbcType.OTHER);
 
@@ -69,7 +69,7 @@ public class IntegerBooleanTypeHandlerTest {
         verify(ps).setNull(1, Types.SMALLINT);
     }
 
-    // ========== 读取 ==========
+    // ========== 讀取 ==========
 
     @Test
     public void testGetResult_byColumnName() throws SQLException {
@@ -79,7 +79,7 @@ public class IntegerBooleanTypeHandlerTest {
 
         assertEquals(Boolean.TRUE, handler.getResult(rs, "used"));
         assertEquals(Boolean.FALSE, handler.getResult(rs, "used"));
-        assertEquals(Boolean.TRUE, handler.getResult(rs, "used")); // 非 0 均为 true
+        assertEquals(Boolean.TRUE, handler.getResult(rs, "used")); // 非 0 均為 true
         assertNull(handler.getResult(rs, "used")); // NULL
     }
 

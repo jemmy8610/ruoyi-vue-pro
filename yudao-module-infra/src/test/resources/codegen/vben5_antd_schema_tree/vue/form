@@ -17,8 +17,8 @@ const emit = defineEmits(['success']);
 const formData = ref<InfraCategoryApi.Category>();
 const getTitle = computed(() => {
   return formData.value?.id
-    ? $t('ui.actionTitle.edit', ['分类'])
-    : $t('ui.actionTitle.create', ['分类']);
+    ? $t('ui.actionTitle.edit', ['分類'])
+    : $t('ui.actionTitle.create', ['分類']);
 });
 
 const [Form, formApi] = useVbenForm({
@@ -41,11 +41,11 @@ const [Modal, modalApi] = useVbenModal({
       return;
     }
     modalApi.lock();
-    // 提交表单
+    // 提交表單
     const data = (await formApi.getValues()) as InfraCategoryApi.Category;
     try {
       await (formData.value?.id ? updateCategory(data) : createCategory(data));
-      // 关闭并提示
+      // 關閉並提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -58,17 +58,17 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
+    // 載入資料
     const data = modalApi.getData() as InfraCategoryApi.Category;
     if (!data || !data.id) {
-      // 设置上级
+      // 設定上級
       await formApi.setValues(data);
       return;
     }
     modalApi.lock();
     try {
       formData.value = await getCategory(data.id);
-      // 设置到 values
+      // 設定到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();

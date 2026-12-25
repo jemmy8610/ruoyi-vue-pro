@@ -20,18 +20,18 @@ import java.util.*;
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.word.AjWordTestFixtures.writeSample;
 import static org.junit.jupiter.api.Assertions.*;
 
-// TODO @AI：对应的哪个类的测试？还是纯粹的测试噢？
-// 答（待确认）：没有单一被测类，是 yudao-univer Word 模板协议的黄金样本测试，每个样本都串起 AjWordSnapshotFiller 填数 +
-// AjWordDocxWriter 导出再读回 docx 断言。若要按「一个类一个 Test」，可并入 AjWordDocxWriterTest 作 @Nested ProtocolTest
-// （同 AjExcelChartUtilTest 的处理），本轮未动
+// TODO @AI：對應的哪個類的測試？還是純粹的測試噢？
+// 答（待確認）：沒有單一被測類，是 yudao-univer Word 範本協議的黃金樣本測試，每個樣本都串起 AjWordSnapshotFiller 填數 +
+// AjWordDocxWriter 匯出再讀回 docx 斷言。若要按「一個類一個 Test」，可併入 AjWordDocxWriterTest 作 @Nested ProtocolTest
+// （同 AjExcelChartUtilTest 的處理），本輪未動
 /**
- * yudao-univer 公开的 Word 模板协议黄金样本（ajreport/word/word-template-protocol-v1.json，原样复制自
- * yudao-univer packages/docs/fixtures，1.6.211）：按 expectedAssertions 校验 {@link AjWordSnapshotFiller} 填数、
- * {@link AjWordDocxWriter} 导出的真实 docx 的表格行、单元格文字与 w:tblHeader
+ * yudao-univer 公開的 Word 範本協議黃金樣本（ajreport/word/word-template-protocol-v1.json，原樣複製自
+ * yudao-univer packages/docs/fixtures，1.6.211）：按 expectedAssertions 驗證 {@link AjWordSnapshotFiller} 填數、
+ * {@link AjWordDocxWriter} 匯出的真實 docx 的表格行、單元格文字與 w:tblHeader
  *
- * 样本的 data 是 yudao-univer 的通用 runtime 输入，AJ 的数据是「数据集编码 → 数据行（对象）列表」，按宿主现有的等价方式传入：
- * 数组原样作为数据行；对象作为只有一行的数据集（正文 ${contract.no} 取第一行，同 yudao-univer 按对象路径取值）；
- * 字符串等根级标量不是数据集，不传入，单独记录（AJ 不支持根级标量字段，正文里的 ${字段} 原样保留）
+ * 樣本的 data 是 yudao-univer 的通用 runtime 輸入，AJ 的資料是「資料集編碼 → 資料行（物件）列表」，按宿主現有的等價方式傳入：
+ * 陣列原樣作為資料行；物件作為只有一行的資料集（正文 ${contract.no} 取第一行，同 yudao-univer 按物件路徑取值）；
+ * 字串等根級標量不是資料集，不傳入，單獨記錄（AJ 不支援根級標量欄位，正文裡的 ${欄位} 原樣保留）
  *
  * @author HUIHUI
  */
@@ -40,10 +40,10 @@ public class AjWordTemplateProtocolTest {
     private static final String W = "declare namespace w='http://schemas.openxmlformats.org/wordprocessingml/2006/main' ";
 
     /**
-     * 根级标量字段：AJ 没有对应的数据集，正文里原样保留的占位符，key 为样本编号
+     * 根級標量欄位：AJ 沒有對應的資料集，正文裡原樣保留的佔位符，key 為樣本編號
      */
     private static final Map<String, String> ROOT_SCALAR_BODY = Collections.singletonMap(
-            "explicit-listkey-zero-rows-remove", "备注：${remark}");
+            "explicit-listkey-zero-rows-remove", "備註：${remark}");
 
     @TestFactory
     public List<DynamicTest> testGoldenCases() {
@@ -59,7 +59,7 @@ public class AjWordTemplateProtocolTest {
     }
 
     private static void assertCase(JSONObject testCase) throws Exception {
-        // 准备参数：样本数据按 AJ 的数据集传入，根级标量单独记录
+        // 準備引數：樣本資料按 AJ 的資料集傳入，根級標量單獨記錄
         String id = testCase.getString("id");
         JSONObject expected = testCase.getJSONObject("expectedAssertions");
         Map<String, List<JSONObject>> data = new HashMap<>();
@@ -75,13 +75,13 @@ public class AjWordTemplateProtocolTest {
         }
         assertEquals(ROOT_SCALAR_BODY.containsKey(id) ? Collections.singleton("remark") : Collections.emptySet(), rootScalars);
 
-        // 调用：填数、导出 docx
+        // 呼叫：填數、匯出 docx
         JSONObject filled = AjWordSnapshotFiller.fill(JSON.parseObject(testCase.getJSONObject("inputSnapshot").toJSONString()), data);
         byte[] docx = AjWordDocxWriter.write(filled, null);
         writeSample("protocol-" + id + ".json", filled.toJSONString());
         writeSample("protocol-" + id + ".docx", docx);
 
-        // 断言：快照的表格行数、第一行的跨页重复表头标记；段落与 \r 一一对应
+        // 斷言：快照的表格行數、第一行的跨頁重複表頭標記；段落與 \r 一一對應
         JSONArray tableRows = filled.getJSONObject("tableSource").getJSONObject(expected.getString("tableId")).getJSONArray("tableRows");
         assertEquals(expected.getIntValue("tableRowCount"), tableRows.size(), id);
         assertEquals(expected.getIntValue("firstRowRepeatHeaderFlag"), tableRows.getJSONObject(0).getIntValue("repeatHeaderRow"), id);
@@ -89,7 +89,7 @@ public class AjWordTemplateProtocolTest {
         assertEquals(stream.length() - stream.replace("\r", "").length(), filled.getJSONObject("body").getJSONArray("paragraphs").size(), id);
 
         try (XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(docx))) {
-            // 断言：docx 只有一个表格，行、单元格文字同 cellTexts
+            // 斷言：docx 只有一個表格，行、單元格文字同 cellTexts
             assertEquals(1, document.getTables().size(), id);
             XWPFTable table = document.getTables().get(0);
             List<List<String>> cellTexts = new ArrayList<>();
@@ -106,18 +106,18 @@ public class AjWordTemplateProtocolTest {
                 }
             }
             assertEquals(JSON.toJSONString(expected.getJSONArray("cellTexts")), JSON.toJSONString(cellTexts), id);
-            // 断言：w:tblHeader 只在表头行（明细行上面的行，明细行是第一行时没有）
+            // 斷言：w:tblHeader 只在表頭行（明細行上面的行，明細行是第一行時沒有）
             assertEquals(expected.getBooleanValue("docxHasTblHeader") ? Collections.singletonList(0) : Collections.emptyList(),
                     headerRows, id);
 
-            // 断言：表格外的段落同 yudao-univer 的结果；根级标量字段原样保留
+            // 斷言：表格外的段落同 yudao-univer 的結果；根級標量欄位原樣保留
             List<String> paragraphs = new ArrayList<>();
             for (XWPFParagraph paragraph : document.getParagraphs()) {
                 paragraphs.add(text(paragraph.getCTP()));
             }
             List<String> expectedParagraphs = bodyParagraphs(testCase.getJSONObject("expectedSnapshot"));
             if (ROOT_SCALAR_BODY.containsKey(id)) {
-                assertTrue(expectedParagraphs.remove("备注：无明细附件"), id);
+                assertTrue(expectedParagraphs.remove("備註：無明細附件"), id);
                 assertTrue(paragraphs.remove(ROOT_SCALAR_BODY.get(id)), id + " " + paragraphs);
             }
             assertEquals(expectedParagraphs, paragraphs, id);
@@ -125,7 +125,7 @@ public class AjWordTemplateProtocolTest {
     }
 
     /**
-     * 期望快照里表格外的段落文字（去掉 SDT 区间外的控制字符），同 docx 的 w:body/w:p
+     * 期望快照裡表格外的段落文字（去掉 SDT 區間外的控制字元），同 docx 的 w:body/w:p
      */
     private static List<String> bodyParagraphs(JSONObject snapshot) {
         String stream = snapshot.getJSONObject("body").getString("dataStream");

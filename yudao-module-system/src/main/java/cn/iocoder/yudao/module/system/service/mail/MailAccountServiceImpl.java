@@ -21,7 +21,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.MAIL_ACCOU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.MAIL_ACCOUNT_RELATE_TEMPLATE_EXISTS;
 
 /**
- * 郵箱帳號 Service 實現類
+ * 信箱帳號 Service 實現類
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -47,7 +47,7 @@ public class MailAccountServiceImpl implements MailAccountService {
     @Override
     @CacheEvict(value = RedisKeyConstants.MAIL_ACCOUNT, key = "#updateReqVO.id")
     public void updateMailAccount(MailAccountSaveReqVO updateReqVO) {
-        // 校驗是否存在
+        // 驗證是否存在
         validateMailAccountExists(updateReqVO.getId());
 
         // 更新
@@ -58,9 +58,9 @@ public class MailAccountServiceImpl implements MailAccountService {
     @Override
     @CacheEvict(value = RedisKeyConstants.MAIL_ACCOUNT, key = "#id")
     public void deleteMailAccount(Long id) {
-        // 校驗是否存在帳號
+        // 驗證是否存在帳號
         validateMailAccountExists(id);
-        // 校驗是否存在關聯模版
+        // 驗證是否存在關聯範本
         if (mailTemplateService.getMailTemplateCountByAccountId(id) > 0) {
             throw exception(MAIL_ACCOUNT_RELATE_TEMPLATE_EXISTS);
         }
@@ -73,7 +73,7 @@ public class MailAccountServiceImpl implements MailAccountService {
     @CacheEvict(value = RedisKeyConstants.MAIL_ACCOUNT,
             allEntries = true) // allEntries 清空所有快取，因為 Spring Cache 不支援按照 ids 批次刪除
     public void deleteMailAccountList(List<Long> ids) {
-        // 1. 校驗是否存在關聯模版
+        // 1. 驗證是否存在關聯範本
         for (Long id : ids) {
             if (mailTemplateService.getMailTemplateCountByAccountId(id) > 0) {
                 throw exception(MAIL_ACCOUNT_RELATE_TEMPLATE_EXISTS);

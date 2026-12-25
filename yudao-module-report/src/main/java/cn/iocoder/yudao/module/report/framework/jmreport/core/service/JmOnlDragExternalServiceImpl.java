@@ -7,17 +7,17 @@ import org.jeecg.modules.drag.vo.DragLogDTO;
 import java.util.List;
 
 /**
- * {@link IOnlDragExternalService} 实现类，提供积木仪表盘的查询等功能
+ * {@link IOnlDragExternalService} 實現類，提供積木儀表盤的查詢等功能
  *
- * 实现可参考：
+ * 實現可參考：
  * 1. <a href="https://github.com/jeecgboot/jimureport/blob/master/jimureport-example/src/main/java/com/jeecg/modules/jmreport/extend/JimuDragExternalServiceImpl.java">jimureport-example</a>
- * 2. <a href="https://gitee.com/jeecg/JeecgBoot/blob/master/jeecg-boot/jeecg-module-system/jeecg-system-biz/src/main/java/org/jeecg/config/jimureport/JimuDragExternalServiceImpl.java">JeecgBoot 集成</a>
+ * 2. <a href="https://gitee.com/jeecg/JeecgBoot/blob/master/jeecg-boot/jeecg-module-system/jeecg-system-biz/src/main/java/org/jeecg/config/jimureport/JimuDragExternalServiceImpl.java">JeecgBoot 整合</a>
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class JmOnlDragExternalServiceImpl implements IOnlDragExternalService {
 
-    // ========== DictItem 相关 ==========
+    // ========== DictItem 相關 ==========
 
     @Override
     public List<DragDictModel> getDictItems(String dictCode) {
@@ -44,7 +44,7 @@ public class JmOnlDragExternalServiceImpl implements IOnlDragExternalService {
         return IOnlDragExternalService.super.getDeptsDictItems(ids);
     }
 
-    // ========== Log 相关 ==========
+    // ========== Log 相關 ==========
 
     @Override
     public void addLog(DragLogDTO dto) {

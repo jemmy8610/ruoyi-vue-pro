@@ -17,14 +17,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * UReport2 报表的配置类
+ * UReport2 報表的配置類
  *
- * UReport2 本身由 ureport2-spring-boot-starter 自动配置，这里只补充芋道相关的扩展：
- * 1. 基于数据库、按租户隔离的模板存储
- * 2. 按租户隔离、支持多实例的模板缓存
- * 3. /ureport/** 请求的租户与权限校验
+ * UReport2 本身由 ureport2-spring-boot-starter 自動配置，這裡只補充芋道相關的擴充套件：
+ * 1. 基於資料庫、按租戶隔離的範本儲存
+ * 2. 按租戶隔離、支援多例項的範本快取
+ * 3. /ureport/** 請求的租戶與許可權驗證
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
 @ConditionalOnProperty(prefix = "ureport", name = "enabled", havingValue = "true", matchIfMissing = true)
@@ -49,7 +49,7 @@ public class UReport2Configuration {
         registrationBean.setFilter(new UReport2SecurityFilter(securityFrameworkService,
                 tenantFrameworkService.getIfAvailable(), globalExceptionHandler));
         registrationBean.addUrlPatterns(UReportServlet.URL + "/*");
-        // 需要在 Spring Security 过滤器之后，保证已经完成 token 认证；与 TenantSecurityWebFilter 同序，二者处理的 URL 不重叠
+        // 需要在 Spring Security 過濾器之後，保證已經完成 token 認證；與 TenantSecurityWebFilter 同序，二者處理的 URL 不重疊
         registrationBean.setOrder(WebFilterOrderEnum.TENANT_SECURITY_FILTER);
         return registrationBean;
     }

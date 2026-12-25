@@ -29,40 +29,40 @@ import java.util.regex.Pattern;
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.word.AjWordDocBody.*;
 
 /**
- * 用 POI XWPF 把 Univer 文档快照（IDocumentData，一般是 {@link AjWordSnapshotFiller} 填好数据的预览快照）写成 docx
+ * 用 POI XWPF 把 Univer 文件快照（IDocumentData，一般是 {@link AjWordSnapshotFiller} 填好資料的預覽快照）寫成 docx
  *
- * 芋道新增（D08 服务端生成）：浏览器的 yudao-univer exportDocxBytes 也是把同一份快照编码成 docx，这里按同样的映射写，
- * 两边能对照（W11）。写出的部件：document、styles、numbering（有列表时）、header、footer、media（有图片时）。
+ * 芋道新增（D08 服務端生成）：瀏覽器的 yudao-univer exportDocxBytes 也是把同一份快照編碼成 docx，這裡按同樣的對映寫，
+ * 兩邊能對照（W11）。寫出的部件：document、styles、numbering（有列表時）、header、footer、media（有圖片時）。
  *
- * 映射（见计划「DOCX 往返」对照表）：
- * 1. 段落：对齐、段前段后、行距（倍数、最小值、固定值）、左右缩进、首行缩进、悬挂、段前分页、与下段同页；
- *    namedStyleType 写成 Heading1～5、Title、Subtitle 样式，字号、粗体同 Univer 的 NAMED_STYLE_MAP；列表写成 numbering
- *    （BULLET_LIST 系为项目符号，ORDER_LIST 系为 1. a. i. 的多级编号，每个 listId 单独编号）
- * 2. 文字：字体（w:rFonts 的 ascii、hAnsi 取 ff，eastAsia 取 eastAsiaFontFamily，没有时同 ff）、字号、粗斜体、下划线、删除线、
- *    颜色、底色（w:shd）、上下标；制表符、分页符（w:br w:type="page"）；超链接（customRanges 的 rangeType 0）；
- *    页码域（customRanges 的 rangeType 5、properties.yudaoBlockKind 为 docField，指令为 PAGE、NUMPAGES）写成 Word 域，
- *    区间里的文字为域的缓存结果（同浏览器导出：复合域写 w:fldChar + w:instrText，简单域写 w:fldSimple）
- * 3. 表格：列宽（tblGrid，固定布局）、对齐、行高（最小值、固定值）、跨页重复表头（w:tblHeader）、行不跨页、
- *    跨列（gridSpan，被覆盖的格 columnSpan 为 0 不写）、跨行（vMerge，被覆盖的格 rowSpan 为 0 写 continue）、
- *    背景、垂直对齐、四边边框、内边距；单元格里的多个段落、嵌套表格。整篇都没有边框设置的表格写 0.5 磅细线网格（同浏览器导出）
- * 4. 图片：customBlocks 对应 drawings 的图片，写成嵌入（wp:inline）图片，大小取 docTransform.size；
- *    浮动（非 inline）的图片同样写成嵌入。来源为 data URI 时直接解码，为地址时经 imageLoader 读取（读不到时不写）
- * 5. 页面：documentStyle 的纸张、方向、页边距、页眉页脚距离；默认、首页、偶数页的页眉页脚
+ * 對映（見計劃「DOCX 往返」對照表）：
+ * 1. 段落：對齊、段前段後、行距（倍數、最小值、固定值）、左右縮排、首行縮排、懸掛、段前分頁、與下段同頁；
+ *    namedStyleType 寫成 Heading1～5、Title、Subtitle 樣式，字號、粗體同 Univer 的 NAMED_STYLE_MAP；列表寫成 numbering
+ *    （BULLET_LIST 係為專案符號，ORDER_LIST 係為 1. a. i. 的多級編號，每個 listId 單獨編號）
+ * 2. 文字：字型（w:rFonts 的 ascii、hAnsi 取 ff，eastAsia 取 eastAsiaFontFamily，沒有時同 ff）、字號、粗斜體、下劃線、刪除線、
+ *    顏色、底色（w:shd）、上下標；製表符、分頁符（w:br w:type="page"）；超連結（customRanges 的 rangeType 0）；
+ *    頁碼域（customRanges 的 rangeType 5、properties.yudaoBlockKind 為 docField，指令為 PAGE、NUMPAGES）寫成 Word 域，
+ *    區間裡的文字為域的快取結果（同瀏覽器匯出：複合域寫 w:fldChar + w:instrText，簡單域寫 w:fldSimple）
+ * 3. 表格：列寬（tblGrid，固定佈局）、對齊、行高（最小值、固定值）、跨頁重複表頭（w:tblHeader）、行不跨頁、
+ *    跨列（gridSpan，被覆蓋的格 columnSpan 為 0 不寫）、跨行（vMerge，被覆蓋的格 rowSpan 為 0 寫 continue）、
+ *    背景、垂直對齊、四邊邊框、內邊距；單元格里的多個段落、巢狀表格。整篇都沒有邊框設定的表格寫 0.5 磅細線網格（同瀏覽器匯出）
+ * 4. 圖片：customBlocks 對應 drawings 的圖片，寫成嵌入（wp:inline）圖片，大小取 docTransform.size；
+ *    浮動（非 inline）的圖片同樣寫成嵌入。來源為 data URI 時直接解碼，為地址時經 imageLoader 讀取（讀不到時不寫）
+ * 5. 頁面：documentStyle 的紙張、方向、頁邊距、頁首頁尾距離；預設、首頁、偶數頁的頁首頁尾
  *
- * 不支持（不承诺）：多节（sectionBreaks 里的分节设置只取文档级的）、分栏、脚注尾注、批注修订、文本框、形状、
- * PNG、JPEG、GIF、BMP 以外的图片格式；PAGE、NUMPAGES 以外的域（含带其他开关的页码域）写成当前文字
+ * 不支援（不承諾）：多節（sectionBreaks 裡的分節設定只取文件級的）、分欄、腳註尾註、批註修訂、文字框、形狀、
+ * PNG、JPEG、GIF、BMP 以外的圖片格式；PAGE、NUMPAGES 以外的域（含帶其他開關的頁碼域）寫成目前文字
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public final class AjWordDocxWriter {
 
     /**
-     * 默认纸张：A4，单位磅（同 yudao-univer）
+     * 預設紙張：A4，單位磅（同 yudao-univer）
      */
     private static final double DEFAULT_PAGE_WIDTH = 595.28;
     private static final double DEFAULT_PAGE_HEIGHT = 841.89;
     /**
-     * 默认页边距，单位磅（同 yudao-univer 的 exportDocxBytes）
+     * 預設頁邊距，單位磅（同 yudao-univer 的 exportDocxBytes）
      */
     private static final double DEFAULT_MARGIN_TOP = 56;
     private static final double DEFAULT_MARGIN_BOTTOM = 56;
@@ -70,23 +70,23 @@ public final class AjWordDocxWriter {
     private static final double DEFAULT_MARGIN_RIGHT = 64;
     private static final double DEFAULT_MARGIN_HEADER = 36;
     /**
-     * 默认字体、字号（半磅），同 yudao-univer 的 exportDocxBytes
+     * 預設字型、字號（半磅），同 yudao-univer 的 exportDocxBytes
      */
     private static final String DEFAULT_ASCII_FONT = "Calibri";
     private static final String DEFAULT_EAST_ASIA_FONT = "Microsoft YaHei";
     private static final int DEFAULT_FONT_HALF_POINTS = 22;
     /**
-     * 图片没有大小时的默认值，单位磅（同 yudao-univer）
+     * 圖片沒有大小時的預設值，單位磅（同 yudao-univer）
      */
     private static final double DEFAULT_IMAGE_WIDTH = 140;
     private static final double DEFAULT_IMAGE_HEIGHT = 90;
     /**
-     * 没有边框设置的表格用的网格线颜色，同 yudao-univer
+     * 沒有邊框設定的表格用的網格線顏色，同 yudao-univer
      */
     private static final String DEFAULT_BORDER_COLOR = "CBD5E1";
 
     /**
-     * 标题样式：namedStyleType → 样式编号、名称、字号（磅）、粗体、颜色，同 Univer 的 NAMED_STYLE_MAP
+     * 標題樣式：namedStyleType → 樣式編號、名稱、字號（磅）、粗體、顏色，同 Univer 的 NAMED_STYLE_MAP
      */
     private static final Object[][] NAMED_STYLES = {
             {2, "Title", "Title", 26, true, null},
@@ -99,20 +99,20 @@ public final class AjWordDocxWriter {
     };
 
     /**
-     * 图片的 data URI：group(1) 为图片格式（如 png），group(2) 为 base64 内容
+     * 圖片的 data URI：group(1) 為圖片格式（如 png），group(2) 為 base64 內容
      */
     private static final Pattern DATA_URI = Pattern.compile("^data:image/([a-zA-Z0-9+.-]+);base64,(.+)$", Pattern.DOTALL);
     /**
-     * 日期控件的 date.fullDate：年-月-日开头（可带时间）
+     * 日期控制元件的 date.fullDate：年-月-日開頭（可帶時間）
      */
     private static final Pattern ISO_DATE = Pattern.compile("\\d{4}-\\d{2}-\\d{2}.*");
     /**
-     * 颜色 rgb(r, g, b) 或 rgba(r, g, b, a)：group(1～3) 为红绿蓝分量
+     * 顏色 rgb(r, g, b) 或 rgba(r, g, b, a)：group(1～3) 為紅綠藍分量
      */
     private static final Pattern RGB = Pattern.compile("^rgba?\\(\\s*(\\d+)\\s*,\\s*(\\d+)\\s*,\\s*(\\d+).*\\)$");
     /**
-     * 写成 Word 域的页码指令：group(1) 为 PAGE 或 NUMPAGES，group(2) 为可选的 \* MERGEFORMAT；
-     * 写出时按匹配结果用固定的写法，不透传快照里的指令
+     * 寫成 Word 域的頁碼指令：group(1) 為 PAGE 或 NUMPAGES，group(2) 為可選的 \* MERGEFORMAT；
+     * 寫出時按匹配結果用固定的寫法，不透傳快照裡的指令
      */
     private static final Pattern PAGE_FIELD_INSTRUCTION = Pattern.compile("^(PAGE|NUMPAGES)(\\s+\\\\\\*\\s*MERGEFORMAT)?$",
             Pattern.CASE_INSENSITIVE);
@@ -120,7 +120,7 @@ public final class AjWordDocxWriter {
     private final JSONObject snapshot;
     private final Function<String, byte[]> imageLoader;
     /**
-     * 本次导出读过、解码过的图片：key 为图片地址或 data URI；读不到的地址 value 为 null
+     * 本次匯出讀過、解碼過的圖片：key 為圖片地址或 data URI；讀不到的地址 value 為 null
      */
     private final Map<String, byte[]> loadedImages = new HashMap<>();
     private final Map<String, byte[]> decodedImages = new HashMap<>();
@@ -128,16 +128,16 @@ public final class AjWordDocxWriter {
     private final JSONObject tableSource;
     private final JSONObject drawings;
     /**
-     * listId → 编号（w:num）
+     * listId → 編號（w:num）
      */
     private final Map<String, BigInteger> numIds = new HashMap<>();
     /**
-     * 项目符号、多级编号的抽象编号（w:abstractNum）
+     * 專案符號、多級編號的抽象編號（w:abstractNum）
      */
     private BigInteger bulletAbstractNumId;
     private BigInteger orderAbstractNumId;
     /**
-     * 图片的 docPr 编号，文档内唯一
+     * 圖片的 docPr 編號，文件內唯一
      */
     private long pictureSequence;
 
@@ -149,11 +149,11 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 写 docx
+     * 寫 docx
      *
-     * @param snapshot    文档快照
-     * @param imageLoader 按地址读取图片内容，读不到时返回 null；可为 null（地址图片都不写）
-     * @return docx 文件内容
+     * @param snapshot    文件快照
+     * @param imageLoader 按地址讀取圖片內容，讀不到時返回 null；可為 null（地址圖片都不寫）
+     * @return docx 檔案內容
      */
     public static byte[] write(JSONObject snapshot, Function<String, byte[]> imageLoader) throws IOException {
         AjWordDocxWriter writer = new AjWordDocxWriter(snapshot, imageLoader);
@@ -166,11 +166,11 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 按「样式 → 正文 → 页眉页脚 → 页面设置」的顺序写出各部件
+     * 按「樣式 → 正文 → 頁首頁尾 → 頁面設定」的順序寫出各部件
      */
     private void writeDocument() {
         JSONObject documentStyle = snapshot.getJSONObject("documentStyle") != null ? snapshot.getJSONObject("documentStyle") : new JSONObject();
-        // 1. 样式：默认字体、字号，标题样式
+        // 1. 樣式：預設字型、字號，標題樣式
         writeStyles();
         // 2. 正文
         AjWordDocBody body = AjWordDocBody.parse(snapshot.getJSONObject("body"));
@@ -179,7 +179,7 @@ public final class AjWordDocxWriter {
             table.removeRow(0);
             return table;
         }, Collections.emptyList()), body, 0, body.length());
-        // 3. 页眉页脚：默认、首页、偶数页
+        // 3. 頁首頁尾：預設、首頁、偶數頁
         writeHeaderFooter(documentStyle, "defaultHeaderId", "headers", HeaderFooterType.DEFAULT, true);
         writeHeaderFooter(documentStyle, "defaultFooterId", "footers", HeaderFooterType.DEFAULT, false);
         if (documentStyle.getIntValue("useFirstPageHeaderFooter") == 1) {
@@ -191,11 +191,11 @@ public final class AjWordDocxWriter {
             writeHeaderFooter(documentStyle, "evenPageFooterId", "footers", HeaderFooterType.EVEN, false);
             document.setEvenAndOddHeadings(true);
         }
-        // 4. 页面设置
+        // 4. 頁面設定
         writeSection(documentStyle);
     }
 
-    // ========== 样式 ==========
+    // ========== 樣式 ==========
 
     private void writeStyles() {
         XWPFStyles styles = document.createStyles();
@@ -208,7 +208,7 @@ public final class AjWordDocxWriter {
         CTRPr defaultRPr = styles.getCtStyles().getDocDefaults().getRPrDefault().getRPr();
         defaultRPr.addNewSz().setVal(BigInteger.valueOf(DEFAULT_FONT_HALF_POINTS));
         defaultRPr.addNewSzCs().setVal(BigInteger.valueOf(DEFAULT_FONT_HALF_POINTS));
-        // 正文样式，标题样式基于它
+        // 正文樣式，標題樣式基於它
         CTStyle normal = CTStyle.Factory.newInstance();
         normal.setType(STStyleType.PARAGRAPH);
         normal.setStyleId("Normal");
@@ -252,7 +252,7 @@ public final class AjWordDocxWriter {
     // ========== 段落、表格 ==========
 
     /**
-     * 写入段落、表格的容器：文档、页眉页脚、单元格
+     * 寫入段落、表格的容器：文件、頁首頁尾、單元格
      */
     private interface Container {
 
@@ -263,7 +263,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * @param reusable 容器里已有的空段落（新建的单元格、页眉自带一个），先用它们
+     * @param reusable 容器裡已有的空段落（新建的單元格、頁首自帶一個），先用它們
      */
     private static Container container(Supplier<XWPFParagraph> paragraphs, Supplier<XWPFTable> tables, List<XWPFParagraph> reusable) {
         Deque<XWPFParagraph> pending = new ArrayDeque<>(reusable);
@@ -283,7 +283,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 写 [start, end) 里的段落、表格；结尾没有段落结束符的文字也写成一段
+     * 寫 [start, end) 裡的段落、表格；結尾沒有段落結束符的文字也寫成一段
      */
     private void writeBlocks(Container container, AjWordDocBody body, int start, int end) {
         int segment = start;
@@ -291,7 +291,7 @@ public final class AjWordDocxWriter {
         while (i < end) {
             char c = body.chars.get(i).c;
             if (c == TABLE_START) {
-                // 表格前没有段落结束符的文字先写成一段
+                // 表格前沒有段落結束符的文字先寫成一段
                 if (hasContent(body, segment, i)) {
                     writeParagraph(container.newParagraph(), body, segment, i, null);
                 }
@@ -320,7 +320,7 @@ public final class AjWordDocxWriter {
         if (definition != null) {
             writeParagraphStyle(paragraph, definition);
         }
-        // 2. 文字：样式段、超链接相同的连续字符写成一个 run；内容控件写成 w:sdt，页码域写成 Word 域
+        // 2. 文字：樣式段、超連結相同的連續字元寫成一個 run；內容控制元件寫成 w:sdt，頁碼域寫成 Word 域
         String[] urls = hyperlinks(body, start, end);
         int i = start;
         while (i < end) {
@@ -354,7 +354,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 文档内书签的超链接（w:hyperlink 的 w:anchor），不建外部关系
+     * 文件內書籤的超連結（w:hyperlink 的 w:anchor），不建外部關係
      */
     private static XWPFRun createAnchorRun(XWPFParagraph paragraph, String anchor) {
         CTHyperlink hyperlink = paragraph.getCTP().addNewHyperlink();
@@ -365,17 +365,17 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 内容控件（customRanges 的 rangeType 2）写成行内 w:sdt：别名、标签、锁定、数据绑定路径、日期格式、下拉选项，
-     * 同 yudao-univer 的 exportDocxBytes，导回时能还原控件
+     * 內容控制元件（customRanges 的 rangeType 2）寫成行內 w:sdt：別名、標籤、鎖定、資料繫結路徑、日期格式、下拉選項，
+     * 同 yudao-univer 的 exportDocxBytes，導回時能還原控制元件
      */
     private void writeSdt(XWPFParagraph paragraph, AjWordDocBody body, JSONObject range, int start, int end) {
         JSONObject properties = range.getJSONObject("properties") != null ? range.getJSONObject("properties") : new JSONObject();
         String kind = StrUtil.blankToDefault(properties.getString("yudaoKind"), properties.getString("kind"));
         CTSdtRun sdt = paragraph.getCTP().addNewSdt();
-        // 1. 控件属性
+        // 1. 控制元件屬性
         CTSdtPr sdtPr = sdt.addNewSdtPr();
         sdtPr.addNewAlias().setVal(StrUtil.blankToDefault(properties.getString("alias"),
-                StrUtil.blankToDefault(properties.getString("tag"), "控件")));
+                StrUtil.blankToDefault(properties.getString("tag"), "控制元件")));
         sdtPr.addNewTag().setVal(StrUtil.blankToDefault(properties.getString("tag"), range.getString("rangeId")));
         STLock.Enum lock = STLock.Enum.forString(StrUtil.nullToEmpty(properties.getString("lock")));
         if (lock != null && lock != STLock.UNLOCKED) {
@@ -391,13 +391,13 @@ public final class AjWordDocxWriter {
             CTSdtDate date = sdtPr.addNewDate();
             JSONObject dateProperties = properties.getJSONObject("date");
             date.addNewDateFormat().setVal(StrUtil.blankToDefault(dateProperties != null ? dateProperties.getString("format") : null, "YYYY-MM-DD"));
-            // 当前日期（w:fullDate）：Word 与 yudao-univer 读回时以它为准
+            // 目前日期（w:fullDate）：Word 與 yudao-univer 讀回時以它為準
             String fullDate = dateProperties != null ? StrUtil.trim(dateProperties.getString("fullDate")) : null;
             if (fullDate != null && ISO_DATE.matcher(fullDate).matches()) {
                 try {
                     date.setFullDate(GregorianCalendar.from(LocalDate.parse(fullDate.substring(0, 10)).atStartOfDay(ZoneOffset.UTC)));
                 } catch (DateTimeParseException ex) {
-                    // 不是有效日期（如 2024-02-30）：省略 w:fullDate，只保留可见文字
+                    // 不是有效日期（如 2024-02-30）：省略 w:fullDate，只保留可見文字
                 }
             }
         } else if ("dropDownList".equals(kind) || "comboBox".equals(kind)) {
@@ -411,7 +411,7 @@ public final class AjWordDocxWriter {
                 listItem.setValue(value);
             }
         }
-        // 2. 内容：按样式段分 run
+        // 2. 內容：按樣式段分 run
         CTSdtContentRun content = sdt.addNewSdtContent();
         int i = start;
         while (i < end) {
@@ -440,7 +440,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 区间在 [start, end) 里的结束位置（含）；不在本段内结束时返回 -1
+     * 區間在 [start, end) 裡的結束位置（含）；不在本段內結束時返回 -1
      */
     private static int rangeEnd(AjWordDocBody body, JSONObject range, int start, int end) {
         for (int i = start; i < end; i++) {
@@ -457,10 +457,10 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 页码域（PAGE、NUMPAGES）写成 Word 域，区间里的文字为域的缓存结果，按样式段分 run（同普通文字），
-     * 域标记（w:fldChar、w:instrText）的样式取区间第一个字符的：
-     * 复合域（properties.field.sourceKind 为 complex，或 properties.fieldSimple 为 false）写成
-     * w:fldChar begin + w:instrText + separate + 缓存结果 + end；其余写成 w:fldSimple。同 yudao-univer 的 exportDocxBytes
+     * 頁碼域（PAGE、NUMPAGES）寫成 Word 域，區間裡的文字為域的快取結果，按樣式段分 run（同普通文字），
+     * 域標記（w:fldChar、w:instrText）的樣式取區間第一個字元的：
+     * 複合域（properties.field.sourceKind 為 complex，或 properties.fieldSimple 為 false）寫成
+     * w:fldChar begin + w:instrText + separate + 快取結果 + end；其餘寫成 w:fldSimple。同 yudao-univer 的 exportDocxBytes
      */
     private void writePageField(XWPFParagraph paragraph, AjWordDocBody body, JSONObject range, int start, int end) {
         JSONObject properties = range.getJSONObject("properties");
@@ -488,7 +488,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 域的缓存结果：样式段相同的连续字符写成一个 run，保留各段原样式
+     * 域的快取結果：樣式段相同的連續字元寫成一個 run，保留各段原樣式
      */
     private void writeFieldResult(Supplier<XWPFRun> runCreator, AjWordDocBody body, int start, int end) {
         int i = start;
@@ -512,8 +512,8 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 从 index 开始的页码域在 [index, end) 里的结束位置（含）；不能写成 Word 域时返回 -1，按普通文字写出缓存的页码。
-     * 能写成域的条件：在本段内结束，区间里没有超链接、内容控件的起点和制表符、分页符、图片，缓存结果有可见文字
+     * 從 index 開始的頁碼域在 [index, end) 裡的結束位置（含）；不能寫成 Word 域時返回 -1，按普通文字寫出快取的頁碼。
+     * 能寫成域的條件：在本段內結束，區間裡沒有超連結、內容控制元件的起點和製表符、分頁符、圖片，快取結果有可見文字
      */
     private static int pageFieldEnd(AjWordDocBody body, String[] urls, int start, int index, int end) {
         JSONObject range = pageFieldStartingAt(body, index);
@@ -533,8 +533,8 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 从 index 开始的页码域区间：customRanges 里 rangeType 为 5、properties.yudaoBlockKind 为 docField、指令为 PAGE 或 NUMPAGES；
-     * 位置以区间自身的 startIndex、endIndex 为准（填数后会重定位），不取 properties.field 里的位置
+     * 從 index 開始的頁碼域區間：customRanges 裡 rangeType 為 5、properties.yudaoBlockKind 為 docField、指令為 PAGE 或 NUMPAGES；
+     * 位置以區間自身的 startIndex、endIndex 為準（填數後會重定位），不取 properties.field 裡的位置
      */
     private static JSONObject pageFieldStartingAt(AjWordDocBody body, int index) {
         List<JSONObject> starts = body.chars.get(index).rangeStarts;
@@ -549,9 +549,9 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 页码域写出的指令：PAGE 或 NUMPAGES，原指令带 \* MERGEFORMAT 时后接固定的 \* MERGEFORMAT（Word 重算后保留当前结果的格式）；
-     * 不是页码域时返回 null。指令按 properties.fieldInstr、properties.field.instrText、properties.field.fieldType 的顺序
-     * 取第一个非空的（同浏览器导出）
+     * 頁碼域寫出的指令：PAGE 或 NUMPAGES，原指令帶 \* MERGEFORMAT 時後接固定的 \* MERGEFORMAT（Word 重算後保留目前結果的格式）；
+     * 不是頁碼域時返回 null。指令按 properties.fieldInstr、properties.field.instrText、properties.field.fieldType 的順序
+     * 取第一個非空的（同瀏覽器匯出）
      */
     private static String pageFieldInstruction(JSONObject range) {
         if (!isDocField(range)) {
@@ -576,7 +576,7 @@ public final class AjWordDocxWriter {
 
     private void writeParagraphStyle(XWPFParagraph paragraph, JSONObject definition) {
         JSONObject style = definition.getJSONObject("paragraphStyle") != null ? definition.getJSONObject("paragraphStyle") : new JSONObject();
-        // 1. 标题样式、对齐
+        // 1. 標題樣式、對齊
         String styleId = namedStyleId(style.getInteger("namedStyleType"));
         if (styleId != null) {
             paragraph.setStyle(styleId);
@@ -585,7 +585,7 @@ public final class AjWordDocxWriter {
         if (alignment != null) {
             paragraph.setAlignment(alignment);
         }
-        // 2. 段前段后、行距
+        // 2. 段前段後、行距
         Double spaceAbove = points(style.getJSONObject("spaceAbove"));
         if (spaceAbove != null) {
             paragraph.setSpacingBefore(twips(spaceAbove));
@@ -599,7 +599,7 @@ public final class AjWordDocxWriter {
             int rule = style.getIntValue("spacingRule");
             paragraph.setSpacingBetween(lineSpacing, rule == 2 ? LineSpacingRule.EXACT : rule == 1 ? LineSpacingRule.AT_LEAST : LineSpacingRule.AUTO);
         }
-        // 3. 缩进
+        // 3. 縮排
         Double indentStart = points(style.getJSONObject("indentStart"));
         if (indentStart != null) {
             paragraph.setIndentationLeft(twips(indentStart));
@@ -616,7 +616,7 @@ public final class AjWordDocxWriter {
         if (hanging != null && hanging > 0) {
             paragraph.setIndentationHanging(twips(hanging));
         }
-        // 4. 分页
+        // 4. 分頁
         if (style.getIntValue("pageBreakBefore") == 1) {
             paragraph.setPageBreak(true);
         }
@@ -635,7 +635,7 @@ public final class AjWordDocxWriter {
         if (ts == null) {
             return;
         }
-        // 1. 字体：西文、中文分开写
+        // 1. 字型：西文、中文分開寫
         String fontFamily = ts.getString("ff");
         String eastAsiaFont = StrUtil.blankToDefault(ts.getString("eastAsiaFontFamily"), fontFamily);
         if (StrUtil.isNotBlank(fontFamily)) {
@@ -646,7 +646,7 @@ public final class AjWordDocxWriter {
         if (StrUtil.isNotBlank(eastAsiaFont)) {
             run.setFontFamily(eastAsiaFont, XWPFRun.FontCharRange.eastAsia);
         }
-        // 2. 字号、粗斜体、下划线、删除线、上下标
+        // 2. 字號、粗斜體、下劃線、刪除線、上下標
         Double fontSize = ts.getDouble("fs");
         if (fontSize != null && fontSize > 0) {
             run.setFontSize(fontSize);
@@ -667,7 +667,7 @@ public final class AjWordDocxWriter {
         if (va == 2 || va == 3) {
             run.setVerticalAlignment(va == 2 ? "subscript" : "superscript");
         }
-        // 3. 颜色、底色
+        // 3. 顏色、底色
         String color = hexColor(ts.getJSONObject("cl"));
         if (color != null) {
             run.setColor(color);
@@ -683,7 +683,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 写 run 的内容：文字、制表符、分页符、图片，按出现顺序；其他结构字符不写
+     * 寫 run 的內容：文字、製表符、分頁符、圖片，按出現順序；其他結構字元不寫
      */
     private void writeRunContent(XWPFRun run, AjWordDocBody body, int start, int end) {
         StringBuilder text = new StringBuilder();
@@ -696,12 +696,12 @@ public final class AjWordDocxWriter {
             if (ch.c != TAB && ch.c != PAGE_BREAK && ch.c != CUSTOM_BLOCK) {
                 continue;
             }
-            // 先写之前的文字（w:t），再写制表符、分页符、图片，保持顺序
+            // 先寫之前的文字（w:t），再寫製表符、分頁符、圖片，保持順序
             flushText(run, text);
             if (ch.c == TAB) {
                 run.addTab();
             } else if (ch.c == PAGE_BREAK && ch.softPageBreak) {
-                // 排版记录的软分页（renderedPageBreaks）：写成 w:lastRenderedPageBreak，不是用户插入的分页符
+                // 排版記錄的軟分頁（renderedPageBreaks）：寫成 w:lastRenderedPageBreak，不是使用者插入的分頁符
                 run.getCTR().addNewLastRenderedPageBreak();
             } else if (ch.c == PAGE_BREAK) {
                 run.addBreak(BreakType.PAGE);
@@ -725,7 +725,7 @@ public final class AjWordDocxWriter {
         definition = definition != null ? definition : new JSONObject();
         List<int[]> rows = body.rows(tableStart);
         JSONArray rowDefinitions = definition.getJSONArray("tableRows") != null ? definition.getJSONArray("tableRows") : new JSONArray();
-        // 1. 列宽：取 tableColumns，没有时按行里最多的单元格数平分 460 磅（同 yudao-univer）
+        // 1. 列寬：取 tableColumns，沒有時按行裡最多的單元格數平分 460 磅（同 yudao-univer）
         int columnCount = 0;
         for (int[] row : rows) {
             columnCount = Math.max(columnCount, body.cells(row[0]).size());
@@ -738,7 +738,7 @@ public final class AjWordDocxWriter {
                     ? columns.get(c).getJSONObject("size").getJSONObject("width") : null) : null;
             columnTwips[c] = Math.max(1, twips(width != null ? width : 460.0 / columnCount));
         }
-        // 2. 表格属性：总宽、固定布局、对齐、默认边框
+        // 2. 表格屬性：總寬、固定佈局、對齊、預設邊框
         CTTblPr tblPr = table.getCTTbl().getTblPr() != null ? table.getCTTbl().getTblPr() : table.getCTTbl().addNewTblPr();
         CTTblWidth tblWidth = tblPr.isSetTblW() ? tblPr.getTblW() : tblPr.addNewTblW();
         tblWidth.setType(STTblWidth.DXA);
@@ -756,19 +756,19 @@ public final class AjWordDocxWriter {
         for (int width : columnTwips) {
             grid.addNewGridCol().setW(BigInteger.valueOf(width));
         }
-        // 3. 逐行写
+        // 3. 逐行寫
         for (int r = 0; r < rows.size(); r++) {
             JSONObject rowDefinition = r < rowDefinitions.size() ? rowDefinitions.getJSONObject(r) : new JSONObject();
             writeRow(table.insertNewTableRow(r), body, rows.get(r)[0], rowDefinitions, r, rowDefinition, columnTwips);
         }
-        if (rows.isEmpty()) { // 空表格 Word 打不开：补一个空单元格
+        if (rows.isEmpty()) { // 空表格 Word 打不開：補一個空單元格
             table.insertNewTableRow(0).createCell();
         }
     }
 
     private void writeRow(XWPFTableRow row, AjWordDocBody body, int rowStart, JSONArray rowDefinitions, int rowIndex,
                           JSONObject rowDefinition, int[] columnTwips) {
-        // 1. 行属性：行高、跨页重复表头、不跨页
+        // 1. 行屬性：行高、跨頁重複表頭、不跨頁
         JSONObject height = rowDefinition.getJSONObject("trHeight");
         Double heightPoints = height != null ? points(height.getJSONObject("val")) : null;
         if (heightPoints != null && heightPoints > 0) {
@@ -781,7 +781,7 @@ public final class AjWordDocxWriter {
         if (rowDefinition.getIntValue("cantSplit") == 1) {
             row.setCantSplitRow(true);
         }
-        // 2. 单元格：被左边合并覆盖的不写；被上面合并覆盖的写成 vMerge 续格
+        // 2. 單元格：被左邊合併覆蓋的不寫；被上面合併覆蓋的寫成 vMerge 續格
         List<int[]> cells = body.cells(rowStart);
         List<JSONObject> cellDefinitions = objects(rowDefinition, "tableCells");
         for (int c = 0; c < cells.size(); c++) {
@@ -791,7 +791,7 @@ public final class AjWordDocxWriter {
             if (columnSpan == 0) {
                 continue;
             }
-            if (rowSpan == 0) { // 续格的跨列数同合并区域
+            if (rowSpan == 0) { // 續格的跨列數同合併區域
                 columnSpan = Math.max(1, masterColumnSpan(rowDefinitions, rowIndex, c));
             }
             XWPFTableCell cell = row.createCell();
@@ -804,7 +804,7 @@ public final class AjWordDocxWriter {
                     return nested;
                 }, reusable), body, cells.get(c)[0] + 1, cells.get(c)[1]);
             }
-            // 单元格的最后必须是段落
+            // 單元格的最後必須是段落
             List<IBodyElement> elements = cell.getBodyElements();
             if (elements.isEmpty() || elements.get(elements.size() - 1).getElementType() != BodyElementType.PARAGRAPH) {
                 cell.addParagraph();
@@ -815,7 +815,7 @@ public final class AjWordDocxWriter {
     private void writeCellProperties(XWPFTableCell cell, JSONObject definition, int column, int columnSpan, int rowSpan,
                                      int[] columnTwips) {
         CTTcPr tcPr = cell.getCTTc().isSetTcPr() ? cell.getCTTc().getTcPr() : cell.getCTTc().addNewTcPr();
-        // 1. 宽度、合并
+        // 1. 寬度、合併
         long width = 0;
         for (int k = column; k < Math.min(columnTwips.length, column + columnSpan); k++) {
             width += columnTwips[k];
@@ -829,7 +829,7 @@ public final class AjWordDocxWriter {
         if (rowSpan > 1 || rowSpan == 0) {
             tcPr.addNewVMerge().setVal(rowSpan > 1 ? STMerge.RESTART : STMerge.CONTINUE);
         }
-        // 2. 背景、垂直对齐
+        // 2. 背景、垂直對齊
         String background = hexColor(definition.getJSONObject("backgroundColor"));
         if (background != null) {
             cell.setColor(background);
@@ -839,10 +839,10 @@ public final class AjWordDocxWriter {
             cell.setVerticalAlignment(vAlign == 2 ? XWPFTableCell.XWPFVertAlign.TOP
                     : vAlign == 3 ? XWPFTableCell.XWPFVertAlign.CENTER : XWPFTableCell.XWPFVertAlign.BOTTOM);
         }
-        // 3. 边框
+        // 3. 邊框
         if (definition.containsKey("borderTop") || definition.containsKey("borderBottom")
                 || definition.containsKey("borderLeft") || definition.containsKey("borderRight")) {
-            // 只写声明了的方向，其余沿用表格默认边框
+            // 只寫宣告瞭的方向，其餘沿用表格預設邊框
             CTTcBorders borders = tcPr.addNewTcBorders();
             if (definition.containsKey("borderTop")) {
                 writeBorder(borders.addNewTop(), definition.getJSONObject("borderTop"));
@@ -857,7 +857,7 @@ public final class AjWordDocxWriter {
                 writeBorder(borders.addNewRight(), definition.getJSONObject("borderRight"));
             }
         }
-        // 4. 内边距
+        // 4. 內邊距
         JSONObject margin = definition.getJSONObject("margin");
         if (margin != null) {
             CTTcMar tcMar = tcPr.addNewTcMar();
@@ -869,8 +869,8 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 表格默认边框：有 borderDefaults 时按它写，没有时写细线网格（同 yudao-univer 的 exportDocxBytes）；单元格声明的边框覆盖它。
-     * 每边只写一项：先去掉 POI 建表时自带的黑色网格
+     * 表格預設邊框：有 borderDefaults 時按它寫，沒有時寫細線網格（同 yudao-univer 的 exportDocxBytes）；單元格宣告的邊框覆蓋它。
+     * 每邊只寫一項：先去掉 POI 建表時自帶的黑色網格
      */
     private static void writeTableBorders(CTTblPr tblPr, JSONObject definition) {
         JSONObject defaults = definition.getJSONObject("borderDefaults");
@@ -889,7 +889,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 边框：ITableCellBorder 的颜色、宽度（磅，w:sz 为八分之一磅）、线型（1 实线、2 点线、3 虚线）；为 null 时无边框
+     * 邊框：ITableCellBorder 的顏色、寬度（磅，w:sz 為八分之一磅）、線型（1 實線、2 點線、3 虛線）；為 null 時無邊框
      */
     private static void writeBorder(CTBorder border, JSONObject definition) {
         if (definition == null) {
@@ -916,7 +916,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 续格所在合并区域的跨列数：往上找同一列 rowSpan 大于 1 的起始格
+     * 續格所在合併區域的跨列數：往上找同一列 rowSpan 大於 1 的起始格
      */
     private static int masterColumnSpan(JSONArray rowDefinitions, int rowIndex, int column) {
         for (int r = rowIndex - 1; r >= 0; r--) {
@@ -929,10 +929,10 @@ public final class AjWordDocxWriter {
         return 1;
     }
 
-    // ========== 图片 ==========
+    // ========== 圖片 ==========
 
     private void writePicture(XWPFRun run, JSONObject block) {
-        // 1. 图片内容：data URI 直接解码，地址经 imageLoader 读取
+        // 1. 圖片內容：data URI 直接解碼，地址經 imageLoader 讀取
         JSONObject drawing = block != null ? drawings.getJSONObject(block.getString("blockId")) : null;
         String source = drawing != null ? StrUtil.blankToDefault(drawing.getString("source"), drawing.getString("imageSource")) : null;
         if (StrUtil.isBlank(source)) {
@@ -945,7 +945,7 @@ public final class AjWordDocxWriter {
             type = pictureType(matcher.group(1));
             content = type != null ? decodedImages.computeIfAbsent(source, key -> Base64.decode(matcher.group(2).replaceAll("\\s", ""))) : null;
         } else {
-            // 同一地址（如明细行里重复的图片）在本次导出内只读一次
+            // 同一地址（如明細行裡重複的圖片）在本次匯出內只讀一次
             if (!loadedImages.containsKey(source)) {
                 loadedImages.put(source, imageLoader != null ? imageLoader.apply(source) : null);
             }
@@ -955,7 +955,7 @@ public final class AjWordDocxWriter {
         if (content == null || type == null) {
             return;
         }
-        // 2. 大小：docTransform.size，单位磅
+        // 2. 大小：docTransform.size，單位磅
         JSONObject size = drawing.getJSONObject("docTransform") != null ? drawing.getJSONObject("docTransform").getJSONObject("size") : null;
         double width = size != null && size.getDouble("width") != null ? size.getDouble("width") : DEFAULT_IMAGE_WIDTH;
         double height = size != null && size.getDouble("height") != null ? size.getDouble("height") : DEFAULT_IMAGE_HEIGHT;
@@ -963,12 +963,12 @@ public final class AjWordDocxWriter {
             XWPFPicture picture = run.addPicture(new ByteArrayInputStream(content), type, "image" + (pictureSequence + 1),
                     Units.toEMU(Math.max(1, width)), Units.toEMU(Math.max(1, height)));
             CTInline inline = run.getCTR().getDrawingArray(run.getCTR().sizeOfDrawingArray() - 1).getInlineArray(0);
-            inline.getDocPr().setId(++pictureSequence); // 文档内唯一
+            inline.getDocPr().setId(++pictureSequence); // 文件內唯一
             if (picture.getCTPicture().getNvPicPr() != null) {
                 picture.getCTPicture().getNvPicPr().getCNvPr().setId(pictureSequence);
             }
         } catch (InvalidFormatException | IOException ex) {
-            throw new IllegalStateException("写入图片失败：" + ex.getMessage(), ex);
+            throw new IllegalStateException("寫入圖片失敗：" + ex.getMessage(), ex);
         }
     }
 
@@ -989,7 +989,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 按文件头识别地址图片的格式
+     * 按檔案頭識別地址圖片的格式
      */
     private static PictureType detectPictureType(byte[] content) {
         if (content.length >= 8 && (content[0] & 0xFF) == 0x89 && content[1] == 'P' && content[2] == 'N' && content[3] == 'G') {
@@ -1007,10 +1007,10 @@ public final class AjWordDocxWriter {
         return null;
     }
 
-    // ========== 页眉页脚、页面 ==========
+    // ========== 頁首頁尾、頁面 ==========
 
     /**
-     * @param idKey documentStyle 里的页眉、页脚编号；默认页眉页脚没有编号时取第一个（同浏览器导出）
+     * @param idKey documentStyle 裡的頁首、頁尾編號；預設頁首頁尾沒有編號時取第一個（同瀏覽器匯出）
      */
     private void writeHeaderFooter(JSONObject documentStyle, String idKey, String storiesKey, HeaderFooterType type, boolean header) {
         JSONObject stories = snapshot.getJSONObject(storiesKey);
@@ -1037,7 +1037,7 @@ public final class AjWordDocxWriter {
     private void writeSection(JSONObject documentStyle) {
         CTBody ctBody = document.getDocument().getBody();
         CTSectPr sectPr = ctBody.isSetSectPr() ? ctBody.getSectPr() : ctBody.addNewSectPr();
-        // 1. 纸张、方向：pageOrient 为 1 或宽大于高时横向
+        // 1. 紙張、方向：pageOrient 為 1 或寬大於高時橫向
         JSONObject pageSize = documentStyle.getJSONObject("pageSize");
         double width = pageSize != null && pageSize.getDouble("width") != null ? pageSize.getDouble("width") : DEFAULT_PAGE_WIDTH;
         double height = pageSize != null && pageSize.getDouble("height") != null ? pageSize.getDouble("height") : DEFAULT_PAGE_HEIGHT;
@@ -1048,7 +1048,7 @@ public final class AjWordDocxWriter {
         if (landscape) {
             pgSz.setOrient(STPageOrientation.LANDSCAPE);
         }
-        // 2. 页边距、页眉页脚距离
+        // 2. 頁邊距、頁首頁尾距離
         CTPageMar pgMar = sectPr.isSetPgMar() ? sectPr.getPgMar() : sectPr.addNewPgMar();
         pgMar.setTop(BigInteger.valueOf(twips(number(documentStyle, "marginTop", DEFAULT_MARGIN_TOP))));
         pgMar.setBottom(BigInteger.valueOf(twips(number(documentStyle, "marginBottom", DEFAULT_MARGIN_BOTTOM))));
@@ -1056,7 +1056,7 @@ public final class AjWordDocxWriter {
         pgMar.setRight(BigInteger.valueOf(twips(number(documentStyle, "marginRight", DEFAULT_MARGIN_RIGHT))));
         pgMar.setHeader(BigInteger.valueOf(twips(number(documentStyle, "marginHeader", DEFAULT_MARGIN_HEADER))));
         pgMar.setFooter(BigInteger.valueOf(twips(number(documentStyle, "marginFooter", DEFAULT_MARGIN_HEADER))));
-        // 3. 首页不同
+        // 3. 首頁不同
         if (documentStyle.getIntValue("useFirstPageHeaderFooter") == 1 && !sectPr.isSetTitlePg()) {
             sectPr.addNewTitlePg();
         }
@@ -1065,7 +1065,7 @@ public final class AjWordDocxWriter {
     // ========== 列表 ==========
 
     /**
-     * listId 对应的编号：每个 listId 单独编号（各自从 1 开始）；BULLET_LIST 系为项目符号，其余为多级编号
+     * listId 對應的編號：每個 listId 單獨編號（各自從 1 開始）；BULLET_LIST 係為專案符號，其餘為多級編號
      */
     private BigInteger numId(String listId, String listType) {
         BigInteger numId = numIds.get(listId);
@@ -1085,7 +1085,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 九级列表：项目符号 ●○■ 循环，编号 1. a. i. 循环，同 Univer 的 BULLET_LIST、ORDER_LIST 预设
+     * 九級列表：專案符號 ●○■ 迴圈，編號 1. a. i. 迴圈，同 Univer 的 BULLET_LIST、ORDER_LIST 預設
      */
     private static CTAbstractNum buildAbstractNum(boolean bullet) {
         String[] bullets = {"●", "○", "■"};
@@ -1109,7 +1109,7 @@ public final class AjWordDocxWriter {
     // ========== 工具 ==========
 
     /**
-     * [start, end) 里有没有可见内容：文字、制表符、分页符、图片块（只有段落结束符等结构字符时为 false）
+     * [start, end) 裡有沒有可見內容：文字、製表符、分頁符、圖片塊（只有段落結束符等結構字元時為 false）
      */
     private static boolean hasContent(AjWordDocBody body, int start, int end) {
         for (int i = start; i < end; i++) {
@@ -1126,7 +1126,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 从表格开始符起找配对的表格结束符（嵌套表格按层数配对），找不到时取 end - 1
+     * 從表格開始符起找配對的表格結束符（巢狀表格按層數配對），找不到時取 end - 1
      */
     private static int findTableEnd(AjWordDocBody body, int tableStart, int end) {
         int depth = 0;
@@ -1142,8 +1142,8 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 段落里每个字符所在超链接的地址：customRanges 里 rangeType 为 0（HYPERLINK）、properties.url 为安全地址（见 AjWordDocBody#isSafeLink），
-     * 嵌套时取最内层；一次扫描
+     * 段落裡每個字元所在超連結的地址：customRanges 裡 rangeType 為 0（HYPERLINK）、properties.url 為安全地址（見 AjWordDocBody#isSafeLink），
+     * 巢狀時取最內層；一次掃描
      */
     private static String[] hyperlinks(AjWordDocBody body, int start, int end) {
         String[] urls = new String[Math.max(0, end - start)];
@@ -1175,7 +1175,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * 文字样式里的下划线、删除线等装饰（key 对应的对象 s 为 1）是否开启
+     * 文字樣式裡的下劃線、刪除線等裝飾（key 對應的物件 s 為 1）是否開啟
      */
     private static boolean decorated(JSONObject ts, String key) {
         JSONObject decoration = ts.getJSONObject(key);
@@ -1204,7 +1204,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * IColorStyle 的 rgb 转成 docx 的 RRGGBB：支持 #RRGGBB、#RGB、rgb(r, g, b)
+     * IColorStyle 的 rgb 轉成 docx 的 RRGGBB：支援 #RRGGBB、#RGB、rgb(r, g, b)
      */
     static String hexColor(JSONObject color) {
         String rgb = color != null ? StrUtil.trim(color.getString("rgb")) : null;
@@ -1231,7 +1231,7 @@ public final class AjWordDocxWriter {
     }
 
     /**
-     * INumberUnit 换算成磅：u 为 3（像素）时乘 0.75，为 2（字符）时按 11 磅一个字，其余按磅
+     * INumberUnit 換算成磅：u 為 3（畫素）時乘 0.75，為 2（字元）時按 11 磅一個字，其餘按磅
      */
     static Double points(JSONObject unit) {
         if (unit == null || unit.getDouble("v") == null) {

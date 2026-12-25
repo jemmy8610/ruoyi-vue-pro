@@ -40,13 +40,13 @@ public class SocialUserBindDO extends BaseDO {
     private Integer userType;
 
     /**
-     * 社交平臺的使用者編號
+     * 社交平台的使用者編號
      *
      * 關聯 {@link SocialUserDO#getId()}
      */
     private Long socialUserId;
     /**
-     * 社交平臺的型別
+     * 社交平台的型別
      *
      * 冗餘 {@link SocialUserDO#getType()}
      */

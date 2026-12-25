@@ -10,9 +10,9 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.demo.InfraStudentTeacherDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 学生班主任 Mapper
+ * 學生班主任 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface InfraStudentTeacherMapper extends BaseMapperX<InfraStudentTeacherDO> {

@@ -23,9 +23,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 学生 Service 实现类
+ * 學生 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -49,7 +49,7 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
 
     @Override
     public void updateDemo03Student(Demo03StudentErpSaveReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateDemo03StudentExists(updateReqVO.getId());
         // 更新
         Demo03StudentDO updateObj = BeanUtils.toBean(updateReqVO, Demo03StudentDO.class);
@@ -59,12 +59,12 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteDemo03Student(Long id) {
-        // 校验存在
+        // 驗證存在
         validateDemo03StudentExists(id);
-        // 删除
+        // 刪除
         demo03StudentErpMapper.deleteById(id);
 
-        // 删除子表
+        // 刪除子表
         deleteDemo03CourseByStudentId(id);
         deleteDemo03GradeByStudentId(id);
     }
@@ -72,12 +72,12 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteDemo03StudentList(List<Long> ids) {
-        // 校验存在
+        // 驗證存在
         validateDemo03StudentExists(ids);
-        // 删除
+        // 刪除
         demo03StudentErpMapper.deleteByIds(ids);
 
-        // 删除子表
+        // 刪除子表
         deleteDemo03CourseByStudentIds(ids);
         deleteDemo03GradeByStudentIds(ids);
     }
@@ -105,7 +105,7 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
         return demo03StudentErpMapper.selectPage(pageReqVO);
     }
 
-    // ==================== 子表（学生课程） ====================
+    // ==================== 子表（學生課程） ====================
 
     @Override
     public PageResult<Demo03CourseDO> getDemo03CoursePage(PageParam pageReqVO, Long studentId) {
@@ -120,7 +120,7 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
 
     @Override
     public void updateDemo03Course(Demo03CourseDO demo03Course) {
-        // 校验存在
+        // 驗證存在
         validateDemo03CourseExists(demo03Course.getId());
         // 更新
         demo03Course.clean();
@@ -129,13 +129,13 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
 
     @Override
     public void deleteDemo03Course(Long id) {
-        // 删除
+        // 刪除
         demo03CourseErpMapper.deleteById(id);
     }
 
     @Override
     public void deleteDemo03CourseList(List<Long> ids) {
-        // 删除
+        // 刪除
         demo03CourseErpMapper.deleteByIds(ids);
     }
 
@@ -158,7 +158,7 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
         demo03CourseErpMapper.deleteByStudentIds(studentIds);
     }
 
-    // ==================== 子表（学生班级） ====================
+    // ==================== 子表（學生班級） ====================
 
     @Override
     public PageResult<Demo03GradeDO> getDemo03GradePage(PageParam pageReqVO, Long studentId) {
@@ -167,7 +167,7 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
 
     @Override
     public Long createDemo03Grade(Demo03GradeDO demo03Grade) {
-        // 校验是否已经存在
+        // 驗證是否已經存在
         if (demo03GradeErpMapper.selectByStudentId(demo03Grade.getStudentId()) != null) {
             throw exception(DEMO03_GRADE_EXISTS);
         }
@@ -178,7 +178,7 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
 
     @Override
     public void updateDemo03Grade(Demo03GradeDO demo03Grade) {
-        // 校验存在
+        // 驗證存在
         validateDemo03GradeExists(demo03Grade.getId());
         // 更新
         demo03Grade.clean();
@@ -187,13 +187,13 @@ public class Demo03StudentErpServiceImpl implements Demo03StudentErpService {
 
     @Override
     public void deleteDemo03Grade(Long id) {
-        // 删除
+        // 刪除
         demo03GradeErpMapper.deleteById(id);
     }
 
     @Override
     public void deleteDemo03GradeList(List<Long> ids) {
-        // 删除
+        // 刪除
         demo03GradeErpMapper.deleteByIds(ids);
     }
 

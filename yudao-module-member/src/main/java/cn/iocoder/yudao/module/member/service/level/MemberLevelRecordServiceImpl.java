@@ -10,7 +10,7 @@ import org.springframework.validation.annotation.Validated;
 import jakarta.annotation.Resource;
 
 /**
- * 会员等级记录 Service 实现类
+ * 會員等級記錄 Service 實現類
  *
  * @author owen
  */

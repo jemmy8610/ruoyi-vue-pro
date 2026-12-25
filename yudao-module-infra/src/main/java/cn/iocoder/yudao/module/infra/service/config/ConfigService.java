@@ -9,62 +9,62 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 参数配置 Service 接口
+ * 參數設定 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface ConfigService {
 
     /**
-     * 创建参数配置
+     * 建立參數設定
      *
-     * @param createReqVO 创建信息
-     * @return 配置编号
+     * @param createReqVO 建立資訊
+     * @return 配置編號
      */
     Long createConfig(@Valid ConfigSaveReqVO createReqVO);
 
     /**
-     * 更新参数配置
+     * 更新參數設定
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateConfig(@Valid ConfigSaveReqVO updateReqVO);
 
     /**
-     * 删除参数配置
+     * 刪除參數設定
      *
-     * @param id 配置编号
+     * @param id 配置編號
      */
     void deleteConfig(Long id);
 
     /**
-     * 批量删除参数配置
+     * 批次刪除參數設定
      *
-     * @param ids 配置编号列表
+     * @param ids 配置編號列表
      */
     void deleteConfigList(List<Long> ids);
 
     /**
-     * 获得参数配置
+     * 獲得參數設定
      *
-     * @param id 配置编号
-     * @return 参数配置
+     * @param id 配置編號
+     * @return 參數設定
      */
     ConfigDO getConfig(Long id);
 
     /**
-     * 根据参数键，获得参数配置
+     * 根據參數鍵，獲得參數設定
      *
-     * @param key 配置键
-     * @return 参数配置
+     * @param key 配置鍵
+     * @return 參數設定
      */
     ConfigDO getConfigByKey(String key);
 
     /**
-     * 获得参数配置分页列表
+     * 獲得參數設定分頁列表
      *
-     * @param reqVO 分页条件
-     * @return 分页列表
+     * @param reqVO 分頁條件
+     * @return 分頁列表
      */
     PageResult<ConfigDO> getConfigPage(ConfigPageReqVO reqVO);
 

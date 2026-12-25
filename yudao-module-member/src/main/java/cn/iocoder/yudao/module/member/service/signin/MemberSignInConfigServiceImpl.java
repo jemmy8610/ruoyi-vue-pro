@@ -18,7 +18,7 @@ import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.SIGN_IN_CO
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.SIGN_IN_CONFIG_NOT_EXISTS;
 
 /**
- * 签到规则 Service 实现类
+ * 簽到規則 Service 實現類
  *
  * @author QingX
  */
@@ -31,7 +31,7 @@ public class MemberSignInConfigServiceImpl implements MemberSignInConfigService 
 
     @Override
     public Long createSignInConfig(MemberSignInConfigCreateReqVO createReqVO) {
-        // 判断是否重复插入签到天数
+        // 判斷是否重複插入簽到天數
         validateSignInConfigDayUnique(createReqVO.getDay(), null);
 
         // 插入
@@ -43,26 +43,26 @@ public class MemberSignInConfigServiceImpl implements MemberSignInConfigService 
 
     @Override
     public void updateSignInConfig(MemberSignInConfigUpdateReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateSignInConfigExists(updateReqVO.getId());
-        // 判断是否重复插入签到天数
+        // 判斷是否重複插入簽到天數
         validateSignInConfigDayUnique(updateReqVO.getDay(), updateReqVO.getId());
 
-        // 判断更新
+        // 判斷更新
         MemberSignInConfigDO updateObj = MemberSignInConfigConvert.INSTANCE.convert(updateReqVO);
         memberSignInConfigMapper.updateById(updateObj);
     }
 
     @Override
     public void deleteSignInConfig(Long id) {
-        // 校验存在
+        // 驗證存在
         validateSignInConfigExists(id);
-        // 删除
+        // 刪除
         memberSignInConfigMapper.deleteById(id);
     }
 
     /**
-     * 校验签到规则存在
+     * 驗證簽到規則存在
      */
     private void validateSignInConfigExists(Long id) {
         if (memberSignInConfigMapper.selectById(id) == null) {
@@ -71,17 +71,17 @@ public class MemberSignInConfigServiceImpl implements MemberSignInConfigService 
     }
 
     /**
-     * 校验签到天数没有被其它规则使用
+     * 驗證簽到天數沒有被其它規則使用
      *
      * @param day 天
-     * @param id  编号，只有更新的时候会传递
+     * @param id  編號，只有更新的時候會傳遞
      */
     private void validateSignInConfigDayUnique(Integer day, Long id) {
         MemberSignInConfigDO config = memberSignInConfigMapper.selectByDay(day);
         if (config == null) {
             return;
         }
-        // id 为空表示新增；id 非空时，天数属于其它规则才算重复
+        // id 為空表示新增；id 非空時，天數屬於其它規則才算重複
         if (ObjUtil.notEqual(config.getId(), id)) {
             throw exception(SIGN_IN_CONFIG_EXISTS);
         }

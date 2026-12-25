@@ -17,10 +17,10 @@ import jakarta.validation.constraints.NotNull;
 public class SmsCodeUseReqDTO {
 
     /**
-     * 手機號
+     * 手機號碼
      */
     @Mobile
-    @NotEmpty(message = "手機號不能為空")
+    @NotEmpty(message = "手機號碼不能為空")
     private String mobile;
     /**
      * 傳送場景

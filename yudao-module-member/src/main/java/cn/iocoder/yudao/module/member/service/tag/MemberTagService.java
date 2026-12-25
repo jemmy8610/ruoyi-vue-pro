@@ -11,62 +11,62 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 会员标签 Service 接口
+ * 會員標籤 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface MemberTagService {
 
     /**
-     * 创建会员标签
+     * 建立會員標籤
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createTag(@Valid MemberTagCreateReqVO createReqVO);
 
     /**
-     * 更新会员标签
+     * 更新會員標籤
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateTag(@Valid MemberTagUpdateReqVO updateReqVO);
 
     /**
-     * 删除会员标签
+     * 刪除會員標籤
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteTag(Long id);
 
     /**
-     * 获得会员标签
+     * 獲得會員標籤
      *
-     * @param id 编号
-     * @return 会员标签
+     * @param id 編號
+     * @return 會員標籤
      */
     MemberTagDO getTag(Long id);
 
     /**
-     * 获得会员标签列表
+     * 獲得會員標籤列表
      *
-     * @param ids 编号
-     * @return 会员标签列表
+     * @param ids 編號
+     * @return 會員標籤列表
      */
     List<MemberTagDO> getTagList(Collection<Long> ids);
 
     /**
-     * 获得会员标签分页
+     * 獲得會員標籤分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 会员标签分页
+     * @param pageReqVO 分頁查詢
+     * @return 會員標籤分頁
      */
     PageResult<MemberTagDO> getTagPage(MemberTagPageReqVO pageReqVO);
 
     /**
-     * 获取标签列表
+     * 取得標籤列表
      *
-     * @return 标签列表
+     * @return 標籤列表
      */
     List<MemberTagDO> getTagList();
 

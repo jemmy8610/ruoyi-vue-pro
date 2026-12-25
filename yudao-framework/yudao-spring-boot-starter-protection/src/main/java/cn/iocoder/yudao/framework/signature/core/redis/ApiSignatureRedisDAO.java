@@ -6,7 +6,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import java.util.concurrent.TimeUnit;
 
 /**
- * HTTP API 签名 Redis DAO
+ * HTTP API 簽名 Redis DAO
  *
  * @author Zhougang
  */
@@ -16,25 +16,25 @@ public class ApiSignatureRedisDAO {
     private final StringRedisTemplate stringRedisTemplate;
 
     /**
-     * 验签随机数
+     * 驗籤隨機數
      * <p>
-     * KEY 格式：signature_nonce:%s // 参数为 随机数
+     * KEY 格式：signature_nonce:%s // 引數為 隨機數
      * VALUE 格式：String
-     * 过期时间：不固定
+     * 過期時間：不固定
      */
     private static final String SIGNATURE_NONCE = "api_signature_nonce:%s:%s";
 
     /**
-     * 签名密钥
+     * 簽名金鑰
      * <p>
-     * HASH 结构
-     * KEY 格式：%s // 参数为 appid
+     * HASH 結構
+     * KEY 格式：%s // 引數為 appid
      * VALUE 格式：String
-     * 过期时间：永不过期（预加载到 Redis）
+     * 過期時間：永不過期（預載入到 Redis）
      */
     private static final String SIGNATURE_APPID = "api_signature_app";
 
-    // ========== 验签随机数 ==========
+    // ========== 驗籤隨機數 ==========
 
     public String getNonce(String appId, String nonce) {
         return stringRedisTemplate.opsForValue().get(formatNonceKey(appId, nonce));
@@ -48,7 +48,7 @@ public class ApiSignatureRedisDAO {
         return String.format(SIGNATURE_NONCE, appId, nonce);
     }
 
-    // ========== 签名密钥 ==========
+    // ========== 簽名金鑰 ==========
 
     public String getAppSecret(String appId) {
         return (String) stringRedisTemplate.opsForHash().get(SIGNATURE_APPID, appId);

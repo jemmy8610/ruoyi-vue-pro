@@ -11,29 +11,29 @@ import lombok.ToString;
 import java.util.List;
 
 /**
- * 区域节点，包括国家、省份、城市、地区等信息
+ * 區域節點，包括國家、省份、城市、地區等資訊
  *
- * 数据可见 resources/area.csv 文件
+ * 資料可見 resources/area.csv 檔案
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ToString(exclude = {"parent"}) // 参见 https://gitee.com/yudaocode/yudao-cloud-mini/pulls/2 原因
+@ToString(exclude = {"parent"}) // 參見 https://gitee.com/yudaocode/yudao-cloud-mini/pulls/2 原因
 public class Area {
 
     /**
-     * 编号 - 全球，即根目录
+     * 編號 - 全球，即根目錄
      */
     public static final Integer ID_GLOBAL = 0;
     /**
-     * 编号 - 中国
+     * 編號 - 中國
      */
     public static final Integer ID_CHINA = 1;
 
     /**
-     * 编号
+     * 編號
      */
     private Integer id;
     /**
@@ -41,19 +41,19 @@ public class Area {
      */
     private String name;
     /**
-     * 类型
+     * 型別
      *
-     * 枚举 {@link AreaTypeEnum}
+     * 列舉 {@link AreaTypeEnum}
      */
     private Integer type;
 
     /**
-     * 父节点
+     * 父節點
      */
     @JsonManagedReference
     private Area parent;
     /**
-     * 子节点
+     * 子節點
      */
     @JsonBackReference
     private List<Area> children;

@@ -81,7 +81,7 @@ public class AliyunSmsClient extends AbstractSmsClient {
                     .setSuccess(statusObj.getBool("success")) // 是否接收成功
                     .setErrorCode(statusObj.getStr("err_code")) // 狀態報告編碼
                     .setErrorMsg(statusObj.getStr("err_msg")) // 狀態報告說明
-                    .setMobile(statusObj.getStr("phone_number")) // 手機號
+                    .setMobile(statusObj.getStr("phone_number")) // 手機號碼
                     .setReceiveTime(statusObj.getLocalDateTime("report_time", null)) // 狀態報告時間
                     .setSerialNo(statusObj.getStr("biz_id")) // 傳送序列號
                     .setLogId(statusObj.getLong("out_id")); // 使用者序列號
@@ -99,7 +99,7 @@ public class AliyunSmsClient extends AbstractSmsClient {
         // 2.1 請求失敗
         String code = response.getStr("Code");
         if (ObjUtil.notEqual(code, RESPONSE_CODE_SUCCESS)) {
-            log.error("[getSmsTemplate][模版編號({}) 響應不正確({})]", apiTemplateId, response);
+            log.error("[getSmsTemplate][範本編號({}) 響應不正確({})]", apiTemplateId, response);
             return null;
         }
         // 2.2 請求成功

@@ -15,120 +15,120 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * AJ 数据源 Service 接口
+ * AJ 資料來源 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AjDataSourceService {
 
     /**
-     * 创建数据源
+     * 建立資料來源
      *
-     * @param createReqVO 数据源信息
-     * @return 编号
+     * @param createReqVO 資料來源資訊
+     * @return 編號
      */
     Long createDataSource(@Valid AjDataSourceSaveReqVO createReqVO);
 
     /**
-     * 更新数据源：带乐观锁，编码、类型不可修改，成功后销毁旧连接池
+     * 更新資料來源：帶樂觀鎖，編碼、型別不可修改，成功後銷燬舊連線池
      *
-     * @param updateReqVO 数据源信息
+     * @param updateReqVO 資料來源資訊
      */
     void updateDataSource(@Valid AjDataSourceSaveReqVO updateReqVO);
 
     /**
-     * 删除数据源：逻辑删除，不做引用检查（同 AJ-Report），销毁连接池
+     * 刪除資料來源：邏輯刪除，不做引用檢查（同 AJ-Report），銷燬連線池
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteDataSource(Long id);
 
     /**
-     * 批量删除数据源
+     * 批次刪除資料來源
      *
-     * @param ids 编号数组
+     * @param ids 編號陣列
      */
     void deleteDataSourceList(List<Long> ids);
 
     /**
-     * 获得数据源
+     * 獲得資料來源
      *
-     * @param id 编号
-     * @return 数据源
+     * @param id 編號
+     * @return 資料來源
      */
     AjDataSourceDO getDataSource(Long id);
 
     /**
-     * 获得数据源分页
+     * 獲得資料來源分頁
      *
-     * @param pageReqVO 分页条件
-     * @return 分页
+     * @param pageReqVO 分頁條件
+     * @return 分頁
      */
     PageResult<AjDataSourceDO> getDataSourcePage(AjDataSourcePageReqVO pageReqVO);
 
     /**
-     * 获得指定状态、且类型在指定范围内的数据源列表
+     * 獲得指定狀態、且型別在指定範圍內的資料來源列表
      *
-     * @param status 状态，参见 CommonStatusEnum 枚举
-     * @param types 类型编码，一般为 {@link #getDataSourceTypeList()} 里可用的类型；为空时返回空列表
-     * @return 数据源列表
+     * @param status 狀態，參見 CommonStatusEnum 列舉
+     * @param types 型別編碼，一般為 {@link #getDataSourceTypeList()} 裡可用的型別；為空時返回空列表
+     * @return 資料來源列表
      */
     List<AjDataSourceDO> getDataSourceList(Integer status, Collection<String> types);
 
     /**
-     * 测试连接；失败抛出业务异常
+     * 測試連線；失敗丟擲業務異常
      *
-     * @param reqVO 类型与连接配置；同源，只按提交的值测试，不读已保存的数据源和口令
+     * @param reqVO 型別與連線配置；同源，只按提交的值測試，不讀已儲存的資料來源和口令
      */
     void testConnection(@Valid AjDataSourceTestReqVO reqVO);
 
     /**
-     * 获得可用的数据源类型，按字典顺序排列
+     * 獲得可用的資料來源型別，按字典順序排列
      *
-     * 取宿主字典 report_aj_data_source_type 的启用项，名称、顺序取字典；字典值不是 {@link AjDataSourceTypeEnum} 合法值的忽略。
-     * 字典为空或读取失败时返回空列表
+     * 取宿主字典 report_aj_data_source_type 的啟用項，名稱、順序取字典；字典值不是 {@link AjDataSourceTypeEnum} 合法值的忽略。
+     * 字典為空或讀取失敗時返回空列表
      *
-     * @return 类型列表：key 为类型，value 为显示名称
+     * @return 型別列表：key 為型別，value 為顯示名稱
      */
     List<KeyValue<AjDataSourceTypeEnum, String>> getDataSourceTypeList();
 
     /**
-     * 按编码获得数据源，不存在则抛出业务异常
+     * 按編碼獲得資料來源，不存在則丟擲業務異常
      *
-     * @param code 数据源编码
-     * @return 数据源
+     * @param code 資料來源編碼
+     * @return 資料來源
      */
     AjDataSourceDO getRequiredDataSourceByCode(String code);
 
     /**
-     * 按数据源取数：按类型交给对应的执行器，连接配置取已保存的配置
+     * 按資料來源取數：按型別交給對應的執行器，連線配置取已儲存的配置
      *
-     * 类型须在 {@link AjDataSourceTypeEnum} 里、且在宿主字典中启用，否则抛出业务异常；
-     * 连接配置含口令，只交给执行器，不返回前端
+     * 型別須在 {@link AjDataSourceTypeEnum} 裡、且在宿主字典中啟用，否則丟擲業務異常；
+     * 連線配置含口令，只交給執行器，不返回前端
      *
-     * @param dataSource 数据源
-     * @param query      取数请求
-     * @return 数据
+     * @param dataSource 資料來源
+     * @param query      取數請求
+     * @return 資料
      */
     PageResult<JSONObject> query(AjDataSourceDO dataSource, AjDataSourceQuery query);
 
     /**
-     * 校验数据源可以取数，同 {@link #query(AjDataSourceDO, AjDataSourceQuery)} 的第 1 步：类型在 {@link AjDataSourceTypeEnum} 里、
-     * 且在宿主字典中启用，否则抛出业务异常。用于不经过 query 返回结果的路径（如数据集结果缓存命中），保持字典停用类型的语义；
-     * 不校验数据源自身的状态（同 query）
+     * 驗證資料來源可以取數，同 {@link #query(AjDataSourceDO, AjDataSourceQuery)} 的第 1 步：型別在 {@link AjDataSourceTypeEnum} 裡、
+     * 且在宿主字典中啟用，否則丟擲業務異常。用於不經過 query 返回結果的路徑（如資料集結果快取命中），保持字典停用型別的語義；
+     * 不驗證資料來源自身的狀態（同 query）
      *
-     * @param dataSource 数据源
-     * @return 数据源类型
+     * @param dataSource 資料來源
+     * @return 資料來源型別
      */
     AjDataSourceTypeEnum validateDataSourceQueryable(AjDataSourceDO dataSource);
 
     /**
-     * 按给定的连接配置取数：用于 HTTP 数据集，请求信息在数据集自身，没有已保存的数据源，同源不校验字典
+     * 按給定的連線配置取數：用於 HTTP 資料集，請求資訊在資料集自身，沒有已儲存的資料來源，同源不驗證字典
      *
-     * @param type   数据源类型
-     * @param config 连接配置
-     * @param query  取数请求
-     * @return 数据
+     * @param type   資料來源型別
+     * @param config 連線配置
+     * @param query  取數請求
+     * @return 資料
      */
     PageResult<JSONObject> query(AjDataSourceTypeEnum type, JSONObject config, AjDataSourceQuery query);
 

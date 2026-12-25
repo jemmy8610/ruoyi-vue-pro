@@ -5,41 +5,41 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理后台 - AJ 报表分享 Response VO；不含分享码（口令）和令牌种子，只有 passwordEnabled")
+@Schema(description = "管理後台 - AJ 報表分享 Response VO；不含分享碼（口令）和權杖種子，只有 passwordEnabled")
 @Data
 public class AjShareRespVO {
 
-    @Schema(description = "编号", example = "1024")
+    @Schema(description = "編號", example = "1024")
     private Long id;
 
-    @Schema(description = "分享编码")
+    @Schema(description = "分享編碼")
     private String code;
 
-    @Schema(description = "有效天数，0 表示永久；参见 report_aj_share_valid_days 数据字典")
+    @Schema(description = "有效天數，0 表示永久；參見 report_aj_share_valid_days 資料字典")
     private Integer validDays;
 
-    @Schema(description = "过期时间")
+    @Schema(description = "過期時間")
     private LocalDateTime expireTime;
 
-    @Schema(description = "分享链接：应用内路径，前端按当前站点和部署路径补全为完整地址", example = "/report/aj/share-link/aB3dE5gH")
+    @Schema(description = "分享連結：應用內路徑，前端按目前站點和部署路徑補全為完整地址", example = "/report/aj/share-link/aB3dE5gH")
     private String url;
 
-    @Schema(description = "是否设置了分享码（4 位口令）：分享码本身只在创建时返回一次，列表只告诉前端访问时要不要输入")
+    @Schema(description = "是否設定了分享碼（4 位口令）：分享碼本身只在建立時返回一次，列表只告訴前端訪問時要不要輸入")
     private boolean passwordEnabled;
 
-    @Schema(description = "报表编码")
+    @Schema(description = "報表編碼")
     private String reportCode;
 
-    @Schema(description = "报表名称")
+    @Schema(description = "報表名稱")
     private String reportName;
 
-    @Schema(description = "报表类型，参见 AjReportTypeEnum 枚举：创建分享时记录的类型", example = "print")
+    @Schema(description = "報表型別，參見 AjReportTypeEnum 列舉：建立分享時記錄的型別", example = "print")
     private String reportType;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     private LocalDateTime createTime;
 
-    @Schema(description = "更新时间（创建或最近一次延期）")
+    @Schema(description = "更新時間（建立或最近一次延期）")
     private LocalDateTime updateTime;
 
 }

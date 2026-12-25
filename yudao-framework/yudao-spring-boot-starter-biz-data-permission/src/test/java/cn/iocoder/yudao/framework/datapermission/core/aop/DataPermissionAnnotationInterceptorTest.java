@@ -15,9 +15,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link DataPermissionAnnotationInterceptor} 的单元测试
+ * {@link DataPermissionAnnotationInterceptor} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class DataPermissionAnnotationInterceptorTest extends BaseMockitoUnitTest {
 
@@ -32,40 +32,40 @@ public class DataPermissionAnnotationInterceptorTest extends BaseMockitoUnitTest
         interceptor.getDataPermissionCache().clear();
     }
 
-    @Test // 无 @DataPermission 注解
+    @Test // 無 @DataPermission 註解
     public void testInvoke_none() throws Throwable {
-        // 参数
+        // 引數
         mockMethodInvocation(TestNone.class);
 
-        // 调用
+        // 呼叫
         Object result = interceptor.invoke(methodInvocation);
-        // 断言
+        // 斷言
         assertEquals("none", result);
         assertEquals(1, interceptor.getDataPermissionCache().size());
         assertTrue(CollUtil.getFirst(interceptor.getDataPermissionCache().values()).enable());
     }
 
-    @Test // 在 Method 上有 @DataPermission 注解
+    @Test // 在 Method 上有 @DataPermission 註解
     public void testInvoke_method() throws Throwable {
-        // 参数
+        // 引數
         mockMethodInvocation(TestMethod.class);
 
-        // 调用
+        // 呼叫
         Object result = interceptor.invoke(methodInvocation);
-        // 断言
+        // 斷言
         assertEquals("method", result);
         assertEquals(1, interceptor.getDataPermissionCache().size());
         assertFalse(CollUtil.getFirst(interceptor.getDataPermissionCache().values()).enable());
     }
 
-    @Test // 在 Class 上有 @DataPermission 注解
+    @Test // 在 Class 上有 @DataPermission 註解
     public void testInvoke_class() throws Throwable {
-        // 参数
+        // 引數
         mockMethodInvocation(TestClass.class);
 
-        // 调用
+        // 呼叫
         Object result = interceptor.invoke(methodInvocation);
-        // 断言
+        // 斷言
         assertEquals("class", result);
         assertEquals(1, interceptor.getDataPermissionCache().size());
         assertFalse(CollUtil.getFirst(interceptor.getDataPermissionCache().values()).enable());

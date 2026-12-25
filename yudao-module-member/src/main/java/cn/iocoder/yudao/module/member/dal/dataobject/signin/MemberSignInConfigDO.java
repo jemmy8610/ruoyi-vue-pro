@@ -8,12 +8,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 签到规则 DO
+ * 簽到規則 DO
  *
  * @author QingX
  */
 @TableName("member_sign_in_config")
-@KeySequence("member_sign_in_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("member_sign_in_config_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,27 +21,27 @@ import lombok.*;
 public class MemberSignInConfigDO extends BaseDO {
 
     /**
-     * 规则自增主键
+     * 規則自增主鍵
      */
     @TableId
     private Long id;
     /**
-     * 签到第 x 天
+     * 簽到第 x 天
      */
     private Integer day;
     /**
-     * 奖励积分
+     * 獎勵積分
      */
     private Integer point;
     /**
-     * 奖励经验
+     * 獎勵經驗
      */
     private Integer experience;
 
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 

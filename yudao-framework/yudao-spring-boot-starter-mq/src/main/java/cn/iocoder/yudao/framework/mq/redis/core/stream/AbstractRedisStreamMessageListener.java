@@ -16,17 +16,17 @@ import java.lang.reflect.Type;
 import java.util.List;
 
 /**
- * Redis Stream 监听器抽象类，用于实现集群消费
+ * Redis Stream 監聽器抽象類，用於實現叢集消費
  *
- * @param <T> 消息类型。一定要填写噢，不然会报错
+ * @param <T> 訊息型別。一定要填寫噢，不然會報錯
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedisStreamMessage>
         implements StreamListener<String, ObjectRecord<String, String>> {
 
     /**
-     * 消息类型
+     * 訊息型別
      */
     private final Class<T> messageType;
     /**
@@ -36,7 +36,7 @@ public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedis
     private final String streamKey;
 
     /**
-     * Redis 消费者分组，默认使用 spring.application.name 名字
+     * Redis 消費者分組，預設使用 spring.application.name 名字
      */
     @Value("${spring.application.name}")
     @Getter
@@ -61,41 +61,41 @@ public abstract class AbstractRedisStreamMessageListener<T extends AbstractRedis
 
     @Override
     public void onMessage(ObjectRecord<String, String> message) {
-        // 消费消息
+        // 消費訊息
         T messageObj = JsonUtils.parseObject(message.getValue(), messageType);
         try {
             consumeMessageBefore(messageObj);
-            // 消费消息
+            // 消費訊息
             this.onMessage(messageObj);
-            // ack 消息消费完成
+            // ack 訊息消費完成
             redisMQTemplate.getRedisTemplate().opsForStream().acknowledge(group, message);
-            // TODO 芋艿：需要额外考虑以下几个点：
-            // 1. 处理异常的情况
-            // 2. 发送日志；以及事务的结合
-            // 3. 消费日志；以及通用的幂等性
-            // 4. 消费失败的重试，https://zhuanlan.zhihu.com/p/60501638
+            // TODO 芋艿：需要額外考慮以下幾個點：
+            // 1. 處理異常的情況
+            // 2. 傳送日誌；以及事務的結合
+            // 3. 消費日誌；以及通用的冪等性
+            // 4. 消費失敗的重試，https://zhuanlan.zhihu.com/p/60501638
         } finally {
             consumeMessageAfter(messageObj);
         }
     }
 
     /**
-     * 处理消息
+     * 處理訊息
      *
-     * @param message 消息
+     * @param message 訊息
      */
     public abstract void onMessage(T message);
 
     /**
-     * 通过解析类上的泛型，获得消息类型
+     * 透過解析類上的泛型，獲得訊息型別
      *
-     * @return 消息类型
+     * @return 訊息型別
      */
     @SuppressWarnings("unchecked")
     private Class<T> getMessageClass() {
         Type type = TypeUtil.getTypeArgument(getClass(), 0);
         if (type == null) {
-            throw new IllegalStateException(String.format("类型(%s) 需要设置消息类型", getClass().getName()));
+            throw new IllegalStateException(String.format("型別(%s) 需要設定訊息型別", getClass().getName()));
         }
         return (Class<T>) type;
     }

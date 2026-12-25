@@ -5,9 +5,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.kafka.annotation.KafkaListener;
 
 /**
- * {@link SseMessage} 的 Kafka 广播消息的消费者，投递到本节点的 SSE 连接
+ * {@link SseMessage} 的 Kafka 廣播訊息的消費者，投遞到本節點的 SSE 連線
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @RequiredArgsConstructor
 public class KafkaSseMessageConsumer {
@@ -16,7 +16,7 @@ public class KafkaSseMessageConsumer {
 
     @KafkaListener(
             topics = "${yudao.sse.sender-kafka.topic}",
-            // 在 Group 上，使用 UUID 生成其后缀。这样，启动的 Consumer 的 Group 不同，以达到广播消费的目的
+            // 在 Group 上，使用 UUID 生成其字尾。這樣，啟動的 Consumer 的 Group 不同，以達到廣播消費的目的
             groupId = "${yudao.sse.sender-kafka.consumer-group}" + "-" + "#{T(java.util.UUID).randomUUID()}")
     public void onMessage(SseMessage message) {
         kafkaSseMessageSender.deliver(message);

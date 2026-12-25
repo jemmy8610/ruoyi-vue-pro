@@ -31,7 +31,7 @@ import cn.iocoder.yudao.module.infra.dal.dataobject.demo.InfraStudentContactDO;
 import cn.iocoder.yudao.module.infra.dal.dataobject.demo.InfraStudentTeacherDO;
 import cn.iocoder.yudao.module.infra.service.demo.InfraStudentService;
 
-@Tag(name = "管理后台 - 学生")
+@Tag(name = "管理後台 - 學生")
 @RestController
 @RequestMapping("/infra/student")
 @Validated
@@ -41,14 +41,14 @@ public class InfraStudentController {
     private InfraStudentService studentService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建学生")
+    @Operation(summary = "建立學生")
     @PreAuthorize("@ss.hasPermission('infra:student:create')")
     public CommonResult<Long> createStudent(@Valid @RequestBody InfraStudentSaveReqVO createReqVO) {
         return success(studentService.createStudent(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新学生")
+    @Operation(summary = "更新學生")
     @PreAuthorize("@ss.hasPermission('infra:student:update')")
     public CommonResult<Boolean> updateStudent(@Valid @RequestBody InfraStudentSaveReqVO updateReqVO) {
         studentService.updateStudent(updateReqVO);
@@ -56,8 +56,8 @@ public class InfraStudentController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除学生")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "刪除學生")
+    @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('infra:student:delete')")
     public CommonResult<Boolean> deleteStudent(@RequestParam("id") Long id) {
         studentService.deleteStudent(id);
@@ -65,8 +65,8 @@ public class InfraStudentController {
     }
 
     @DeleteMapping("/delete-list")
-    @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除学生")
+    @Parameter(name = "ids", description = "編號", required = true)
+    @Operation(summary = "批次刪除學生")
                 @PreAuthorize("@ss.hasPermission('infra:student:delete')")
     public CommonResult<Boolean> deleteStudentList(@RequestParam("ids") List<Long> ids) {
         studentService.deleteStudentList(ids);
@@ -74,8 +74,8 @@ public class InfraStudentController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得学生")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得學生")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
     public CommonResult<InfraStudentRespVO> getStudent(@RequestParam("id") Long id) {
         InfraStudentDO student = studentService.getStudent(id);
@@ -83,7 +83,7 @@ public class InfraStudentController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得学生分页")
+    @Operation(summary = "獲得學生分頁")
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
     public CommonResult<PageResult<InfraStudentRespVO>> getStudentPage(@Valid InfraStudentPageReqVO pageReqVO) {
         PageResult<InfraStudentDO> pageResult = studentService.getStudentPage(pageReqVO);
@@ -91,23 +91,23 @@ public class InfraStudentController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "导出学生 Excel")
+    @Operation(summary = "匯出學生 Excel")
     @PreAuthorize("@ss.hasPermission('infra:student:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportStudentExcel(@Valid InfraStudentPageReqVO pageReqVO,
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<InfraStudentDO> list = studentService.getStudentPage(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "学生.xls", "数据", InfraStudentRespVO.class,
+        // 匯出 Excel
+        ExcelUtils.write(response, "學生.xls", "資料", InfraStudentRespVO.class,
                         BeanUtils.toBean(list, InfraStudentRespVO.class));
     }
 
-    // ==================== 子表（学生联系人） ====================
+    // ==================== 子表（學生聯絡人） ====================
 
     @GetMapping("/student-contact/page")
-    @Operation(summary = "获得学生联系人分页")
-    @Parameter(name = "studentId", description = "学生编号")
+    @Operation(summary = "獲得學生聯絡人分頁")
+    @Parameter(name = "studentId", description = "學生編號")
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
     public CommonResult<PageResult<InfraStudentContactDO>> getStudentContactPage(PageParam pageReqVO,
                                                                                         @RequestParam("studentId") Long studentId) {
@@ -115,14 +115,14 @@ public class InfraStudentController {
     }
 
     @PostMapping("/student-contact/create")
-    @Operation(summary = "创建学生联系人")
+    @Operation(summary = "建立學生聯絡人")
     @PreAuthorize("@ss.hasPermission('infra:student:create')")
     public CommonResult<Long> createStudentContact(@Valid @RequestBody InfraStudentContactDO studentContact) {
         return success(studentService.createStudentContact(studentContact));
     }
 
     @PutMapping("/student-contact/update")
-    @Operation(summary = "更新学生联系人")
+    @Operation(summary = "更新學生聯絡人")
     @PreAuthorize("@ss.hasPermission('infra:student:update')")
     public CommonResult<Boolean> updateStudentContact(@Valid @RequestBody InfraStudentContactDO studentContact) {
         studentService.updateStudentContact(studentContact);
@@ -130,8 +130,8 @@ public class InfraStudentController {
     }
 
     @DeleteMapping("/student-contact/delete")
-    @Parameter(name = "id", description = "编号", required = true)
-    @Operation(summary = "删除学生联系人")
+    @Parameter(name = "id", description = "編號", required = true)
+    @Operation(summary = "刪除學生聯絡人")
     @PreAuthorize("@ss.hasPermission('infra:student:delete')")
     public CommonResult<Boolean> deleteStudentContact(@RequestParam("id") Long id) {
         studentService.deleteStudentContact(id);
@@ -139,8 +139,8 @@ public class InfraStudentController {
     }
 
     @DeleteMapping("/student-contact/delete-list")
-    @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除学生联系人")
+    @Parameter(name = "ids", description = "編號", required = true)
+    @Operation(summary = "批次刪除學生聯絡人")
     @PreAuthorize("@ss.hasPermission('infra:student:delete')")
     public CommonResult<Boolean> deleteStudentContactList(@RequestParam("ids") List<Long> ids) {
         studentService.deleteStudentContactList(ids);
@@ -148,18 +148,18 @@ public class InfraStudentController {
     }
 
 	@GetMapping("/student-contact/get")
-	@Operation(summary = "获得学生联系人")
-	@Parameter(name = "id", description = "编号", required = true)
+	@Operation(summary = "獲得學生聯絡人")
+	@Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
 	public CommonResult<InfraStudentContactDO> getStudentContact(@RequestParam("id") Long id) {
 	    return success(studentService.getStudentContact(id));
 	}
 
-    // ==================== 子表（学生班主任） ====================
+    // ==================== 子表（學生班主任） ====================
 
     @GetMapping("/student-teacher/page")
-    @Operation(summary = "获得学生班主任分页")
-    @Parameter(name = "studentId", description = "学生编号")
+    @Operation(summary = "獲得學生班主任分頁")
+    @Parameter(name = "studentId", description = "學生編號")
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
     public CommonResult<PageResult<InfraStudentTeacherDO>> getStudentTeacherPage(PageParam pageReqVO,
                                                                                         @RequestParam("studentId") Long studentId) {
@@ -167,14 +167,14 @@ public class InfraStudentController {
     }
 
     @PostMapping("/student-teacher/create")
-    @Operation(summary = "创建学生班主任")
+    @Operation(summary = "建立學生班主任")
     @PreAuthorize("@ss.hasPermission('infra:student:create')")
     public CommonResult<Long> createStudentTeacher(@Valid @RequestBody InfraStudentTeacherDO studentTeacher) {
         return success(studentService.createStudentTeacher(studentTeacher));
     }
 
     @PutMapping("/student-teacher/update")
-    @Operation(summary = "更新学生班主任")
+    @Operation(summary = "更新學生班主任")
     @PreAuthorize("@ss.hasPermission('infra:student:update')")
     public CommonResult<Boolean> updateStudentTeacher(@Valid @RequestBody InfraStudentTeacherDO studentTeacher) {
         studentService.updateStudentTeacher(studentTeacher);
@@ -182,8 +182,8 @@ public class InfraStudentController {
     }
 
     @DeleteMapping("/student-teacher/delete")
-    @Parameter(name = "id", description = "编号", required = true)
-    @Operation(summary = "删除学生班主任")
+    @Parameter(name = "id", description = "編號", required = true)
+    @Operation(summary = "刪除學生班主任")
     @PreAuthorize("@ss.hasPermission('infra:student:delete')")
     public CommonResult<Boolean> deleteStudentTeacher(@RequestParam("id") Long id) {
         studentService.deleteStudentTeacher(id);
@@ -191,8 +191,8 @@ public class InfraStudentController {
     }
 
     @DeleteMapping("/student-teacher/delete-list")
-    @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除学生班主任")
+    @Parameter(name = "ids", description = "編號", required = true)
+    @Operation(summary = "批次刪除學生班主任")
     @PreAuthorize("@ss.hasPermission('infra:student:delete')")
     public CommonResult<Boolean> deleteStudentTeacherList(@RequestParam("ids") List<Long> ids) {
         studentService.deleteStudentTeacherList(ids);
@@ -200,8 +200,8 @@ public class InfraStudentController {
     }
 
 	@GetMapping("/student-teacher/get")
-	@Operation(summary = "获得学生班主任")
-	@Parameter(name = "id", description = "编号", required = true)
+	@Operation(summary = "獲得學生班主任")
+	@Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('infra:student:query')")
 	public CommonResult<InfraStudentTeacherDO> getStudentTeacher(@RequestParam("id") Long id) {
 	    return success(studentService.getStudentTeacher(id));

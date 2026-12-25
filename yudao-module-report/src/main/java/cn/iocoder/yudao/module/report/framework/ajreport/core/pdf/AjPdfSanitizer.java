@@ -16,35 +16,35 @@ import java.io.IOException;
 import java.util.*;
 
 /**
- * 去掉 PDF 里的活动内容，只留下打印用的静态页面：导入的底图、导出时叠加前的底图都先经过这里
+ * 去掉 PDF 裡的活動內容，只留下列印用的靜態頁面：匯入的底圖、匯出時疊加前的底圖都先經過這裡
  *
  * 去掉：
- * 1. 文档的打开动作（OpenAction 为动作时；为目标页时保留）、文档与页面的附加动作（AA）
- * 2. 名称树里的 JavaScript、嵌入附件（EmbeddedFiles）、多媒体（Renditions、AlternatePresentations）；
- *    文档、页面、页面资源里图形对象的关联文件（AF），PDF 包（Collection）
- * 3. 书签（Outlines）：跳转本文档的 GoTo 动作改为目标（Dest），其余动作去掉；书签本身保留
- * 4. 表单：XFA 去掉；表单域先拍平成静态内容（保留外观），拍平失败时连同控件注释一起去掉（提示填写的内容不再显示）
- * 5. 注释：链接、表单控件、多媒体、附件、3D 注释去掉；其余注释（批注、图章等）保留外观，去掉其上的动作；
- *    其中没有外观的（如部分便笺）提示导出时不显示，见 {@link AjPdfWriter}
- * 6. 加密：只有权限密码时去掉加密（调用方负责加载，有打开密码的加载不了）
+ * 1. 文件的開啟動作（OpenAction 為動作時；為目標頁時保留）、文件與頁面的附加動作（AA）
+ * 2. 名稱樹裡的 JavaScript、嵌入附件（EmbeddedFiles）、多媒體（Renditions、AlternatePresentations）；
+ *    文件、頁面、頁面資源裡圖形物件的關聯檔案（AF），PDF 包（Collection）
+ * 3. 書籤（Outlines）：跳轉本文件的 GoTo 動作改為目標（Dest），其餘動作去掉；書籤本身保留
+ * 4. 表單：XFA 去掉；表單域先拍平成靜態內容（保留外觀），拍平失敗時連同控制元件註解一起去掉（提示填寫的內容不再顯示）
+ * 5. 註解：連結、表單控制元件、多媒體、附件、3D 註解去掉；其餘註解（批註、圖章等）保留外觀，去掉其上的動作；
+ *    其中沒有外觀的（如部分便箋）提示匯出時不顯示，見 {@link AjPdfWriter}
+ * 6. 加密：只有許可權密碼時去掉加密（呼叫方負責載入，有開啟密碼的載入不了）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public final class AjPdfSanitizer {
 
     /**
-     * 整个去掉的注释类型：会触发跳转、脚本、播放、打开附件，或是表单控件
+     * 整個去掉的註解型別：會觸發跳轉、指令碼、播放、開啟附件，或是表單控制元件
      */
     private static final Set<String> REMOVED_ANNOTATION_SUBTYPES = new HashSet<>(Arrays.asList(
             "Link", "Widget", "Screen", "Movie", "Sound", "RichMedia", "FileAttachment", "3D"));
     /**
-     * 名称树里的多媒体：Renditions（媒体播放）、AlternatePresentations（幻灯片，可带脚本）
+     * 名稱樹裡的多媒體：Renditions（媒體播放）、AlternatePresentations（幻燈片，可帶指令碼）
      */
     private static final List<COSName> MULTIMEDIA_NAME_TREES = Arrays.asList(
             COSName.getPDFName("Renditions"), COSName.getPDFName("AlternatePresentations"));
     /**
-     * 关联文件（PDF 2.0）、PDF 包
+     * 關聯檔案（PDF 2.0）、PDF 包
      */
     private static final COSName AF = COSName.getPDFName("AF");
     private static final COSName COLLECTION = COSName.getPDFName("Collection");
@@ -54,41 +54,41 @@ public final class AjPdfSanitizer {
     }
 
     /**
-     * 去掉或改动的一类内容
+     * 去掉或改動的一類內容
      */
     @Data
     @AllArgsConstructor
     public static class Warning {
 
         /**
-         * 类型，见 contract：DECRYPTED、REMOVED_JAVASCRIPT 等
+         * 型別，見 contract：DECRYPTED、REMOVED_JAVASCRIPT 等
          */
         private String code;
         /**
-         * 说明
+         * 說明
          */
         private String message;
         /**
-         * 个数
+         * 個數
          */
         private Integer count;
 
     }
 
     /**
-     * 原地去掉活动内容
+     * 原地去掉活動內容
      *
-     * @param document 已加载的 PDF
-     * @return 去掉、改动的内容，按类型合并；没有时为空列表
+     * @param document 已載入的 PDF
+     * @return 去掉、改動的內容，按型別合併；沒有時為空列表
      */
     public static List<Warning> sanitize(PDDocument document) {
         Map<String, Integer> counts = new LinkedHashMap<>();
-        // 1. 加密：只有权限密码时能加载，保存时去掉加密
+        // 1. 加密：只有許可權密碼時能載入，儲存時去掉加密
         if (document.isEncrypted()) {
             document.setAllSecurityToBeRemoved(true);
             increment(counts, "DECRYPTED", 1);
         }
-        // 2. 文档级：打开动作、附加动作、名称树里的脚本与附件
+        // 2. 文件級：開啟動作、附加動作、名稱樹裡的指令碼與附件
         PDDocumentCatalog catalog = document.getDocumentCatalog();
         COSDictionary catalogDict = catalog.getCOSObject();
         if (catalogDict.getDictionaryObject(COSName.OPEN_ACTION) instanceof COSDictionary) {
@@ -121,11 +121,11 @@ public final class AjPdfSanitizer {
             catalogDict.removeItem(COLLECTION);
             increment(counts, "REMOVED_EMBEDDED_FILES", 1);
         }
-        // 3. 书签：只留跳转本文档的目标
+        // 3. 書籤：只留跳轉本文件的目標
         sanitizeOutlines(catalogDict, counts);
-        // 4. 表单：去掉 XFA，表单域拍平成静态内容
+        // 4. 表單：去掉 XFA，表單域拍平成靜態內容
         sanitizeForm(catalog, counts);
-        // 5. 页面：附加动作、关联文件、注释
+        // 5. 頁面：附加動作、關聯檔案、註解
         for (PDPage page : document.getPages()) {
             if (page.getCOSObject().containsKey(COSName.AA)) {
                 page.getCOSObject().removeItem(COSName.AA);
@@ -135,7 +135,7 @@ public final class AjPdfSanitizer {
             removeXObjectAssociatedFiles(page, counts);
             sanitizeAnnotations(page, counts);
         }
-        // 6. 转成提示
+        // 6. 轉成提示
         List<Warning> warnings = new ArrayList<>();
         counts.forEach((code, count) -> warnings.add(new Warning(code, message(code, count), count)));
         return warnings;
@@ -145,16 +145,16 @@ public final class AjPdfSanitizer {
         if (!(catalog.getCOSObject().getDictionaryObject(COSName.ACRO_FORM) instanceof COSDictionary)) {
             return;
         }
-        // 用默认修复读取：需要外观（NeedAppearances）的域先生成外观，拍平后才看得见
+        // 用預設修復讀取：需要外觀（NeedAppearances）的域先生成外觀，拍平後才看得見
         PDAcroForm acroForm;
         try {
             acroForm = catalog.getAcroForm();
         } catch (RuntimeException ex) {
-            log.warn("[sanitizeForm][表单读取失败，去掉表单]", ex);
+            log.warn("[sanitizeForm][表單讀取失敗，去掉表單]", ex);
             acroForm = null;
         }
         if (acroForm == null) {
-            // 读不了表单：控件注释在注释环节整个去掉，填写的内容不再显示
+            // 讀不了表單：控制元件註解在註解環節整個去掉，填寫的內容不再顯示
             catalog.getCOSObject().removeItem(COSName.ACRO_FORM);
             increment(counts, "REMOVED_FORM", 1);
             return;
@@ -169,8 +169,8 @@ public final class AjPdfSanitizer {
                 acroForm.flatten();
                 increment(counts, "FLATTENED_FORM", fieldCount);
             } catch (IOException | RuntimeException ex) {
-                // 拍平失败：没拍平的控件注释在注释环节整个去掉，填写的内容不再显示
-                log.warn("[sanitizeForm][表单域拍平失败，去掉表单控件]", ex);
+                // 拍平失敗：沒拍平的控制元件註解在註解環節整個去掉，填寫的內容不再顯示
+                log.warn("[sanitizeForm][表單域拍平失敗，去掉表單控制元件]", ex);
                 increment(counts, "REMOVED_FORM", fieldCount);
             }
         }
@@ -178,7 +178,7 @@ public final class AjPdfSanitizer {
     }
 
     /**
-     * 去掉关联文件（AF）：值为文件规格的数组，文件内容随 PDF 保存
+     * 去掉關聯檔案（AF）：值為檔案規格的陣列，檔案內容隨 PDF 儲存
      */
     private static void removeAssociatedFiles(COSDictionary dict, Map<String, Integer> counts) {
         if (dict != null && dict.containsKey(AF)) {
@@ -188,7 +188,7 @@ public final class AjPdfSanitizer {
     }
 
     /**
-     * 去掉页面资源里图形对象（图片、表单 XObject）的关联文件；只看页面直接引用的一层
+     * 去掉頁面資源裡圖形物件（圖片、表單 XObject）的關聯檔案；只看頁面直接引用的一層
      */
     private static void removeXObjectAssociatedFiles(PDPage page, Map<String, Integer> counts) {
         COSBase resources = page.getCOSObject().getDictionaryObject(COSName.RESOURCES);
@@ -205,7 +205,7 @@ public final class AjPdfSanitizer {
     }
 
     /**
-     * 书签：逐项（含子书签，防环）把跳转本文档的 GoTo 动作改为目标，其余动作（脚本、外链、打开文件等）去掉
+     * 書籤：逐項（含子書籤，防環）把跳轉本文件的 GoTo 動作改為目標，其餘動作（指令碼、外鏈、開啟檔案等）去掉
      */
     private static void sanitizeOutlines(COSDictionary catalogDict, Map<String, Integer> counts) {
         COSBase outlines = catalogDict.getDictionaryObject(COSName.OUTLINES);
@@ -248,7 +248,7 @@ public final class AjPdfSanitizer {
         try {
             annotations = page.getAnnotations();
         } catch (IOException ex) {
-            // 注释读不了：整个去掉，不保留无法检查的内容
+            // 註解讀不了：整個去掉，不保留無法檢查的內容
             page.getCOSObject().removeItem(COSName.ANNOTS);
             increment(counts, "REMOVED_ANNOTATIONS", 1);
             return;
@@ -289,31 +289,31 @@ public final class AjPdfSanitizer {
     private static String message(String code, int count) {
         switch (code) {
             case "DECRYPTED":
-                return "去掉了 PDF 的权限密码（加密）";
+                return "去掉了 PDF 的許可權密碼（加密）";
             case "REMOVED_OPEN_ACTION":
-                return "去掉了打开文档时执行的动作";
+                return "去掉了開啟文件時執行的動作";
             case "REMOVED_ADDITIONAL_ACTIONS":
-                return "去掉了 " + count + " 处文档、页面的附加动作";
+                return "去掉了 " + count + " 處文件、頁面的附加動作";
             case "REMOVED_JAVASCRIPT":
-                return "去掉了文档里的 JavaScript 脚本";
+                return "去掉了文件裡的 JavaScript 指令碼";
             case "REMOVED_EMBEDDED_FILES":
-                return "去掉了文档里的嵌入附件";
+                return "去掉了文件裡的嵌入附件";
             case "REMOVED_XFA":
-                return "去掉了 XFA 动态表单";
+                return "去掉了 XFA 動態表單";
             case "REMOVED_MULTIMEDIA":
-                return "去掉了文档里的多媒体播放内容";
+                return "去掉了文件裡的多媒體播放內容";
             case "REMOVED_OUTLINE_ACTIONS":
-                return "去掉了 " + count + " 个书签上的动作（脚本、外部链接等），书签保留";
+                return "去掉了 " + count + " 個書籤上的動作（指令碼、外部連結等），書籤保留";
             case "FLATTENED_FORM":
-                return "把 " + count + " 个表单域拍平成静态内容，不能再填写";
+                return "把 " + count + " 個表單域拍平成靜態內容，不能再填寫";
             case "REMOVED_FORM":
-                return "表单拍平失败，去掉了表单（" + count + " 个表单域），其中填写的内容不再显示";
+                return "表單拍平失敗，去掉了表單（" + count + " 個表單域），其中填寫的內容不再顯示";
             case "ANNOTATIONS_WITHOUT_APPEARANCE":
-                return "有 " + count + " 个注释（如便笺）没有外观，导出的 PDF 里不显示";
+                return "有 " + count + " 個註解（如便箋）沒有外觀，匯出的 PDF 裡不顯示";
             case "REMOVED_ANNOTATIONS":
-                return "去掉了 " + count + " 个链接、表单控件、多媒体或附件注释";
+                return "去掉了 " + count + " 個連結、表單控制元件、多媒體或附件註解";
             case "REMOVED_ANNOTATION_ACTIONS":
-                return "去掉了 " + count + " 个注释上的动作，注释外观保留";
+                return "去掉了 " + count + " 個註解上的動作，註解外觀保留";
             default:
                 return code;
         }

@@ -5,12 +5,12 @@ import lombok.Data;
 
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理后台 - 用户分组更新 Request VO")
+@Schema(description = "管理後台 - 使用者分組更新 Request VO")
 @Data
 public class MemberGroupUpdateReqVO extends MemberGroupBaseVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "20357")
-    @NotNull(message = "编号不能为空")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "20357")
+    @NotNull(message = "編號不能為空")
     private Long id;
 
 }

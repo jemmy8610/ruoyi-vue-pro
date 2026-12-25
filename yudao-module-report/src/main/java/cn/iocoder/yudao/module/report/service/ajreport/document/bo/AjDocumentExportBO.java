@@ -5,9 +5,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
- * AJ 数据报表导出、打印的结果：文件内容和文件名
+ * AJ 資料報表匯出、列印的結果：檔案內容和檔名
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @NoArgsConstructor
@@ -15,17 +15,17 @@ import lombok.NoArgsConstructor;
 public class AjDocumentExportBO {
 
     /**
-     * 文件名，如 {reportCode}.xlsx、{reportCode}.pdf、{reportCode}.docx
+     * 檔名，如 {reportCode}.xlsx、{reportCode}.pdf、{reportCode}.docx
      */
     private String fileName;
     /**
-     * 文件内容
+     * 檔案內容
      */
     private byte[] content;
     /**
-     * 文件的 Content-Type
+     * 檔案的 Content-Type
      *
-     * 枚举 {@link cn.iocoder.yudao.framework.common.enums.ContentTypeEnum} 的 type
+     * 列舉 {@link cn.iocoder.yudao.framework.common.enums.ContentTypeEnum} 的 type
      */
     private String contentType;
 

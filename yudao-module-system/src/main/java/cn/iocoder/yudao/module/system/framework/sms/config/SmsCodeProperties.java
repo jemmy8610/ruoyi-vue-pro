@@ -28,21 +28,21 @@ public class SmsCodeProperties {
     @NotNull(message = "每日傳送最大數量不能為空")
     private Integer sendMaximumQuantityPerDay;
     /**
-     * 每個 IP 每日傳送最大數量，跨手機號累計
+     * 每個 IP 每日傳送最大數量，跨手機號碼累計
      */
     @NotNull(message = "每個 IP 每日傳送最大數量不能為空")
     private Integer sendMaximumQuantityPerIpPerDay = 20;
     /**
-     * 每個 IP 每小時傳送最大數量，跨手機號累計，按自然小時計算
+     * 每個 IP 每小時傳送最大數量，跨手機號碼累計，按自然小時計算
      *
      * 預設為每日數量的一半，避免短時間內耗盡當日額度
      */
     @NotNull(message = "每個 IP 每小時傳送最大數量不能為空")
     private Integer sendMaximumQuantityPerIpPerHour = 10;
     /**
-     * 每個驗證碼最大校驗錯誤次數，達到後驗證碼作廢，需要重新獲取
+     * 每個驗證碼最大驗證錯誤次數，達到後驗證碼作廢，需要重新取得
      */
-    @NotNull(message = "驗證碼最大校驗錯誤次數不能為空")
+    @NotNull(message = "驗證碼最大驗證錯誤次數不能為空")
     private Integer validateMaximumQuantity = 5;
     /**
      * 驗證碼最小值

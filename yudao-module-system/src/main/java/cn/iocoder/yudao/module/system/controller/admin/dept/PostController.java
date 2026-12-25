@@ -31,7 +31,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 崗位")
+@Tag(name = "管理後台 - 崗位")
 @RestController
 @RequestMapping("/system/post")
 @Validated
@@ -82,7 +82,7 @@ public class PostController {
     }
 
     @GetMapping(value = {"/list-all-simple", "simple-list"})
-    @Operation(summary = "獲取崗位全列表", description = "只包含被開啟的崗位，主要用於前端的下拉選項")
+    @Operation(summary = "取得崗位全列表", description = "只包含被開啟的崗位，主要用於前端的下拉選項")
     public CommonResult<List<PostSimpleRespVO>> getSimplePostList() {
         // 獲得崗位列表，只要開啟狀態的
         List<PostDO> list = postService.getPostList(null, Collections.singleton(CommonStatusEnum.ENABLE.getStatus()));

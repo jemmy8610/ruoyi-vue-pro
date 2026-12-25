@@ -1,4 +1,4 @@
 /**
- * infra API 包，定义并实现提供给其它模块的 API
+ * infra API 包，定義並實現提供給其它模組的 API
  */
 package cn.iocoder.yudao.module.infra.api;

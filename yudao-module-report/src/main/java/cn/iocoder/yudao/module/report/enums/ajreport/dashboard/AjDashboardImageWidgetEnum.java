@@ -7,31 +7,31 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * AJ 大屏里带图片的组件类型：导出时打包其中的图片，导入时重新上传并替换地址
+ * AJ 大屏裡帶圖片的元件型別：匯出時打包其中的圖片，匯入時重新上傳並替換地址
  *
- * 类型、图片键名都是前端设计器保存在组件 setup 里的值，不能改；imageAdress 是 AJ-Report 前端的拼写
+ * 型別、圖片鍵名都是前端設計器儲存在元件 setup 裡的值，不能改；imageAdress 是 AJ-Report 前端的拼寫
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public enum AjDashboardImageWidgetEnum {
 
     /**
-     * 图片组件
+     * 圖片元件
      */
     IMAGE("widget-image", Arrays.asList("imageAdress")),
     /**
-     * 轮播图片组件：源里未启用，迁入时补齐为 image1 ~ image6 六个图片槽位
+     * 輪播圖片元件：源裡未啟用，遷入時補齊為 image1 ~ image6 六個圖片槽位
      */
     SLIDER("widget-slider", Arrays.asList("image1", "image2", "image3", "image4", "image5", "image6"));
 
     /**
-     * 组件类型
+     * 元件型別
      */
     private final String type;
     /**
-     * setup 里存图片地址的键
+     * setup 裡存圖片地址的鍵
      */
     private final List<String> imageKeys;
 

@@ -5,23 +5,23 @@ import jakarta.validation.Valid;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * API 访问日志的 API 接口
+ * API 存取日誌的 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface ApiAccessLogCommonApi {
 
     /**
-     * 创建 API 访问日志
+     * 建立 API 存取日誌
      *
-     * @param createDTO 创建信息
+     * @param createDTO 建立資訊
      */
     void createApiAccessLog(@Valid ApiAccessLogCreateReqDTO createDTO);
 
     /**
-     * 【异步】创建 API 访问日志
+     * 【非同步】建立 API 存取日誌
      *
-     * @param createDTO 访问日志 DTO
+     * @param createDTO 存取日誌 DTO
      */
     @Async
     default void createApiAccessLogAsync(ApiAccessLogCreateReqDTO createDTO) {

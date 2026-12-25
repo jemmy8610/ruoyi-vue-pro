@@ -1,14 +1,14 @@
 package cn.iocoder.yudao.framework.common.core;
 
 /**
- * 可生成 T 数组的接口
+ * 可生成 T 陣列的介面
  *
  * @author HUIHUI
  */
 public interface ArrayValuable<T> {
 
     /**
-     * @return 数组
+     * @return 陣列
      */
     T[] array();
 

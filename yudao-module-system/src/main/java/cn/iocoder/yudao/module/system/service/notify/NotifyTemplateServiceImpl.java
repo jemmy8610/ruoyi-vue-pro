@@ -26,7 +26,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.NOTIFY_TEM
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.NOTIFY_TEMPLATE_NOT_EXISTS;
 
 /**
- * 站內信模版 Service 實現類
+ * 站內信範本 Service 實現類
  *
  * @author xrcoder
  */
@@ -45,7 +45,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
 
     @Override
     public Long createNotifyTemplate(NotifyTemplateSaveReqVO createReqVO) {
-        // 校驗站內信編碼是否重複
+        // 驗證站內信編碼是否重複
         validateNotifyTemplateCodeDuplicate(null, createReqVO.getCode());
 
         // 插入
@@ -59,9 +59,9 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     @CacheEvict(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE,
             allEntries = true) // allEntries 清空所有快取，因為可能修改到 code 欄位，不好清理
     public void updateNotifyTemplate(NotifyTemplateSaveReqVO updateReqVO) {
-        // 校驗存在
+        // 驗證存在
         validateNotifyTemplateExists(updateReqVO.getId());
-        // 校驗站內信編碼是否重複
+        // 驗證站內信編碼是否重複
         validateNotifyTemplateCodeDuplicate(updateReqVO.getId(), updateReqVO.getCode());
 
         // 更新
@@ -79,7 +79,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     @CacheEvict(cacheNames = RedisKeyConstants.NOTIFY_TEMPLATE,
             allEntries = true) // allEntries 清空所有快取，因為 id 不是直接的快取 code，不好清理
     public void deleteNotifyTemplate(Long id) {
-        // 校驗存在
+        // 驗證存在
         validateNotifyTemplateExists(id);
         // 刪除
         notifyTemplateMapper.deleteById(id);
@@ -138,7 +138,7 @@ public class NotifyTemplateServiceImpl implements NotifyTemplateService {
     /**
      * 格式化站內信內容
      *
-     * @param content 站內信模板的內容
+     * @param content 站內信範本的內容
      * @param params  站內信內容的引數
      * @return 格式化後的內容
      */

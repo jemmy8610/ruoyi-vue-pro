@@ -47,9 +47,9 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.*;
 import static cn.iocoder.yudao.module.report.enums.LogRecordConstants.*;
 
 /**
- * AJ 数据源 Service 实现类
+ * AJ 資料來源 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -59,21 +59,21 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     private AjDataSourceMapper dataSourceMapper;
 
     /**
-     * 数据源执行器：没有安装 MongoDB 驱动 mongodb-driver-sync 时，不含 AjMongoExecutor
+     * 資料來源執行器：沒有安裝 MongoDB 驅動 mongodb-driver-sync 時，不含 AjMongoExecutor
      */
     @Resource
     private List<AjDataSourceExecutor> executors;
     /**
-     * 数据源执行器，按 family 索引；由 {@link #init()} 构建
+     * 資料來源執行器，按 family 索引；由 {@link #init()} 構建
      */
     private final Map<AjDataSourceTypeEnum.Family, AjDataSourceExecutor> executorMap = new EnumMap<>(AjDataSourceTypeEnum.Family.class);
     /**
-     * 关系型连接池：修改、删除数据源后销毁
+     * 關係型連線池：修改、刪除資料來源後銷燬
      */
     @Resource
     private AjJdbcManager jdbcManager;
     /**
-     * 数据集结果缓存：修改、删除数据源后释放引用它的结果
+     * 資料集結果快取：修改、刪除資料來源後釋放引用它的結果
      */
     @Resource
     private AjDataSetResultCache dataSetResultCache;
@@ -85,7 +85,7 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     private void init() {
         executors.forEach(executor -> {
             AjDataSourceExecutor oldExecutor = executorMap.put(executor.getFamily(), executor);
-            Assert.isNull(oldExecutor, "数据源执行器({}) 重复", executor.getFamily());
+            Assert.isNull(oldExecutor, "資料來源執行器({}) 重複", executor.getFamily());
         });
     }
 
@@ -93,19 +93,19 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     @LogRecord(type = AJ_DATA_SOURCE_TYPE, subType = AJ_DATA_SOURCE_CREATE_SUB_TYPE, bizNo = "{{#dataSource.id}}",
             success = AJ_DATA_SOURCE_CREATE_SUCCESS)
     public Long createDataSource(AjDataSourceSaveReqVO createReqVO) {
-        // 1.1 校验类型可用、编码唯一
+        // 1.1 驗證型別可用、編碼唯一
         AjDataSourceTypeEnum type = validateTypeEnabled(validateType(createReqVO.getType()));
         validateCodeUnique(createReqVO.getCode());
-        // 1.2 校验连接配置
+        // 1.2 驗證連線配置
         JSONObject config = parseConfig(createReqVO.getConfig());
         validateConfig(type, config);
 
-        // 2. 插入数据源：忽略请求里的编号，由数据库生成（连接池按数据源编号复用，见 AjJdbcManager）
+        // 2. 插入資料來源：忽略請求裡的編號，由資料庫生成（連線池按資料來源編號複用，見 AjJdbcManager）
         AjDataSourceDO dataSource = BeanUtils.toBean(createReqVO, AjDataSourceDO.class)
                 .setId(null).setConfig(config.toJSONString()).setVersion(null);
         dataSourceMapper.insert(dataSource);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("dataSource", dataSource);
         return dataSource.getId();
     }
@@ -114,7 +114,7 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     @LogRecord(type = AJ_DATA_SOURCE_TYPE, subType = AJ_DATA_SOURCE_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}",
             success = AJ_DATA_SOURCE_UPDATE_SUCCESS)
     public void updateDataSource(AjDataSourceSaveReqVO updateReqVO) {
-        // 1.1 校验存在、版本号必填；编码、类型不可修改
+        // 1.1 驗證存在、版本號必填；編碼、型別不可修改
         AjDataSourceDO oldDataSource = validateDataSourceExists(updateReqVO.getId());
         if (updateReqVO.getVersion() == null) {
             throw exception(AJ_DATA_SOURCE_VERSION_REQUIRED);
@@ -124,21 +124,21 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
             throw exception(AJ_DATA_SOURCE_IMMUTABLE);
         }
         AjDataSourceTypeEnum type = validateTypeEnabled(validateType(oldDataSource.getType()));
-        // 1.2 校验连接配置：口令按提交的值保存，不沿用已保存的口令
+        // 1.2 驗證連線配置：口令按提交的值儲存，不沿用已儲存的口令
         JSONObject config = parseConfig(updateReqVO.getConfig());
         validateConfig(type, config);
 
-        // 2.1 更新数据源：带乐观锁，版本号不一致时不更新
+        // 2.1 更新資料來源：帶樂觀鎖，版本號不一致時不更新
         AjDataSourceDO updateObj = BeanUtils.toBean(updateReqVO, AjDataSourceDO.class)
                 .setDescription(StrUtil.nullToEmpty(updateReqVO.getDescription())).setConfig(config.toJSONString());
         if (dataSourceMapper.updateById(updateObj) == 0) {
             throw exception(AJ_DATA_VERSION_CONFLICT);
         }
-        // 2.2 销毁旧连接池；释放结果缓存（版本号已变，旧结果本就取不到，这里只是提前释放内存）
+        // 2.2 銷燬舊連線池；釋放結果快取（版本號已變，舊結果本就取不到，這裡只是提前釋放記憶體）
         jdbcManager.removePool(oldDataSource.getId());
         dataSetResultCache.invalidateDataSource(oldDataSource.getId());
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("dataSource", oldDataSource.setName(updateReqVO.getName()));
     }
 
@@ -146,16 +146,16 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     @LogRecord(type = AJ_DATA_SOURCE_TYPE, subType = AJ_DATA_SOURCE_DELETE_SUB_TYPE, bizNo = "{{#id}}",
             success = AJ_DATA_SOURCE_DELETE_SUCCESS)
     public void deleteDataSource(Long id) {
-        // 1. 校验存在
+        // 1. 驗證存在
         AjDataSourceDO dataSource = validateDataSourceExists(id);
 
-        // 2.1 删除数据源（逻辑删除）
+        // 2.1 刪除資料來源（邏輯刪除）
         dataSourceMapper.deleteById(id);
-        // 2.2 销毁连接池、释放结果缓存
+        // 2.2 銷燬連線池、釋放結果快取
         jdbcManager.removePool(id);
         dataSetResultCache.invalidateDataSource(id);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("dataSource", dataSource);
     }
 
@@ -191,7 +191,7 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     }
 
     /**
-     * 校验类型在宿主字典里是否启用：字典为空或缺少该值，都按未启用处理
+     * 驗證型別在宿主字典裡是否啟用：字典為空或缺少該值，都按未啟用處理
      */
     private AjDataSourceTypeEnum validateTypeEnabled(AjDataSourceTypeEnum type) {
         List<DictDataRespDTO> dictDataList = dictDataApi.getDictDataList(AJ_DATA_SOURCE_TYPE);
@@ -210,7 +210,7 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     }
 
     /**
-     * 计算可用的类型及显示名称：取字典启用项，名称、顺序取字典；字典值对应不到枚举的没有连接表单，忽略
+     * 計算可用的型別及顯示名稱：取字典啟用項，名稱、順序取字典；字典值對應不到列舉的沒有連線表單，忽略
      */
     private static Map<AjDataSourceTypeEnum, String> buildEnabledTypes(List<DictDataRespDTO> dictDataList) {
         Map<AjDataSourceTypeEnum, String> types = new LinkedHashMap<>();
@@ -252,23 +252,23 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
 
     @Override
     public void testConnection(AjDataSourceTestReqVO reqVO) {
-        // 1.1 校验类型可用，解析连接配置；同源，只按提交的类型、配置测试，不读已保存的数据源
+        // 1.1 驗證型別可用，解析連線配置；同源，只按提交的型別、配置測試，不讀已儲存的資料來源
         AjDataSourceTypeEnum type = validateTypeEnabled(validateType(reqVO.getType()));
         JSONObject config = parseConfig(reqVO.getConfig());
-        // 1.2 校验连接配置：口令按提交的值测试，不读已保存的口令
+        // 1.2 驗證連線配置：口令按提交的值測試，不讀已儲存的口令
         AjDataSourceExecutor executor = getExecutor(type);
         executor.validateConfig(type, config);
 
-        // 2. 测试连接：关系型建立连接；MongoDB、Redis 连接后 ping；HTTP、Elasticsearch SQL 按配置发一次请求
+        // 2. 測試連線：關係型建立連線；MongoDB、Redis 連線後 ping；HTTP、Elasticsearch SQL 按配置發一次請求
         executor.testConnection(type, config);
     }
 
     @Override
     public PageResult<JSONObject> query(AjDataSourceDO dataSource, AjDataSourceQuery query) {
-        // 1. 校验类型：在字典中启用
+        // 1. 驗證型別：在字典中啟用
         AjDataSourceTypeEnum type = validateDataSourceQueryable(dataSource);
 
-        // 2. 按已保存的连接配置取数
+        // 2. 按已儲存的連線配置取數
         JSONObject config = parseStoredConfig(dataSource);
         return getExecutor(type).query(dataSource.getId(), type, config, query);
     }
@@ -284,7 +284,7 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     }
 
     /**
-     * 获得数据源类型对应的执行器：只有 MongoDB 可能因为没有安装驱动而没有执行器
+     * 獲得資料來源型別對應的執行器：只有 MongoDB 可能因為沒有安裝驅動而沒有執行器
      */
     private AjDataSourceExecutor getExecutor(AjDataSourceTypeEnum type) {
         AjDataSourceExecutor executor = executorMap.get(type.getFamily());
@@ -295,18 +295,18 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     }
 
     /**
-     * 解析前端提交的连接配置：必须是 JSON 对象；同 fastjson 1.x API 的宽松解析，键可以不带引号、可以用单引号
+     * 解析前端提交的連線配置：必須是 JSON 物件；同 fastjson 1.x API 的寬鬆解析，鍵可以不帶引號、可以用單引號
      */
     private static JSONObject parseConfig(String text) {
         JSONObject config = JSON.parseObject(text, JSONReader.Feature.AllowUnQuotedFieldNames);
         if (config == null) {
-            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "不能为空");
+            throw exception(AJ_DATA_SOURCE_CONFIG_INVALID, "不能為空");
         }
         return config;
     }
 
     /**
-     * 解析已保存的连接配置：为空按空对象处理，取数时由必填项报错
+     * 解析已儲存的連線配置：為空按空物件處理，取數時由必填項報錯
      */
     private static JSONObject parseStoredConfig(AjDataSourceDO dataSource) {
         if (StrUtil.isBlank(dataSource.getConfig())) {
@@ -317,7 +317,7 @@ public class AjDataSourceServiceImpl implements AjDataSourceService {
     }
 
     /**
-     * 校验连接配置：必填项、请求方式、请求头 JSON；MongoDB 的连接地址、Redis 的端口等格式，规则见各执行器
+     * 驗證連線配置：必填項、請求方式、請求頭 JSON；MongoDB 的連線地址、Redis 的埠等格式，規則見各執行器
      */
     private void validateConfig(AjDataSourceTypeEnum type, JSONObject config) {
         getExecutor(type).validateConfig(type, config);

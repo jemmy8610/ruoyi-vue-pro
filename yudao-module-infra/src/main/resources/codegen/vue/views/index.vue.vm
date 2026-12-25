@@ -1,6 +1,6 @@
 <template>
   <div class="app-container">
-    <!-- 搜索工作栏 -->
+    <!-- 搜尋工作列 -->
     <el-form :model="queryParams" ref="queryForm" size="small" :inline="true" v-show="showSearch" label-width="68px">
 #foreach($column in $columns)
 #if ($column.listOperation)
@@ -10,40 +10,40 @@
     #set ($comment=$column.columnComment)
 #if ($column.htmlType == "input")
       <el-form-item label="${comment}" prop="${javaField}">
-        <el-input v-model="queryParams.${javaField}" placeholder="请输入${comment}" clearable @keyup.enter.native="handleQuery"/>
+        <el-input v-model="queryParams.${javaField}" placeholder="請輸入${comment}" clearable @keyup.enter.native="handleQuery"/>
       </el-form-item>
 #elseif ($column.htmlType == "select" || $column.htmlType == "radio")
       <el-form-item label="${comment}" prop="${javaField}">
-        <el-select v-model="queryParams.${javaField}" placeholder="请选择${comment}" clearable size="small">
-    #if ("" != $dictType)## 设置了 dictType 数据字典的情况
+        <el-select v-model="queryParams.${javaField}" placeholder="請選擇${comment}" clearable size="small">
+    #if ("" != $dictType)## 設定了 dictType 資料字典的情況
           <el-option v-for="dict in this.getDictDatas(DICT_TYPE.$dictType.toUpperCase())"
                        :key="dict.value" :label="dict.label" :value="dict.value"/>
-    #else## 未设置 dictType 数据字典的情况
-          <el-option label="请选择字典生成" value="" />
+    #else## 未設定 dictType 資料字典的情況
+          <el-option label="請選擇字典生成" value="" />
     #end
         </el-select>
       </el-form-item>
 #elseif($column.htmlType == "datetime")
-    #if ($column.listOperationCondition != "BETWEEN")## 非范围
+    #if ($column.listOperationCondition != "BETWEEN")## 非範圍
       <el-form-item label="${comment}" prop="${javaField}">
-        <el-date-picker clearable v-model="queryParams.${javaField}" type="date" value-format="yyyy-MM-dd" placeholder="选择${comment}" />
+        <el-date-picker clearable v-model="queryParams.${javaField}" type="date" value-format="yyyy-MM-dd" placeholder="選擇${comment}" />
       </el-form-item>
-    #else## 范围
+    #else## 範圍
       <el-form-item label="${comment}" prop="${javaField}">
         <el-date-picker v-model="queryParams.${javaField}" style="width: 240px" value-format="yyyy-MM-dd HH:mm:ss" type="daterange"
-                        range-separator="-" start-placeholder="开始日期" end-placeholder="结束日期" :default-time="['00:00:00', '23:59:59']" />
+                        range-separator="-" start-placeholder="開始日期" end-placeholder="結束日期" :default-time="['00:00:00', '23:59:59']" />
       </el-form-item>
     #end
 #end
 #end
 #end
       <el-form-item>
-        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜索</el-button>
-        <el-button icon="el-icon-refresh" @click="resetQuery">重置</el-button>
+        <el-button type="primary" icon="el-icon-search" @click="handleQuery">搜尋</el-button>
+        <el-button icon="el-icon-refresh" @click="resetQuery">重設</el-button>
       </el-form-item>
     </el-form>
 
-    <!-- 操作工具栏 -->
+    <!-- 操作工具列 -->
     <el-row :gutter="10" class="mb8">
       <el-col :span="1.5">
         <el-button type="primary" plain icon="el-icon-plus" size="mini" @click="openForm(undefined)"
@@ -52,22 +52,22 @@
 #if ($importEnable)
       <el-col :span="1.5">
         <el-button type="info" plain icon="el-icon-upload2" size="mini" @click="handleImport"
-                   :loading="importLoading" v-hasPermi="['${permissionPrefix}:import']">导入</el-button>
+                   :loading="importLoading" v-hasPermi="['${permissionPrefix}:import']">匯入</el-button>
       </el-col>
       <el-col :span="1.5">
         <el-button type="info" plain icon="el-icon-document" size="mini" @click="handleImportTemplate"
-                   v-hasPermi="['${permissionPrefix}:import']">导入模板</el-button>
+                   v-hasPermi="['${permissionPrefix}:import']">匯入範本</el-button>
       </el-col>
 #end
       <el-col :span="1.5">
         <el-button type="warning" plain icon="el-icon-download" size="mini" @click="handleExport" :loading="exportLoading"
-                   v-hasPermi="['${permissionPrefix}:export']">导出</el-button>
+                   v-hasPermi="['${permissionPrefix}:export']">匯出</el-button>
       </el-col>
-    ## 特殊：树表专属逻辑
+    ## 特殊：樹表專屬邏輯
     #if ( $table.templateType == 2 )
       <el-col :span="1.5">
         <el-button type="danger" plain icon="el-icon-sort" size="mini" @click="toggleExpandAll">
-          展开/折叠
+          展開/摺疊
         </el-button>
       </el-col>
     #end
@@ -82,7 +82,7 @@
             @click="handleDeleteBatch"
             v-hasPermi="['${permissionPrefix}:delete']"
         >
-          批量删除
+          批次刪除
         </el-button>
       </el-col>
     #end
@@ -92,7 +92,7 @@
     <input ref="importFileRef" type="file" style="display: none" accept=".xls,.xlsx" @change="handleImportFileChange" />
 #end
 
-      ## 特殊：主子表专属逻辑
+      ## 特殊：主子表專屬邏輯
       #if ( $table.templateType == 11 && $subTables && $subTables.size() > 0 )
       <el-table
         row-key="id"
@@ -106,7 +106,7 @@
         @selection-change="handleRowCheckboxChange"
         #end
       >
-          ## 特殊：树表专属逻辑
+          ## 特殊：樹表專屬邏輯
       #elseif ( $table.templateType == 2 )
       <el-table
         v-loading="loading"
@@ -132,7 +132,7 @@
       #if ($table.templateType != 2 && $deleteBatchEnable)
         <el-table-column type="selection" width="55" />
       #end
-      ## 特殊：主子表专属逻辑
+      ## 特殊：主子表專屬邏輯
       #if ( $table.templateType == 12 && $subTables && $subTables.size() > 0 )
         <!-- 子表的列表 -->
         <el-table-column type="expand">
@@ -157,13 +157,13 @@
     #set ($javaField = $column.javaField)
     #set ($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
     #set ($comment=$column.columnComment)
-#if ($column.javaType == "LocalDateTime")## 时间类型
+#if ($column.javaType == "LocalDateTime")## 時間型別
       <el-table-column label="${comment}" align="center" prop="${javaField}" width="180">
         <template v-slot="scope">
           <span>{{ parseTime(scope.row.${javaField}) }}</span>
         </template>
       </el-table-column>
-#elseif("" != $column.dictType)## 数据字典
+#elseif("" != $column.dictType)## 資料字典
       <el-table-column label="${comment}" align="center" prop="${javaField}">
         <template v-slot="scope">
           <dict-tag :type="DICT_TYPE.$dictType.toUpperCase()" :value="scope.row.${column.javaField}" />
@@ -179,19 +179,19 @@
           <el-button size="mini" type="text" icon="el-icon-edit" @click="openForm(scope.row.${primaryColumn.javaField})"
                      v-hasPermi="['${permissionPrefix}:update']">修改</el-button>
           <el-button size="mini" type="text" icon="el-icon-delete" @click="handleDelete(scope.row)"
-                     v-hasPermi="['${permissionPrefix}:delete']">删除</el-button>
+                     v-hasPermi="['${permissionPrefix}:delete']">刪除</el-button>
         </template>
       </el-table-column>
     </el-table>
-## 特殊：树表专属逻辑（树不需要分页）
+## 特殊：樹表專屬邏輯（樹不需要分頁）
 #if ( $table.templateType != 2 )
-    <!-- 分页组件 -->
+    <!-- 分頁元件 -->
     <Pagination v-show="total > 0" :total="total" :page.sync="queryParams.pageNo" :limit.sync="queryParams.pageSize"
                 @pagination="getList"/>
 #end
-    <!-- 对话框(添加 / 修改) -->
+    <!-- 對話方塊(新增 / 修改) -->
     <${simpleClassName}Form ref="formRef" @success="getList" />
-  ## 特殊：主子表专属逻辑
+  ## 特殊：主子表專屬邏輯
   #if ( $table.templateType == 11 && $subTables && $subTables.size() > 0 )
     <!-- 子表的列表 -->
       <el-tabs v-model="subTabsName">
@@ -221,7 +221,7 @@ import FileUpload from '@/components/FileUpload';
 #if ($hasEditorColumn)
 import Editor from '@/components/Editor';
 #end
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType != 10 )
 #if ( $subTables && $subTables.size() > 0 )
     #foreach ($subSimpleClassName in $subSimpleClassNames)
@@ -233,7 +233,7 @@ export default {
   name: "${simpleClassName}",
   components: {
           ${simpleClassName}Form,
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType != 10 )
 #if ( $subTables && $subTables.size() > 0 )
       #foreach ($subSimpleClassName in $subSimpleClassNames)
@@ -253,33 +253,33 @@ export default {
   },
   data() {
     return {
-      // 遮罩层
+      // 遮罩層
       loading: true,
-      // 导出遮罩层
+      // 匯出遮罩層
       exportLoading: false,
 #if ($importEnable)
-      // 导入遮罩层
+      // 匯入遮罩層
       importLoading: false,
 #end
-      // 显示搜索条件
+      // 顯示搜尋條件
       showSearch: true,
-      ## 特殊：树表专属逻辑（树不需要分页接口）
+      ## 特殊：樹表專屬邏輯（樹不需要分頁介面）
       #if ( $table.templateType != 2 )
-        // 总条数
+        // 總條數
         total: 0,
       #end
       // ${table.classComment}列表
       list: [],
-      // 是否展开，默认全部展开
+      // 是否展開，預設全部展開
       isExpandAll: true,
-      // 重新渲染表格状态
+      // 重新渲染表格狀態
       refreshTable: true,
-      // 选中行
+      // 選中行
       currentRow: {},
       checkedIds: [],
-      // 查询参数
+      // 查詢引數
       queryParams: {
-        ## 特殊：树表专属逻辑（树不需要分页接口）
+        ## 特殊：樹表專屬邏輯（樹不需要分頁介面）
         #if ( $table.templateType != 2 )
             pageNo: 1,
             pageSize: 10,
@@ -295,7 +295,7 @@ export default {
         #end
         #end
       },
-        ## 特殊：主子表专属逻辑-erp
+        ## 特殊：主子表專屬邏輯-erp
         #if ( $table.templateType == 11)
             #if ( $subTables && $subTables.size() > 0 )
               /** 子表的列表 */
@@ -308,11 +308,11 @@ export default {
     this.getList();
   },
   methods: {
-    /** 查询列表 */
+    /** 查詢列表 */
     async getList() {
       try {
       this.loading = true;
-      ## 特殊：树表专属逻辑（树不需要分页接口）
+      ## 特殊：樹表專屬邏輯（樹不需要分頁介面）
       #if ( $table.templateType == 2 )
        const res = await ${simpleClassName}Api.get${simpleClassName}List(this.queryParams);
        this.list = this.handleTree(res.data, 'id', '${treeParentColumn.javaField}');
@@ -325,31 +325,31 @@ export default {
         this.loading = false;
       }
     },
-    /** 搜索按钮操作 */
+    /** 搜尋按鈕操作 */
     handleQuery() {
       this.queryParams.pageNo = 1;
       this.getList();
     },
-    /** 重置按钮操作 */
+    /** 重設按鈕操作 */
     resetQuery() {
       this.resetForm("queryForm");
       this.handleQuery();
     },
-    /** 添加/修改操作 */
+    /** 新增/修改操作 */
     openForm(id) {
       this.#[[$]]#refs["formRef"].open(id);
     },
 #if ($importEnable)
-    /** 导入按钮操作 */
+    /** 匯入按鈕操作 */
     handleImport() {
       this.$refs.importFileRef && this.$refs.importFileRef.click();
     },
-    /** 导入模板下载 */
+    /** 匯入範本下載 */
     async handleImportTemplate() {
       const data = await ${simpleClassName}Api.import${simpleClassName}Template();
-      this.#[[$]]#download.excel(data, '${table.classComment}导入模板.xls');
+      this.#[[$]]#download.excel(data, '${table.classComment}匯入範本.xls');
     },
-    /** 导入文件变更 */
+    /** 匯入檔案變更 */
     async handleImportFileChange(event) {
       const target = event.target;
       const file = target.files && target.files[0];
@@ -362,13 +362,13 @@ export default {
         formData.append('file', file);
         const res = await ${simpleClassName}Api.import${simpleClassName}(formData);
         const data = res.data || res;
-        let text = '导入成功数量：' + (data.successCount || 0) + '；导入失败数量：' + (data.failureCount || 0) + '；';
+        let text = '匯入成功數量：' + (data.successCount || 0) + '；匯入失敗數量：' + (data.failureCount || 0) + '；';
         if (data.failureRows) {
           Object.keys(data.failureRows).forEach((rowNo) => {
             text += '< 第' + rowNo + '行: ' + data.failureRows[rowNo] + ' >';
           });
         }
-        await this.$alert(text, '${table.classComment}导入结果', { dangerouslyUseHTMLString: true });
+        await this.$alert(text, '${table.classComment}匯入結果', { dangerouslyUseHTMLString: true });
         await this.getList();
       } catch {
       } finally {
@@ -377,34 +377,34 @@ export default {
       }
     },
 #end
-    /** 删除按钮操作 */
+    /** 刪除按鈕操作 */
     async handleDelete(row) {
       const ${primaryColumn.javaField} = row.${primaryColumn.javaField};
-      await this.#[[$modal]]#.confirm('是否确认删除${table.classComment}编号为"' + ${primaryColumn.javaField} + '"的数据项?')
+      await this.#[[$modal]]#.confirm('是否確認刪除${table.classComment}編號為"' + ${primaryColumn.javaField} + '"的資料項?')
       try {
        await ${simpleClassName}Api.delete${simpleClassName}(${primaryColumn.javaField});
        await this.getList();
-       this.#[[$modal]]#.msgSuccess("删除成功");
+       this.#[[$modal]]#.msgSuccess("刪除成功");
       } catch {}
     },
     #if ($table.templateType != 2 && $deleteBatchEnable)
-    /** 批量删除${table.classComment} */
+    /** 批次刪除${table.classComment} */
     async handleDeleteBatch() {
-      await this.#[[$modal]]#.confirm('是否确认删除?')
+      await this.#[[$modal]]#.confirm('是否確認刪除?')
       try {
         await ${simpleClassName}Api.delete${simpleClassName}List(this.checkedIds);
         this.checkedIds = [];
         await this.getList();
-        this.#[[$modal]]#.msgSuccess("删除成功");
+        this.#[[$modal]]#.msgSuccess("刪除成功");
       } catch {}
     },
     handleRowCheckboxChange(records) {
       this.checkedIds = records.map((item) => item.id);
     },
     #end
-    /** 导出按钮操作 */
+    /** 匯出按鈕操作 */
     async handleExport() {
-      await this.#[[$modal]]#.confirm('是否确认导出所有${table.classComment}数据项?');
+      await this.#[[$modal]]#.confirm('是否確認匯出所有${table.classComment}資料項?');
       try {
         this.exportLoading = true;
         const data = await ${simpleClassName}Api.export${simpleClassName}Excel(this.queryParams);
@@ -414,9 +414,9 @@ export default {
         this.exportLoading = false;
       }
     },
-      ## 特殊：主子表专属逻辑
+      ## 特殊：主子表專屬邏輯
       #if ( $table.templateType == 11 )
-        /** 选中行操作 */
+        /** 選中行操作 */
         handleCurrentChange(row) {
          this.currentRow = row;
         #if ( $subTables && $subTables.size() > 0 )
@@ -425,9 +425,9 @@ export default {
         #end
         },
       #end
-      ## 特殊：树表专属逻辑
+      ## 特殊：樹表專屬邏輯
       #if ( $table.templateType == 2 )
-        /** 展开/折叠操作 */
+        /** 展開/摺疊操作 */
         toggleExpandAll() {
           this.refreshTable = false
           this.isExpandAll = !this.isExpandAll

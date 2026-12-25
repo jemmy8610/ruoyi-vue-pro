@@ -8,7 +8,7 @@ import cn.iocoder.yudao.module.member.dal.dataobject.level.MemberLevelRecordDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 会员等级记录 Mapper
+ * 會員等級記錄 Mapper
  *
  * @author owen
  */

@@ -8,12 +8,12 @@ import lombok.experimental.Accessors;
 import java.util.List;
 
 /**
- * AJ 数据集定义：大屏 ZIP 里 dataset.json 的一个元素，导出、导入、导入前的脚本权限预检共用
+ * AJ 資料集定義：大屏 ZIP 裡 dataset.json 的一個元素，匯出、匯入、匯入前的指令碼許可權預檢共用
  *
- * 字段同新表（数据集、参数、转换）；可移植，不含编号、版本号、审计字段和数据源的连接配置。
- * 文件交换结构：多余的字段忽略，空值不写（不依赖 ObjectMapper 的全局配置）
+ * 欄位同新表（資料集、引數、轉換）；可移植，不含編號、版本號、審計欄位和資料來源的連線配置。
+ * 檔案交換結構：多餘的欄位忽略，空值不寫（不依賴 ObjectMapper 的全域性配置）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @Accessors(chain = true)
@@ -22,52 +22,52 @@ import java.util.List;
 public class AjDataSetDefinitionBO {
 
     /**
-     * 数据集编码
+     * 資料集編碼
      */
     private String code;
     /**
-     * 数据集名称
+     * 資料集名稱
      */
     private String name;
     /**
-     * 数据集描述
+     * 資料集描述
      */
     private String description;
     /**
-     * 数据集类型：sql、http
+     * 資料集型別：sql、http
      */
     private String type;
     /**
-     * 数据源编码
+     * 資料來源編碼
      */
     private String sourceCode;
     /**
-     * 查询语句：SQL，或 HTTP 数据集的请求信息 JSON
+     * 查詢語句：SQL，或 HTTP 資料集的請求資訊 JSON
      */
     private String query;
     /**
-     * 结果样例
+     * 結果樣例
      */
     private String sampleResult;
     /**
-     * 状态：0 开启、1 关闭；导入时缺省为开启
+     * 狀態：0 開啟、1 關閉；匯入時預設為開啟
      */
     private Integer status;
     /**
-     * 结果缓存时长，单位：秒；缺省按 0（不缓存）
+     * 結果快取時長，單位：秒；預設按 0（不快取）
      */
     private Integer cacheTime;
     /**
-     * 查询参数；缺省按空列表处理，元素不能为 null
+     * 查詢引數；預設按空列表處理，元素不能為 null
      */
     private List<Param> dataSetParams;
     /**
-     * 数据转换；缺省按空列表处理，元素不能为 null
+     * 資料轉換；預設按空列表處理，元素不能為 null
      */
     private List<Transform> dataSetTransforms;
 
     /**
-     * 查询参数
+     * 查詢引數
      */
     @Data
     @Accessors(chain = true)
@@ -76,15 +76,15 @@ public class AjDataSetDefinitionBO {
     public static class Param {
 
         /**
-         * 参数名
+         * 引數名
          */
         private String name;
         /**
-         * 参数描述
+         * 引數描述
          */
         private String description;
         /**
-         * 参数类型
+         * 引數型別
          */
         private String type;
         /**
@@ -92,22 +92,22 @@ public class AjDataSetDefinitionBO {
          */
         private String sampleValue;
         /**
-         * 是否必填；导入时缺省为必填
+         * 是否必填；匯入時預設為必填
          */
         private Boolean required;
         /**
-         * JS 校验脚本
+         * JS 驗證指令碼
          */
         private String validationScript;
         /**
-         * 排序；导入时按它升序排列后从 1 重新编号
+         * 排序；匯入時按它升序排列後從 1 重新編號
          */
         private Integer sort;
 
     }
 
     /**
-     * 数据转换
+     * 資料轉換
      */
     @Data
     @Accessors(chain = true)
@@ -116,19 +116,19 @@ public class AjDataSetDefinitionBO {
     public static class Transform {
 
         /**
-         * 转换类型：js、javaBean、dict
+         * 轉換型別：js、javaBean、dict
          */
         private String type;
         /**
-         * 转换脚本或字典配置
+         * 轉換指令碼或字典配置
          */
         private String transformScript;
         /**
-         * 执行阶段：before、after；AJ 原版的定义没有这个键，导入时按后置
+         * 執行階段：before、after；AJ 原版的定義沒有這個鍵，匯入時按後置
          */
         private String stage;
         /**
-         * 排序；导入时按它升序排列后从 1 重新编号
+         * 排序；匯入時按它升序排列後從 1 重新編號
          */
         private Integer sort;
 

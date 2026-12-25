@@ -10,9 +10,9 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * UReport2 报表模板 Mapper
+ * UReport2 報表範本 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface UReport2FileMapper extends BaseMapperX<UReport2FileDO> {
@@ -22,9 +22,9 @@ public interface UReport2FileMapper extends BaseMapperX<UReport2FileDO> {
     }
 
     /**
-     * 获得模板列表，不查询模板内容
+     * 獲得範本列表，不查詢範本內容
      *
-     * @return 模板列表
+     * @return 範本列表
      */
     default List<UReport2FileDO> selectListWithoutContent() {
         return selectList(new LambdaQueryWrapperX<UReport2FileDO>()
@@ -33,10 +33,10 @@ public interface UReport2FileMapper extends BaseMapperX<UReport2FileDO> {
     }
 
     /**
-     * 获得模板分页，不查询模板内容
+     * 獲得範本分頁，不查詢範本內容
      *
-     * @param reqVO 分页查询
-     * @return 模板分页
+     * @param reqVO 分頁查詢
+     * @return 範本分頁
      */
     default PageResult<UReport2FileDO> selectPage(UReport2FilePageReqVO reqVO) {
         return selectPage(reqVO, new LambdaQueryWrapperX<UReport2FileDO>()

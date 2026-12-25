@@ -12,51 +12,51 @@ import java.lang.annotation.Target;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 幂等注解
+ * 冪等註解
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Target({ElementType.METHOD})
 @Retention(RetentionPolicy.RUNTIME)
 public @interface Idempotent {
 
     /**
-     * 幂等的超时时间，默认为 1 秒
+     * 冪等的超時時間，預設為 1 秒
      *
-     * 注意，如果执行时间超过它，请求还是会进来
+     * 注意，如果執行時間超過它，請求還是會進來
      */
     int timeout() default 1;
     /**
-     * 时间单位，默认为 SECONDS 秒
+     * 時間單位，預設為 SECONDS 秒
      */
     TimeUnit timeUnit() default TimeUnit.SECONDS;
 
     /**
-     * 提示信息，正在执行中的提示
+     * 提示資訊，正在執行中的提示
      */
-    String message() default "重复请求，请稍后重试";
+    String message() default "重複請求，請稍後重試";
 
     /**
      * 使用的 Key 解析器
      *
-     * @see DefaultIdempotentKeyResolver 全局级别
-     * @see UserIdempotentKeyResolver 用户级别
-     * @see ExpressionIdempotentKeyResolver 自定义表达式，通过 {@link #keyArg()} 计算
+     * @see DefaultIdempotentKeyResolver 全域性層級
+     * @see UserIdempotentKeyResolver 使用者層級
+     * @see ExpressionIdempotentKeyResolver 自定義表示式，透過 {@link #keyArg()} 計算
      */
     Class<? extends IdempotentKeyResolver> keyResolver() default DefaultIdempotentKeyResolver.class;
     /**
-     * 使用的 Key 参数
+     * 使用的 Key 引數
      */
     String keyArg() default "";
 
     /**
-     * 删除 Key，当发生异常时候
+     * 刪除 Key，當發生異常時候
      *
-     * 问题：为什么发生异常时，需要删除 Key 呢？
-     * 回答：发生异常时，说明业务发生错误，此时需要删除 Key，避免下次请求无法正常执行。
+     * 問題：為什麼發生異常時，需要刪除 Key 呢？
+     * 回答：發生異常時，說明業務發生錯誤，此時需要刪除 Key，避免下次請求無法正常執行。
      *
-     * 问题：为什么不搞 deleteWhenSuccess 执行成功时，需要删除 Key 呢？
-     * 回答：这种情况下，本质上是分布式锁，推荐使用 @Lock4j 注解
+     * 問題：為什麼不搞 deleteWhenSuccess 執行成功時，需要刪除 Key 呢？
+     * 回答：這種情況下，本質上是分散式鎖，推薦使用 @Lock4j 註解
      */
     boolean deleteKeyWhenException() default true;
 

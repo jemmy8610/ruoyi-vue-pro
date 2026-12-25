@@ -3,21 +3,21 @@ package cn.iocoder.yudao.module.infra.websocket.message;
 import lombok.Data;
 
 /**
- * 示例：client -> server 发送消息
+ * 示例：client -> server 傳送訊息
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class DemoSendMessage {
 
     /**
-     * 发送给谁
+     * 傳送給誰
      *
-     * 如果为空，说明发送给所有人
+     * 如果為空，說明傳送給所有人
      */
     private Long toUserId;
     /**
-     * 内容
+     * 內容
      */
     private String text;
 

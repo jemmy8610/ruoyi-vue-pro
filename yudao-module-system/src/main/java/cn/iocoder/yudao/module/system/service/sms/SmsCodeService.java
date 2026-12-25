@@ -33,7 +33,7 @@ public interface SmsCodeService {
     /**
      * 檢查驗證碼是否有效
      *
-     * @param reqDTO 校驗請求
+     * @param reqDTO 驗證請求
      */
     void validateSmsCode(@Valid SmsCodeValidateReqDTO reqDTO);
 

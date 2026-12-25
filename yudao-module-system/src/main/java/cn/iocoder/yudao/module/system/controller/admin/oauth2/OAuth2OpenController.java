@@ -51,16 +51,16 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
 /**
  * 提供給外部應用呼叫為主
  *
- * 一般來說，管理後臺的 /system-api/* 是不直接提供給外部應用使用，主要是外部應用能夠訪問的資料與介面是有限的，而管理後臺的 RBAC 無法很好的控制。
- * 參考大量的開放平臺，都是獨立的一套 OpenAPI，對應到【本系統】就是在 Controller 下新建 open 包，實現 /open-api/* 介面，然後透過 scope 進行控制。
- * 另外，一個公司如果有多個管理後臺，它們 client_id 產生的 access token 相互之間是無法互通的，即無法訪問它們系統的 API 介面，直到兩個 client_id 產生信任授權。
+ * 一般來說，管理後台的 /system-api/* 是不直接提供給外部應用使用，主要是外部應用能夠訪問的資料與介面是有限的，而管理後台的 RBAC 無法很好的控制。
+ * 參考大量的開放平台，都是獨立的一套 OpenAPI，對應到【本系統】就是在 Controller 下新建 open 包，實現 /open-api/* 介面，然後透過 scope 進行控制。
+ * 另外，一個公司如果有多個管理後台，它們 client_id 產生的 access token 相互之間是無法互通的，即無法訪問它們系統的 API 介面，直到兩個 client_id 產生信任授權。
  *
- * 考慮到【本系統】暫時不想做的過於複雜，預設只有獲取到 access token 之後，可以訪問【本系統】管理後臺的 /system-api/* 所有介面，除非手動新增 scope 控制。
+ * 考慮到【本系統】暫時不想做的過於複雜，預設只有取得到 access token 之後，可以訪問【本系統】管理後台的 /system-api/* 所有介面，除非手動新增 scope 控制。
  * scope 的使用示例，可見 {@link OAuth2UserController} 類
  *
  * @author 芋道原始碼
  */
-@Tag(name = "管理後臺 - OAuth2.0 授權")
+@Tag(name = "管理後台 - OAuth2.0 授權")
 @RestController
 @RequestMapping("/system/oauth2")
 @Validated
@@ -89,8 +89,8 @@ public class OAuth2OpenController {
      */
     @PostMapping("/token")
     @PermitAll
-    @ApiAccessLog(sanitizeKeys = "code") // 授權碼可換取訪問令牌，不記錄；refresh_token、password、client_secret 已在預設敏感欄位中
-    @Operation(summary = "獲得訪問令牌", description = "適合 code 授權碼模式，或者 implicit 簡化模式；在 sso.vue 單點登入介面被【獲取】呼叫")
+    @ApiAccessLog(sanitizeKeys = "code") // 授權碼可換取訪問權杖，不記錄；refresh_token、password、client_secret 已在預設敏感欄位中
+    @Operation(summary = "獲得訪問權杖", description = "適合 code 授權碼模式，或者 implicit 簡化模式；在 sso.vue 單點登入介面被【取得】呼叫")
     @Parameters({
             @Parameter(name = "grant_type", required = true, description = "授權型別", example = "code"),
             @Parameter(name = "code", description = "授權範圍", example = "userinfo.read"),
@@ -112,7 +112,7 @@ public class OAuth2OpenController {
                                                                      @RequestParam(value = "scope", required = false) String scope, // 密碼模式
                                                                      @RequestParam(value = "refresh_token", required = false) String refreshToken) { // 重新整理模式
         List<String> scopes = OAuth2Utils.buildScopes(scope);
-        // 1.1 校驗授權型別
+        // 1.1 驗證授權型別
         OAuth2GrantTypeEnum grantTypeEnum = OAuth2GrantTypeEnum.getByGrantType(grantType);
         if (grantTypeEnum == null) {
             throw exception0(BAD_REQUEST.getCode(), StrUtil.format("未知授權型別({})", grantType));
@@ -121,12 +121,12 @@ public class OAuth2OpenController {
             throw exception0(BAD_REQUEST.getCode(), "Token 介面不支援 implicit 授權模式");
         }
 
-        // 1.2 校驗客戶端
+        // 1.2 驗證客戶端
         String[] clientIdAndSecret = obtainBasicAuthorization(request);
         OAuth2ClientDO client = oauth2ClientService.validateOAuth2ClientFromCache(clientIdAndSecret[0], clientIdAndSecret[1],
                 grantType, scopes, redirectUri);
 
-        // 2. 根據授權模式，獲取訪問令牌
+        // 2. 根據授權模式，取得訪問權杖
         OAuth2AccessTokenDO accessTokenDO;
         switch (grantTypeEnum) {
             case AUTHORIZATION_CODE:
@@ -144,9 +144,9 @@ public class OAuth2OpenController {
             default:
                 throw new IllegalArgumentException("未知授權型別：" + grantType);
         }
-        Assert.notNull(accessTokenDO, "訪問令牌不能為空"); // 防禦性檢查
+        Assert.notNull(accessTokenDO, "訪問權杖不能為空"); // 防禦性檢查
 
-        // 3. 拼接返回：令牌型別固定為小寫的 bearer，過期時間轉成剩餘秒數，scope 用空格拼接
+        // 3. 拼接返回：權杖型別固定為小寫的 bearer，過期時間轉成剩餘秒數，scope 用空格拼接
         OAuth2OpenAccessTokenRespVO respVO = BeanUtils.toBean(accessTokenDO, OAuth2OpenAccessTokenRespVO.class)
                 .setTokenType(SecurityFrameworkUtils.AUTHORIZATION_BEARER.toLowerCase())
                 .setExpiresIn(OAuth2Utils.getExpiresIn(accessTokenDO.getExpiresTime()))
@@ -156,16 +156,16 @@ public class OAuth2OpenController {
 
     @DeleteMapping("/token")
     @PermitAll
-    @Operation(summary = "刪除訪問令牌")
-    @Parameter(name = "token", required = true, description = "訪問令牌", example = "biu")
+    @Operation(summary = "刪除訪問權杖")
+    @Parameter(name = "token", required = true, description = "訪問權杖", example = "biu")
     public CommonResult<Boolean> revokeToken(HttpServletRequest request,
                                              @RequestParam("token") String token) {
-        // 校驗客戶端
+        // 驗證客戶端
         String[] clientIdAndSecret = obtainBasicAuthorization(request);
         OAuth2ClientDO client = oauth2ClientService.validateOAuth2ClientFromCache(clientIdAndSecret[0], clientIdAndSecret[1],
                 null, null, null);
 
-        // 刪除訪問令牌
+        // 刪除訪問權杖
         return success(oauth2GrantService.revokeToken(client.getClientId(), token));
     }
 
@@ -174,18 +174,18 @@ public class OAuth2OpenController {
      */
     @PostMapping("/check-token")
     @PermitAll
-    @Operation(summary = "校驗訪問令牌")
-    @Parameter(name = "token", required = true, description = "訪問令牌", example = "biu")
+    @Operation(summary = "驗證訪問權杖")
+    @Parameter(name = "token", required = true, description = "訪問權杖", example = "biu")
     public CommonResult<OAuth2OpenCheckTokenRespVO> checkToken(HttpServletRequest request,
                                                                @RequestParam("token") String token) {
-        // 校驗客戶端
+        // 驗證客戶端
         String[] clientIdAndSecret = obtainBasicAuthorization(request);
         oauth2ClientService.validateOAuth2ClientFromCache(clientIdAndSecret[0], clientIdAndSecret[1],
                 null, null, null);
 
-        // 校驗令牌
+        // 驗證權杖
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.checkAccessToken(token);
-        Assert.notNull(accessTokenDO, "訪問令牌不能為空"); // 防禦性檢查
+        Assert.notNull(accessTokenDO, "訪問權杖不能為空"); // 防禦性檢查
         // 拼接返回：exp 是過期時間的秒級時間戳，使用者型別固定為管理員
         OAuth2OpenCheckTokenRespVO respVO = BeanUtils.toBean(accessTokenDO, OAuth2OpenCheckTokenRespVO.class)
                 .setExp(LocalDateTimeUtil.toEpochMilli(accessTokenDO.getExpiresTime()) / 1000L)
@@ -197,10 +197,10 @@ public class OAuth2OpenController {
      * 對應 Spring Security OAuth 的 AuthorizationEndpoint 類的 authorize 方法
      */
     @GetMapping("/authorize")
-    @Operation(summary = "獲得授權資訊", description = "適合 code 授權碼模式，或者 implicit 簡化模式；在 sso.vue 單點登入介面被【獲取】呼叫")
+    @Operation(summary = "獲得授權資訊", description = "適合 code 授權碼模式，或者 implicit 簡化模式；在 sso.vue 單點登入介面被【取得】呼叫")
     @Parameter(name = "clientId", required = true, description = "客戶端編號", example = "tudou")
     public CommonResult<OAuth2OpenAuthorizeInfoRespVO> authorize(@RequestParam("clientId") String clientId) {
-        // 0. 校驗使用者已經登入。透過 Spring Security 實現
+        // 0. 驗證使用者已經登入。透過 Spring Security 實現
 
         // 1. 獲得 Client 客戶端的資訊
         OAuth2ClientDO client = oauth2ClientService.validateOAuth2ClientFromCache(clientId);
@@ -246,11 +246,11 @@ public class OAuth2OpenController {
         @SuppressWarnings("unchecked")
         Map<String, Boolean> scopes = JsonUtils.parseObject(scope, Map.class);
         scopes = ObjectUtil.defaultIfNull(scopes, Collections.emptyMap());
-        // 0. 校驗使用者已經登入。透過 Spring Security 實現
+        // 0. 驗證使用者已經登入。透過 Spring Security 實現
 
-        // 1.1 校驗 responseType 是否滿足 code 或者 token 值
+        // 1.1 驗證 responseType 是否滿足 code 或者 token 值
         OAuth2GrantTypeEnum grantTypeEnum = getGrantTypeEnum(responseType);
-        // 1.2 校驗 redirectUri 重定向域名是否合法 + 校驗 scope 是否在 Client 授權範圍內
+        // 1.2 驗證 redirectUri 重定向域名是否合法 + 驗證 scope 是否在 Client 授權範圍內
         OAuth2ClientDO client = oauth2ClientService.validateOAuth2ClientFromCache(clientId, null,
                 grantTypeEnum.getGrantType(), scopes.keySet(), redirectUri);
 
@@ -273,7 +273,7 @@ public class OAuth2OpenController {
         if (grantTypeEnum == OAuth2GrantTypeEnum.AUTHORIZATION_CODE) {
             return success(getAuthorizationCodeRedirect(getLoginUserId(), client, approveScopes, redirectUri, state));
         }
-        // 3.2 如果是 token 則是 implicit 簡化模式，則傳送 accessToken 訪問令牌，並重定向
+        // 3.2 如果是 token 則是 implicit 簡化模式，則傳送 accessToken 訪問權杖，並重定向
         return success(getImplicitGrantRedirect(getLoginUserId(), client, approveScopes, redirectUri, state));
     }
 
@@ -289,9 +289,9 @@ public class OAuth2OpenController {
 
     private String getImplicitGrantRedirect(Long userId, OAuth2ClientDO client,
                                             List<String> scopes, String redirectUri, String state) {
-        // 1. 建立 access token 訪問令牌
+        // 1. 建立 access token 訪問權杖
         OAuth2AccessTokenDO accessTokenDO = oauth2GrantService.grantImplicit(userId, getUserType(), client.getClientId(), scopes);
-        Assert.notNull(accessTokenDO, "訪問令牌不能為空"); // 防禦性檢查
+        Assert.notNull(accessTokenDO, "訪問權杖不能為空"); // 防禦性檢查
         // 2. 拼接重定向的 URL
         // noinspection unchecked
         return OAuth2Utils.buildImplicitRedirectUri(redirectUri, accessTokenDO.getAccessToken(), state, accessTokenDO.getExpiresTime(),

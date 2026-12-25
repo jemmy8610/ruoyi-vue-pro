@@ -7,21 +7,21 @@
     v-loading="formLoading"
   >
      <el-form-item label="名字" prop="name">
-      <el-input v-model="formData.name" placeholder="请输入名字" />
+      <el-input v-model="formData.name" placeholder="請輸入名字" />
     </el-form-item>
-    <el-form-item label="简介" prop="description">
-      <el-input v-model="formData.description" type="textarea" placeholder="请输入简介" />
+    <el-form-item label="簡介" prop="description">
+      <el-input v-model="formData.description" type="textarea" placeholder="請輸入簡介" />
     </el-form-item>
     <el-form-item label="出生日期" prop="birthday">
       <el-date-picker
         v-model="formData.birthday"
         type="date"
         value-format="x"
-        placeholder="选择出生日期"
+        placeholder="選擇出生日期"
       />
     </el-form-item>
-    <el-form-item label="性别" prop="sex">
-      <el-select v-model="formData.sex" placeholder="请选择性别">
+    <el-form-item label="性別" prop="sex">
+      <el-select v-model="formData.sex" placeholder="請選擇性別">
         <el-option
           v-for="dict in getIntDictOptions(DICT_TYPE.SYSTEM_USER_SEX)"
           :key="dict.value"
@@ -41,13 +41,13 @@
         </el-radio>
       </el-radio-group>
     </el-form-item>
-    <el-form-item label="头像" prop="avatar">
+    <el-form-item label="頭像" prop="avatar">
       <UploadImg v-model="formData.avatar" />
     </el-form-item>
     <el-form-item label="附件" prop="video">
       <UploadFile v-model="formData.video" />
     </el-form-item>
-    <el-form-item label="备注" prop="memo">
+    <el-form-item label="備註" prop="memo">
       <Editor v-model="formData.memo" height="150px" />
     </el-form-item>
   </el-form>
@@ -58,27 +58,27 @@ import type { FormRules } from 'element-plus'
 import { StudentApi } from '@/api/infra/demo'
 
 const props = defineProps<{
-  studentId?: number // 学生编号（主表的关联字段）
+  studentId?: number // 學生編號（主表的關聯欄位）
 }>()
-const formLoading = ref(false) // 表单的加载中
+const formLoading = ref(false) // 表單的載入中
 const formData = ref<any>({})
 const formRules = reactive<FormRules>({
-  studentId: [{ required: true, message: '学生编号不能为空', trigger: 'blur' }],
-  name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-  description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
-  birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
-  sex: [{ required: true, message: '性别不能为空', trigger: 'change' }],
-  enabled: [{ required: true, message: '是否有效不能为空', trigger: 'blur' }],
-  avatar: [{ required: true, message: '头像不能为空', trigger: 'blur' }],
-  memo: [{ required: true, message: '备注不能为空', trigger: 'blur' }]
+  studentId: [{ required: true, message: '學生編號不能為空', trigger: 'blur' }],
+  name: [{ required: true, message: '名字不能為空', trigger: 'blur' }],
+  description: [{ required: true, message: '簡介不能為空', trigger: 'blur' }],
+  birthday: [{ required: true, message: '出生日期不能為空', trigger: 'blur' }],
+  sex: [{ required: true, message: '性別不能為空', trigger: 'change' }],
+  enabled: [{ required: true, message: '是否有效不能為空', trigger: 'blur' }],
+  avatar: [{ required: true, message: '頭像不能為空', trigger: 'blur' }],
+  memo: [{ required: true, message: '備註不能為空', trigger: 'blur' }]
 })
-const formRef = ref() // 表单 Ref
+const formRef = ref() // 表單 Ref
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
+/** 監聽主表的關聯欄位的變化，載入對應的子表資料 */
 watch(
   () => props.studentId,
   async (val) => {
-    // 1. 重置表单
+    // 1. 重設表單
     formData.value = {
       id: undefined,
       studentId: undefined,
@@ -91,7 +91,7 @@ watch(
       video: undefined,
       memo: undefined,
     }
-    // 2. val 非空，则加载数据
+    // 2. val 非空，則載入資料
     if (!val) {
       return;
     }
@@ -109,12 +109,12 @@ watch(
   { immediate: true }
 )
 
-/** 表单校验 */
+/** 表單驗證 */
 const validate = () => {
   return formRef.value.validate()
 }
 
-/** 表单值 */
+/** 表單值 */
 const getData = () => {
   return formData.value
 }

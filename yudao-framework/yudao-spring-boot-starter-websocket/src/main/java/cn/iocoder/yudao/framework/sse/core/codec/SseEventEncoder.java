@@ -10,28 +10,28 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * SSE 事件帧编码器
+ * SSE 事件幀編碼器
  *
- * 1. 业务事件：id: {eventId}、event: {messageType}、data: {type, content, eventId, timestamp}，data 与 WebSocket 的 {type, content} 兼容
- * 2. 连接事件：retry: {retryInterval}、event: connected、data: {connectionId, heartbeatInterval, serverTime}
- * 3. 关闭事件：event: close、data: {reason, reconnect, message}
- * 4. 心跳：注释帧 : ping {timestamp}，不会触发前端的 onmessage
+ * 1. 業務事件：id: {eventId}、event: {messageType}、data: {type, content, eventId, timestamp}，data 與 WebSocket 的 {type, content} 相容
+ * 2. 連線事件：retry: {retryInterval}、event: connected、data: {connectionId, heartbeatInterval, serverTime}
+ * 3. 關閉事件：event: close、data: {reason, reconnect, message}
+ * 4. 心跳：註解幀 : ping {timestamp}，不會觸發前端的 onmessage
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SseEventEncoder {
 
     public static final String EVENT_CONNECTED = "connected";
     public static final String EVENT_CLOSE = "close";
     /**
-     * 未指定消息类型时的事件名，与浏览器 EventSource 的默认事件一致
+     * 未指定訊息型別時的事件名，與瀏覽器 EventSource 的預設事件一致
      */
     public static final String EVENT_DEFAULT = "message";
 
     /**
-     * 编码业务事件
+     * 編碼業務事件
      *
-     * @param message 消息
+     * @param message 訊息
      * @return 事件
      */
     public static SseEmitter.SseEventBuilder encodeMessage(SseMessage message) {
@@ -50,11 +50,11 @@ public class SseEventEncoder {
     }
 
     /**
-     * 编码连接成功事件
+     * 編碼連線成功事件
      *
-     * @param connectionId 连接编号
-     * @param heartbeatIntervalMillis 心跳间隔，单位：毫秒
-     * @param retryIntervalMillis 重连间隔，单位：毫秒
+     * @param connectionId 連線編號
+     * @param heartbeatIntervalMillis 心跳間隔，單位：毫秒
+     * @param retryIntervalMillis 重連間隔，單位：毫秒
      * @return 事件
      */
     public static SseEmitter.SseEventBuilder encodeConnected(String connectionId,
@@ -69,9 +69,9 @@ public class SseEventEncoder {
     }
 
     /**
-     * 编码关闭事件
+     * 編碼關閉事件
      *
-     * @param reason 关闭原因
+     * @param reason 關閉原因
      * @return 事件
      */
     public static SseEmitter.SseEventBuilder encodeClose(SseCloseReasonEnum reason) {
@@ -84,7 +84,7 @@ public class SseEventEncoder {
     }
 
     /**
-     * 编码心跳注释帧
+     * 編碼心跳註解幀
      *
      * @return 事件
      */
@@ -93,7 +93,7 @@ public class SseEventEncoder {
     }
 
     /**
-     * 追加 data 字段：含换行时按行拆分为多个 data 字段，客户端会用 \n 重新拼接
+     * 追加 data 欄位：含換行時按行拆分為多個 data 欄位，客戶端會用 \n 重新拼接
      */
     private static SseEmitter.SseEventBuilder appendData(SseEmitter.SseEventBuilder event, String data) {
         String[] lines = StrUtil.nullToEmpty(data).split("\r\n|\r|\n", -1);
@@ -104,7 +104,7 @@ public class SseEventEncoder {
     }
 
     /**
-     * 清理 id、event 字段中的换行，避免注入额外的字段
+     * 清理 id、event 欄位中的換行，避免注入額外的欄位
      */
     private static String sanitizeField(String value) {
         if (value == null) {

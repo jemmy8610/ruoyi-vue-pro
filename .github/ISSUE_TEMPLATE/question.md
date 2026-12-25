@@ -1,27 +1,27 @@
 ---
-name: 问题反馈
-about: 请详细描述，以便更高快的获得到解决
+name: 問題反饋
+about: 請詳細描述，以便更高快的獲得到解決
 title: ''
 labels: ''
 assignees: ''
 
 ---
 
-碰到问题，请在 <https://github.com/YunaiV/ruoyi-vue-pro/issues> 搜索是否存在相似的 issue。
+碰到問題，請在 <https://github.com/YunaiV/ruoyi-vue-pro/issues> 搜尋是否存在相似的 issue。
 
-不按照模板提交的 issue，会被系统自动删除。
+不按照範本提交的 issue，會被系統自動刪除。
 
-### 基本信息
+### 基本資訊
 
 - ruoyi-vue-pro 版本：
-- 操作系统：
-- 数据库：
+- 作業系統：
+- 資料庫：
 
-### 你猜测可能的原因
+### 你猜測可能的原因
 
-（必填）我花费了 2-4 小时自查，发现可能的原因是：xxxxxx
+（必填）我花費了 2-4 小時自查，發現可能的原因是：xxxxxx
 
-### 复现步骤
+### 復現步驟
 
 第一步，
 
@@ -29,6 +29,6 @@ assignees: ''
 
 第三步，
 
-### 报错信息
+### 報錯資訊
 
-带上必要的截图
+帶上必要的截圖

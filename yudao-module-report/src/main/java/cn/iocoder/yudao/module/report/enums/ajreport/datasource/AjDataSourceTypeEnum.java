@@ -10,21 +10,21 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * AJ-Report 数据源类型
+ * AJ-Report 資料來源型別
  *
- * 类型取值、连接表单定义来自 AJ-Report 源的字典 SOURCE_TYPE（V1.0.0__init.sql、V1.4.2__update.sql 的 gaea_dict_item：
- * item_value 为类型取值，item_name 为名称，sort 为顺序，item_extend 为连接表单）。
- * 注意：openGauss、Kingbase 的取值大小写与源一致
+ * 型別取值、連線表單定義來自 AJ-Report 源的字典 SOURCE_TYPE（V1.0.0__init.sql、V1.4.2__update.sql 的 gaea_dict_item：
+ * item_value 為型別取值，item_name 為名稱，sort 為順序，item_extend 為連線表單）。
+ * 注意：openGauss、Kingbase 的取值大小寫與源一致
  *
- * 与宿主字典 {@link cn.iocoder.yudao.module.report.enums.DictTypeConstants#AJ_DATA_SOURCE_TYPE} 的分工：
- * 1. 本枚举定义合法取值：每个类型绑定连接方式和连接表单。
- *    字典里多出的取值一律不认，新增类型只能改代码
- * 2. 宿主字典是可用类型的唯一来源：名称、排序、启用状态都取字典，取值必须是本枚举的子集。字典停用或缺少某个取值，
- *    等于关闭该类型；字典为空或读取失败时没有可用类型。新建、修改、测试连接、取数都拒绝未启用的类型，
- *    见 AjDataSourceServiceImpl#getDataSourceTypeList。本枚举的 name、sort 与初始化 SQL 的种子一致（AjDataSourceTypeDictSeedTest 校验）
- * 3. 前端列表、搜索和新增/修改弹窗的类型下拉直接用宿主字典；/report/aj/data-source/type-list 只按类型提供连接表单字段（全部取本枚举）
+ * 與宿主字典 {@link cn.iocoder.yudao.module.report.enums.DictTypeConstants#AJ_DATA_SOURCE_TYPE} 的分工：
+ * 1. 本列舉定義合法取值：每個型別繫結連線方式和連線表單。
+ *    字典裡多出的取值一律不認，新增型別只能改程式碼
+ * 2. 宿主字典是可用型別的唯一來源：名稱、排序、啟用狀態都取字典，取值必須是本列舉的子集。字典停用或缺少某個取值，
+ *    等於關閉該型別；字典為空或讀取失敗時沒有可用型別。新建、修改、測試連線、取數都拒絕未啟用的型別，
+ *    見 AjDataSourceServiceImpl#getDataSourceTypeList。本列舉的 name、sort 與初始化 SQL 的種子一致（AjDataSourceTypeDictSeedTest 驗證）
+ * 3. 前端列表、搜尋和新增/修改彈窗的型別下拉直接用宿主字典；/report/aj/data-source/type-list 只按型別提供連線表單欄位（全部取本列舉）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
@@ -41,15 +41,15 @@ public enum AjDataSourceTypeEnum implements ArrayValuable<String> {
                     "jdbc:sqlserver://127.0.0.1:1433;DatabaseName=test_db", "root", "root")),
     POSTGRESQL("postgresql", "postgresql", 4, Family.JDBC,
             jdbcForm("org.postgresql.Driver", "jdbc:postgresql://127.0.0.1:5432/pgdb", "root", "root")),
-    DAMENG("dameng", "达梦", 11, Family.JDBC,
+    DAMENG("dameng", "達夢", 11, Family.JDBC,
             jdbcForm("dm.jdbc.driver.DmDriver", "jdbc:dm://127.0.0.1:5236", "SYSDBA", "SYSDBA")),
     OPENGAUSS("openGauss", "openGauss", 12, Family.JDBC,
             jdbcForm("org.opengauss.Driver", "jdbc:opengauss://127.0.0.1:5432/postgres", "gaussdb", "gaussdb")),
-    KINGBASE("Kingbase", "人大金仓", 13, Family.JDBC,
+    KINGBASE("Kingbase", "人大金倉", 13, Family.JDBC,
             jdbcForm("com.kingbase8.Driver", "jdbc:kingbase8://127.0.0.1:54321/test", "SYSTEM", "123456")),
     /**
-     * SAP HANA：SAP 官方驱动 ngdbc（com.sap.cloud.db.jdbc:ngdbc），需在类路径上；分页用 LIMIT ? OFFSET ?。
-     * 源 !65 只拼 LIMIT .. OFFSET 文本，这里复用关系型数据源的绑定值、分页与总数；通用 jdbc 类型填 jdbc:sap: 连接串时同样按 HANA 分页
+     * SAP HANA：SAP 官方驅動 ngdbc（com.sap.cloud.db.jdbc:ngdbc），需在類路徑上；分頁用 LIMIT ? OFFSET ?。
+     * 源 !65 只拼 LIMIT .. OFFSET 文字，這裡複用關係型資料來源的繫結值、分頁與總數；通用 jdbc 型別填 jdbc:sap: 連線串時同樣按 HANA 分頁
      */
     SAP_HANA("sap_hana", "SAP HANA", 14, Family.JDBC,
             jdbcForm("com.sap.db.jdbc.Driver", "jdbc:sap://127.0.0.1:30013/?databaseName=HXE", "SYSTEM", "")),
@@ -59,7 +59,7 @@ public enum AjDataSourceTypeEnum implements ArrayValuable<String> {
     KUDU_IMPALA("kudu_impala", "kudu impala", 32, Family.JDBC,
             jdbcForm("com.cloudera.impala.jdbc41.Driver", "jdbc:impala://10.108.3.111:21050/ods", "", "")),
     /**
-     * 通用 JDBC：驱动类、连接串由用户填写
+     * 通用 JDBC：驅動類、連線串由使用者填寫
      */
     JDBC("jdbc", "jdbc", 33, Family.JDBC,
             jdbcForm("com.mysql.cj.jdbc.Driver",
@@ -70,51 +70,51 @@ public enum AjDataSourceTypeEnum implements ArrayValuable<String> {
                     "{\"Content-Type\":\"application/json;charset=UTF-8\"}",
                     "{\"username\":\"admin\",\"password\":\"de12878c0ef5beb7d8848c3af8f54afb\",\"verifyCode\":\"\"}")),
     /**
-     * TDengine：默认经 taosAdapter 的 WebSocket 连接（taos-jdbcdriver 的 WebSocketDriver），驱动需在类路径上。
-     * 源 !179 的取值为 TDEngine、默认 REST 驱动；这里取值统一小写，默认改为 WebSocket，表单里仍可改用其他驱动
+     * TDengine：預設經 taosAdapter 的 WebSocket 連線（taos-jdbcdriver 的 WebSocketDriver），驅動需在類路徑上。
+     * 源 !179 的取值為 TDEngine、預設 REST 驅動；這裡取值統一小寫，預設改為 WebSocket，表單裡仍可改用其他驅動
      */
     TDENGINE("tdengine", "TDengine", 35, Family.JDBC,
-            jdbcForm("com.taosdata.jdbc.ws.WebSocketDriver", "jdbc:TAOS-WS://127.0.0.1:6041/数据库名", "root", "taosdata")),
+            jdbcForm("com.taosdata.jdbc.ws.WebSocketDriver", "jdbc:TAOS-WS://127.0.0.1:6041/資料庫名", "root", "taosdata")),
     /**
-     * MongoDB：只读的文档查询（collection + filter、projection、sort），见 AjMongoExecutor。
-     * 连接地址不带用户名、口令，账号、口令单独填写（源 !63 的 connectUrl 带账号口令）
+     * MongoDB：只讀的文件查詢（collection + filter、projection、sort），見 AjMongoExecutor。
+     * 連線地址不帶使用者名稱、口令，帳號、口令單獨填寫（源 !63 的 connectUrl 帶帳號口令）
      */
     MONGODB("mongodb", "MongoDB", 36, Family.MONGODB,
-            Collections.unmodifiableList(Arrays.asList(new FormItem("connectUrl", "mongodb://127.0.0.1:27017/?authSource=admin", "连接地址"),
-                    new FormItem("database", "test", "数据库"), new FormItem("username", "", "用户名"),
-                    new FormItem("password", "", "密码")))),
+            Collections.unmodifiableList(Arrays.asList(new FormItem("connectUrl", "mongodb://127.0.0.1:27017/?authSource=admin", "連線地址"),
+                    new FormItem("database", "test", "資料庫"), new FormItem("username", "", "使用者名稱"),
+                    new FormItem("password", "", "密碼")))),
     /**
-     * Redis：单实例，只读单个 key 的字符串、列表、哈希、集合、有序集合，见 AjRedisExecutor（源 !107、!125 用 Jedis）
+     * Redis：單例項，只讀單個 key 的字串、列表、雜湊、集合、有序集合，見 AjRedisExecutor（源 !107、!125 用 Jedis）
      */
     REDIS("redis", "Redis", 37, Family.REDIS,
-            Collections.unmodifiableList(Arrays.asList(new FormItem("host", "127.0.0.1", "主机"),
-                    new FormItem("port", "6379", "端口"), new FormItem("database", "0", "数据库编号"),
-                    new FormItem("username", "", "用户名"), new FormItem("password", "", "密码"),
+            Collections.unmodifiableList(Arrays.asList(new FormItem("host", "127.0.0.1", "主機"),
+                    new FormItem("port", "6379", "埠"), new FormItem("database", "0", "資料庫編號"),
+                    new FormItem("username", "", "使用者名稱"), new FormItem("password", "", "密碼"),
                     new FormItem("ssl", "false", "SSL（true/false）"))));
 
     /**
-     * 全部类型值
+     * 全部型別值
      */
     public static final String[] ARRAYS = Arrays.stream(values()).map(AjDataSourceTypeEnum::getType).toArray(String[]::new);
 
     /**
-     * 类型取值，即 report_aj_data_source.type 列的值
+     * 型別取值，即 report_aj_data_source.type 列的值
      */
     private final String type;
     /**
-     * 名称
+     * 名稱
      */
     private final String name;
     /**
-     * 顺序
+     * 順序
      */
     private final Integer sort;
     /**
-     * 连接方式
+     * 連線方式
      */
     private final Family family;
     /**
-     * 连接表单定义，原样来自源字典的 item_extend
+     * 連線表單定義，原樣來自源字典的 item_extend
      */
     private final List<FormItem> formItems;
 
@@ -145,53 +145,53 @@ public enum AjDataSourceTypeEnum implements ArrayValuable<String> {
 
     public enum Family {
         /**
-         * 关系型数据库，经 JDBC 连接
+         * 關係型資料庫，經 JDBC 連線
          */
         JDBC,
         /**
-         * HTTP 接口（含 Elasticsearch SQL）
+         * HTTP 介面（含 Elasticsearch SQL）
          */
         HTTP,
         /**
-         * MongoDB，经 MongoDB Java 驱动连接
+         * MongoDB，經 MongoDB Java 驅動連線
          */
         MONGODB,
         /**
-         * Redis，经 Redisson 的低层客户端连接
+         * Redis，經 Redisson 的低層客戶端連線
          */
         REDIS
     }
 
     /**
-     * 连接表单的一项，对应源 item_extend 的元素：label 为配置项的键，value 为默认值，labelValue 为显示名
+     * 連線表單的一項，對應源 item_extend 的元素：label 為設定項的鍵，value 為預設值，labelValue 為顯示名
      */
     @Data
     @AllArgsConstructor
     public static class FormItem {
 
         /**
-         * 配置项的键
+         * 設定項的鍵
          */
         private String label;
         /**
-         * 默认值
+         * 預設值
          */
         private String value;
         /**
-         * 显示名
+         * 顯示名
          */
         private String labelValue;
 
     }
 
     private static List<FormItem> jdbcForm(String driverName, String jdbcUrl, String username, String password) {
-        return Collections.unmodifiableList(Arrays.asList(new FormItem("driverName", driverName, "驱动类"), new FormItem("jdbcUrl", jdbcUrl, "连接串"),
-                new FormItem("username", username, "用户名"), new FormItem("password", password, "密码")));
+        return Collections.unmodifiableList(Arrays.asList(new FormItem("driverName", driverName, "驅動類"), new FormItem("jdbcUrl", jdbcUrl, "連線串"),
+                new FormItem("username", username, "使用者名稱"), new FormItem("password", password, "密碼")));
     }
 
     private static List<FormItem> httpForm(String apiUrl, String method, String header, String body) {
-        return Collections.unmodifiableList(Arrays.asList(new FormItem("apiUrl", apiUrl, "请求路径"), new FormItem("method", method, "请求方式"),
-                new FormItem("header", header, "请求头"), new FormItem("body", body, "请求体")));
+        return Collections.unmodifiableList(Arrays.asList(new FormItem("apiUrl", apiUrl, "請求路徑"), new FormItem("method", method, "請求方式"),
+                new FormItem("header", header, "請求頭"), new FormItem("body", body, "請求體")));
     }
 
 }

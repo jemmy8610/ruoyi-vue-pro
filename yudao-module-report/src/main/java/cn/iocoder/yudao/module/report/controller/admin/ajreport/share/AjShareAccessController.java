@@ -43,22 +43,22 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.module.report.framework.ajreport.config.AjReportProperties.SHARE_TOKEN_HEADER_PLACEHOLDER;
 
 /**
- * 匿名访问 - AJ 报表分享
+ * 匿名訪問 - AJ 報表分享
  *
- * 不需要登录：先用分享编码（和分享码）换取访问令牌，再带着请求头访问（yudao.report.ajreport.share.token-header，默认 Aj-Share-Token）。
- * 匿名请求没有可信的租户：按库里的分享记录定位租户（不采用请求头的租户编号），校验租户可用后切换到该租户，
- * 在同一租户上下文里完成详情、分享码校验、取数、导出，结束后恢复调用方的上下文；任何校验失败统一返回「链接已失效」
+ * 不需要登入：先用分享編碼（和分享碼）換取訪問權杖，再帶著請求頭訪問（yudao.report.ajreport.share.token-header，預設 Aj-Share-Token）。
+ * 匿名請求沒有可信的租戶：按庫裡的分享記錄定位租戶（不採用請求頭的租戶編號），驗證租戶可用後切換到該租戶，
+ * 在同一租戶上下文裡完成詳情、分享碼驗證、取數、匯出，結束後恢復呼叫方的上下文；任何驗證失敗統一返回「連結已失效」
  *
- * 数据报表（Excel、Word、PDF）共用 document 开头的四个匿名接口：先用 {@link AjShareAccessService#validateDocumentAccess(String)} 校验令牌，
- * 报表取校验时确认的那一行，按它的编号和类型取内容、分派处理，请求不带报表编码和类型；数据集和内容只用库里保存的，请求体只接受查询参数和导出类型。
- * 各类型公开的字段不同，由各类型的处理类决定：
- * Excel 的详情、预览都带工作簿（查看器用模板里的查看设置渲染查询条件）；
- * Word 的详情只返回报表名称、类型，不返回模板原文、查询参数，预览只返回填好数据的文档，打印返回在浏览器里直接打开的 PDF；
- * PDF（套打）的详情同 Word，预览只返回按渲染白名单组装的公开快照，不返回原快照、底图原文件，导出即 PDF 文件，不支持打印
+ * 資料報表（Excel、Word、PDF）共用 document 開頭的四個匿名介面：先用 {@link AjShareAccessService#validateDocumentAccess(String)} 驗證權杖，
+ * 報表取驗證時確認的那一行，按它的編號和型別取內容、分派處理，請求不帶報表編碼和型別；資料集和內容只用庫裡儲存的，請求體只接受查詢引數和匯出型別。
+ * 各型別公開的欄位不同，由各型別的處理類決定：
+ * Excel 的詳情、預覽都帶工作簿（檢視器用範本裡的檢視設定渲染查詢條件）；
+ * Word 的詳情只返回報表名稱、型別，不返回範本原文、查詢引數，預覽只返回填好資料的文件，列印返回在瀏覽器裡直接開啟的 PDF；
+ * PDF（套打）的詳情同 Word，預覽只返回按渲染白名單組裝的公開快照，不返回原快照、底圖原檔案，匯出即 PDF 檔案，不支援列印
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@Tag(name = "匿名访问 - AJ 报表分享")
+@Tag(name = "匿名訪問 - AJ 報表分享")
 @RestController
 @RequestMapping("/report/aj/share-access")
 @Validated
@@ -74,72 +74,72 @@ public class AjShareAccessController {
     private AjPrintService printService;
 
     @GetMapping("/get")
-    @Operation(summary = "获得 AJ 分享基本信息", description = "只返回报表类型、报表名称、是否需要分享码")
-    @Parameter(name = "code", description = "分享编码", required = true)
+    @Operation(summary = "獲得 AJ 分享基本資訊", description = "只返回報表型別、報表名稱、是否需要分享碼")
+    @Parameter(name = "code", description = "分享編碼", required = true)
     public CommonResult<AjShareInfoRespVO> getShareInfo(@RequestParam("code") String code) {
-        // 1. 按分享编码定位分享所属的租户
+        // 1. 按分享編碼定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByShareCode(code);
-        // 2. 切换到该租户，获得分享基本信息
+        // 2. 切換到該租戶，獲得分享基本資訊
         AjShareInfoRespVO info = TenantUtils.execute(tenantId, () -> shareAccessService.getShareInfo(code));
         return success(info);
     }
 
     @PostMapping("/verify")
-    @Operation(summary = "校验 AJ 分享码，换取访问令牌", description = "输错次数过多会被锁定")
+    @Operation(summary = "驗證 AJ 分享碼，換取訪問權杖", description = "輸錯次數過多會被鎖定")
     public CommonResult<AjShareVerifyRespVO> verify(@Valid @RequestBody AjShareVerifyReqVO reqVO) {
-        // 1. 按分享编码定位分享所属的租户
+        // 1. 按分享編碼定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByShareCode(reqVO.getCode());
-        // 2. 切换到该租户，校验分享码并签发访问令牌
+        // 2. 切換到該租戶，驗證分享碼並簽發訪問權杖
         AjShareVerifyRespVO token = TenantUtils.execute(tenantId, () -> shareAccessService.verify(reqVO));
         return success(token);
     }
 
     @GetMapping("/dashboard")
-    @Operation(summary = "匿名获得 AJ 大屏详情", description = "形状同管理端的大屏详情")
+    @Operation(summary = "匿名獲得 AJ 大屏詳情", description = "形狀同管理端的大屏詳情")
     public CommonResult<AjDashboardDesignRespVO> getDashboard(
             @RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken) {
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后获得大屏详情
+        // 2. 切換到該租戶，完整驗證權杖後獲得大屏詳情
         AjDashboardDesignRespVO dashboard = TenantUtils.execute(tenantId, () -> shareAccessService.getDashboard(accessToken));
         return success(dashboard);
     }
 
     @PostMapping("/dashboard-data")
-    @Operation(summary = "匿名获取 AJ 大屏单个图层的数据", description = "数据集必须是该大屏已保存组件引用的数据集")
+    @Operation(summary = "匿名取得 AJ 大屏單個圖層的資料", description = "資料集必須是該大屏已儲存元件引用的資料集")
     public CommonResult<List<Map<String, Object>>> getDashboardData(
             @RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken,
             @RequestBody AjDashboardGetDataReqVO reqVO) {
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后取数
+        // 2. 切換到該租戶，完整驗證權杖後取數
         List<Map<String, Object>> data = TenantUtils.execute(tenantId,
                 () -> shareAccessService.getDashboardData(accessToken, reqVO));
         return success(data);
     }
 
     @PostMapping("/dashboard-data-page")
-    @Operation(summary = "匿名分页获取 AJ 大屏表格组件的数据",
-            description = "只支持表格组件；数据集必须是该大屏已保存组件引用的数据集；contextData 带 pageNo、pageSize")
+    @Operation(summary = "匿名分頁取得 AJ 大屏表格元件的資料",
+            description = "只支援表格元件；資料集必須是該大屏已儲存元件引用的資料集；contextData 帶 pageNo、pageSize")
     public CommonResult<PageResult<Map<String, Object>>> getDashboardDataPage(
             @RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken,
             @RequestBody AjDashboardGetDataReqVO reqVO) {
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后分页取数
+        // 2. 切換到該租戶，完整驗證權杖後分頁取數
         PageResult<Map<String, Object>> page = TenantUtils.execute(tenantId,
                 () -> shareAccessService.getDashboardDataPage(accessToken, reqVO));
         return success(page);
     }
 
     @GetMapping("/document")
-    @Operation(summary = "匿名获得 AJ 数据报表",
-            description = "Excel 报表带工作簿模板、查询参数、数据集编码；Word、PDF 报表只返回报表名称、类型，不返回模板原文、查询参数；还没保存过内容时返回空")
+    @Operation(summary = "匿名獲得 AJ 資料報表",
+            description = "Excel 報表帶工作簿範本、查詢引數、資料集編碼；Word、PDF 報表只返回報表名稱、型別，不返回範本原文、查詢引數；還沒儲存過內容時返回空")
     public CommonResult<AjShareDocumentRespVO> getDocument(
             @RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken) {
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后获得数据报表
+        // 2. 切換到該租戶，完整驗證權杖後獲得資料報表
         AjDocumentDesignRespVO document = TenantUtils.execute(tenantId, () -> {
             AjReportDO report = shareAccessService.validateDocumentAccess(accessToken);
             return documentService.getDocumentForShare(report.getId(), report.getType());
@@ -148,16 +148,16 @@ public class AjShareAccessController {
     }
 
     @PostMapping("/document-preview")
-    @Operation(summary = "匿名预览 AJ 数据报表",
-            description = "数据集与内容以库里保存的为准，请求体只接受查询参数。Excel 报表字段同匿名详情；Word 报表只返回填好数据的文档；"
-                    + "PDF 报表只返回按渲染白名单组装的公开快照，由浏览器生成 PDF；模板表达不了公开快照时报错")
+    @Operation(summary = "匿名預覽 AJ 資料報表",
+            description = "資料集與內容以庫裡儲存的為準，請求體只接受查詢引數。Excel 報表欄位同匿名詳情；Word 報表只返回填好資料的文件；"
+                    + "PDF 報表只返回按渲染白名單組裝的公開快照，由瀏覽器生成 PDF；範本表達不了公開快照時報錯")
     public CommonResult<AjShareDocumentRespVO> previewDocument(
             @RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken,
             @Valid @RequestBody(required = false) AjShareDocumentReqVO reqVO) {
         String setParam = reqVO == null ? null : reqVO.getSetParam();
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后预览
+        // 2. 切換到該租戶，完整驗證權杖後預覽
         AjDocumentDesignRespVO preview = TenantUtils.execute(tenantId, () -> {
             AjReportDO report = shareAccessService.validateDocumentAccess(accessToken);
             return documentService.previewDocumentForShare(report.getId(), report.getType(), setParam);
@@ -166,46 +166,46 @@ public class AjShareAccessController {
     }
 
     @PostMapping("/document-export")
-    @Operation(summary = "匿名导出 AJ 数据报表",
-            description = "返回文件流，内容同匿名预览。Excel 报表按 exportType 导出 xlsx、PDF、Word（docx）；Word 报表导出 docx，PDF 报表导出 PDF")
+    @Operation(summary = "匿名匯出 AJ 資料報表",
+            description = "返回檔案流，內容同匿名預覽。Excel 報表按 exportType 匯出 xlsx、PDF、Word（docx）；Word 報表匯出 docx，PDF 報表匯出 PDF")
     public void exportDocument(@RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken,
                                @Valid @RequestBody(required = false) AjShareDocumentReqVO reqVO, HttpServletResponse response) throws IOException {
         String setParam = reqVO == null ? null : reqVO.getSetParam();
         String exportType = reqVO == null ? null : reqVO.getExportType();
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后导出
+        // 2. 切換到該租戶，完整驗證權杖後匯出
         AjDocumentExportBO file = TenantUtils.execute(tenantId, () -> {
             AjReportDO report = shareAccessService.validateDocumentAccess(accessToken);
             return documentService.exportDocumentForShare(report.getId(), report.getType(), setParam, exportType);
         });
-        // 3. 写出文件
+        // 3. 寫出檔案
         ServletUtils.writeAttachment(response, file.getFileName(), file.getContentType(), file.getContent());
     }
 
     @PostMapping("/document-print")
-    @Operation(summary = "匿名打印 AJ 数据报表", description = "返回 PDF 文件流（inline），内容同匿名预览；校验、取数同匿名导出。目前只有 Word 报表支持")
+    @Operation(summary = "匿名列印 AJ 資料報表", description = "返回 PDF 檔案流（inline），內容同匿名預覽；驗證、取數同匿名匯出。目前只有 Word 報表支援")
     public void printDocument(@RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken,
                               @Valid @RequestBody(required = false) AjShareDocumentReqVO reqVO, HttpServletResponse response) throws IOException {
         String setParam = reqVO == null ? null : reqVO.getSetParam();
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后排版 PDF
+        // 2. 切換到該租戶，完整驗證權杖後排版 PDF
         AjDocumentExportBO file = TenantUtils.execute(tenantId, () -> {
             AjReportDO report = shareAccessService.validateDocumentAccess(accessToken);
             return documentService.printDocumentForShare(report.getId(), report.getType(), setParam);
         });
-        // 3. 写出文件：浏览器直接打开，放进 iframe 打印
+        // 3. 寫出檔案：瀏覽器直接開啟，放進 iframe 列印
         ServletUtils.writeInline(response, file.getFileName(), file.getContentType(), file.getContent());
     }
 
     @GetMapping("/print")
-    @Operation(summary = "匿名获得 AJ 打印模板", description = "只读预览用：返回模板名称和保存的版式；不接收业务数据，不能编辑")
+    @Operation(summary = "匿名獲得 AJ 列印範本", description = "只讀預覽用：返回範本名稱和儲存的版式；不接收業務資料，不能編輯")
     public CommonResult<AjSharePrintRespVO> getPrint(
             @RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken) {
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后获得打印模板
+        // 2. 切換到該租戶，完整驗證權杖後獲得列印範本
         AjSharePrintRespVO print = TenantUtils.execute(tenantId, () -> {
             AjPrintRespVO template = printService.getPrintForShare(validatePrintAccess(accessToken));
             if (template == null) {
@@ -219,21 +219,21 @@ public class AjShareAccessController {
     }
 
     @PostMapping("/print-data")
-    @Operation(summary = "匿名按打印模板关联的数据集取数", description = "数据集只取库里保存的关联，查询参数只取该数据集声明过的；没有关联数据集时返回空列表")
+    @Operation(summary = "匿名按列印範本關聯的資料集取數", description = "資料集只取庫裡儲存的關聯，查詢引數只取該資料集宣告過的；沒有關聯資料集時返回空列表")
     public CommonResult<List<JSONObject>> getPrintData(
             @RequestHeader(value = SHARE_TOKEN_HEADER_PLACEHOLDER, required = false) String accessToken,
             @Valid @RequestBody(required = false) AjSharePrintReqVO reqVO) {
         String setParam = reqVO == null ? null : reqVO.getSetParam();
-        // 1. 按访问令牌定位分享所属的租户
+        // 1. 按訪問權杖定位分享所屬的租戶
         Long tenantId = shareAccessService.getTenantIdByAccessToken(accessToken);
-        // 2. 切换到该租户，完整校验令牌后取数
+        // 2. 切換到該租戶，完整驗證權杖後取數
         return success(TenantUtils.execute(tenantId,
                 () -> printService.getPrintDataForShare(validatePrintAccess(accessToken), setParam)));
     }
 
     /**
-     * 转成匿名响应：只带可以公开的字段。PDF 报表只取报表名称、类型和公开快照（服务层已按渲染白名单组装），逐个字段赋值，
-     * 不按同名字段拷贝：下游对象即使带了查询参数、数据集编码也不会传出去；其余按共用响应的字段拷贝
+     * 轉成匿名響應：只帶可以公開的欄位。PDF 報表只取報表名稱、型別和公開快照（服務層已按渲染白名單組裝），逐個欄位賦值，
+     * 不按同名欄位複製：下游物件即使帶了查詢引數、資料集編碼也不會傳出去；其餘按共用響應的欄位複製
      */
     private static AjShareDocumentRespVO toShareRespVO(AjDocumentDesignRespVO document) {
         if (document != null && AjReportTypeEnum.PDF.getType().equals(document.getReportType())) {
@@ -244,9 +244,9 @@ public class AjShareAccessController {
     }
 
     /**
-     * 校验访问令牌对应的是一个有效的打印模板分享
+     * 驗證訪問權杖對應的是一個有效的列印範本分享
      *
-     * @return 校验时确认的报表编号：下游按它取内容，不使用请求里的任何编码，也不按分享记录里的编码再查
+     * @return 驗證時確認的報表編號：下游按它取內容，不使用請求裡的任何編碼，也不按分享記錄裡的編碼再查
      */
     private Long validatePrintAccess(String accessToken) {
         return shareAccessService.validateAccess(accessToken, AjReportTypeEnum.PRINT.getType()).getId();

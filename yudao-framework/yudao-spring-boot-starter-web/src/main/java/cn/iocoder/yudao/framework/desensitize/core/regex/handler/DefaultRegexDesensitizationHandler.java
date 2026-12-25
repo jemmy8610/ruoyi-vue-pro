@@ -3,7 +3,7 @@ package cn.iocoder.yudao.framework.desensitize.core.regex.handler;
 import cn.iocoder.yudao.framework.desensitize.core.regex.annotation.RegexDesensitize;
 
 /**
- * {@link RegexDesensitize} 的正则脱敏处理器
+ * {@link RegexDesensitize} 的正則脫敏處理器
  *
  * @author gaibu
  */

@@ -6,7 +6,7 @@ import cn.iocoder.yudao.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 訪問令牌分頁 Request VO")
+@Schema(description = "管理後台 - 訪問權杖分頁 Request VO")
 @Data
 public class OAuth2AccessTokenPageReqVO extends PageParam {
 

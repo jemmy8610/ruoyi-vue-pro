@@ -11,12 +11,12 @@ import lombok.Data;
 public class SocialWxPhoneNumberInfoRespDTO {
 
     /**
-     * 使用者繫結的手機號（國外手機號會有區號）
+     * 使用者繫結的手機號碼（國外手機號碼會有區號）
      */
     private String phoneNumber;
 
     /**
-     * 沒有區號的手機號
+     * 沒有區號的手機號碼
      */
     private String purePhoneNumber;
     /**

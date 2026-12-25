@@ -1,4 +1,4 @@
 /**
- * WebSocket 框架，支持多节点的广播
+ * WebSocket 框架，支援多節點的廣播
  */
 package cn.iocoder.yudao.framework.websocket;

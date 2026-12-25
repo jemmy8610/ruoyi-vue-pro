@@ -41,24 +41,24 @@ import static cn.iocoder.yudao.framework.apilog.core.interceptor.ApiAccessLogInt
 import static cn.iocoder.yudao.framework.common.util.json.JsonUtils.toJsonString;
 
 /**
- * API 访问日志 Filter
+ * API 存取日誌 Filter
  *
- * 目的：记录 API 访问日志到数据库中
+ * 目的：記錄 API 存取日誌到資料庫中
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class ApiAccessLogFilter extends ApiRequestFilter {
 
     /**
-     * 默认敏感字段：访问日志入库、非 prod 控制台打印、异常日志入库三个出口共用
+     * 預設敏感欄位：存取日誌入庫、非 prod 控制台列印、異常日誌入庫三個出口共用
      */
     private static final String[] SANITIZE_KEYS = new String[]{"password", "token", "accessToken", "refreshToken",
-            "refresh_token", // OAuth2 开放接口的刷新令牌表单参数
-            "oldPassword", "newPassword", // 修改密码
-            "secret", "clientSecret", "client_secret", // OAuth2 客户端、社交客户端
-            "apiKey", "apiSecret", // 短信渠道
-            "accessKey", "accessSecret", "privateKey", "privateKeyPassphrase"}; // 文件存储
+            "refresh_token", // OAuth2 開放介面的重新整理權杖表單引數
+            "oldPassword", "newPassword", // 修改密碼
+            "secret", "clientSecret", "client_secret", // OAuth2 客戶端、社交客戶端
+            "apiKey", "apiSecret", // 簡訊渠道
+            "accessKey", "accessSecret", "privateKey", "privateKeyPassphrase"}; // 檔案儲存
 
     private final String applicationName;
 
@@ -74,26 +74,26 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     @SuppressWarnings("NullableProblems")
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
             throws ServletException, IOException {
-        // 获得开始时间
+        // 獲得開始時間
         LocalDateTime beginTime = LocalDateTime.now();
-        // 提前获得参数，避免 XssFilter 过滤处理
+        // 提前獲得引數，避免 XssFilter 過濾處理
         Map<String, String> queryString = ServletUtils.getParamMap(request);
         String requestBody = ServletUtils.getBody(request);
 
         try {
-            // 继续过滤器
+            // 繼續過濾器
             filterChain.doFilter(request, response);
-            // 正常执行，记录日志
+            // 正常執行，記錄日誌
             createApiAccessLog(request, beginTime, queryString, requestBody, null);
         } catch (Exception ex) {
-            // 异常执行，记录日志
+            // 異常執行，記錄日誌
             createApiAccessLog(request, beginTime, queryString, requestBody, ex);
             throw ex;
         }
     }
 
     /**
-     * 异步记录 API 访问日志；构建或提交失败只打印日志，不影响请求本身
+     * 非同步記錄 API 存取日誌；構建或提交失敗只列印日誌，不影響請求本身
      */
     private void createApiAccessLog(HttpServletRequest request, LocalDateTime beginTime,
                                     Map<String, String> queryString, String requestBody, Exception ex) {
@@ -105,31 +105,31 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
             }
             apiAccessLogApi.createApiAccessLogAsync(accessLog);
         } catch (Throwable th) {
-            log.error("[createApiAccessLog][url({}) log({}) 发生异常]", request.getRequestURI(), toJsonString(accessLog), th);
+            log.error("[createApiAccessLog][url({}) log({}) 發生異常]", request.getRequestURI(), toJsonString(accessLog), th);
         }
     }
 
     /**
-     * 填充访问日志：用户、访问结果、请求信息、耗时和操作信息
+     * 填充存取日誌：使用者、訪問結果、請求資訊、耗時和操作資訊
      *
-     * 请求参数默认记录、响应结果默认不记录，可由 {@link ApiAccessLog} 注解调整。脱敏时移除默认敏感字段和注解声明的 sanitizeKeys：
-     * 查询参数只处理第一层 key，请求体递归处理整个 JSON，响应结果只递归处理 {@link CommonResult} 的 data，code、msg 原样保留
+     * 請求引數預設記錄、響應結果預設不記錄，可由 {@link ApiAccessLog} 註解調整。脫敏時移除預設敏感欄位和註解宣告的 sanitizeKeys：
+     * 查詢引數只處理第一層 key，請求體遞迴處理整個 JSON，響應結果只遞迴處理 {@link CommonResult} 的 data，code、msg 原樣保留
      *
-     * @return 是否需要记录；{@link ApiAccessLog#enable()} 为 false 时不记录
+     * @return 是否需要記錄；{@link ApiAccessLog#enable()} 為 false 時不記錄
      */
     private boolean buildApiAccessLog(ApiAccessLogCreateReqDTO accessLog, HttpServletRequest request, LocalDateTime beginTime,
                                       Map<String, String> queryString, String requestBody, Exception ex) {
-        // 判断：是否要记录操作日志
+        // 判斷：是否要記錄操作日誌
         HandlerMethod handlerMethod = (HandlerMethod) request.getAttribute(ATTRIBUTE_HANDLER_METHOD);
         ApiAccessLog accessLogAnnotation = getApiAccessLogAnnotation(handlerMethod);
         if (accessLogAnnotation != null && BooleanUtil.isFalse(accessLogAnnotation.enable())) {
             return false;
         }
 
-        // 处理用户信息
+        // 處理使用者資訊
         accessLog.setUserId(WebFrameworkUtils.getLoginUserId(request))
                 .setUserType(WebFrameworkUtils.getLoginUserType(request));
-        // 设置访问结果
+        // 設定訪問結果
         CommonResult<?> result = WebFrameworkUtils.getCommonResult(request);
         if (result != null) {
             accessLog.setResultCode(result.getCode()).setResultMsg(result.getMsg());
@@ -139,27 +139,27 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         } else {
             accessLog.setResultCode(GlobalErrorCodeConstants.SUCCESS.getCode()).setResultMsg("");
         }
-        // 设置请求字段
+        // 設定請求欄位
         accessLog.setTraceId(TracerUtils.getTraceId()).setApplicationName(applicationName)
                 .setRequestUrl(request.getRequestURI()).setRequestMethod(request.getMethod())
                 .setUserAgent(ServletUtils.getUserAgent(request)).setUserIp(ServletUtils.getClientIP(request));
         String[] sanitizeKeys = accessLogAnnotation != null ? accessLogAnnotation.sanitizeKeys() : null;
         Boolean requestEnable = accessLogAnnotation != null ? accessLogAnnotation.requestEnable() : Boolean.TRUE;
-        if (!BooleanUtil.isFalse(requestEnable)) { // 默认记录，所以判断 !false
+        if (!BooleanUtil.isFalse(requestEnable)) { // 預設記錄，所以判斷 !false
             Map<String, Object> requestParams = MapUtil.<String, Object>builder()
                     .put("query", sanitizeMap(queryString, sanitizeKeys))
                     .put("body", sanitizeJson(requestBody, sanitizeKeys)).build();
             accessLog.setRequestParams(toJsonString(requestParams));
         }
         Boolean responseEnable = accessLogAnnotation != null ? accessLogAnnotation.responseEnable() : Boolean.FALSE;
-        if (BooleanUtil.isTrue(responseEnable)) { // 默认不记录，默认强制要求 true
+        if (BooleanUtil.isTrue(responseEnable)) { // 預設不記錄，預設強制要求 true
             accessLog.setResponseBody(sanitizeJson(result, sanitizeKeys));
         }
-        // 持续时间
+        // 持續時間
         accessLog.setBeginTime(beginTime).setEndTime(LocalDateTime.now())
                 .setDuration((int) LocalDateTimeUtil.between(accessLog.getBeginTime(), accessLog.getEndTime(), ChronoUnit.MILLIS));
 
-        // 操作模块
+        // 操作模組
         if (handlerMethod != null) {
             Tag tagAnnotation = handlerMethod.getBeanType().getAnnotation(Tag.class);
             Operation operationAnnotation = handlerMethod.getMethodAnnotation(Operation.class);
@@ -177,10 +177,10 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     }
 
     /**
-     * 获得 API 访问日志注解，方法级配置优先于类级配置
+     * 獲得 API 存取日誌註解，方法級配置優先於類級配置
      *
-     * @param handlerMethod 处理方法，可为空
-     * @return API 访问日志注解；未配置时返回 null
+     * @param handlerMethod 處理方法，可為空
+     * @return API 存取日誌註解；未配置時返回 null
      */
     public static ApiAccessLog getApiAccessLogAnnotation(HandlerMethod handlerMethod) {
         if (handlerMethod == null) {
@@ -192,10 +192,10 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
                 handlerMethod.getBeanType(), ApiAccessLog.class);
     }
 
-    // ========== 解析 @ApiAccessLog、@Swagger 注解  ==========
+    // ========== 解析 @ApiAccessLog、@Swagger 註解  ==========
 
     /**
-     * 未在 {@link ApiAccessLog} 指定操作类型时，按 HTTP 方法推断：GET 查询、POST 新增、PUT 修改、DELETE 删除，其它为 OTHER
+     * 未在 {@link ApiAccessLog} 指定操作型別時，按 HTTP 方法推斷：GET 查詢、POST 新增、PUT 修改、DELETE 刪除，其它為 OTHER
      */
     private static OperateTypeEnum parseOperateLogType(HttpServletRequest request) {
         RequestMethod requestMethod = RequestMethod.resolve(request.getMethod());
@@ -216,14 +216,14 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         }
     }
 
-    // ========== 请求和响应的脱敏逻辑，移除类似 password、token 等敏感字段 ==========
+    // ========== 請求和響應的脫敏邏輯，移除類似 password、token 等敏感欄位 ==========
 
     /**
-     * 脱敏查询参数，移除默认敏感字段和注解配置的敏感字段
+     * 脫敏查詢引數，移除預設敏感欄位和註解配置的敏感欄位
      *
-     * @param map 查询参数，会被直接修改
-     * @param sanitizeKeys 注解配置的敏感字段，可为空
-     * @return 脱敏后的 JSON 字符串；参数为空时返回 null
+     * @param map 查詢引數，會被直接修改
+     * @param sanitizeKeys 註解配置的敏感欄位，可為空
+     * @return 脫敏後的 JSON 字串；引數為空時返回 null
      */
     public static String sanitizeMap(Map<String, ?> map, String[] sanitizeKeys) {
         if (CollUtil.isEmpty(map)) {
@@ -233,11 +233,11 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     }
 
     /**
-     * 脱敏查询参数，移除默认敏感字段和注解配置的敏感字段，保留 Map 结构
+     * 脫敏查詢引數，移除預設敏感欄位和註解配置的敏感欄位，保留 Map 結構
      *
-     * @param map 查询参数，会被直接修改
-     * @param sanitizeKeys 注解配置的敏感字段，可为空
-     * @return 脱敏后的查询参数，即传入的 map
+     * @param map 查詢引數，會被直接修改
+     * @param sanitizeKeys 註解配置的敏感欄位，可為空
+     * @return 脫敏後的查詢引數，即傳入的 map
      */
     public static Map<String, ?> sanitizeParamMap(Map<String, ?> map, String[] sanitizeKeys) {
         if (CollUtil.isEmpty(map)) {
@@ -251,18 +251,18 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
     }
 
     /**
-     * 脱敏 JSON 字符串，递归移除默认敏感字段和注解配置的敏感字段
+     * 脫敏 JSON 字串，遞迴移除預設敏感欄位和註解配置的敏感欄位
      *
-     * @param jsonString JSON 字符串
-     * @param sanitizeKeys 注解配置的敏感字段，可为空
-     * @return 脱敏后的 JSON 字符串；为空或无法解析时返回 null，不回退原文
+     * @param jsonString JSON 字串
+     * @param sanitizeKeys 註解配置的敏感欄位，可為空
+     * @return 脫敏後的 JSON 字串；為空或無法解析時返回 null，不回退原文
      */
     public static String sanitizeJson(String jsonString, String[] sanitizeKeys) {
         if (StrUtil.isEmpty(jsonString)) {
             return null;
         }
         try {
-            // 静默解析：格式错误时 parseTree 会打印原文，这里既不打印也不回退原文
+            // 靜默解析：格式錯誤時 parseTree 會列印原文，這裡既不列印也不回退原文
             JsonNode rootNode = JsonUtils.parseObjectQuietly(jsonString, JsonNode.class);
             if (rootNode == null) {
                 return null;
@@ -270,16 +270,16 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
             sanitizeJson(rootNode, sanitizeKeys);
             return JsonUtils.toJsonString(rootNode);
         } catch (Exception e) {
-            // 脱敏失败的情况下，直接忽略异常，避免影响用户请求；原文和解析异常信息可能包含敏感值，均不记录
-            log.error("[sanitizeJson][脱敏发生异常({})，忽略原文]", e.getClass().getName());
+            // 脫敏失敗的情況下，直接忽略異常，避免影響使用者請求；原文和解析異常資訊可能包含敏感值，均不記錄
+            log.error("[sanitizeJson][脫敏發生異常({})，忽略原文]", e.getClass().getName());
             return null;
         }
     }
 
     /**
-     * 脱敏响应结果，只处理 data 字段
+     * 脫敏響應結果，只處理 data 欄位
      *
-     * @return 脱敏后的 JSON 字符串；结果为空或脱敏失败时返回 null，不回退原文
+     * @return 脫敏後的 JSON 字串；結果為空或脫敏失敗時返回 null，不回退原文
      */
     private static String sanitizeJson(CommonResult<?> commonResult, String[] sanitizeKeys) {
         if (commonResult == null) {
@@ -287,35 +287,35 @@ public class ApiAccessLogFilter extends ApiRequestFilter {
         }
         try {
             JsonNode rootNode = JsonUtils.parseTree(toJsonString(commonResult));
-            sanitizeJson(rootNode.get("data"), sanitizeKeys); // 只处理 data 字段，不处理 code、msg 字段，避免错误被脱敏掉
+            sanitizeJson(rootNode.get("data"), sanitizeKeys); // 只處理 data 欄位，不處理 code、msg 欄位，避免錯誤被脫敏掉
             return JsonUtils.toJsonString(rootNode);
         } catch (Exception e) {
-            // 脱敏失败的情况下，直接忽略异常，避免影响用户请求；原文和解析异常信息可能包含敏感值，均不记录
-            log.error("[sanitizeJson][脱敏发生异常({})，忽略原文]", e.getClass().getName());
+            // 脫敏失敗的情況下，直接忽略異常，避免影響使用者請求；原文和解析異常資訊可能包含敏感值，均不記錄
+            log.error("[sanitizeJson][脫敏發生異常({})，忽略原文]", e.getClass().getName());
             return null;
         }
     }
 
     /**
-     * 递归遍历 JSON 节点，原地移除默认敏感字段和 sanitizeKeys 中的字段
+     * 遞迴遍歷 JSON 節點，原地移除預設敏感欄位和 sanitizeKeys 中的欄位
      */
     private static void sanitizeJson(JsonNode node, String[] sanitizeKeys) {
-        // 情况零：空节点，例如响应没有 data 字段
+        // 情況零：空節點，例如響應沒有 data 欄位
         if (node == null) {
             return;
         }
-        // 情况一：数组，遍历处理
+        // 情況一：陣列，遍歷處理
         if (node.isArray()) {
             for (JsonNode childNode : node) {
                 sanitizeJson(childNode, sanitizeKeys);
             }
             return;
         }
-        // 情况二：非 Object，只是某个值，直接返回
+        // 情況二：非 Object，只是某個值，直接返回
         if (!node.isObject()) {
             return;
         }
-        //  情况三：Object，遍历处理
+        //  情況三：Object，遍歷處理
         Iterator<Map.Entry<String, JsonNode>> iterator = node.properties().iterator();
         while (iterator.hasNext()) {
             Map.Entry<String, JsonNode> entry = iterator.next();

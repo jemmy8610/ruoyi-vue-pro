@@ -11,16 +11,16 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * AJ 数据集数据转换 DO
+ * AJ 資料集資料轉換 DO
  *
- * 独立子表：取数时按数据集编码查询，按 {@link #sort} 依次执行，脚本类转换单独做权限判断；
- * 随数据集保存：按编号和库里的比对，匹配的修改（含执行顺序）、其余新增、提交里没有的逻辑删除；
- * 没有状态、版本号，由数据集的版本号保护
+ * 獨立子表：取數時按資料集編碼查詢，按 {@link #sort} 依次執行，指令碼類轉換單獨做許可權判斷；
+ * 隨資料集儲存：按編號和庫裡的比對，匹配的修改（含執行順序）、其餘新增、提交裡沒有的邏輯刪除；
+ * 沒有狀態、版本號，由資料集的版本號保護
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("report_aj_data_set_transform")
-@KeySequence("report_aj_data_set_transform_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("report_aj_data_set_transform_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -28,40 +28,40 @@ import lombok.*;
 public class AjDataSetTransformDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 数据集编码
+     * 資料集編碼
      *
-     * 关联 {@link AjDataSetDO#getCode()}
+     * 關聯 {@link AjDataSetDO#getCode()}
      */
     private String setCode;
     /**
-     * 转换类型
+     * 轉換型別
      *
-     * 枚举 {@link AjDataSetTransformTypeEnum}
+     * 列舉 {@link AjDataSetTransformTypeEnum}
      */
     private String type;
     /**
-     * 转换脚本，与 AJ-Report 的 transform_script 同名，数据集导入导出也用 transformScript 键。按 {@link #type} 区分：
+     * 轉換指令碼，與 AJ-Report 的 transform_script 同名，資料集匯入匯出也用 transformScript 鍵。按 {@link #type} 區分：
      *
-     * 1. js：JS 脚本，入口函数 dataTransform
-     * 2. javaBean：Groovy 脚本
-     * 3. dict：AJ 原版的字段映射 JSON，格式为 {字段: {键: 显示值}}，例如 {"status":{"0":"禁用","1":"启用"}}；
-     *    这是报表自己的转换配置，不读取宿主 system 字典
+     * 1. js：JS 指令碼，入口函式 dataTransform
+     * 2. javaBean：Groovy 指令碼
+     * 3. dict：AJ 原版的欄位對映 JSON，格式為 {欄位: {鍵: 顯示值}}，例如 {"status":{"0":"禁用","1":"啟用"}}；
+     *    這是報表自己的轉換配置，不讀取宿主 system 字典
      */
     @TableField(updateStrategy = FieldStrategy.ALWAYS)
     private String transformScript;
     /**
-     * 执行阶段：前置处理、后置转换；保存时空白按后置写入，旧数据由列默认值补为后置
+     * 執行階段：前置處理、後置轉換；儲存時空白按後置寫入，舊資料由列預設值補為後置
      *
-     * 枚举 {@link AjDataSetTransformStageEnum}
+     * 列舉 {@link AjDataSetTransformStageEnum}
      */
     private String stage;
     /**
-     * 排序，升序依次执行；前置、后置各自按排序执行
+     * 排序，升序依次執行；前置、後置各自按排序執行
      */
     private Integer sort;
 

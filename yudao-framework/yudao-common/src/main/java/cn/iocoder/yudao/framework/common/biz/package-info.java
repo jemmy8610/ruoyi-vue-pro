@@ -1,4 +1,4 @@
 /**
- * 特殊：用于 framework 下，starter 需要调用 biz 业务模块的接口定义！
+ * 特殊：用於 framework 下，starter 需要呼叫 biz 業務模組的介面定義！
  */
 package cn.iocoder.yudao.framework.common.biz;

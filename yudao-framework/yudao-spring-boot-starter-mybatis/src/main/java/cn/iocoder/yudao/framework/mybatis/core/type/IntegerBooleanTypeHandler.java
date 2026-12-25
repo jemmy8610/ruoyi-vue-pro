@@ -10,26 +10,26 @@ import java.sql.SQLException;
 import java.sql.Types;
 
 /**
- * Boolean 的类型转换器实现类，对应数据库的整数类型（tinyint、smallint、int2、number 等）
+ * Boolean 的型別轉換器實現類，對應資料庫的整數型別（tinyint、smallint、int2、number 等）
  *
- * 写入时 true 存 1、false 存 0；读取时非 0 为 true、0 为 false、NULL 为 null。
- * 用于数据库列是整数、而 Java 字段是 Boolean 的场景，避免 PostgreSQL 等数据库不允许 boolean 与整数隐式转换。
+ * 寫入時 true 存 1、false 存 0；讀取時非 0 為 true、0 為 false、NULL 為 null。
+ * 用於資料庫列是整數、而 Java 欄位是 Boolean 的場景，避免 PostgreSQL 等資料庫不允許 boolean 與整數隱式轉換。
  *
- * 使用时在字段上配置 {@code @TableField(typeHandler = IntegerBooleanTypeHandler.class)}，
- * 并在实体上开启 {@code @TableName(autoResultMap = true)}，使查询结果也使用该转换器。
- * 自定义 SQL 或 Wrapper 的独立参数需显式指定此转换器。
+ * 使用時在欄位上配置 {@code @TableField(typeHandler = IntegerBooleanTypeHandler.class)}，
+ * 並在實體上開啟 {@code @TableName(autoResultMap = true)}，使查詢結果也使用該轉換器。
+ * 自定義 SQL 或 Wrapper 的獨立引數需顯式指定此轉換器。
  *
- * 注意：仅按字段使用，
- * 不要注册为全局的 Boolean 类型转换器，否则会影响真正的 boolean / bit 列。
+ * 注意：僅按欄位使用，
+ * 不要註冊為全域性的 Boolean 型別轉換器，否則會影響真正的 boolean / bit 列。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class IntegerBooleanTypeHandler extends BaseTypeHandler<Boolean> {
 
     @Override
     public void setParameter(PreparedStatement ps, int i, Boolean parameter, JdbcType jdbcType) throws SQLException {
         if (parameter == null) {
-            // 未显式指定 jdbcType 时，按整数类型写入 NULL，避免 JdbcType.OTHER 在部分驱动上无法推断类型
+            // 未顯式指定 jdbcType 時，按整數型別寫入 NULL，避免 JdbcType.OTHER 在部分驅動上無法推斷型別
             ps.setNull(i, jdbcType == null || jdbcType == JdbcType.OTHER ? Types.INTEGER : jdbcType.TYPE_CODE);
             return;
         }

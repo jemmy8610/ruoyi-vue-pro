@@ -14,9 +14,9 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * {@link AbstractWebSocketMessageSender} 的单元测试
+ * {@link AbstractWebSocketMessageSender} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AbstractWebSocketMessageSenderTest {
 
@@ -38,13 +38,13 @@ public class AbstractWebSocketMessageSenderTest {
 
     @Test
     public void testPublish_success() throws Exception {
-        // 准备参数
+        // 準備引數
         TenantContextHolder.setTenantId(1L);
         WebSocketPushMessage message = new WebSocketPushMessage().setUserType(1).setUserId(100L).setMessageType("t");
 
-        // 调用
+        // 呼叫
         sender.publish(message);
-        // 断言：补全 eventId、tenantId、timestamp
+        // 斷言：補全 eventId、tenantId、timestamp
         verify(session).sendMessage(any());
         assertNotNull(message.getEventId());
         assertEquals(1L, message.getTenantId());
@@ -53,24 +53,24 @@ public class AbstractWebSocketMessageSenderTest {
 
     @Test
     public void testPublish_withEventId() {
-        // 准备参数
+        // 準備引數
         WebSocketPushMessage message = new WebSocketPushMessage().setEventId("E1").setUserType(1);
 
-        // 调用
+        // 呼叫
         sender.publish(message);
-        // 断言
+        // 斷言
         assertEquals("E1", message.getEventId());
     }
 
     @Test
     public void testSend_success() throws Exception {
-        // 准备参数
+        // 準備引數
         TenantContextHolder.setTenantId(1L);
 
-        // 调用
+        // 呼叫
         String eventId1 = sender.send(null, 1, 100L, "t", "c");
         String eventId2 = sender.send(null, 1, 100L, "t", "c");
-        // 断言：每条消息生成新的 eventId
+        // 斷言：每條訊息生成新的 eventId
         assertNotNull(eventId1);
         assertNotEquals(eventId1, eventId2);
         verify(session, times(2)).sendMessage(any());

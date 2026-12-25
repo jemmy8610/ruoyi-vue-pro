@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.MAIL_TEMPL
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.MAIL_TEMPLATE_NOT_EXISTS;
 
 /**
- * 郵箱模版 Service 實現類
+ * 信箱範本 Service 實現類
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -48,7 +48,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     private static final Pattern PATTERN_PARAMS = Pattern.compile("\\{(.*?)}");
 
     /**
-     * 正規表示式，判斷是否為完整的 HTML 文件（包含 doctype、html、head 或 body 標籤）
+     * 正規表示式，判斷是否為完整的 HTML 檔案（包含 doctype、html、head 或 body 標籤）
      */
     private static final Pattern PATTERN_HTML_DOCUMENT = Pattern.compile("<(?:!doctype|html|head|body)[\\s/>]",
             Pattern.CASE_INSENSITIVE);
@@ -58,7 +58,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
 
     @Override
     public Long createMailTemplate(MailTemplateSaveReqVO createReqVO) {
-        // 校驗 code 是否唯一
+        // 驗證 code 是否唯一
         validateCodeUnique(null, createReqVO.getCode());
 
         // 插入
@@ -72,9 +72,9 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE,
             allEntries = true) // allEntries 清空所有快取，因為可能修改到 code 欄位，不好清理
     public void updateMailTemplate(@Valid MailTemplateSaveReqVO updateReqVO) {
-        // 校驗是否存在
+        // 驗證是否存在
         validateMailTemplateExists(updateReqVO.getId());
-        // 校驗 code 是否唯一
+        // 驗證 code 是否唯一
         validateCodeUnique(updateReqVO.getId(),updateReqVO.getCode());
 
         // 更新
@@ -101,7 +101,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     @CacheEvict(cacheNames = RedisKeyConstants.MAIL_TEMPLATE,
             allEntries = true) // allEntries 清空所有快取，因為 id 不是直接的快取 code，不好清理
     public void deleteMailTemplate(Long id) {
-        // 校驗是否存在
+        // 驗證是否存在
         validateMailTemplateExists(id);
 
         // 刪除
@@ -149,7 +149,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
 
     @Override
     public String formatMailTemplateContent(String content, Map<String, Object> params) {
-        // 1. 先替換模板變數
+        // 1. 先替換範本變數
         String formattedContent = StrUtil.format(content, params);
 
         if (StrUtil.isEmpty(formattedContent)) {
@@ -157,7 +157,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
         }
 
         // 關聯 Pull Request：https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1461 討論
-        // 2. 按標準 HTML 解析：完整文件保留 doctype、head 等內容，片段只返回片段
+        // 2. 按標準 HTML 解析：完整檔案保留 doctype、head 等內容，片段只返回片段
         boolean fullDocument = PATTERN_HTML_DOCUMENT.matcher(formattedContent).find();
         Document document = fullDocument ? Jsoup.parse(formattedContent) : Jsoup.parseBodyFragment(formattedContent);
         document.outputSettings().prettyPrint(false);
@@ -194,7 +194,7 @@ public class MailTemplateServiceImpl implements MailTemplateService {
     }
 
     /**
-     * 獲得郵件模板中的引數，形如 {key}
+     * 獲得郵件範本中的引數，形如 {key}
      *
      * @param content 內容
      * @return 引數列表

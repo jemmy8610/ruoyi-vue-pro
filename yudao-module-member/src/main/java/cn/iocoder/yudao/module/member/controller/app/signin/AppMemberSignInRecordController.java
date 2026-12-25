@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "用户 App - 签到记录")
+@Tag(name = "使用者 App - 簽到記錄")
 @RestController
 @RequestMapping("/member/sign-in/record")
 @Validated
@@ -30,20 +30,20 @@ public class AppMemberSignInRecordController {
     private MemberSignInRecordService signInRecordService;
 
     @GetMapping("/get-summary")
-    @Operation(summary = "获得个人签到统计")
+    @Operation(summary = "獲得個人簽到統計")
     public CommonResult<AppMemberSignInRecordSummaryRespVO> getSignInRecordSummary() {
         return success(signInRecordService.getSignInRecordSummary(getLoginUserId()));
     }
 
     @PostMapping("/create")
-    @Operation(summary = "签到")
+    @Operation(summary = "簽到")
     public CommonResult<AppMemberSignInRecordRespVO> createSignInRecord() {
         MemberSignInRecordDO recordDO = signInRecordService.createSignInRecord(getLoginUserId());
         return success(MemberSignInRecordConvert.INSTANCE.convert02(recordDO));
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得签到记录分页")
+    @Operation(summary = "獲得簽到記錄分頁")
     public CommonResult<PageResult<AppMemberSignInRecordRespVO>> getSignRecordPage(PageParam pageParam) {
         PageResult<MemberSignInRecordDO> pageResult = signInRecordService.getSignInRecordPage(getLoginUserId(), pageParam);
         return success(MemberSignInRecordConvert.INSTANCE.convertPage02(pageResult));

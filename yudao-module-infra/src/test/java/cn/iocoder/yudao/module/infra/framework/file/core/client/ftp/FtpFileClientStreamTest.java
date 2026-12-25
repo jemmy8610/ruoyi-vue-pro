@@ -18,9 +18,9 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link FtpFileClient} 文件流读写的单元测试：使用独立连接，关闭时释放
+ * {@link FtpFileClient} 檔案流讀寫的單元測試：使用獨立連線，關閉時釋放
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class FtpFileClientStreamTest {
 
@@ -29,7 +29,7 @@ public class FtpFileClientStreamTest {
 
     @BeforeEach
     public void setUp() {
-        // 不建立真实连接：跳过构造方法，只注入配置和共享连接
+        // 不建立真實連線：跳過構造方法，只注入配置和共享連線
         client = mock(FtpFileClient.class, CALLS_REAL_METHODS);
         sharedFtp = mock(Ftp.class);
         FtpFileClientConfig config = new FtpFileClientConfig();
@@ -42,7 +42,7 @@ public class FtpFileClientStreamTest {
 
     @Test
     public void testGetStream_dedicatedConnectionReleasedOnClose() throws Exception {
-        // 准备参数：独立连接返回数据流
+        // 準備引數：獨立連線返回資料流
         Ftp streamFtp = mock(Ftp.class);
         FTPClient ftpClient = mock(FTPClient.class);
         doReturn(streamFtp).when(client).createFtp();
@@ -50,13 +50,13 @@ public class FtpFileClientStreamTest {
         when(streamFtp.getClient()).thenReturn(ftpClient);
         when(ftpClient.retrieveFileStream("a.txt")).thenReturn(new ByteArrayInputStream(new byte[]{1, 2}));
 
-        // 调用
+        // 呼叫
         try (InputStream input = client.getStream("docs/a.txt")) {
             assertArrayEquals(new byte[]{1, 2}, input.readAllBytes());
             verify(streamFtp, never()).close();
         }
 
-        // 断言：关闭流时结束传输并释放独立连接，不占用共享连接，也不整文件读取
+        // 斷言：關閉流時結束傳輸並釋放獨立連線，不佔用共享連線，也不整檔案讀取
         verify(ftpClient).setFileType(FTPClient.BINARY_FILE_TYPE);
         verify(ftpClient).completePendingCommand();
         verify(streamFtp).close();
@@ -66,7 +66,7 @@ public class FtpFileClientStreamTest {
 
     @Test
     public void testGetStream_returnNullWhenFileMissing() throws Exception {
-        // 准备参数：文件不存在时数据流为空，服务端回复 550
+        // 準備引數：檔案不存在時資料流為空，服務端回覆 550
         Ftp streamFtp = mock(Ftp.class);
         FTPClient ftpClient = mock(FTPClient.class);
         doReturn(streamFtp).when(client).createFtp();
@@ -75,7 +75,7 @@ public class FtpFileClientStreamTest {
         when(ftpClient.retrieveFileStream("missing.txt")).thenReturn(null);
         when(ftpClient.getReplyCode()).thenReturn(FTPReply.FILE_UNAVAILABLE);
 
-        // 调用，并断言：返回 null 交给调用方按 404 处理，独立连接已释放，不使用共享连接
+        // 呼叫，並斷言：返回 null 交給呼叫方按 404 處理，獨立連線已釋放，不使用共享連線
         assertNull(client.getStream("docs/missing.txt"));
         verify(streamFtp).close();
         verifyNoInteractions(sharedFtp);
@@ -83,7 +83,7 @@ public class FtpFileClientStreamTest {
 
     @Test
     public void testGetStream_returnNullWhenDirectoryMissing() throws Exception {
-        // 准备参数：目录不存在，切换目录失败且服务端回复 550
+        // 準備引數：目錄不存在，切換目錄失敗且服務端回覆 550
         Ftp streamFtp = mock(Ftp.class);
         FTPClient ftpClient = mock(FTPClient.class);
         doReturn(streamFtp).when(client).createFtp();
@@ -91,7 +91,7 @@ public class FtpFileClientStreamTest {
         when(streamFtp.cd("/home/ftp/missing/")).thenReturn(false);
         when(ftpClient.getReplyCode()).thenReturn(FTPReply.FILE_UNAVAILABLE);
 
-        // 调用，并断言：返回 null，不再读取文件，独立连接已释放
+        // 呼叫，並斷言：返回 null，不再讀取檔案，獨立連線已釋放
         assertNull(client.getStream("missing/a.txt"));
         verify(ftpClient, never()).retrieveFileStream(anyString());
         verify(streamFtp).close();
@@ -99,7 +99,7 @@ public class FtpFileClientStreamTest {
 
     @Test
     public void testGetStream_throwWhenRetrieveFailsForOtherReason() throws Exception {
-        // 准备参数：数据连接无法建立（425），不属于文件不存在
+        // 準備引數：資料連線無法建立（425），不屬於檔案不存在
         Ftp streamFtp = mock(Ftp.class);
         FTPClient ftpClient = mock(FTPClient.class);
         doReturn(streamFtp).when(client).createFtp();
@@ -108,14 +108,14 @@ public class FtpFileClientStreamTest {
         when(ftpClient.retrieveFileStream("a.txt")).thenReturn(null);
         when(ftpClient.getReplyCode()).thenReturn(FTPReply.CANNOT_OPEN_DATA_CONNECTION);
 
-        // 调用，并断言：仍按读取失败抛出，独立连接已释放
+        // 呼叫，並斷言：仍按讀取失敗丟擲，獨立連線已釋放
         assertThrows(FtpException.class, () -> client.getStream("docs/a.txt"));
         verify(streamFtp).close();
     }
 
     @Test
     public void testGetStream_throwWhenChangeDirectoryFailsForOtherReason() throws Exception {
-        // 准备参数：切换目录因未登录（530）失败，不属于目录不存在
+        // 準備引數：切換目錄因未登入（530）失敗，不屬於目錄不存在
         Ftp streamFtp = mock(Ftp.class);
         FTPClient ftpClient = mock(FTPClient.class);
         doReturn(streamFtp).when(client).createFtp();
@@ -123,7 +123,7 @@ public class FtpFileClientStreamTest {
         when(streamFtp.cd("/home/ftp/docs/")).thenReturn(false);
         when(ftpClient.getReplyCode()).thenReturn(FTPReply.NOT_LOGGED_IN);
 
-        // 调用，并断言：抛出异常，独立连接已释放
+        // 呼叫，並斷言：丟擲異常，獨立連線已釋放
         assertThrows(FtpException.class, () -> client.getStream("docs/a.txt"));
         verify(ftpClient, never()).retrieveFileStream(anyString());
         verify(streamFtp).close();
@@ -131,7 +131,7 @@ public class FtpFileClientStreamTest {
 
     @Test
     public void testGetStream_releaseConnectionWhenRetrieveThrows() throws Exception {
-        // 准备参数：读取时网络中断
+        // 準備引數：讀取時網路中斷
         Ftp streamFtp = mock(Ftp.class);
         FTPClient ftpClient = mock(FTPClient.class);
         doReturn(streamFtp).when(client).createFtp();
@@ -139,23 +139,23 @@ public class FtpFileClientStreamTest {
         when(streamFtp.cd("/home/ftp/docs/")).thenReturn(true);
         when(ftpClient.retrieveFileStream("a.txt")).thenThrow(new IOException("Connection reset"));
 
-        // 调用，并断言：网络异常向上抛出，独立连接已释放
+        // 呼叫，並斷言：網路異常向上丟擲，獨立連線已釋放
         assertThrows(IOException.class, () -> client.getStream("docs/a.txt"));
         verify(streamFtp).close();
     }
 
     @Test
     public void testUpload_streamOnDedicatedConnection() throws Exception {
-        // 准备参数
+        // 準備引數
         Ftp streamFtp = mock(Ftp.class);
         doReturn(streamFtp).when(client).createFtp();
         InputStream content = new ByteArrayInputStream(new byte[]{1, 2, 3});
         when(streamFtp.upload("/home/ftp/docs/", "a.txt", content)).thenReturn(true);
 
-        // 调用
+        // 呼叫
         String url = client.upload(content, 3, "docs/a.txt", "text/plain");
 
-        // 断言：独立连接边读边写后释放，不使用共享连接
+        // 斷言：獨立連線邊讀邊寫後釋放，不使用共享連線
         assertEquals("http://127.0.0.1:48080/admin-api/infra/file/0/get/docs/a.txt", url);
         verify(streamFtp).close();
         verifyNoInteractions(sharedFtp);
@@ -163,13 +163,13 @@ public class FtpFileClientStreamTest {
 
     @Test
     public void testUpload_releaseConnectionWhenFailed() throws Exception {
-        // 准备参数：上传中断
+        // 準備引數：上傳中斷
         Ftp streamFtp = mock(Ftp.class);
         doReturn(streamFtp).when(client).createFtp();
         when(streamFtp.upload(anyString(), anyString(), any(InputStream.class)))
                 .thenThrow(new IORuntimeException("Broken pipe"));
 
-        // 调用，并断言：异常向上抛出，独立连接已释放
+        // 呼叫，並斷言：異常向上丟擲，獨立連線已釋放
         assertThrows(IORuntimeException.class, () -> client.upload(new ByteArrayInputStream(new byte[]{1}),
                 1, "docs/a.txt", "text/plain"));
         verify(streamFtp).close();

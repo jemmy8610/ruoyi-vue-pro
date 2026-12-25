@@ -6,49 +6,49 @@ import cn.iocoder.yudao.module.infra.controller.admin.logger.vo.apierrorlog.ApiE
 import cn.iocoder.yudao.module.infra.dal.dataobject.logger.ApiErrorLogDO;
 
 /**
- * API 错误日志 Service 接口
+ * API 錯誤日誌 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface ApiErrorLogService {
 
     /**
-     * 创建 API 错误日志
+     * 建立 API 錯誤日誌
      *
-     * @param createReqDTO API 错误日志
+     * @param createReqDTO API 錯誤日誌
      */
     void createApiErrorLog(ApiErrorLogCreateReqDTO createReqDTO);
 
     /**
-     * 获得 API 错误日志
+     * 獲得 API 錯誤日誌
      *
-     * @param id 编号
-     * @return API 错误日志
+     * @param id 編號
+     * @return API 錯誤日誌
      */
     ApiErrorLogDO getApiErrorLog(Long id);
 
     /**
-     * 获得 API 错误日志分页
+     * 獲得 API 錯誤日誌分頁
      *
-     * @param pageReqVO 分页查询
-     * @return API 错误日志分页
+     * @param pageReqVO 分頁查詢
+     * @return API 錯誤日誌分頁
      */
     PageResult<ApiErrorLogDO> getApiErrorLogPage(ApiErrorLogPageReqVO pageReqVO);
 
     /**
-     * 更新 API 错误日志已处理
+     * 更新 API 錯誤日誌已處理
      *
-     * @param id            API 日志编号
-     * @param processStatus 处理结果
-     * @param processUserId 处理人
+     * @param id            API 日誌編號
+     * @param processStatus 處理結果
+     * @param processUserId 處理人
      */
     void updateApiErrorLogProcess(Long id, Integer processStatus, Long processUserId);
 
     /**
-     * 清理 exceedDay 天前的错误日志
+     * 清理 exceedDay 天前的錯誤日誌
      *
-     * @param exceedDay   超过多少天就进行清理
-     * @param deleteLimit 清理的间隔条数
+     * @param exceedDay   超過多少天就進行清理
+     * @param deleteLimit 清理的間隔條數
      */
     Integer cleanApiErrorLog(Integer exceedDay, Integer deleteLimit);
 

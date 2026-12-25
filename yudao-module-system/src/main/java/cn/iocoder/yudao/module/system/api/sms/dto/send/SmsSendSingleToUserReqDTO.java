@@ -19,17 +19,17 @@ public class SmsSendSingleToUserReqDTO {
      */
     private Long userId;
     /**
-     * 手機號
+     * 手機號碼
      */
     @Mobile
     private String mobile;
     /**
-     * 簡訊模板編號
+     * 簡訊範本編號
      */
-    @NotEmpty(message = "簡訊模板編號不能為空")
+    @NotEmpty(message = "簡訊範本編號不能為空")
     private String templateCode;
     /**
-     * 簡訊模板引數
+     * 簡訊範本引數
      */
     private Map<String, Object> templateParams;
 

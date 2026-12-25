@@ -11,9 +11,9 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 
 /**
- * 会员标签 Convert
+ * 會員標籤 Convert
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface MemberTagConvert {

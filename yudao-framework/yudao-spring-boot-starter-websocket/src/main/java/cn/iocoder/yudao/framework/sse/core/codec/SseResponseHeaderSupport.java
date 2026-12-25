@@ -8,14 +8,14 @@ import org.springframework.http.MediaType;
 import java.nio.charset.StandardCharsets;
 
 /**
- * SSE 响应头，避免代理（例如说 Nginx）缓冲或压缩事件流
+ * SSE 響應頭，避免代理（例如說 Nginx）緩衝或壓縮事件流
  *
  * 1. Content-Type: text/event-stream;charset=UTF-8
  * 2. Cache-Control: no-cache, no-transform
  * 3. X-Accel-Buffering: no
- * 4. Connection: keep-alive，仅 HTTP/1.x 设置，HTTP/2 禁止设置
+ * 4. Connection: keep-alive，僅 HTTP/1.x 設定，HTTP/2 禁止設定
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SseResponseHeaderSupport {
 
@@ -24,10 +24,10 @@ public class SseResponseHeaderSupport {
     private static final String HEADER_X_ACCEL_BUFFERING = "X-Accel-Buffering";
 
     /**
-     * 构建 SSE 响应头
+     * 構建 SSE 響應頭
      *
-     * @param request 请求
-     * @return 响应头
+     * @param request 請求
+     * @return 響應頭
      */
     public static HttpHeaders buildHeaders(HttpServletRequest request) {
         HttpHeaders headers = new HttpHeaders();

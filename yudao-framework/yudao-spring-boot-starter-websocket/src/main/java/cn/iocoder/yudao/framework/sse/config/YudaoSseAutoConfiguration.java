@@ -27,14 +27,14 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.util.Assert;
 
 /**
- * SSE 自动配置，默认关闭，通过 yudao.sse.enable=true 开启
+ * SSE 自動配置，預設關閉，透過 yudao.sse.enable=true 開啟
  *
- * 1. 消息发送器按 yudao.sse.sender-type 创建，MQ 使用 yudao.sse.sender-xxx 配置，与 WebSocket 的发送器、消息、Consumer 相互独立
- * 2. Bean 名称统一使用 yudaoSse 前缀，与 AI 等模块自有的 SSE 生成流隔离
+ * 1. 訊息傳送器按 yudao.sse.sender-type 建立，MQ 使用 yudao.sse.sender-xxx 配置，與 WebSocket 的傳送器、訊息、Consumer 相互獨立
+ * 2. Bean 名稱統一使用 yudaoSse 字首，與 AI 等模組自有的 SSE 生成流隔離
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@AutoConfiguration(before = YudaoRedisMQConsumerAutoConfiguration.class) // before YudaoRedisMQConsumerAutoConfiguration 的原因是，需要保证 RedisSseMessageConsumer 先创建，才能创建 RedisMessageListenerContainer
+@AutoConfiguration(before = YudaoRedisMQConsumerAutoConfiguration.class) // before YudaoRedisMQConsumerAutoConfiguration 的原因是，需要保證 RedisSseMessageConsumer 先建立，才能建立 RedisMessageListenerContainer
 @ConditionalOnProperty(prefix = "yudao.sse", name = "enable", havingValue = "true")
 @EnableConfigurationProperties(SseProperties.class)
 public class YudaoSseAutoConfiguration {
@@ -57,7 +57,7 @@ public class YudaoSseAutoConfiguration {
         return new SseController(yudaoSseEmitterSessionManager, sseProperties);
     }
 
-    // ==================== Sender 相关 ====================
+    // ==================== Sender 相關 ====================
 
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(prefix = "yudao.sse", name = "sender-type", havingValue = "local", matchIfMissing = true)
@@ -98,7 +98,7 @@ public class YudaoSseAutoConfiguration {
         public RocketMQSseMessageSender yudaoSseMessageSender(SseEmitterSessionManager yudaoSseEmitterSessionManager,
                                                               SseProperties sseProperties, RocketMQTemplate rocketMQTemplate) {
             String topic = sseProperties.getSenderRocketmq().getTopic();
-            Assert.hasText(topic, "yudao.sse.sender-rocketmq.topic 不能为空");
+            Assert.hasText(topic, "yudao.sse.sender-rocketmq.topic 不能為空");
             return new RocketMQSseMessageSender(yudaoSseEmitterSessionManager,
                     sseProperties.getSendTimeout().toMillis(), sseProperties.getMaxSendFailures(), rocketMQTemplate, topic);
         }
@@ -128,12 +128,12 @@ public class YudaoSseAutoConfiguration {
         }
 
         /**
-         * 创建 SSE 使用的 Topic Exchange
+         * 建立 SSE 使用的 Topic Exchange
          */
         @Bean
         public TopicExchange yudaoSseTopicExchange(SseProperties sseProperties) {
             String exchange = sseProperties.getSenderRabbitmq().getExchange();
-            Assert.hasText(exchange, "yudao.sse.sender-rabbitmq.exchange 不能为空");
+            Assert.hasText(exchange, "yudao.sse.sender-rabbitmq.exchange 不能為空");
             return new TopicExchange(exchange,
                     true,  // durable: 是否持久化
                     false);  // exclusive: 是否排它
@@ -149,7 +149,7 @@ public class YudaoSseAutoConfiguration {
         public KafkaSseMessageSender yudaoSseMessageSender(SseEmitterSessionManager yudaoSseEmitterSessionManager,
                                                            SseProperties sseProperties, KafkaTemplate<Object, Object> kafkaTemplate) {
             String topic = sseProperties.getSenderKafka().getTopic();
-            Assert.hasText(topic, "yudao.sse.sender-kafka.topic 不能为空");
+            Assert.hasText(topic, "yudao.sse.sender-kafka.topic 不能為空");
             return new KafkaSseMessageSender(yudaoSseEmitterSessionManager,
                     sseProperties.getSendTimeout().toMillis(), sseProperties.getMaxSendFailures(), kafkaTemplate, topic);
         }

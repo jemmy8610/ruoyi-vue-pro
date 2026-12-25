@@ -83,7 +83,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     @Override
     public AdminUserDO authenticate(String username, String password) {
         final LoginLogTypeEnum logTypeEnum = LoginLogTypeEnum.LOGIN_USERNAME;
-        // 校驗帳號是否存在
+        // 驗證帳號是否存在
         AdminUserDO user = userService.getUserByUsername(username);
         if (user == null) {
             createLoginLog(null, username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
@@ -93,7 +93,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             createLoginLog(user.getId(), username, logTypeEnum, LoginResultEnum.BAD_CREDENTIALS);
             throw exception(AUTH_LOGIN_BAD_CREDENTIALS);
         }
-        // 校驗是否禁用
+        // 驗證是否禁用
         validateUserStatus(user, username, logTypeEnum);
         return user;
     }
@@ -101,7 +101,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     @Override
     @DataPermission(enable = false)
     public AuthLoginRespVO login(AuthLoginReqVO reqVO) {
-        // 校驗驗證碼
+        // 驗證驗證碼
         validateCaptcha(reqVO);
 
         // 使用帳號密碼，進行登入
@@ -112,7 +112,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             socialUserService.bindSocialUser(new SocialUserBindReqDTO(user.getId(), getUserType().getValue(),
                     reqVO.getSocialType(), reqVO.getSocialCode(), reqVO.getSocialState(), null));
         }
-        // 建立 Token 令牌，記錄登入日誌
+        // 建立 Token 權杖，記錄登入日誌
         return createTokenAfterLoginSuccess(user, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
@@ -124,18 +124,18 @@ public class AdminAuthServiceImpl implements AdminAuthService {
         if (result.getKey() == AuthQrcodeStatusEnum.WAITING) {
             return respVO;
         }
-        // 已領取並刪除二維碼，登入失敗或響應丟失時重新掃碼。
+        // 已領取並刪除QR Code，登入失敗或響應丟失時重新掃碼。
         AdminUserDO user = userService.getUser(result.getValue());
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
         }
-        // 建立 Token 令牌，記錄登入日誌
+        // 建立 Token 權杖，記錄登入日誌
         return respVO.setLogin(createTokenAfterLoginSuccess(user, user.getUsername(), LoginLogTypeEnum.LOGIN_QRCODE));
     }
 
     @Override
     public void sendSmsCode(AuthSmsSendReqVO reqVO) {
-        // 如果是重置密碼場景，需要校驗圖形驗證碼是否正確
+        // 如果是重設密碼場景，需要驗證圖形驗證碼是否正確
         if (ObjUtil.equals(SmsSceneEnum.ADMIN_MEMBER_RESET_PASSWORD.getScene(), reqVO.getScene())) {
             ResponseModel response = doValidateCaptcha(reqVO);
             if (!response.isSuccess()) {
@@ -157,7 +157,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Override
     public AuthLoginRespVO smsLogin(AuthSmsLoginReqVO reqVO) {
-        // 校驗驗證碼
+        // 驗證驗證碼
         smsCodeApi.useSmsCode(new SmsCodeUseReqDTO()
                 .setCode(reqVO.getCode())
                 .setMobile(reqVO.getMobile())
@@ -171,17 +171,17 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             throw exception(USER_NOT_EXISTS);
         }
 
-        // 建立 Token 令牌，記錄登入日誌
+        // 建立 Token 權杖，記錄登入日誌
         return createTokenAfterLoginSuccess(user, reqVO.getMobile(), LoginLogTypeEnum.LOGIN_MOBILE);
     }
 
     /**
-     * 記錄後臺使用者的登入日誌，成功與失敗都記錄
+     * 記錄後台使用者的登入日誌，成功與失敗都記錄
      *
      * 只有已識別出使用者且登入成功時，才更新該使用者的最後登入時間和 IP
      *
      * @param userId 使用者編號，驗證碼錯誤、帳號不存在等未識別使用者的場景為 null
-     * @param username 登入時使用的帳號，如使用者名稱或手機號
+     * @param username 登入時使用的帳號，如使用者名稱或手機號碼
      * @param logTypeEnum 登入方式
      * @param loginResult 登入結果
      */
@@ -218,14 +218,14 @@ public class AdminAuthServiceImpl implements AdminAuthService {
             throw exception(USER_NOT_EXISTS);
         }
 
-        // 建立 Token 令牌，記錄登入日誌
+        // 建立 Token 權杖，記錄登入日誌
         return createTokenAfterLoginSuccess(user, user.getUsername(), LoginLogTypeEnum.LOGIN_SOCIAL);
     }
 
     @VisibleForTesting
     void validateCaptcha(AuthLoginReqVO reqVO) {
         ResponseModel response = doValidateCaptcha(reqVO);
-        // 校驗驗證碼
+        // 驗證驗證碼
         if (!response.isSuccess()) {
             // 建立登入失敗日誌（驗證碼不正確)
             createLoginLog(null, reqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME, LoginResultEnum.CAPTCHA_CODE_ERROR);
@@ -234,12 +234,12 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     }
 
     /**
-     * 校驗圖形驗證碼，只返回校驗結果，失敗時的日誌和異常由呼叫方按場景處理
+     * 驗證圖形驗證碼，只返回驗證結果，失敗時的日誌和異常由呼叫方按場景處理
      *
-     * 驗證碼開關關閉時直接視為透過；開啟時先校驗驗證碼引數必填，再交給驗證碼服務核驗
+     * 驗證碼開關關閉時直接視為透過；開啟時先驗證驗證碼引數必填，再交給驗證碼服務核驗
      */
     private ResponseModel doValidateCaptcha(CaptchaVerificationReqVO reqVO) {
-        // 如果驗證碼關閉，則不進行校驗
+        // 如果驗證碼關閉，則不進行驗證
         if (!captchaEnable) {
             return ResponseModel.success();
         }
@@ -250,20 +250,20 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     }
 
     /**
-     * 各登入方式在識別出使用者後的統一收尾：校驗帳號啟用、記錄成功日誌，再為預設客戶端簽發訪問令牌
+     * 各登入方式在識別出使用者後的統一收尾：驗證帳號啟用、記錄成功日誌，再為預設客戶端簽發訪問權杖
      *
      * @param user 已識別的使用者
-     * @param username 寫入登入日誌的帳號，如使用者名稱或手機號
+     * @param username 寫入登入日誌的帳號，如使用者名稱或手機號碼
      * @param logType 登入方式
-     * @return 登入結果，包含訪問令牌
+     * @return 登入結果，包含訪問權杖
      */
     private AuthLoginRespVO createTokenAfterLoginSuccess(AdminUserDO user, String username, LoginLogTypeEnum logType) {
-        // 統一校驗使用者狀態，避免簡訊、社交等登入方式遺漏
+        // 統一驗證使用者狀態，避免簡訊、社交等登入方式遺漏
         validateUserStatus(user, username, logType);
 
         // 插入登陸日誌
         createLoginLog(user.getId(), username, logType, LoginResultEnum.SUCCESS);
-        // 建立訪問令牌
+        // 建立訪問權杖
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.createAccessToken(user.getId(), getUserType().getValue(),
                 OAuth2ClientConstants.CLIENT_ID_DEFAULT, null);
         // 構建返回結果
@@ -271,7 +271,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     }
 
     /**
-     * 校驗使用者已啟用；被禁用時先記錄登入失敗日誌，再丟擲 AUTH_LOGIN_USER_DISABLED
+     * 驗證使用者已啟用；被禁用時先記錄登入失敗日誌，再丟擲 AUTH_LOGIN_USER_DISABLED
      */
     private void validateUserStatus(AdminUserDO user, String username, LoginLogTypeEnum logType) {
         if (CommonStatusEnum.isDisable(user.getStatus())) {
@@ -288,7 +288,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Override
     public void logout(String token, Integer logType) {
-        // 刪除訪問令牌
+        // 刪除訪問權杖
         OAuth2AccessTokenDO accessTokenDO = oauth2TokenService.removeAccessToken(token);
         if (accessTokenDO == null) {
             return;
@@ -298,10 +298,10 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     }
 
     /**
-     * 訪問令牌刪除成功後，按令牌所屬使用者記錄登出日誌
+     * 訪問權杖刪除成功後，按權杖所屬使用者記錄登出日誌
      *
-     * @param userId 令牌所屬的使用者編號
-     * @param userType 令牌所屬的使用者型別，可能是後臺使用者，也可能是會員
+     * @param userId 權杖所屬的使用者編號
+     * @param userType 權杖所屬的使用者型別，可能是後台使用者，也可能是會員
      * @param logType 登出方式
      */
     private void createLogoutLog(Long userId, Integer userType, Integer logType) {
@@ -309,7 +309,7 @@ public class AdminAuthServiceImpl implements AdminAuthService {
                 .setLogType(logType)
                 .setTraceId(TracerUtils.getTraceId())
                 .setUserId(userId).setUserType(userType);
-        // 日誌帳號：後臺使用者記使用者名稱，會員記手機號
+        // 日誌帳號：後台使用者記使用者名稱，會員記手機號碼
         if (ObjUtil.equals(getUserType().getValue(), userType)) {
             reqDTO.setUsername(getUsername(userId));
         } else {
@@ -335,13 +335,13 @@ public class AdminAuthServiceImpl implements AdminAuthService {
 
     @Override
     public AuthLoginRespVO register(AuthRegisterReqVO registerReqVO) {
-        // 1. 校驗驗證碼
+        // 1. 驗證驗證碼
         validateCaptcha(registerReqVO);
 
-        // 2. 校驗使用者名稱是否已存在
+        // 2. 驗證使用者名稱是否已存在
         AdminUserDO user = userService.registerUser(registerReqVO);
 
-        // 3. 建立 Token 令牌，記錄登入日誌
+        // 3. 建立 Token 權杖，記錄登入日誌
         return createTokenAfterLoginSuccess(user, registerReqVO.getUsername(), LoginLogTypeEnum.LOGIN_USERNAME);
     }
 
@@ -357,13 +357,13 @@ public class AdminAuthServiceImpl implements AdminAuthService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void resetPassword(AuthResetPasswordReqVO reqVO) {
-        // 1. 校驗手機號繫結了後臺帳號
+        // 1. 驗證手機號碼繫結了後台帳號
         AdminUserDO userByMobile = userService.getUserByMobile(reqVO.getMobile());
         if (userByMobile == null) {
             throw exception(USER_MOBILE_NOT_EXISTS);
         }
 
-        // 2. 使用重置密碼場景的簡訊驗證碼，驗證碼只能用一次，需在修改密碼前消費
+        // 2. 使用重設密碼場景的簡訊驗證碼，驗證碼只能用一次，需在修改密碼前消費
         smsCodeApi.useSmsCode(new SmsCodeUseReqDTO()
                 .setCode(reqVO.getCode())
                 .setMobile(reqVO.getMobile())

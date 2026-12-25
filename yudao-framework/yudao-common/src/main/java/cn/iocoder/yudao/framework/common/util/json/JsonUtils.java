@@ -25,9 +25,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * JSON 工具类
+ * JSON 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class JsonUtils {
@@ -36,13 +36,13 @@ public class JsonUtils {
     private static ObjectMapper objectMapper = buildObjectMapper();
 
     /**
-     * 构建默认的 ObjectMapper：LocalDateTime 按时间戳读写，忽略空 Bean 和未知属性，序列化时不输出 null 字段
+     * 構建預設的 ObjectMapper：LocalDateTime 按時間戳讀寫，忽略空 Bean 和未知屬性，序列化時不輸出 null 欄位
      *
-     * 启用 Jackson 自动配置时，会通过 {@link #init(ObjectMapper)} 替换为 Spring 容器中的 ObjectMapper
+     * 啟用 Jackson 自動配置時，會透過 {@link #init(ObjectMapper)} 替換為 Spring 容器中的 ObjectMapper
      */
     private static ObjectMapper buildObjectMapper() {
         SimpleModule simpleModule = new SimpleModule()
-                // 解决 LocalDateTime 的序列化
+                // 解決 LocalDateTime 的序列化
                 .addSerializer(LocalDateTime.class, TimestampLocalDateTimeSerializer.INSTANCE)
                 .addDeserializer(LocalDateTime.class, TimestampLocalDateTimeDeserializer.INSTANCE);
         return JsonMapper.builder()
@@ -54,11 +54,11 @@ public class JsonUtils {
     }
 
     /**
-     * 初始化 objectMapper 属性
+     * 初始化 objectMapper 屬性
      * <p>
-     * 通过这样的方式，使用 Spring 创建的 ObjectMapper Bean
+     * 透過這樣的方式，使用 Spring 建立的 ObjectMapper Bean
      *
-     * @param objectMapper ObjectMapper 对象
+     * @param objectMapper ObjectMapper 物件
      */
     public static void init(ObjectMapper objectMapper) {
         JsonUtils.objectMapper = objectMapper;
@@ -130,13 +130,13 @@ public class JsonUtils {
     }
 
     /**
-     * 将字符串解析成指定类型的对象
-     * 使用 {@link #parseObject(String, Class)} 时，在@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS) 的场景下，
-     * 如果 text 没有 class 属性，则会报错。此时，使用这个方法，可以解决。
+     * 將字串解析成指定型別的物件
+     * 使用 {@link #parseObject(String, Class)} 時，在@JsonTypeInfo(use = JsonTypeInfo.Id.CLASS) 的場景下，
+     * 如果 text 沒有 class 屬性，則會報錯。此時，使用這個方法，可以解決。
      *
-     * @param text 字符串
-     * @param clazz 类型
-     * @return 对象
+     * @param text 字串
+     * @param clazz 型別
+     * @return 物件
      */
     public static <T> T parseObject2(String text, Class<T> clazz) {
         if (StrUtil.isEmpty(text)) {
@@ -167,11 +167,11 @@ public class JsonUtils {
     }
 
     /**
-     * 解析 JSON 字符串成指定类型的对象，如果解析失败，则返回 null
+     * 解析 JSON 字串成指定型別的物件，如果解析失敗，則返回 null
      *
-     * @param text 字符串
-     * @param typeReference 类型引用
-     * @return 指定类型的对象
+     * @param text 字串
+     * @param typeReference 型別引用
+     * @return 指定型別的物件
      */
     public static <T> T parseObjectQuietly(String text, TypeReference<T> typeReference) {
         try {
@@ -182,10 +182,10 @@ public class JsonUtils {
     }
 
     /**
-     * 解析 JSON 字符串成 Map，空字符串或解析失败返回 null
+     * 解析 JSON 字串成 Map，空字串或解析失敗返回 null
      *
-     * @param text JSON 字符串
-     * @return Map 对象
+     * @param text JSON 字串
+     * @return Map 物件
      */
     public static Map<String, Object> parseMap(String text) {
         if (StrUtil.isEmpty(text)) {
@@ -199,11 +199,11 @@ public class JsonUtils {
     }
 
     /**
-     * 解析 JSON 字符串成指定类型的对象，如果解析失败，则返回 null
+     * 解析 JSON 字串成指定型別的物件，如果解析失敗，則返回 null
      *
-     * @param text 字符串
-     * @param clazz 类型
-     * @return 指定类型的对象
+     * @param text 字串
+     * @param clazz 型別
+     * @return 指定型別的物件
      */
     public static <T> T parseObjectQuietly(String text, Class<T> clazz) {
         if (StrUtil.isEmpty(text)) {
@@ -261,10 +261,10 @@ public class JsonUtils {
     }
 
     /**
-     * 解析 JSON 字符串成 JsonNode，空字符串或解析失败返回 null
+     * 解析 JSON 字串成 JsonNode，空字串或解析失敗返回 null
      *
-     * @param text JSON 字符串
-     * @return JsonNode 对象
+     * @param text JSON 字串
+     * @return JsonNode 物件
      */
     public static JsonNode parseTreeQuietly(String text) {
         if (StrUtil.isEmpty(text)) {
@@ -290,21 +290,21 @@ public class JsonUtils {
     }
 
     /**
-     * 判断字符串是否为 JSON 类型的字符串
-     * @param str 字符串
+     * 判斷字串是否為 JSON 型別的字串
+     * @param str 字串
      */
     public static boolean isJsonObject(String str) {
         return JSONUtil.isTypeJSONObject(str);
     }
 
     /**
-     * 将 Object 转换为目标类型
+     * 將 Object 轉換為目標型別
      * <p>
-     * 避免先转 jsonString 再 parseObject 的性能损耗
+     * 避免先轉 jsonString 再 parseObject 的效能損耗
      *
-     * @param obj   源对象（可以是 Map、POJO 等）
-     * @param clazz 目标类型
-     * @return 转换后的对象
+     * @param obj   源物件（可以是 Map、POJO 等）
+     * @param clazz 目標型別
+     * @return 轉換後的物件
      */
     public static <T> T convertObject(Object obj, Class<T> clazz) {
         if (obj == null) {
@@ -317,11 +317,11 @@ public class JsonUtils {
     }
 
     /**
-     * 将 Object 转换为目标类型（支持泛型）
+     * 將 Object 轉換為目標型別（支援泛型）
      *
-     * @param obj           源对象
-     * @param typeReference 目标类型引用
-     * @return 转换后的对象
+     * @param obj           源物件
+     * @param typeReference 目標型別引用
+     * @return 轉換後的物件
      */
     public static <T> T convertObject(Object obj, TypeReference<T> typeReference) {
         if (obj == null) {
@@ -331,13 +331,13 @@ public class JsonUtils {
     }
 
     /**
-     * 将 Object 转换为 List 类型
+     * 將 Object 轉換為 List 型別
      * <p>
-     * 避免先转 jsonString 再 parseArray 的性能损耗
+     * 避免先轉 jsonString 再 parseArray 的效能損耗
      *
-     * @param obj   源对象（可以是 List、数组等）
-     * @param clazz 目标元素类型
-     * @return 转换后的 List
+     * @param obj   源物件（可以是 List、陣列等）
+     * @param clazz 目標元素型別
+     * @return 轉換後的 List
      */
     public static <T> List<T> convertList(Object obj, Class<T> clazz) {
         if (obj == null) {

@@ -8,16 +8,16 @@ import lombok.Data;
 
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "用户 APP - 发送手机验证码 Request VO")
+@Schema(description = "使用者 APP - 傳送手機驗證碼 Request VO")
 @Data
 public class AppAuthSmsSendReqVO {
 
-    @Schema(description = "手机号", example = "15601691234")
+    @Schema(description = "手機號碼", example = "15601691234")
     @Mobile
     private String mobile;
 
-    @Schema(description = "发送场景,对应 SmsSceneEnum 枚举", example = "1")
-    @NotNull(message = "发送场景不能为空")
+    @Schema(description = "傳送場景,對應 SmsSceneEnum 列舉", example = "1")
+    @NotNull(message = "傳送場景不能為空")
     @InEnum(SmsSceneEnum.class)
     private Integer scene;
 

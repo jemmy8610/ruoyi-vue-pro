@@ -19,17 +19,17 @@ import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.when;
 
 /**
- * 取数链路测试的工具类：AjDataSourceService 为 Mock 时，按真实规则把取数路由到执行器
+ * 取數鏈路測試的工具類：AjDataSourceService 為 Mock 時，按真實規則把取數路由到執行器
  *
- * 执行器可以是真实实例，也可以是 {@link #mockExecutor} 创建的 Mock：后者按 family 路由、取数分页按真实方法执行，
- * 只有建立连接、发请求的低层方法是 Mock，用例照常对它们打桩、校验
+ * 執行器可以是真實例項，也可以是 {@link #mockExecutor} 建立的 Mock：後者按 family 路由、取數分頁按真實方法執行，
+ * 只有建立連線、發請求的低層方法是 Mock，用例照常對它們打樁、驗證
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AjDataSourceQueryTestUtils {
 
     /**
-     * 创建执行器的 Mock：用配置调用构造方法（取数分页读取 max-rows），getFamily、取数按真实方法执行
+     * 建立執行器的 Mock：用配置呼叫構造方法（取數分頁讀取 max-rows），getFamily、取數按真實方法執行
      */
     public static <T extends AjDataSourceExecutor> T mockExecutor(Class<T> clazz, AjReportProperties properties) {
         T executor = Mockito.mock(clazz, Mockito.withSettings().useConstructor(properties));
@@ -38,7 +38,7 @@ public class AjDataSourceQueryTestUtils {
     }
 
     /**
-     * 执行器的 Mock 重置后，重新让 getFamily、取数按真实方法执行
+     * 執行器的 Mock 重設後，重新讓 getFamily、取數按真實方法執行
      */
     public static void stubExecutor(AjDataSourceExecutor executor) {
         doCallRealMethod().when(executor).getFamily();
@@ -47,14 +47,14 @@ public class AjDataSourceQueryTestUtils {
     }
 
     /**
-     * 让 Mock 的 AjDataSourceService 按真实规则取数：按数据源类型的 family 交给执行器，连接配置取数据源的 config；
-     * 不校验字典（由 AjDataSourceServiceImplTest 覆盖）
+     * 讓 Mock 的 AjDataSourceService 按真實規則取數：按資料來源型別的 family 交給執行器，連線配置取資料來源的 config；
+     * 不驗證字典（由 AjDataSourceServiceImplTest 覆蓋）
      */
     public static void routeQuery(AjDataSourceService dataSourceService, AjDataSourceExecutor... executors) {
         Map<AjDataSourceTypeEnum.Family, AjDataSourceExecutor> executorMap = new EnumMap<>(AjDataSourceTypeEnum.Family.class);
         for (AjDataSourceExecutor executor : executors) {
             executorMap.put(executor.getFamily(), executor);
-            if (Mockito.mockingDetails(executor).isMock()) { // 上面调用了 getFamily：清掉，不影响用例校验执行器的调用
+            if (Mockito.mockingDetails(executor).isMock()) { // 上面呼叫了 getFamily：清掉，不影響用例驗證執行器的呼叫
                 Mockito.clearInvocations(executor);
             }
         }

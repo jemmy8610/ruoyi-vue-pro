@@ -26,7 +26,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理後臺 - 社交使用者")
+@Tag(name = "管理後台 - 社交使用者")
 @RestController
 @RequestMapping("/system/social-user")
 @Validated

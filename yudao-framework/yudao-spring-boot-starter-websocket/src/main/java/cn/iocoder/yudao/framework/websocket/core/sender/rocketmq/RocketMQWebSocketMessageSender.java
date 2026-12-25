@@ -9,9 +9,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.rocketmq.spring.core.RocketMQTemplate;
 
 /**
- * 基于 RocketMQ 的 {@link WebSocketMessageSender} 实现类
+ * 基於 RocketMQ 的 {@link WebSocketMessageSender} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class RocketMQWebSocketMessageSender extends AbstractWebSocketMessageSender {
@@ -29,9 +29,9 @@ public class RocketMQWebSocketMessageSender extends AbstractWebSocketMessageSend
     }
 
     /**
-     * 通过 RocketMQ 广播消息
+     * 透過 RocketMQ 廣播訊息
      *
-     * @param message 消息
+     * @param message 訊息
      */
     @Override
     protected void doPublish(WebSocketPushMessage message) {

@@ -15,9 +15,9 @@ import java.util.List;
 import static java.util.Collections.singletonList;
 
 /**
- * {@link cn.iocoder.yudao.framework.common.pojo.PageParam} 工具类
+ * {@link cn.iocoder.yudao.framework.common.pojo.PageParam} 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class PageUtils {
 
@@ -28,12 +28,12 @@ public class PageUtils {
     }
 
     /**
-     * 对内存列表分页，不改变列表顺序
+     * 對記憶體列表分頁，不改變列表順序
      *
-     * @param pageParam 分页参数，支持 {@link PageParam#PAGE_SIZE_NONE} 返回全部数据
+     * @param pageParam 分頁引數，支援 {@link PageParam#PAGE_SIZE_NONE} 返回全部資料
      * @param list 已排序的完整列表
-     * @param <T> 数据类型
-     * @return 分页结果，超出末页时保留总数并返回空列表
+     * @param <T> 資料型別
+     * @return 分頁結果，超出末頁時保留總數並返回空列表
      */
     public static <T> PageResult<T> buildPageResult(PageParam pageParam, List<T> list) {
         if (CollUtil.isEmpty(list)) {
@@ -50,38 +50,38 @@ public class PageUtils {
     }
 
     /**
-     * 构建排序字段（默认倒序）
+     * 構建排序欄位（預設倒序）
      *
-     * @param func 排序字段的 Lambda 表达式
-     * @param <T>  排序字段所属的类型
-     * @return 排序字段
+     * @param func 排序欄位的 Lambda 表示式
+     * @param <T>  排序欄位所屬的型別
+     * @return 排序欄位
      */
     public static <T> SortingField buildSortingField(Func1<T, ?> func) {
         return buildSortingField(func, SortingField.ORDER_DESC);
     }
 
     /**
-     * 构建排序字段
+     * 構建排序欄位
      *
-     * @param func  排序字段的 Lambda 表达式
-     * @param order 排序类型 {@link SortingField#ORDER_ASC} {@link SortingField#ORDER_DESC}
-     * @param <T>   排序字段所属的类型
-     * @return 排序字段
+     * @param func  排序欄位的 Lambda 表示式
+     * @param order 排序型別 {@link SortingField#ORDER_ASC} {@link SortingField#ORDER_DESC}
+     * @param <T>   排序欄位所屬的型別
+     * @return 排序欄位
      */
     public static <T> SortingField buildSortingField(Func1<T, ?> func, String order) {
-        Assert.isTrue(ArrayUtil.contains(ORDER_TYPES, order), String.format("字段的排序类型只能是 %s/%s", ORDER_TYPES));
+        Assert.isTrue(ArrayUtil.contains(ORDER_TYPES, order), String.format("欄位的排序型別只能是 %s/%s", ORDER_TYPES));
 
         String fieldName = LambdaUtil.getFieldName(func);
         return new SortingField(fieldName, order);
     }
 
     /**
-     * 构建默认的排序字段
-     * 如果排序字段为空，则设置排序字段；否则忽略
+     * 構建預設的排序欄位
+     * 如果排序欄位為空，則設定排序欄位；否則忽略
      *
-     * @param sortablePageParam 排序分页查询参数
-     * @param func              排序字段的 Lambda 表达式
-     * @param <T>               排序字段所属的类型
+     * @param sortablePageParam 排序分頁查詢引數
+     * @param func              排序欄位的 Lambda 表示式
+     * @param <T>               排序欄位所屬的型別
      */
     public static <T> void buildDefaultSortingField(SortablePageParam sortablePageParam, Func1<T, ?> func) {
         if (sortablePageParam != null && CollUtil.isEmpty(sortablePageParam.getSortingFields())) {

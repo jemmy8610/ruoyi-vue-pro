@@ -9,53 +9,53 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_PARAM_REQUIRED;
 
 /**
- * AJ-Report 数据源执行器：按 {@link AjDataSourceTypeEnum.Family} 各有一个实现，负责该类数据源的配置校验、测试连接、取数
+ * AJ-Report 資料來源執行器：按 {@link AjDataSourceTypeEnum.Family} 各有一個實現，負責該類資料來源的配置驗證、測試連線、取數
  *
- * 由 AjDataSourceService 按 family 路由调用；执行器不依赖任何 Service，类型校验、字典启停由调用方负责。
- * 没有安装驱动的执行器（如 MongoDB）不创建 Bean，调用方找不到执行器时统一提示缺驱动
+ * 由 AjDataSourceService 按 family 路由呼叫；執行器不依賴任何 Service，型別驗證、字典啟停由呼叫方負責。
+ * 沒有安裝驅動的執行器（如 MongoDB）不建立 Bean，呼叫方找不到執行器時統一提示缺驅動
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AjDataSourceExecutor {
 
     /**
-     * @return 负责的数据源大类
+     * @return 負責的資料來源大類
      */
     AjDataSourceTypeEnum.Family getFamily();
 
     /**
-     * 校验保存、测试连接时提交的连接配置：必填项、格式等；不建立连接，不发请求
+     * 驗證儲存、測試連線時提交的連線配置：必填項、格式等；不建立連線，不發請求
      *
-     * @param type   数据源类型，属于 {@link #getFamily()}
-     * @param config 提交的连接配置
+     * @param type   資料來源型別，屬於 {@link #getFamily()}
+     * @param config 提交的連線配置
      */
     void validateConfig(AjDataSourceTypeEnum type, JSONObject config);
 
     /**
-     * 按提交的连接配置测试连接，失败时抛出业务异常；调用前已经 {@link #validateConfig}
+     * 按提交的連線配置測試連線，失敗時丟擲業務異常；呼叫前已經 {@link #validateConfig}
      *
-     * @param type   数据源类型，属于 {@link #getFamily()}
-     * @param config 提交的连接配置
+     * @param type   資料來源型別，屬於 {@link #getFamily()}
+     * @param config 提交的連線配置
      */
     void testConnection(AjDataSourceTypeEnum type, JSONObject config);
 
     /**
-     * 取数：按连接配置执行数据集的查询，分页按各类型自己的规则
+     * 取數：按連線配置執行資料集的查詢，分頁按各型別自己的規則
      *
-     * @param dataSourceId 数据源编号，关系型按它复用连接池；HTTP 数据集没有数据源，为 null
-     * @param type         数据源类型，属于 {@link #getFamily()}
-     * @param config       连接配置：已保存的数据源配置，不调用 {@link #validateConfig}（只有 Redis 转换时同保存时校验）；
-     *                     HTTP 数据集为数据集自身的请求信息
-     * @param query        取数请求
-     * @return 数据；分页时 total 为总数
+     * @param dataSourceId 資料來源編號，關係型按它複用連線池；HTTP 資料集沒有資料來源，為 null
+     * @param type         資料來源型別，屬於 {@link #getFamily()}
+     * @param config       連線配置：已儲存的資料來源設定，不呼叫 {@link #validateConfig}（只有 Redis 轉換時同儲存時驗證）；
+     *                     HTTP 資料集為資料集自身的請求資訊
+     * @param query        取數請求
+     * @return 資料；分頁時 total 為總數
      */
     PageResult<JSONObject> query(Long dataSourceId, AjDataSourceTypeEnum type, JSONObject config, AjDataSourceQuery query);
 
     /**
-     * 校验配置的必填项：值不能为空白
+     * 驗證配置的必填項：值不能為空白
      *
-     * @param config 连接配置
-     * @param key    键
+     * @param config 連線配置
+     * @param key    鍵
      */
     static void requireKey(JSONObject config, String key) {
         if (StrUtil.isBlank(config.getString(key))) {

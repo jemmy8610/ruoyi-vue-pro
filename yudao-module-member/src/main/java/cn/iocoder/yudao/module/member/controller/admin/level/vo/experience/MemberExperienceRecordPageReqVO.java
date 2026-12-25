@@ -9,23 +9,23 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 会员经验记录分页 Request VO")
+@Schema(description = "管理後台 - 會員經驗記錄分頁 Request VO")
 @Data
 public class MemberExperienceRecordPageReqVO extends PageParam {
 
-    @Schema(description = "用户编号", example = "3638")
+    @Schema(description = "使用者編號", example = "3638")
     private Long userId;
 
-    @Schema(description = "业务编号", example = "12164")
+    @Schema(description = "業務編號", example = "12164")
     private String bizId;
 
-    @Schema(description = "业务类型", example = "1")
+    @Schema(description = "業務型別", example = "1")
     private Integer bizType;
 
-    @Schema(description = "标题", example = "增加经验")
+    @Schema(description = "標題", example = "增加經驗")
     private String title;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 

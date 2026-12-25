@@ -15,7 +15,7 @@ import java.time.LocalDateTime;
 import java.util.Set;
 
 /**
- * 管理後臺的使用者 DO
+ * 管理後台的使用者 DO
  *
  * @author 芋道原始碼
  */
@@ -60,7 +60,7 @@ public class AdminUserDO extends TenantBaseDO {
     @TableField(typeHandler = Jackson3TypeHandler.class)
     private Set<Long> postIds;
     /**
-     * 使用者郵箱
+     * 使用者信箱
      */
     private String email;
     /**

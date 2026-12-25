@@ -59,7 +59,7 @@ public class AuthRequestFactory {
     private final AuthStateCache authStateCache;
 
     /**
-     * 返回當前Oauth列表
+     * 返回目前Oauth列表
      *
      * @return Oauth列表
      */
@@ -96,10 +96,10 @@ public class AuthRequestFactory {
             throw new AuthException(AuthResponseStatus.NO_AUTH_SOURCE);
         }
 
-        // 獲取 JustAuth 中已存在的
+        // 取得 JustAuth 中已存在的
         AuthRequest authRequest = getDefaultRequest(source);
 
-        // 如果獲取不到則嘗試取自定義的
+        // 如果取得不到則嘗試取自定義的
         if (authRequest == null) {
             authRequest = getExtendRequest(properties.getExtend().getEnumClass(), source);
         }
@@ -112,7 +112,7 @@ public class AuthRequestFactory {
     }
 
     /**
-     * 獲取自定義的 request
+     * 取得自定義的 request
      *
      * @param clazz  列舉類 {@link AuthSource}
      * @param source {@link AuthSource}
@@ -143,7 +143,7 @@ public class AuthRequestFactory {
             Class<? extends AuthRequest> requestClass = extendRequestConfig.getRequestClass();
 
             if (requestClass != null) {
-                // 反射獲取 Request 物件，所以必須實現 2 個引數的構造方法
+                // 反射取得 Request 物件，所以必須實現 2 個引數的構造方法
                 return ReflectUtil.newInstance(requestClass, (AuthConfig) extendRequestConfig, authStateCache);
             }
         }
@@ -153,7 +153,7 @@ public class AuthRequestFactory {
 
 
     /**
-     * 獲取預設的 Request
+     * 取得預設的 Request
      *
      * @param source {@link AuthSource}
      * @return {@link AuthRequest}
@@ -295,7 +295,7 @@ public class AuthRequestFactory {
     /**
      * 配置 http 相關的配置
      *
-     * 只有該平臺配置了代理時，才設定 authConfig 的 HttpConfig（超時時間與代理一起設定）
+     * 只有該平台配置了代理時，才設定 authConfig 的 HttpConfig（超時時間與代理一起設定）
      *
      * @param authSource {@link AuthSource}
      * @param authConfig {@link AuthConfig}

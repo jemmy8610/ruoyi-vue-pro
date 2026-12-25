@@ -41,21 +41,21 @@ import static cn.iocoder.yudao.module.report.enums.PermissionConstants.AJ_DASHBO
 import static cn.iocoder.yudao.module.report.enums.PermissionConstants.AJ_DOCUMENT_DESIGN;
 
 /**
- * AJ 报表 Service 实现类，移植自 AJ-Report 的 ReportServiceImpl
+ * AJ 報表 Service 實現類，移植自 AJ-Report 的 ReportServiceImpl
  *
- * report_aj_report 单表的读写底座：文档域（Excel、Word、PDF）、大屏域、打印域各自的 Controller、Service 都经它读写同一张表。
- * 带 types 参数的方法只操作这些类型的行：类型不在其中的编号、编码一律按不存在处理（getReport 等返回 null）
+ * report_aj_report 單表的讀寫底座：文件域（Excel、Word、PDF）、大屏域、列印域各自的 Controller、Service 都經它讀寫同一張表。
+ * 帶 types 引數的方法只操作這些型別的行：型別不在其中的編號、編碼一律按不存在處理（getReport 等返回 null）
  *
- * 与 AJ 原版的差异：
- * 1. 基本信息与设计内容在同一行（源的大屏、Excel 内容各有子表）：删除、复制都只动这一行，不需要级联
- *    为什么不对齐？一行一张报表，内容不会与目录脱节；修改基本信息、保存设计共用一个版本号
- * 2. 删除为逻辑删除（源为物理删除），并在同一个事务里撤销该报表的全部分享（源保留分享）
- *    为什么不对齐？同宿主约定，BaseDO 统一逻辑删除；分享保留的话，同编码重建的新报表会被旧链接打开
- * 3. 编码在同租户未删除的报表里唯一，由数据库唯一索引保证（建在只对未删除行有值的生成列上；源只在应用层查重）
- * 4. 下载次数在数据库里原子加一，不动版本号（源为读后改，且第一次下载不计数）
- * 5. 芋道新增可见范围：指定用户、角色后，只有创建人、管理员和命中的人能访问这张报表；列表不按它过滤
+ * 與 AJ 原版的差異：
+ * 1. 基本資訊與設計內容在同一行（源的大屏、Excel 內容各有子表）：刪除、複製都只動這一行，不需要級聯
+ *    為什麼不對齊？一行一張報表，內容不會與目錄脫節；修改基本資訊、儲存設計共用一個版本號
+ * 2. 刪除為邏輯刪除（源為物理刪除），並在同一個事務裡撤銷該報表的全部分享（源保留分享）
+ *    為什麼不對齊？同宿主約定，BaseDO 統一邏輯刪除；分享保留的話，同編碼重建的新報表會被舊連結開啟
+ * 3. 編碼在同租戶未刪除的報表裡唯一，由資料庫唯一索引保證（建在只對未刪除行有值的生成列上；源只在應用層查重）
+ * 4. 下載次數在資料庫裡原子加一，不動版本號（源為讀後改，且第一次下載不計數）
+ * 5. 芋道新增可見範圍：指定使用者、角色後，只有建立人、管理員和命中的人能訪問這張報表；列表不按它過濾
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -65,7 +65,7 @@ public class AjReportServiceImpl implements AjReportService {
     private AjReportMapper reportMapper;
 
     @Resource
-    @Lazy // 延迟加载，避免循环依赖
+    @Lazy // 延遲載入，避免迴圈依賴
     private AjShareService shareService;
 
     @Resource
@@ -82,13 +82,13 @@ public class AjReportServiceImpl implements AjReportService {
     @LogRecord(type = AJ_REPORT_TYPE, subType = AJ_REPORT_CREATE_SUB_TYPE, bizNo = "{{#report.id}}",
             success = AJ_REPORT_CREATE_SUCCESS)
     public Long createReport(AjReportSaveReqVO createReqVO, Collection<String> types) {
-        // 1. 校验类型属于本功能域、编码在同租户未删除的报表（含打印模板）中唯一
+        // 1. 驗證型別屬於本功能域、編碼在同租戶未刪除的報表（含列印範本）中唯一
         if (!types.contains(createReqVO.getType())) {
             throw exception(AJ_REPORT_TYPE_NOT_SUPPORTED, createReqVO.getType());
         }
         validateReportCodeUnique(createReqVO.getCode());
 
-        // 2. 插入报表：刚创建时没有设计内容；可见范围默认全部
+        // 2. 插入報表：剛建立時沒有設計內容；可見範圍預設全部
         AjReportDO report = BeanUtils.toBean(createReqVO, AjReportDO.class,
                 obj -> obj.setId(null).setVersion(null).setDownloadCount(0L));
         if (hasViewScope(createReqVO)) {
@@ -97,7 +97,7 @@ public class AjReportServiceImpl implements AjReportService {
         }
         reportMapper.insert(report);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("report", report);
         return report.getId();
     }
@@ -106,8 +106,8 @@ public class AjReportServiceImpl implements AjReportService {
     @LogRecord(type = AJ_REPORT_TYPE, subType = AJ_REPORT_UPDATE_SUB_TYPE, bizNo = "{{#updateReqVO.id}}",
             success = AJ_REPORT_UPDATE_SUCCESS)
     public void updateReport(AjReportSaveReqVO updateReqVO, Collection<String> types) {
-        // 1.1 校验存在、在可见范围内、版本号必填；编码、类型不可修改
-        //     调用方已校验所属功能域的更新权限；在可见范围内的人都可以修改可见范围
+        // 1.1 驗證存在、在可見範圍內、版本號必填；編碼、型別不可修改
+        //     呼叫方已驗證所屬功能域的更新許可權；在可見範圍內的人都可以修改可見範圍
         AjReportDO oldReport = validateReportExists(updateReqVO.getId(), types);
         validateReportReadable(oldReport);
         if (updateReqVO.getVersion() == null) {
@@ -118,11 +118,11 @@ public class AjReportServiceImpl implements AjReportService {
             throw exception(AJ_REPORT_IMMUTABLE);
         }
 
-        // 1.2 基本信息：编号、编码、类型、版本号不写入（由条件更新的 where 和 version + 1 处理），审计字段请求里没有；
-        //     其它字段为 null 时不更新（前端清空时传空串）；可见范围三个字段都没传时都是 null，不更新
+        // 1.2 基本資訊：編號、編碼、型別、版本號不寫入（由條件更新的 where 和 version + 1 處理），審計欄位請求裡沒有；
+        //     其它欄位為 null 時不更新（前端清空時傳空串）；可見範圍三個欄位都沒傳時都是 null，不更新
         AjReportDO updateObj = BeanUtils.toBean(updateReqVO, AjReportDO.class,
                 obj -> obj.setId(null).setCode(null).setType(null).setVersion(null));
-        // 1.3 可见范围：三个字段都没传表示不修改；传了且与库里不同才算修改。有更新权限、在可见范围内的人都可以改，名单里的用户、角色须属于当前租户
+        // 1.3 可見範圍：三個欄位都沒傳表示不修改；傳了且與庫裡不同才算修改。有更新許可權、在可見範圍內的人都可以改，名單裡的使用者、角色須屬於目前租戶
         if (hasViewScope(updateReqVO)) {
             fillViewScope(updateObj, updateReqVO);
             if (isViewScopeChanged(oldReport, updateObj)) {
@@ -130,12 +130,12 @@ public class AjReportServiceImpl implements AjReportService {
             }
         }
 
-        // 2. 更新：版本号不一致时不更新
+        // 2. 更新：版本號不一致時不更新
         if (reportMapper.updateByIdAndVersion(updateObj, oldReport.getId(), types, updateReqVO.getVersion()) == 0) {
             throw buildUpdateFailedException(oldReport.getId(), types);
         }
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("report", oldReport.setName(updateReqVO.getName()));
     }
 
@@ -144,19 +144,19 @@ public class AjReportServiceImpl implements AjReportService {
     @LogRecord(type = AJ_REPORT_TYPE, subType = AJ_REPORT_DELETE_SUB_TYPE, bizNo = "{{#id}}",
             success = AJ_REPORT_DELETE_SUCCESS)
     public void deleteReport(Long id, Collection<String> types) {
-        // 1. 校验存在、在可见范围内
-        // TODO DONE @AI：不加锁；改为普通的元数据查询。并发删除同一张报表时，后到的一方在 2.2 影响 0 行，按不存在报错并回滚
+        // 1. 驗證存在、在可見範圍內
+        // TODO DONE @AI：不加鎖；改為普通的後設資料查詢。併發刪除同一張報表時，後到的一方在 2.2 影響 0 行，按不存在報錯並回滾
         AjReportDO report = validateReportExists(id, types);
         validateReportReadable(report);
 
-        // 2.1 撤销该报表的全部分享：与删除在同一个事务里，任何一步失败一起回滚；之后同编码重建，旧链接、旧令牌都不会恢复
+        // 2.1 撤銷該報表的全部分享：與刪除在同一個事務裡，任何一步失敗一起回滾；之後同編碼重建，舊連結、舊權杖都不會恢復
         shareService.deleteShareListByReportCode(report.getCode());
-        // 2.2 逻辑删除报表；之后同编码可以重新创建
+        // 2.2 邏輯刪除報表；之後同編碼可以重新建立
         if (reportMapper.deleteByIdAndTypes(id, types) == 0) {
             throw exception(AJ_REPORT_NOT_EXISTS);
         }
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("report", report);
     }
 
@@ -173,7 +173,7 @@ public class AjReportServiceImpl implements AjReportService {
     @LogRecord(type = AJ_REPORT_TYPE, subType = AJ_REPORT_COPY_SUB_TYPE, bizNo = "{{#report.id}}",
             success = AJ_REPORT_COPY_SUCCESS)
     public Long copyReport(AjReportCopyReqVO copyReqVO, Collection<String> types) {
-        // 1. 校验源报表存在、在可见范围内，新编码唯一
+        // 1. 驗證源報表存在、在可見範圍內，新編碼唯一
         AjReportDO source = copyReqVO.getId() == null ? null : reportMapper.selectWithContentById(copyReqVO.getId(), types);
         if (source == null) {
             throw exception(AJ_REPORT_NOT_EXISTS);
@@ -181,8 +181,8 @@ public class AjReportServiceImpl implements AjReportService {
         validateReportReadable(source);
         validateReportCodeUnique(copyReqVO.getCode());
 
-        // 2. 复制：逐列取值，不整行照搬。业务列、可见范围、设计内容取源报表（含下载次数、状态，与一期一致）；
-        //    编号、审计字段由新增重新生成，版本号取库列默认值 0；分享不复制
+        // 2. 複製：逐列取值，不整行照搬。業務列、可見範圍、設計內容取源報表（含下載次數、狀態，與一期一致）；
+        //    編號、審計欄位由新增重新生成，版本號取庫列預設值 0；分享不復制
         AjReportDO copy = new AjReportDO().setCode(copyReqVO.getCode()).setName(copyReqVO.getName())
                 .setType(source.getType()).setGroupName(source.getGroupName()).setPicUrl(source.getPicUrl())
                 .setDescription(source.getDescription()).setAuthor(source.getAuthor()).setStatus(source.getStatus())
@@ -191,7 +191,7 @@ public class AjReportServiceImpl implements AjReportService {
                 .setContent(source.getContent()).setSetCodes(source.getSetCodes()).setSetParam(source.getSetParam());
         reportMapper.insert(copy);
 
-        // 3. 记录操作日志上下文
+        // 3. 記錄操作日誌上下文
         LogRecordContext.putVariable("report", copy);
         LogRecordContext.putVariable("sourceReportCode", source.getCode());
         return copy.getId();
@@ -206,7 +206,7 @@ public class AjReportServiceImpl implements AjReportService {
     }
 
     /**
-     * 校验编码在同租户未删除的报表、打印模板里唯一；并发创建同编码时由数据库唯一索引拦下
+     * 驗證編碼在同租戶未刪除的報表、列印範本裡唯一；併發建立同編碼時由資料庫唯一索引攔下
      */
     private void validateReportCodeUnique(String reportCode) {
         if (reportMapper.selectMetaByCode(reportCode) != null) {
@@ -215,7 +215,7 @@ public class AjReportServiceImpl implements AjReportService {
     }
 
     /**
-     * 构建条件更新影响 0 行时的异常：报表已不存在（被删除、类型不符），或版本号不一致
+     * 構建條件更新影響 0 行時的異常：報表已不存在（被刪除、型別不符），或版本號不一致
      */
     private ServiceException buildUpdateFailedException(Long id, Collection<String> types) {
         AjReportDO report = reportMapper.selectMetaById(id, types);
@@ -234,7 +234,7 @@ public class AjReportServiceImpl implements AjReportService {
 
     @Override
     public AjReportDO getReportWithContent(Long id, String type) {
-        // 按编号取：期间报表被删除（哪怕同编码已重建）就取不到，不会读到另一张报表
+        // 按編號取：期間報表被刪除（哪怕同編碼已重建）就取不到，不會讀到另一張報表
         return id == null ? null : reportMapper.selectWithContentById(id, Collections.singletonList(type));
     }
 
@@ -251,11 +251,11 @@ public class AjReportServiceImpl implements AjReportService {
 
     @Override
     public Integer updateReportContent(Long id, String type, Integer version, AjReportDO updateObj) {
-        // 1. 版本号必填：打开设计器时详情返回的版本号，从未保存过内容的报表也有
+        // 1. 版本號必填：開啟設計器時詳情返回的版本號，從未儲存過內容的報表也有
         if (version == null) {
             throw exception(AJ_REPORT_VERSION_REQUIRED);
         }
-        // 2. 更新：版本号一致才保存并加一，与修改基本信息共用同一个版本号
+        // 2. 更新：版本號一致才儲存並加一，與修改基本資訊共用同一個版本號
         List<String> types = Collections.singletonList(type);
         if (reportMapper.updateByIdAndVersion(updateObj, id, types, version) == 0) {
             throw buildUpdateFailedException(id, types);
@@ -265,27 +265,27 @@ public class AjReportServiceImpl implements AjReportService {
 
     @Override
     public void increaseDownloadCount(String reportCode) {
-        // 大屏导出时调用：只对大屏计数，报表不存在时忽略，不动版本号
+        // 大屏匯出時呼叫：只對大屏計數，報表不存在時忽略，不動版本號
         reportMapper.updateDownloadCountIncr(reportCode, AjReportTypeEnum.SCREEN_TYPES);
     }
 
-    // ========== 可见范围 ==========
+    // ========== 可見範圍 ==========
 
     @Override
     public void validateReportReadable(AjReportDO report) {
-        // 只在登录入口调用；匿名分享凭令牌访问，不走这里
-        // 1. 打印模板不启用可见范围；范围是全部时不限制
+        // 只在登入入口呼叫；匿名分享憑權杖訪問，不走這裡
+        // 1. 列印範本不啟用可見範圍；範圍是全部時不限制
         if (AjReportTypeEnum.PRINT.getType().equals(report.getType())
                 || ObjUtil.notEqual(AjReportViewScopeEnum.ASSIGN.getScope(), report.getViewScope())) {
             return;
         }
-        // 2. 创建人、管理员、指定的用户
+        // 2. 建立人、管理員、指定的使用者
         Long userId = SecurityFrameworkUtils.getLoginUserId();
         if (userId != null) {
             if (isCreatorOrAdmin(report, userId) || CollUtil.contains(report.getViewUserIds(), userId)) {
                 return;
             }
-            // 3. 指定的角色：只认开启的角色，否则角色被禁用后，靠其它角色仍有菜单权限的人还会命中
+            // 3. 指定的角色：只認開啟的角色，否則角色被禁用後，靠其它角色仍有選單許可權的人還會命中
             if (CollUtil.isNotEmpty(report.getViewRoleIds())) {
                 Set<Long> enabledRoleIds = convertSet(roleApi.getRoleList(report.getViewRoleIds()),
                         RoleRespDTO::getId, role -> CommonStatusEnum.isEnable(role.getStatus()));
@@ -300,10 +300,10 @@ public class AjReportServiceImpl implements AjReportService {
 
     @Override
     public boolean validateReportViewable(AjReportDO report) {
-        // 登录看表、取数前调用：没有设计权限的人，调用方取数只限报表登记过的数据集、数据集声明过的参数
+        // 登入看表、取數前呼叫：沒有設計許可權的人，呼叫方取數只限報表登記過的資料集、資料集宣告過的引數
         boolean design = securityFrameworkService.hasPermission(AjReportTypeEnum.SCREEN_TYPES.contains(report.getType())
                 ? AJ_DASHBOARD_DESIGN : AJ_DOCUMENT_DESIGN);
-        if (!design && !CommonStatusEnum.isEnable(report.getStatus())) { // 关闭的报表只有能设计的人还能看
+        if (!design && !CommonStatusEnum.isEnable(report.getStatus())) { // 關閉的報表只有能設計的人還能看
             throw exception(AJ_REPORT_NOT_EXISTS);
         }
         validateReportReadable(report);
@@ -311,7 +311,7 @@ public class AjReportServiceImpl implements AjReportService {
     }
 
     /**
-     * 是否创建人、超级管理员或租户管理员；creator 存的是登录用户编号的字符串，为空（初始化、搬迁的数据）时不命中
+     * 是否建立人、超級管理員或租戶管理員；creator 存的是登入使用者編號的字串，為空（初始化、搬遷的資料）時不命中
      */
     private boolean isCreatorOrAdmin(AjReportDO report, Long userId) {
         if (String.valueOf(userId).equals(report.getCreator())) {
@@ -327,27 +327,27 @@ public class AjReportServiceImpl implements AjReportService {
     }
 
     /**
-     * 把请求里的可见范围填入：范围是指定时名单按请求原样写入，范围是全部时名单清空
+     * 把請求裡的可見範圍填入：範圍是指定時名單按請求原樣寫入，範圍是全部時名單清空
      */
     private static void fillViewScope(AjReportDO report, AjReportSaveReqVO reqVO) {
-        // 1. 只传了名单没传范围值：拒绝，不猜是「全部」还是「指定」
+        // 1. 只傳了名單沒傳範圍值：拒絕，不猜是「全部」還是「指定」
         if (reqVO.getViewScope() == null) {
-            throw exception(AJ_PARAM_REQUIRED, "可见范围");
+            throw exception(AJ_PARAM_REQUIRED, "可見範圍");
         }
-        // 2.1 范围是全部：名单清空，请求里带着的名单不生效
+        // 2.1 範圍是全部：名單清空，請求裡帶著的名單不生效
         if (!AjReportViewScopeEnum.ASSIGN.getScope().equals(reqVO.getViewScope())) {
             report.setViewScope(AjReportViewScopeEnum.ALL.getScope())
                     .setViewUserIds(new ArrayList<>()).setViewRoleIds(new ArrayList<>());
             return;
         }
-        // 2.2 范围是指定：名单原样写入，没传的名单存空
+        // 2.2 範圍是指定：名單原樣寫入，沒傳的名單存空
         report.setViewScope(AjReportViewScopeEnum.ASSIGN.getScope())
                 .setViewUserIds(ObjUtil.defaultIfNull(reqVO.getViewUserIds(), new ArrayList<>()))
                 .setViewRoleIds(ObjUtil.defaultIfNull(reqVO.getViewRoleIds(), new ArrayList<>()));
     }
 
     /**
-     * 可见范围是否有修改：范围值相同、两个名单作为集合分别相同（null 等同空）才算没改
+     * 可見範圍是否有修改：範圍值相同、兩個名單作為集合分別相同（null 等同空）才算沒改
      */
     private static boolean isViewScopeChanged(AjReportDO oldReport, AjReportDO updateObj) {
         return ObjUtil.notEqual(oldReport.getViewScope(), updateObj.getViewScope())
@@ -356,7 +356,7 @@ public class AjReportServiceImpl implements AjReportService {
     }
 
     /**
-     * 校验名单里的用户、角色存在且属于当前租户
+     * 驗證名單裡的使用者、角色存在且屬於目前租戶
      */
     private void validateViewScopeIds(AjReportDO report) {
         if (CollUtil.isNotEmpty(report.getViewUserIds())) {
@@ -368,7 +368,7 @@ public class AjReportServiceImpl implements AjReportService {
     }
 
     /**
-     * 获得自身的代理对象，解决 AOP 生效问题
+     * 獲得自身的代理物件，解決 AOP 生效問題
      *
      * @return 自己
      */

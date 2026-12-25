@@ -14,22 +14,22 @@ import java.util.List;
 public interface SocialClientApi {
 
     /**
-     * 獲得社交平臺的授權 URL
+     * 獲得社交平台的授權 URL
      *
-     * @param socialType  社交平臺的型別 {@link SocialTypeEnum}
+     * @param socialType  社交平台的型別 {@link SocialTypeEnum}
      * @param userType    使用者型別
      * @param redirectUri 重定向 URL
-     * @return 社交平臺的授權 URL
+     * @return 社交平台的授權 URL
      */
     String getAuthorizeUrl(Integer socialType, Integer userType, String redirectUri);
 
     /**
-     * 獲得指定使用者型別下，已具備授權配置的社交平臺型別列表
+     * 獲得指定使用者型別下，已具備授權配置的社交平台型別列表
      *
-     * 只返回平臺型別，不包含任何憑據；只判斷配置完整，不請求社交平臺校驗憑據
+     * 只返回平台型別，不包含任何憑據；只判斷配置完整，不請求社交平台驗證憑據
      *
      * @param userType 使用者型別
-     * @return 社交平臺的型別列表 {@link SocialTypeEnum}；未開啟 JustAuth 時返回空列表
+     * @return 社交平台的型別列表 {@link SocialTypeEnum}；未開啟 JustAuth 時返回空列表
      */
     List<Integer> getAvailableSocialTypeList(Integer userType);
 
@@ -54,17 +54,17 @@ public interface SocialClientApi {
     SocialWxPhoneNumberInfoRespDTO getWxMaPhoneNumberInfo(Integer userType, String phoneCode);
 
     /**
-     * 獲得小程式二維碼
+     * 獲得小程式QR Code
      *
      * @param reqVO 請求資訊
-     * @return 小程式二維碼
+     * @return 小程式QR Code
      */
     byte[] getWxaQrcode(@Valid SocialWxQrcodeReqDTO reqVO);
 
     /**
-     * 獲得微信小程訂閱模板
+     * 獲得微信小程訂閱範本
      *
-     * @return 小程式訂閱訊息模版
+     * @return 小程式訂閱訊息範本
      */
     List<SocialWxaSubscribeTemplateRespDTO> getWxaSubscribeTemplateList(Integer userType);
 

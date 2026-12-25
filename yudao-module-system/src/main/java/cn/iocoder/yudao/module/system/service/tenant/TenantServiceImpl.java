@@ -91,11 +91,11 @@ public class TenantServiceImpl implements TenantService {
     @DSTransactional // 多資料來源，使用 @DSTransactional 保證本地事務，以及資料來源的切換
     @DataPermission(enable = false) // 參見 https://gitee.com/zhijiantianya/ruoyi-vue-pro/pulls/1154 說明
     public Long createTenant(TenantSaveReqVO createReqVO) {
-        // 校驗租戶名稱是否重複
+        // 驗證租戶名稱是否重複
         validateTenantNameDuplicate(createReqVO.getName(), null);
-        // 校驗租戶域名是否重複
+        // 驗證租戶域名是否重複
         validateTenantWebsiteDuplicate(createReqVO.getWebsites(), null);
-        // 校驗套餐被禁用
+        // 驗證套餐被禁用
         TenantPackageDO tenantPackage = tenantPackageService.validateTenantPackage(createReqVO.getPackageId());
 
         // 建立租戶
@@ -117,7 +117,7 @@ public class TenantServiceImpl implements TenantService {
      * 建立租戶管理員帳號，並分配租戶管理員角色；需要在新租戶的上下文中呼叫
      */
     private Long createUser(Long roleId, TenantSaveReqVO createReqVO) {
-        // 建立使用者：只帶帳號、密碼，以及作為暱稱、手機號的聯絡人資訊，不復制租戶編號等其它欄位
+        // 建立使用者：只帶帳號、密碼，以及作為暱稱、手機號碼的聯絡人資訊，不復制租戶編號等其它欄位
         UserSaveReqVO userReqVO = new UserSaveReqVO()
                 .setUsername(createReqVO.getUsername()).setPassword(createReqVO.getPassword())
                 .setNickname(createReqVO.getContactName()).setMobile(createReqVO.getContactMobile());
@@ -144,13 +144,13 @@ public class TenantServiceImpl implements TenantService {
     @Override
     @DSTransactional // 多資料來源，使用 @DSTransactional 保證本地事務，以及資料來源的切換
     public void updateTenant(TenantSaveReqVO updateReqVO) {
-        // 校驗存在
+        // 驗證存在
         TenantDO tenant = validateUpdateTenant(updateReqVO.getId());
-        // 校驗租戶名稱是否重複
+        // 驗證租戶名稱是否重複
         validateTenantNameDuplicate(updateReqVO.getName(), updateReqVO.getId());
-        // 校驗租戶域名是否重複
+        // 驗證租戶域名是否重複
         validateTenantWebsiteDuplicate(updateReqVO.getWebsites(), updateReqVO.getId());
-        // 校驗套餐被禁用
+        // 驗證套餐被禁用
         TenantPackageDO tenantPackage = tenantPackageService.validateTenantPackage(updateReqVO.getPackageId());
 
         // 更新租戶
@@ -177,10 +177,10 @@ public class TenantServiceImpl implements TenantService {
     }
 
     /**
-     * 校驗每個域名都沒有被其它租戶繫結
+     * 驗證每個域名都沒有被其它租戶繫結
      *
      * @param websites 域名列表
-     * @param excludeId 修改時傳當前租戶編號，排除其自身；新增時為 null
+     * @param excludeId 修改時傳目前租戶編號，排除其自身；新增時為 null
      */
     private void validateTenantWebsiteDuplicate(List<String> websites, Long excludeId) {
         if (CollUtil.isEmpty(websites)) {
@@ -204,7 +204,7 @@ public class TenantServiceImpl implements TenantService {
             // 獲得所有角色
             List<RoleDO> roles = roleService.getRoleList();
             roles.forEach(role -> Assert.isTrue(tenantId.equals(role.getTenantId()), "角色({}/{}) 租戶不匹配",
-                    role.getId(), role.getTenantId(), tenantId)); // 兜底校驗
+                    role.getId(), role.getTenantId(), tenantId)); // 兜底驗證
             // 重新分配每個角色的許可權
             roles.forEach(role -> {
                 // 如果是租戶管理員，重新分配其許可權為租戶套餐的許可權
@@ -224,7 +224,7 @@ public class TenantServiceImpl implements TenantService {
 
     @Override
     public void deleteTenant(Long id) {
-        // 校驗存在
+        // 驗證存在
         validateUpdateTenant(id);
         // 刪除
         tenantMapper.deleteById(id);
@@ -232,7 +232,7 @@ public class TenantServiceImpl implements TenantService {
 
     @Override
     public void deleteTenantList(List<Long> ids) {
-        // 1. 校驗存在
+        // 1. 驗證存在
         ids.forEach(this::validateUpdateTenant);
 
         // 2. 批次刪除
@@ -240,7 +240,7 @@ public class TenantServiceImpl implements TenantService {
     }
 
     /**
-     * 校驗租戶存在，且不是內建租戶，用於修改、刪除前的校驗
+     * 驗證租戶存在，且不是內建租戶，用於修改、刪除前的驗證
      *
      * @param id 租戶編號
      * @return 租戶

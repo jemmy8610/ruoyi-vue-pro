@@ -7,7 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 import java.util.List;
 
 /**
- * 签到规则 Mapper
+ * 簽到規則 Mapper
  *
  * @author QingX
  */

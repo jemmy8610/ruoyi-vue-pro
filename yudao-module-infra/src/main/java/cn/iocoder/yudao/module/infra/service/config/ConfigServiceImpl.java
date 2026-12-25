@@ -21,7 +21,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 参数配置 Service 实现类
+ * 參數設定 Service 實現類
  */
 @Service
 @Slf4j
@@ -33,10 +33,10 @@ public class ConfigServiceImpl implements ConfigService {
 
     @Override
     public Long createConfig(ConfigSaveReqVO createReqVO) {
-        // 校验参数配置 key 的唯一性
+        // 驗證參數設定 key 的唯一性
         validateConfigKeyUnique(null, createReqVO.getKey());
 
-        // 插入参数配置；VO 的 key 对应 DO 的 configKey
+        // 插入參數設定；VO 的 key 對應 DO 的 configKey
         ConfigDO config = BeanUtils.toBean(createReqVO, ConfigDO.class).setConfigKey(createReqVO.getKey());
         config.setType(ConfigTypeEnum.CUSTOM.getType());
         configMapper.insert(config);
@@ -45,25 +45,25 @@ public class ConfigServiceImpl implements ConfigService {
 
     @Override
     public void updateConfig(ConfigSaveReqVO updateReqVO) {
-        // 校验自己存在
+        // 驗證自己存在
         validateConfigExists(updateReqVO.getId());
-        // 校验参数配置 key 的唯一性
+        // 驗證參數設定 key 的唯一性
         validateConfigKeyUnique(updateReqVO.getId(), updateReqVO.getKey());
 
-        // 更新参数配置；VO 的 key 对应 DO 的 configKey
+        // 更新參數設定；VO 的 key 對應 DO 的 configKey
         ConfigDO updateObj = BeanUtils.toBean(updateReqVO, ConfigDO.class).setConfigKey(updateReqVO.getKey());
         configMapper.updateById(updateObj);
     }
 
     @Override
     public void deleteConfig(Long id) {
-        // 校验配置存在
+        // 驗證配置存在
         ConfigDO config = validateConfigExists(id);
-        // 内置配置，不允许删除
+        // 內建配置，不允許刪除
         if (ConfigTypeEnum.SYSTEM.getType().equals(config.getType())) {
             throw exception(CONFIG_CAN_NOT_DELETE_SYSTEM_TYPE);
         }
-        // 删除
+        // 刪除
         configMapper.deleteById(id);
     }
 
@@ -72,7 +72,7 @@ public class ConfigServiceImpl implements ConfigService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 校验是否有内置配置
+        // 驗證是否有內建配置
         List<ConfigDO> configs = configMapper.selectByIds(ids);
         configs.forEach(config -> {
             if (ConfigTypeEnum.SYSTEM.getType().equals(config.getType())) {
@@ -80,7 +80,7 @@ public class ConfigServiceImpl implements ConfigService {
             }
         });
 
-        // 批量删除
+        // 批次刪除
         configMapper.deleteByIds(ids);
     }
 
@@ -117,7 +117,7 @@ public class ConfigServiceImpl implements ConfigService {
         if (config == null) {
             return;
         }
-        // 如果 id 为空，说明不用比较是否为相同 id 的参数配置
+        // 如果 id 為空，說明不用比較是否為相同 id 的參數設定
         if (id == null) {
             throw exception(CONFIG_KEY_DUPLICATE);
         }

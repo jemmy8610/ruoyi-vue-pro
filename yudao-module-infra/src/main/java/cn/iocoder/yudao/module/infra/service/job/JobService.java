@@ -10,76 +10,76 @@ import org.quartz.SchedulerException;
 import java.util.List;
 
 /**
- * 定时任务 Service 接口
+ * 排程任務 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface JobService {
 
     /**
-     * 创建定时任务
+     * 建立排程任務
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createJob(@Valid JobSaveReqVO createReqVO) throws SchedulerException;
 
     /**
-     * 更新定时任务
+     * 更新排程任務
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateJob(@Valid JobSaveReqVO updateReqVO) throws SchedulerException;
 
     /**
-     * 更新定时任务的状态
+     * 更新排程任務的狀態
      *
-     * @param id     任务编号
-     * @param status 状态
+     * @param id     任務編號
+     * @param status 狀態
      */
     void updateJobStatus(Long id, Integer status) throws SchedulerException;
 
     /**
-     * 触发定时任务
+     * 觸發排程任務
      *
-     * @param id 任务编号
+     * @param id 任務編號
      */
     void triggerJob(Long id) throws SchedulerException;
 
     /**
-     * 同步定时任务
+     * 同步排程任務
      *
-     * 目的：自己存储的 Job 信息，强制同步到 Quartz 中
+     * 目的：自己儲存的 Job 資訊，強制同步到 Quartz 中
      */
     void syncJob() throws SchedulerException;
 
     /**
-     * 删除定时任务
+     * 刪除排程任務
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteJob(Long id) throws SchedulerException;
 
     /**
-     * 批量删除定时任务
+     * 批次刪除排程任務
      *
-     * @param ids 编号列表
+     * @param ids 編號列表
      */
     void deleteJobList(List<Long> ids) throws SchedulerException;
 
     /**
-     * 获得定时任务
+     * 獲得排程任務
      *
-     * @param id 编号
-     * @return 定时任务
+     * @param id 編號
+     * @return 排程任務
      */
     JobDO getJob(Long id);
 
     /**
-     * 获得定时任务分页
+     * 獲得排程任務分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 定时任务分页
+     * @param pageReqVO 分頁查詢
+     * @return 排程任務分頁
      */
     PageResult<JobDO> getJobPage(JobPageReqVO pageReqVO);
 

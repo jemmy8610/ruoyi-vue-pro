@@ -11,14 +11,14 @@ import java.io.ByteArrayInputStream;
 import java.io.InputStreamReader;
 
 /**
- *  Request Body 缓存 Wrapper
+ *  Request Body 快取 Wrapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class CacheRequestBodyWrapper extends HttpServletRequestWrapper {
 
     /**
-     * 缓存的内容
+     * 快取的內容
      */
     private final byte[] body;
 

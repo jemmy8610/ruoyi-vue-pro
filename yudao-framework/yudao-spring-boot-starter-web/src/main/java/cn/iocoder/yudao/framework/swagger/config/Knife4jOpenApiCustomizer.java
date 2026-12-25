@@ -25,9 +25,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * 增强扩展属性支持
+ * 增強擴充套件屬性支援
  *
- * 参考 <a href="https://github.com/xiaoymin/knife4j/issues/913">Spring Boot 3.4 以上版本 /v3/api-docs 解决接口报错，依赖修复</a>
+ * 參考 <a href="https://github.com/xiaoymin/knife4j/issues/913">Spring Boot 3.4 以上版本 /v3/api-docs 解決介面報錯，依賴修復</a>
  *
  * @since 4.1.0
  * @author <a href="xiaoymin@foxmail.com">xiaoymin@foxmail.com</a>
@@ -64,7 +64,7 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
     }
 
     /**
-     * 往 OpenAPI 内 tags 字段添加 x-order 属性
+     * 往 OpenAPI 內 tags 欄位新增 x-order 屬性
      *
      * @param openApi openApi
      */
@@ -72,7 +72,7 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
         if (CollectionUtils.isEmpty(properties.getGroupConfigs())) {
             return;
         }
-        // 获取包扫描路径
+        // 取得包掃描路徑
         Set<String> packagesToScan =
                 properties.getGroupConfigs().stream()
                         .map(SpringDocConfigProperties.GroupConfig::getPackagesToScan)
@@ -82,7 +82,7 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
         if (CollectionUtils.isEmpty(packagesToScan)) {
             return;
         }
-        // 扫描包下被 ApiSupport 注解的 RestController Class
+        // 掃描包下被 ApiSupport 註解的 RestController Class
         Set<Class<?>> classes = packagesToScan.stream()
                 .map(packageToScan -> scanPackageByAnnotation(packageToScan, RestController.class))
                 .flatMap(Set::stream)
@@ -98,7 +98,7 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
                     tagOrderMap.putIfAbsent(tag.name(), apiSupport.order());
                 }
             });
-            // 往 openApi tags 字段添加 x-order 增强属性
+            // 往 openApi tags 欄位新增 x-order 增強屬性
             if (openApi.getTags() != null) {
                 openApi.getTags().forEach(tag -> {
                     if (tagOrderMap.containsKey(tag.getName())) {
@@ -110,13 +110,13 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
     }
 
     /**
-     * 获取 Controller 的 {@link Tag} 注解：优先取类上的，没有时取第一个声明了该注解的接口上的
+     * 取得 Controller 的 {@link Tag} 註解：優先取類上的，沒有時取第一個宣告瞭該註解的介面上的
      */
     private Tag getTag(Class<?> clazz) {
-        // 从类上获取
+        // 從類上取得
         Tag tag = clazz.getAnnotation(Tag.class);
         if (Objects.isNull(tag)) {
-            // 从接口上获取
+            // 從介面上取得
             Class<?>[] interfaces = clazz.getInterfaces();
             if (ArrayUtils.isNotEmpty(interfaces)) {
                 for (Class<?> interfaceClazz : interfaces) {
@@ -132,7 +132,7 @@ public class Knife4jOpenApiCustomizer extends com.github.xiaoymin.knife4j.spring
     }
 
     /**
-     * 扫描包下带指定注解的类；类加载失败时跳过该类
+     * 掃描包下帶指定註解的類；類載入失敗時跳過該類
      */
     private Set<Class<?>> scanPackageByAnnotation(String packageName, final Class<? extends Annotation> annotationClass) {
         ClassPathScanningCandidateComponentProvider scanner =

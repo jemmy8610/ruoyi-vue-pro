@@ -12,23 +12,23 @@ import org.springframework.util.Assert;
 import java.util.List;
 
 /**
- * 分库分表示例订单 Service
+ * 分庫分表示例訂單 Service
  *
- * 1. 带 userId（分片键）的方法，只路由到一个物理库的一张物理表
- * 2. 不带 userId 的方法，会查询全部 4 个物理节点，再由 ShardingSphere 归并结果
+ * 1. 帶 userId（分片鍵）的方法，只路由到一個物理庫的一張物理表
+ * 2. 不帶 userId 的方法，會查詢全部 4 個物理節點，再由 ShardingSphere 歸併結果
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
-@DS(DemoShardingOrderMapper.DATA_SOURCE) // 先切换到 sharding 数据源，再开启 @Transactional 事务
-@RequiredArgsConstructor // 使用构造方法注入，避免 JDK 8 与 JDK 17+ 分支的 @Resource 包名不同
+@DS(DemoShardingOrderMapper.DATA_SOURCE) // 先切換到 sharding 資料來源，再開啟 @Transactional 事務
+@RequiredArgsConstructor // 使用構造方法注入，避免 JDK 8 與 JDK 17+ 分支的 @Resource 包名不同
 public class DemoShardingOrderService {
 
     private final DemoShardingOrderMapper demoShardingOrderMapper;
 
-    @Transactional(rollbackFor = Exception.class) // 同一个 userId 只在一个物理库，所以是单库的本地事务
+    @Transactional(rollbackFor = Exception.class) // 同一個 userId 只在一個物理庫，所以是單庫的本地事務
     public Long createOrder(Long userId, String name) {
-        Assert.notNull(userId, "用户编号（分片键）不能为空");
+        Assert.notNull(userId, "使用者編號（分片鍵）不能為空");
         DemoShardingOrderDO order = DemoShardingOrderDO.builder().userId(userId).name(name).build();
         demoShardingOrderMapper.insert(order);
         return order.getId();
@@ -36,8 +36,8 @@ public class DemoShardingOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public int updateOrderName(Long userId, Long id, String name) {
-        Assert.notNull(userId, "用户编号（分片键）不能为空");
-        // 更新条件带上分片键；更新内容不包含 userId，分片键创建后不允许修改
+        Assert.notNull(userId, "使用者編號（分片鍵）不能為空");
+        // 更新條件帶上分片鍵；更新內容不包含 userId，分片鍵建立後不允許修改
         DemoShardingOrderDO updateObj = DemoShardingOrderDO.builder().name(name).build();
         return demoShardingOrderMapper.update(updateObj, new LambdaQueryWrapperX<DemoShardingOrderDO>()
                 .eq(DemoShardingOrderDO::getUserId, userId)
@@ -46,29 +46,29 @@ public class DemoShardingOrderService {
 
     @Transactional(rollbackFor = Exception.class)
     public int deleteOrder(Long userId, Long id) {
-        Assert.notNull(userId, "用户编号（分片键）不能为空");
+        Assert.notNull(userId, "使用者編號（分片鍵）不能為空");
         return demoShardingOrderMapper.delete(new LambdaQueryWrapperX<DemoShardingOrderDO>()
                 .eq(DemoShardingOrderDO::getUserId, userId)
                 .eq(DemoShardingOrderDO::getId, id));
     }
 
     public DemoShardingOrderDO getOrder(Long userId, Long id) {
-        Assert.notNull(userId, "用户编号（分片键）不能为空");
+        Assert.notNull(userId, "使用者編號（分片鍵）不能為空");
         return demoShardingOrderMapper.selectOne(DemoShardingOrderDO::getUserId, userId,
                 DemoShardingOrderDO::getId, id);
     }
 
     public List<DemoShardingOrderDO> getOrderListByUserId(Long userId) {
-        Assert.notNull(userId, "用户编号（分片键）不能为空");
+        Assert.notNull(userId, "使用者編號（分片鍵）不能為空");
         return demoShardingOrderMapper.selectListByUserId(userId);
     }
 
     /**
-     * 获得订单分页
+     * 獲得訂單分頁
      *
-     * @param pageParam 分页参数
-     * @param userId    用户编号，可为空；为空时查询全部分片，页码越大，归并的数据越多
-     * @return 订单分页
+     * @param pageParam 分頁引數
+     * @param userId    使用者編號，可為空；為空時查詢全部分片，頁碼越大，歸併的資料越多
+     * @return 訂單分頁
      */
     public PageResult<DemoShardingOrderDO> getOrderPage(PageParam pageParam, Long userId) {
         return demoShardingOrderMapper.selectPage(pageParam, userId);

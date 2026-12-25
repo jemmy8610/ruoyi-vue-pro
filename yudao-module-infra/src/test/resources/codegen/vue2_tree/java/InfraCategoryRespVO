@@ -5,21 +5,21 @@ import lombok.*;
 import java.util.*;
 import org.apache.fesod.sheet.annotation.*;
 
-@Schema(description = "管理后台 - 分类 Response VO")
+@Schema(description = "管理後台 - 分類 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class InfraCategoryRespVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("编号")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @ExcelProperty("編號")
     private Long id;
 
-    @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋头")
+    @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋頭")
     @ExcelProperty("名字")
     private String name;
 
-    @Schema(description = "父编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
-    @ExcelProperty("父编号")
+    @Schema(description = "父編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "2048")
+    @ExcelProperty("父編號")
     private Long parentId;
 
 }

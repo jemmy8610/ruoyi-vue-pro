@@ -40,7 +40,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
 
     @Override
     public Long createTenantPackage(TenantPackageSaveReqVO createReqVO) {
-        // 校驗套餐名是否重複
+        // 驗證套餐名是否重複
         validateTenantPackageNameUnique(null, createReqVO.getName());
         // 插入
         TenantPackageDO tenantPackage = BeanUtils.toBean(createReqVO, TenantPackageDO.class);
@@ -52,9 +52,9 @@ public class TenantPackageServiceImpl implements TenantPackageService {
     @Override
     @DSTransactional // 多資料來源，使用 @DSTransactional 保證本地事務，以及資料來源的切換
     public void updateTenantPackage(TenantPackageSaveReqVO updateReqVO) {
-        // 校驗存在
+        // 驗證存在
         TenantPackageDO tenantPackage = validateTenantPackageExists(updateReqVO.getId());
-        // 校驗套餐名是否重複
+        // 驗證套餐名是否重複
         validateTenantPackageNameUnique(updateReqVO.getId(), updateReqVO.getName());
         // 更新
         TenantPackageDO updateObj = BeanUtils.toBean(updateReqVO, TenantPackageDO.class);
@@ -68,9 +68,9 @@ public class TenantPackageServiceImpl implements TenantPackageService {
 
     @Override
     public void deleteTenantPackage(Long id) {
-        // 校驗存在
+        // 驗證存在
         validateTenantPackageExists(id);
-        // 校驗正在使用
+        // 驗證正在使用
         validateTenantUsed(id);
         // 刪除
         tenantPackageMapper.deleteById(id);
@@ -78,7 +78,7 @@ public class TenantPackageServiceImpl implements TenantPackageService {
 
     @Override
     public void deleteTenantPackageList(List<Long> ids) {
-        // 1. 校驗是否有租戶正在使用該套餐
+        // 1. 驗證是否有租戶正在使用該套餐
         for (Long id : ids) {
             if (tenantService.getTenantCountByPackageId(id) > 0) {
                 throw exception(TENANT_PACKAGE_USED);

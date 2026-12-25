@@ -1,4 +1,4 @@
 /**
- * 针对 infra 模块的 api 包
+ * 針對 infra 模組的 api 包
  */
 package cn.iocoder.yudao.framework.common.biz.infra;

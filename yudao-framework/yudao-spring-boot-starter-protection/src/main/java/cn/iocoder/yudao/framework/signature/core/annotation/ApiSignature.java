@@ -7,7 +7,7 @@ import java.util.concurrent.TimeUnit;
 
 
 /**
- * HTTP API 签名注解
+ * HTTP API 簽名註解
  *
  * @author Zhougang
  */
@@ -18,41 +18,41 @@ import java.util.concurrent.TimeUnit;
 public @interface ApiSignature {
 
     /**
-     * 同一个请求多长时间内有效 默认 60 秒
+     * 同一個請求多長時間內有效 預設 60 秒
      */
     int timeout() default 60;
 
     /**
-     * 时间单位，默认为 SECONDS 秒
+     * 時間單位，預設為 SECONDS 秒
      */
     TimeUnit timeUnit() default TimeUnit.SECONDS;
 
-    // ========================== 签名参数 ==========================
+    // ========================== 簽名引數 ==========================
 
     /**
-     * 提示信息，签名失败的提示
+     * 提示資訊，簽名失敗的提示
      *
      * @see GlobalErrorCodeConstants#BAD_REQUEST
      */
-    String message() default "签名不正确"; // 为空时，使用 BAD_REQUEST 错误提示
+    String message() default "簽名不正確"; // 為空時，使用 BAD_REQUEST 錯誤提示
 
     /**
-     * 签名字段：appId 应用ID
+     * 簽名欄位：appId 應用ID
      */
     String appId() default "appId";
 
     /**
-     * 签名字段：timestamp 时间戳
+     * 簽名欄位：timestamp 時間戳
      */
     String timestamp() default "timestamp";
 
     /**
-     * 签名字段：nonce 随机数，10 位以上
+     * 簽名欄位：nonce 隨機數，10 位以上
      */
     String nonce() default "nonce";
 
     /**
-     * sign 客户端签名
+     * sign 客戶端簽名
      */
     String sign() default "sign";
 

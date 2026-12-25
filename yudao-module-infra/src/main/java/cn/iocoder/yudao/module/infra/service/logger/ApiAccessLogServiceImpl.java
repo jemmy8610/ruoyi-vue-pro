@@ -20,9 +20,9 @@ import static cn.iocoder.yudao.module.infra.dal.dataobject.logger.ApiAccessLogDO
 import static cn.iocoder.yudao.module.infra.dal.dataobject.logger.ApiAccessLogDO.RESULT_MSG_MAX_LENGTH;
 
 /**
- * API 访问日志 Service 实现类
+ * API 存取日誌 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @Service
@@ -40,7 +40,7 @@ public class ApiAccessLogServiceImpl implements ApiAccessLogService {
         if (TenantContextHolder.getTenantId() != null) {
             apiAccessLogMapper.insert(apiAccessLog);
         } else {
-            // 极端情况下，上下文中没有租户时，此时忽略租户上下文，避免插入失败！
+            // 極端情況下，上下文中沒有租戶時，此時忽略租戶上下文，避免插入失敗！
             TenantUtils.executeIgnore(() -> apiAccessLogMapper.insert(apiAccessLog));
         }
     }
@@ -60,11 +60,11 @@ public class ApiAccessLogServiceImpl implements ApiAccessLogService {
     public Integer cleanApiAccessLog(Integer exceedDay, Integer deleteLimit) {
         int count = 0;
         LocalDateTime expireDate = LocalDateTime.now().minusDays(exceedDay);
-        // 循环删除，直到没有满足条件的数据
+        // 迴圈刪除，直到沒有滿足條件的資料
         for (int i = 0; i < Short.MAX_VALUE; i++) {
             int deleteCount = apiAccessLogMapper.deleteByCreateTimeLt(expireDate, deleteLimit);
             count += deleteCount;
-            // 达到删除预期条数，说明到底了
+            // 達到刪除預期條數，說明到底了
             if (deleteCount < deleteLimit) {
                 break;
             }

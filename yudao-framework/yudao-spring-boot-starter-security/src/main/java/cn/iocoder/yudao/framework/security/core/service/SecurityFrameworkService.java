@@ -1,32 +1,32 @@
 package cn.iocoder.yudao.framework.security.core.service;
 
 /**
- * Security 框架 Service 接口，定义权限相关的校验操作
+ * Security 框架 Service 介面，定義許可權相關的驗證操作
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SecurityFrameworkService {
 
     /**
-     * 判断是否有权限
+     * 判斷是否有許可權
      *
-     * @param permission 权限
+     * @param permission 許可權
      * @return 是否
      */
     boolean hasPermission(String permission);
 
     /**
-     * 判断是否有权限，任一一个即可
+     * 判斷是否有許可權，任一一個即可
      *
-     * @param permissions 权限
+     * @param permissions 許可權
      * @return 是否
      */
     boolean hasAnyPermissions(String... permissions);
 
     /**
-     * 判断是否有角色
+     * 判斷是否有角色
      *
-     * 注意，角色使用的是 SysRoleDO 的 code 标识
+     * 注意，角色使用的是 SysRoleDO 的 code 標識
      *
      * @param role 角色
      * @return 是否
@@ -34,25 +34,25 @@ public interface SecurityFrameworkService {
     boolean hasRole(String role);
 
     /**
-     * 判断是否有角色，任一一个即可
+     * 判斷是否有角色，任一一個即可
      *
-     * @param roles 角色数组
+     * @param roles 角色陣列
      * @return 是否
      */
     boolean hasAnyRoles(String... roles);
 
     /**
-     * 判断是否有授权
+     * 判斷是否有授權
      *
-     * @param scope 授权
+     * @param scope 授權
      * @return 是否
      */
     boolean hasScope(String scope);
 
     /**
-     * 判断是否有授权范围，任一一个即可
+     * 判斷是否有授權範圍，任一一個即可
      *
-     * @param scope 授权范围数组
+     * @param scope 授權範圍陣列
      * @return 是否
      */
     boolean hasAnyScopes(String... scope);

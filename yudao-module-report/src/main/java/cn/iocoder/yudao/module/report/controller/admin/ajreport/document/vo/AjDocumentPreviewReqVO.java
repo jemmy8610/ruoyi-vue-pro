@@ -7,22 +7,22 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "管理后台 - AJ 数据报表预览、导出、打印 Request VO")
+@Schema(description = "管理後台 - AJ 資料報表預覽、匯出、列印 Request VO")
 @Data
 public class AjDocumentPreviewReqVO {
 
-    @Schema(description = "报表编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "excel_demo")
-    @NotBlank(message = "报表编码不能为空")
-    @Size(max = 50, message = "报表编码长度不能超过 50")
+    @Schema(description = "報表編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "excel_demo")
+    @NotBlank(message = "報表編碼不能為空")
+    @Size(max = 50, message = "報表編碼長度不能超過 50")
     private String reportCode;
 
-    @Schema(description = "数据集查询参数 JSON，形如 {\"数据集编码\":{\"参数名\":\"值\"}}", example = "{\"set_a\":{\"year\":\"2024\"}}")
-    @Size(max = 8192, message = "查询参数长度不能超过 8192") // 预览、导出时访问者可以改参数值，比保存时的 1024 宽
+    @Schema(description = "資料集查詢引數 JSON，形如 {\"資料集編碼\":{\"引數名\":\"值\"}}", example = "{\"set_a\":{\"year\":\"2024\"}}")
+    @Size(max = 8192, message = "查詢引數長度不能超過 8192") // 預覽、匯出時訪問者可以改引數值，比儲存時的 1024 寬
     private String setParam;
 
-    @Schema(description = "导出的文件格式，仅导出使用：Excel 报表必填，可以是 excel、pdf、word；Word、PDF 报表只导出本格式，可不传",
+    @Schema(description = "匯出的檔案格式，僅匯出使用：Excel 報表必填，可以是 excel、pdf、word；Word、PDF 報表只匯出本格式，可不傳",
             example = "excel")
-    @InEnum(value = AjExcelExportTypeEnum.class, message = "导出类型必须是 {value}")
+    @InEnum(value = AjExcelExportTypeEnum.class, message = "匯出型別必須是 {value}")
     private String exportType;
 
 }

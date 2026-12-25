@@ -8,12 +8,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 用户积分记录 DO
+ * 使用者積分記錄 DO
  *
  * @author QingX
  */
 @TableName("member_point_record")
-@KeySequence("member_point_record_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("member_point_record_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -21,46 +21,46 @@ import lombok.*;
 public class MemberPointRecordDO extends BaseDO {
 
     /**
-     * 自增主键
+     * 自增主鍵
      */
     @TableId
     private Long id;
     /**
-     * 用户编号
+     * 使用者編號
      *
-     * 对应 MemberUserDO 的 id 属性
+     * 對應 MemberUserDO 的 id 屬性
      */
     private Long userId;
 
     /**
-     * 业务编码
+     * 業務編碼
      */
     private String bizId;
     /**
-     * 业务类型
+     * 業務型別
      *
-     * 枚举 {@link MemberPointBizTypeEnum}
+     * 列舉 {@link MemberPointBizTypeEnum}
      */
     private Integer bizType;
 
     /**
-     * 积分标题
+     * 積分標題
      */
     private String title;
     /**
-     * 积分描述
+     * 積分描述
      */
     private String description;
 
     /**
-     * 变动积分
+     * 變動積分
      *
-     * 1、正数表示获得积分
-     * 2、负数表示消耗积分
+     * 1、正數表示獲得積分
+     * 2、負數表示消耗積分
      */
     private Integer point;
     /**
-     * 变动后的积分
+     * 變動後的積分
      */
     private Integer totalPoint;
 

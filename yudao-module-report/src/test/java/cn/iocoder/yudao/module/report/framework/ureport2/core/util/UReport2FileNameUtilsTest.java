@@ -5,9 +5,9 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link UReport2FileNameUtils} 的单元测试类
+ * {@link UReport2FileNameUtils} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class UReport2FileNameUtilsTest {
 
@@ -18,23 +18,23 @@ public class UReport2FileNameUtilsTest {
 
     @Test
     public void testNormalize_trailingSpace() {
-        // 去掉尾部的 ASCII 空格，与 MySQL PAD SPACE 的比较规则一致
+        // 去掉尾部的 ASCII 空格，與 MySQL PAD SPACE 的比較規則一致
         assertEquals("demo.ureport.xml", UReport2FileNameUtils.normalize("demo.ureport.xml "));
         assertEquals("demo.ureport.xml", UReport2FileNameUtils.normalize("demo.ureport.xml   "));
-        // 包含存储前缀的名称
+        // 包含儲存字首的名稱
         assertEquals("db:demo.ureport.xml", UReport2FileNameUtils.normalize("db:demo.ureport.xml  "));
     }
 
     @Test
     public void testNormalize_leadingSpace() {
-        // 开头的空格保留
+        // 開頭的空格保留
         assertEquals(" demo.ureport.xml", UReport2FileNameUtils.normalize(" demo.ureport.xml"));
         assertEquals(" demo.ureport.xml", UReport2FileNameUtils.normalize(" demo.ureport.xml "));
     }
 
     @Test
     public void testNormalize_otherWhitespace() {
-        // 制表符等其它空白字符保留，只去掉其后的 ASCII 空格
+        // 製表符等其它空白字元保留，只去掉其後的 ASCII 空格
         assertEquals("demo.ureport.xml\t", UReport2FileNameUtils.normalize("demo.ureport.xml\t"));
         assertEquals("demo.ureport.xml\t", UReport2FileNameUtils.normalize("demo.ureport.xml\t "));
         assertEquals("demo.ureport.xml\u3000", UReport2FileNameUtils.normalize("demo.ureport.xml\u3000"));
@@ -48,7 +48,7 @@ public class UReport2FileNameUtilsTest {
 
     @Test
     public void testNormalize_unchanged() {
-        // 不需要规范化时，返回原对象；大小写不变
+        // 不需要規範化時，返回原物件；大小寫不變
         String name = "Demo.UReport.xml";
         assertSame(name, UReport2FileNameUtils.normalize(name));
     }
@@ -60,9 +60,9 @@ public class UReport2FileNameUtilsTest {
 
     @Test
     public void testRemovePrefix() {
-        // 包含存储前缀
+        // 包含儲存字首
         assertEquals("demo.ureport.xml", UReport2FileNameUtils.removePrefix("db:demo.ureport.xml"));
-        // 不包含存储前缀、大小写不一致：原样返回
+        // 不包含儲存字首、大小寫不一致：原樣返回
         assertEquals("demo.ureport.xml", UReport2FileNameUtils.removePrefix("demo.ureport.xml"));
         assertEquals("DB:demo.ureport.xml", UReport2FileNameUtils.removePrefix("DB:demo.ureport.xml"));
     }

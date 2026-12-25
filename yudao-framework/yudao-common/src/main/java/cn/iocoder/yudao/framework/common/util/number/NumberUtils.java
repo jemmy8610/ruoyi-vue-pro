@@ -11,16 +11,16 @@ import java.util.List;
 import java.util.regex.Pattern;
 
 /**
- * 数字的工具类，补全 {@link cn.hutool.core.util.NumberUtil} 的功能
+ * 數字的工具類，補全 {@link cn.hutool.core.util.NumberUtil} 的功能
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class NumberUtils {
 
     private static final Pattern FIRST_BIG_DECIMAL_PATTERN = Pattern.compile("-?\\d+(?:\\.\\d+)?");
 
     /**
-     * 一百，用于百分数和比例计算
+     * 一百，用於百分數和比例計算
      */
     public static final BigDecimal ONE_HUNDRED = new BigDecimal("100");
 
@@ -33,24 +33,24 @@ public class NumberUtils {
     }
 
     /**
-     * 获得数字，为 null 时返回 {@link BigDecimal#ZERO}
+     * 獲得數字，為 null 時返回 {@link BigDecimal#ZERO}
      *
-     * @param value 数字
-     * @return 数字
+     * @param value 數字
+     * @return 數字
      */
     public static BigDecimal zeroIfNull(BigDecimal value) {
         return value == null ? BigDecimal.ZERO : value;
     }
 
     /**
-     * 获得数字去掉末尾 0 后的十进制文本（{@link BigDecimal#toPlainString()}）的长度，含负号与小数点
+     * 獲得數字去掉末尾 0 後的十進位制文字（{@link BigDecimal#toPlainString()}）的長度，含負號與小數點
      *
-     * 按 precision、scale 计算，不实际展开文本：例如 1E+999999999 展开后约 1GB，这里只返回长度；
-     * 长度使用 long，scale 为 int 的上下界时也不会溢出
+     * 按 precision、scale 計算，不實際展開文字：例如 1E+999999999 展開後約 1GB，這裡只返回長度；
+     * 長度使用 long，scale 為 int 的上下界時也不會溢位
      *
-     * @param value 数字，不能为 null
-     * @return 十进制文本的长度，例如 12.3400 为 5（12.34）、-0.05 为 5、0 为 1
-     * @throws ArithmeticException 去掉末尾 0 后 scale 超出 int 范围时
+     * @param value 數字，不能為 null
+     * @return 十進位制文字的長度，例如 12.3400 為 5（12.34）、-0.05 為 5、0 為 1
+     * @throws ArithmeticException 去掉末尾 0 後 scale 超出 int 範圍時
      */
     public static long getPlainStringLength(BigDecimal value) {
         BigDecimal number = value.stripTrailingZeros();
@@ -61,10 +61,10 @@ public class NumberUtils {
     }
 
     /**
-     * 从文本中解析首个数字
+     * 從文字中解析首個數字
      *
-     * @param text 文本
-     * @return 数字；不存在时返回 {@link BigDecimal#ZERO}
+     * @param text 文字
+     * @return 數字；不存在時返回 {@link BigDecimal#ZERO}
      */
     public static BigDecimal parseFirstBigDecimal(String text) {
         if (StrUtil.isEmpty(text)) {
@@ -87,15 +87,15 @@ public class NumberUtils {
     }
 
     /**
-     * 通过经纬度获取地球上两点之间的距离
+     * 透過經緯度取得地球上兩點之間的距離
      *
-     * 参考 <<a href="https://gitee.com/dromara/hutool/blob/1caabb586b1f95aec66a21d039c5695df5e0f4c1/hutool-core/src/main/java/cn/hutool/core/util/DistanceUtil.java">DistanceUtil</a>> 实现，目前它已经被 hutool 删除
+     * 參考 <<a href="https://gitee.com/dromara/hutool/blob/1caabb586b1f95aec66a21d039c5695df5e0f4c1/hutool-core/src/main/java/cn/hutool/core/util/DistanceUtil.java">DistanceUtil</a>> 實現，目前它已經被 hutool 刪除
      *
-     * @param lat1 经度1
-     * @param lng1 纬度1
-     * @param lat2 经度2
-     * @param lng2 纬度2
-     * @return 距离，单位：千米
+     * @param lat1 經度1
+     * @param lng1 緯度1
+     * @param lat2 經度2
+     * @param lng2 緯度2
+     * @return 距離，單位：千米
      */
     public static double getDistance(double lat1, double lng1, double lat2, double lng2) {
         double radLat1 = lat1 * Math.PI / 180.0;
@@ -111,12 +111,12 @@ public class NumberUtils {
     }
 
     /**
-     * 提供精确的乘法运算
+     * 提供精確的乘法運算
      *
-     * 和 hutool {@link NumberUtil#mul(BigDecimal...)} 的差别是，如果存在 null，则返回 null
+     * 和 hutool {@link NumberUtil#mul(BigDecimal...)} 的差別是，如果存在 null，則返回 null
      *
-     * @param values 多个被乘值
-     * @return 积
+     * @param values 多個被乘值
+     * @return 積
      */
     public static BigDecimal mul(BigDecimal... values) {
         for (BigDecimal value : values) {
@@ -128,10 +128,10 @@ public class NumberUtils {
     }
 
     /**
-     * 除法运算，结果保留两位小数并四舍五入
+     * 除法運算，結果保留兩位小數並四捨五入
      *
-     * @param dividend 被除数，空值按 0 处理
-     * @param divisor 除数，为空或 0 时返回 0
+     * @param dividend 被除數，空值按 0 處理
+     * @param divisor 除數，為空或 0 時返回 0
      * @return 商
      */
     public static Double div(Long dividend, Long divisor) {
@@ -144,15 +144,15 @@ public class NumberUtils {
     }
 
     /**
-     * 获得整数类型 [minValue, maxValue] 范围内的边界：超出范围时，钳制到范围内
+     * 獲得整數型別 [minValue, maxValue] 範圍內的邊界：超出範圍時，鉗制到範圍內
      *
-     * 例如说，int 类型下边界 >= 3000000000 时，没有满足的值，返回 null；上边界 <= 3000000000 时，钳制为 <= Integer.MAX_VALUE
+     * 例如說，int 型別下邊界 >= 3000000000 時，沒有滿足的值，返回 null；上邊界 <= 3000000000 時，鉗制為 <= Integer.MAX_VALUE
      *
-     * @param value    边界值，需已取整（下边界向上取整、上边界向下取整）
-     * @param lower    是否为下边界（>=），否则为上边界（<=）
-     * @param minValue 类型的最小值，需 minValue <= maxValue
-     * @param maxValue 类型的最大值
-     * @return 边界；下边界大于 maxValue、上边界小于 minValue 时，该类型没有满足的值，返回 null
+     * @param value    邊界值，需已取整（下邊界向上取整、上邊界向下取整）
+     * @param lower    是否為下邊界（>=），否則為上邊界（<=）
+     * @param minValue 型別的最小值，需 minValue <= maxValue
+     * @param maxValue 型別的最大值
+     * @return 邊界；下邊界大於 maxValue、上邊界小於 minValue 時，該型別沒有滿足的值，返回 null
      */
     public static Long getIntegerBound(BigDecimal value, boolean lower, long minValue, long maxValue) {
         BigDecimal min = BigDecimal.valueOf(minValue);

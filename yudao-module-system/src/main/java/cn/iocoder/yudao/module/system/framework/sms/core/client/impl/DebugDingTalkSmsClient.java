@@ -43,7 +43,7 @@ public class DebugDingTalkSmsClient extends AbstractSmsClient {
         String url = buildUrl("robot/send");
         Map<String, Object> params = new HashMap<>();
         params.put("msgtype", "text");
-        String content = String.format("【模擬簡訊】\n手機號：%s\n簡訊日誌編號：%d\n模板引數：%s",
+        String content = String.format("【模擬簡訊】\n手機號碼：%s\n簡訊日誌編號：%d\n範本引數：%s",
                 mobile, sendLogId, MapUtils.convertMap(templateParams));
         params.put("text", MapUtil.builder().put("content", content).build());
         // 執行請求
@@ -58,7 +58,7 @@ public class DebugDingTalkSmsClient extends AbstractSmsClient {
     /**
      * 構建請求地址
      *
-     * 參見 <a href="https://developers.dingtalk.com/document/app/custom-robot-access/title-nfv-794-g71">文件</a>
+     * 參見 <a href="https://developers.dingtalk.com/document/app/custom-robot-access/title-nfv-794-g71">檔案</a>
      *
      * @param path 請求路徑
      * @return 請求地址

@@ -42,7 +42,7 @@ public class OAuth2Utils {
      * copy from Spring Security OAuth2 的 AuthorizationEndpoint 類的 appendAccessToken 方法
      *
      * @param redirectUri 重定向 URI
-     * @param accessToken 訪問令牌
+     * @param accessToken 訪問權杖
      * @param state 狀態
      * @param expireTime 過期時間
      * @param scopes 授權範圍

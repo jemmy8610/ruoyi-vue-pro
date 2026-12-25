@@ -11,27 +11,27 @@ import static cn.iocoder.yudao.module.report.dal.dataobject.ajreport.datasource.
 import static cn.iocoder.yudao.module.report.dal.dataobject.ajreport.datasource.AjDataSourceDO.CONFIG_KEY_USERNAME;
 
 /**
- * AJ-Report MongoDB 数据源的连接配置
+ * AJ-Report MongoDB 資料來源的連線配置
  *
- * 由 {@link #of} 从连接配置 JSON（{@code AjDataSourceDO.config}，或测试连接时提交的配置）转换，交给 {@link AjMongoExecutor}。
- * 连接地址不带用户名、口令（保存、测试时校验），账号、口令分字段保存；只在内存里使用，{@link #toString()} 不输出连接地址和口令
+ * 由 {@link #of} 從連線配置 JSON（{@code AjDataSourceDO.config}，或測試連線時提交的配置）轉換，交給 {@link AjMongoExecutor}。
+ * 連線地址不帶使用者名稱、口令（儲存、測試時驗證），帳號、口令分欄位儲存；只在記憶體裡使用，{@link #toString()} 不輸出連線地址和口令
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 @AllArgsConstructor
 public class AjMongoConnectionConfig {
 
     /**
-     * 连接地址，mongodb:// 或 mongodb+srv:// 开头，不带用户名、口令
+     * 連線地址，mongodb:// 或 mongodb+srv:// 開頭，不帶使用者名稱、口令
      */
     private String connectUrl;
     /**
-     * 查询的数据库
+     * 查詢的資料庫
      */
     private String database;
     /**
-     * 用户名；为空时不认证
+     * 使用者名稱；為空時不認證
      */
     private String username;
     /**
@@ -40,10 +40,10 @@ public class AjMongoConnectionConfig {
     private String password;
 
     /**
-     * 由连接配置 JSON 转换：连接地址、数据库去首尾空白；不校验（保存、测试连接时由 {@link AjMongoExecutor#validateConfig} 校验）
+     * 由連線配置 JSON 轉換：連線地址、資料庫去首尾空白；不驗證（儲存、測試連線時由 {@link AjMongoExecutor#validateConfig} 驗證）
      *
-     * @param config 连接配置 JSON
-     * @return 连接配置
+     * @param config 連線配置 JSON
+     * @return 連線配置
      */
     public static AjMongoConnectionConfig of(JSONObject config) {
         return new AjMongoConnectionConfig(StrUtil.trim(config.getString(CONFIG_KEY_CONNECT_URL)),
@@ -52,7 +52,7 @@ public class AjMongoConnectionConfig {
     }
 
     @Override
-    public String toString() { // 不输出连接地址、口令
+    public String toString() { // 不輸出連線地址、口令
         return "AjMongoConnectionConfig(database=" + database + ")";
     }
 

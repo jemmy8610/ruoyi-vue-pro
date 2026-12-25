@@ -28,7 +28,7 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
-        // 如果和当前租户编号一致，则直接跳过
+        // 如果和目前租戶編號一致，則直接跳過
         Long visitTenantId = WebFrameworkUtils.getVisitTenantId(request);
         if (visitTenantId == null) {
             return true;
@@ -36,18 +36,18 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
         if (ObjUtil.equals(visitTenantId, TenantContextHolder.getTenantId())) {
             return true;
         }
-        // 必须是登录用户
+        // 必須是登入使用者
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         if (loginUser == null) {
             return true;
         }
 
-        // 校验用户是否可切换租户
+        // 驗證使用者是否可切換租戶
         if (!securityFrameworkService.hasAnyPermissions(PERMISSION)) {
-            throw exception0(GlobalErrorCodeConstants.FORBIDDEN.getCode(), "您无权切换租户");
+            throw exception0(GlobalErrorCodeConstants.FORBIDDEN.getCode(), "您無權切換租戶");
         }
 
-        // 【重点】切换租户编号
+        // 【重點】切換租戶編號
         loginUser.setVisitTenantId(visitTenantId);
         TenantContextHolder.setTenantId(visitTenantId);
         return true;
@@ -55,7 +55,7 @@ public class TenantVisitContextInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
-        // 【重点】清理切换，换回原租户编号
+        // 【重點】清理切換，換回原租戶編號
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         if (loginUser != null && loginUser.getTenantId() != null) {
             TenantContextHolder.setTenantId(loginUser.getTenantId());

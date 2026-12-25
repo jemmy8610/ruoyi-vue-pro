@@ -8,7 +8,7 @@ import org.lionsoul.ip2region.xdb.Searcher;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * {@link IPUtils} 的单元测试
+ * {@link IPUtils} 的單元測試
  *
  * @author wanglhup
  */
@@ -33,7 +33,7 @@ public class IPUtilsTest {
     public void testGetArea_string() {
         // 120.202.4.0|120.202.4.255|420600
         Area area = IPUtils.getArea("120.202.4.50");
-        assertEquals("襄阳市", area.getName());
+        assertEquals("襄陽市", area.getName());
     }
 
     @Test

@@ -12,43 +12,43 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - AJ 数据报表保存设计 Request VO")
+@Schema(description = "管理後台 - AJ 資料報表儲存設計 Request VO")
 @Data
 public class AjDocumentDesignReqVO {
 
-    @Schema(description = "报表编号，取自设计详情：报表删除后同编码重建时，旧设计器的保存被拒绝", requiredMode = Schema.RequiredMode.REQUIRED,
+    @Schema(description = "報表編號，取自設計詳情：報表刪除後同編碼重建時，舊設計器的儲存被拒絕", requiredMode = Schema.RequiredMode.REQUIRED,
             example = "1024")
-    @NotNull(message = "报表编号不能为空")
+    @NotNull(message = "報表編號不能為空")
     private Long reportId;
 
-    @Schema(description = "报表编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "excel_demo")
-    @NotBlank(message = "报表编码不能为空")
-    @Size(max = 50, message = "报表编码长度不能超过 50")
+    @Schema(description = "報表編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "excel_demo")
+    @NotBlank(message = "報表編碼不能為空")
+    @Size(max = 50, message = "報表編碼長度不能超過 50")
     private String reportCode;
 
-    @Schema(description = "数据集编码", example = "[\"set_a\", \"set_b\"]")
+    @Schema(description = "資料集編碼", example = "[\"set_a\", \"set_b\"]")
     private List<String> setCodes;
 
-    @Schema(description = "数据集查询参数 JSON，形如 {\"数据集编码\":{\"参数名\":\"值\"}}", example = "{\"set_a\":{\"year\":\"2024\"}}")
-    @Size(max = 1024, message = "查询参数长度不能超过 1024")
+    @Schema(description = "資料集查詢引數 JSON，形如 {\"資料集編碼\":{\"引數名\":\"值\"}}", example = "{\"set_a\":{\"year\":\"2024\"}}")
+    @Size(max = 1024, message = "查詢引數長度不能超過 1024")
     private String setParam;
 
-    @Schema(description = "设计内容：报表类型对应的 Univer 快照（Excel 工作簿、Word 文档、PDF）的 JSON 串，UTF-8 编码后 ≤ 16777215 字节",
+    @Schema(description = "設計內容：報表型別對應的 Univer 快照（Excel 工作簿、Word 文件、PDF）的 JSON 串，UTF-8 編碼後 ≤ 16777215 位元組",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "报表内容不能为空")
+    @NotBlank(message = "報表內容不能為空")
     private String content;
 
-    @Schema(description = "版本号，必填：带回设计详情或上次保存返回的版本号（还没保存过内容的报表也返回版本号）", example = "0")
+    @Schema(description = "版本號，必填：帶回設計詳情或上次儲存返回的版本號（還沒儲存過內容的報表也返回版本號）", example = "0")
     private Integer version;
 
-    @AssertTrue(message = "数据集编码不能为空白，首尾不能有空白字符（含全角空格），且不能包含逗号")
+    @AssertTrue(message = "資料集編碼不能為空白，首尾不能有空白字元（含全形空格），且不能包含逗號")
     @JsonIgnore
     public boolean isSetCodesValid() {
         return CollUtil.isEmpty(setCodes) || setCodes.stream().allMatch(code -> StrUtil.isNotBlank(code)
                 && code.equals(StrUtil.trim(code)) && !code.contains(StrUtil.COMMA));
     }
 
-    @AssertTrue(message = "数据集编码长度不能超过 255")
+    @AssertTrue(message = "資料集編碼長度不能超過 255")
     @JsonIgnore
     public boolean isSetCodesLengthValid() {
         return setCodes == null || CollUtil.join(setCodes, StrUtil.COMMA).length() <= 255;

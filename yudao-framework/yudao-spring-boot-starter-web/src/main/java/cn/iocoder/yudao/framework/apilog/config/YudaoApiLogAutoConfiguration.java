@@ -18,10 +18,10 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class YudaoApiLogAutoConfiguration implements WebMvcConfigurer {
 
     /**
-     * 创建 ApiAccessLogFilter Bean，记录 API 请求日志
+     * 建立 ApiAccessLogFilter Bean，記錄 API 請求日誌
      */
     @Bean
-    @ConditionalOnProperty(prefix = "yudao.access-log", value = "enable", matchIfMissing = true) // 允许使用 yudao.access-log.enable=false 禁用访问日志
+    @ConditionalOnProperty(prefix = "yudao.access-log", value = "enable", matchIfMissing = true) // 允許使用 yudao.access-log.enable=false 禁用存取日誌
     public FilterRegistrationBean<ApiAccessLogFilter> apiAccessLogFilter(WebProperties webProperties,
                                                                          @Value("${spring.application.name}") String applicationName,
                                                                          ApiAccessLogCommonApi apiAccessLogApi) {

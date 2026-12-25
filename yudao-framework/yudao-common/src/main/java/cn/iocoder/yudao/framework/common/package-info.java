@@ -1,6 +1,6 @@
 /**
- * 基础的通用类，和框架无关
+ * 基礎的通用類，和框架無關
  *
- * 例如说，CommonResult 为通用返回
+ * 例如說，CommonResult 為通用返回
  */
 package cn.iocoder.yudao.framework.common;

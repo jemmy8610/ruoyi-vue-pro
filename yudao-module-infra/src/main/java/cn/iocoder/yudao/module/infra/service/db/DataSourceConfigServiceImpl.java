@@ -19,9 +19,9 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.DATA_SOURCE
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.DATA_SOURCE_CONFIG_NOT_OK;
 
 /**
- * 数据源配置 Service 实现类
+ * 資料來源設定 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -46,7 +46,7 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
 
     @Override
     public void updateDataSourceConfig(DataSourceConfigSaveReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateDataSourceConfigExists(updateReqVO.getId());
         DataSourceConfigDO updateObj = BeanUtils.toBean(updateReqVO, DataSourceConfigDO.class);
         validateConnectionOK(updateObj);
@@ -57,9 +57,9 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
 
     @Override
     public void deleteDataSourceConfig(Long id) {
-        // 校验存在
+        // 驗證存在
         validateDataSourceConfigExists(id);
-        // 删除
+        // 刪除
         dataSourceConfigMapper.deleteById(id);
     }
 
@@ -76,18 +76,18 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
 
     @Override
     public DataSourceConfigDO getDataSourceConfig(Long id) {
-        // 如果 id 为 0，默认为 master 的数据源
+        // 如果 id 為 0，預設為 master 的資料來源
         if (ObjUtil.equals(id, DataSourceConfigDO.ID_MASTER)) {
             return buildMasterDataSourceConfig();
         }
-        // 从 DB 中读取
+        // 從 DB 中讀取
         return dataSourceConfigMapper.selectById(id);
     }
 
     @Override
     public List<DataSourceConfigDO> getDataSourceConfigList() {
         List<DataSourceConfigDO> result = dataSourceConfigMapper.selectList();
-        // 补充 master 数据源
+        // 補充 master 資料來源
         result.add(0, buildMasterDataSourceConfig());
         return result;
     }
@@ -100,9 +100,9 @@ public class DataSourceConfigServiceImpl implements DataSourceConfigService {
     }
 
     /**
-     * 构建 master 数据源的配置
+     * 構建 master 資料來源的配置
      *
-     * master 数据源不存储在数据库，编号固定为 ID_MASTER。连接信息取自动态数据源的 primary 配置。
+     * master 資料來源不儲存在資料庫，編號固定為 ID_MASTER。連線資訊取自動態資料來源的 primary 配置。
      */
     private DataSourceConfigDO buildMasterDataSourceConfig() {
         String primary = dynamicDataSourceProperties.getPrimary();

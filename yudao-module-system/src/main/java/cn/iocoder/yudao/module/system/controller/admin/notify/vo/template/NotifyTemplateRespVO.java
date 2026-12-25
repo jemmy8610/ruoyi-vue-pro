@@ -6,26 +6,26 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理後臺 - 站內信模版 Response VO")
+@Schema(description = "管理後台 - 站內信範本 Response VO")
 @Data
 public class NotifyTemplateRespVO {
 
     @Schema(description = "ID", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
     private Long id;
 
-    @Schema(description = "模版名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "測試模版")
+    @Schema(description = "範本名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "測試範本")
     private String name;
 
-    @Schema(description = "模版編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "SEND_TEST")
+    @Schema(description = "範本編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "SEND_TEST")
     private String code;
 
-    @Schema(description = "模版型別，對應 system_notify_template_type 字典", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "範本型別，對應 system_notify_template_type 字典", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer type;
 
     @Schema(description = "傳送人名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "土豆")
     private String nickname;
 
-    @Schema(description = "模版內容", requiredMode = Schema.RequiredMode.REQUIRED, example = "我是模版內容")
+    @Schema(description = "範本內容", requiredMode = Schema.RequiredMode.REQUIRED, example = "我是範本內容")
     private String content;
 
     @Schema(description = "引數陣列", example = "name,code")

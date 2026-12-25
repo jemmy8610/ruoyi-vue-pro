@@ -1,0 +1,8 @@
+// TODO 待辦：請將下面的錯誤碼複製到 yudao-module-infra 模組的 ErrorCodeConstants 類中。注意，請給“TODO 補充編號”設定一個錯誤碼編號！！！
+// ========== 分類 TODO 補充編號 ==========
+ErrorCode CATEGORY_NOT_EXISTS = new ErrorCode(TODO 補充編號, "分類不存在");
+ErrorCode CATEGORY_EXITS_CHILDREN = new ErrorCode(TODO 補充編號, "存在存在子分類，無法刪除");
+ErrorCode CATEGORY_PARENT_NOT_EXITS = new ErrorCode(TODO 補充編號,"父級分類不存在");
+ErrorCode CATEGORY_PARENT_ERROR = new ErrorCode(TODO 補充編號, "不能設定自己為父分類");
+ErrorCode CATEGORY_NAME_DUPLICATE = new ErrorCode(TODO 補充編號, "已經存在該名字的分類");
+ErrorCode CATEGORY_PARENT_IS_CHILD = new ErrorCode(TODO 補充編號, "不能設定自己的子InfraCategory為父InfraCategory");

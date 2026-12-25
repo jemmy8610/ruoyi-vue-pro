@@ -40,11 +40,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * {@link AjExcelSheetExpander} 的单元测试：工作簿 JSON 都是手写的，断言值按 AJ-Report 源的展开算法推出
+ * {@link AjExcelSheetExpander} 的單元測試：工作簿 JSON 都是手寫的，斷言值按 AJ-Report 源的展開演算法推出
  *
- * 约定：一个单元格 JSON 是 {"r":行,"c":列,"v":{"v":文本,...}}；展开后按 (r,c) 取单元格
+ * 約定：一個單元格 JSON 是 {"r":行,"c":列,"v":{"v":文字,...}}；展開後按 (r,c) 取單元格
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class AjExcelSheetExpanderTest {
 
@@ -55,7 +55,7 @@ public class AjExcelSheetExpanderTest {
         dataSetService = Mockito.mock(AjDataSetService.class);
     }
 
-    // ========== 构造工具 ==========
+    // ========== 構造工具 ==========
 
     private static String cell(int r, int c, String text) {
         return "{\"r\":" + r + ",\"c\":" + c + ",\"v\":{\"v\":\"" + text + "\",\"m\":\"" + text + "\"}}";
@@ -89,7 +89,7 @@ public class AjExcelSheetExpanderTest {
     }
 
     /**
-     * 展开后的单元格：key 为 "r,c"
+     * 展開後的單元格：key 為 "r,c"
      */
     private static Map<String, JSONObject> cells(JSONObject sheet) {
         Map<String, JSONObject> map = new LinkedHashMap<>();
@@ -102,83 +102,83 @@ public class AjExcelSheetExpanderTest {
 
     private static String text(Map<String, JSONObject> cells, int r, int c) {
         JSONObject cell = cells.get(r + "," + c);
-        assertNotNull(cell, "(" + r + "," + c + ") 应该有单元格，实际有 " + cells.keySet());
+        assertNotNull(cell, "(" + r + "," + c + ") 應該有單元格，實際有 " + cells.keySet());
         return cell.getJSONObject("v").getString("v");
     }
 
-    // ========== 静态单元格 ==========
+    // ========== 靜態單元格 ==========
 
     @Test
     public void testExpand_staticOnly_keepsStyledCellsAndDropsBlank() {
-        // 准备参数：两个有值的静态单元格，另有一个无值但有背景色的单元格和一个空白文本的单元格
+        // 準備引數：兩個有值的靜態單元格，另有一個無值但有背景色的單元格和一個空白文字的單元格
         List<JSONObject> sheets = sheets(
-                cell(0, 0, "标题"),
+                cell(0, 0, "標題"),
                 cell(1, 0, "ABC"),
-                "{\"r\":2,\"c\":0,\"v\":{\"bg\":\"#ff0000\"}}", // 没有值但有背景色：按静态单元格输出（源丢弃）
-                "{\"r\":3,\"c\":0,\"v\":{\"v\":\"  \"}}"); // 空白文本、没有样式：空白单元格，不输出
+                "{\"r\":2,\"c\":0,\"v\":{\"bg\":\"#ff0000\"}}", // 沒有值但有背景色：按靜態單元格輸出（源丟棄）
+                "{\"r\":3,\"c\":0,\"v\":{\"v\":\"  \"}}"); // 空白文字、沒有樣式：空白單元格，不輸出
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：输出有值和有样式的单元格，config.merge 被清空，不取数
+        // 斷言：輸出有值和有樣式的單元格，config.merge 被清空，不取數
         JSONObject sheet = sheets.get(0);
         Map<String, JSONObject> cells = cells(sheet);
         assertEquals(new ArrayList<>(Arrays.asList("0,0", "1,0", "2,0")), new ArrayList<>(cells.keySet()));
-        assertEquals("标题", text(cells, 0, 0));
+        assertEquals("標題", text(cells, 0, 0));
         assertEquals("ABC", text(cells, 1, 0));
-        assertEquals(JSON.parseObject("{\"bg\":\"#ff0000\"}"), cells.get("2,0").getJSONObject("v"), "样式原样保留，不补值");
-        // config.merge 先清空，再由展开过程重建：原来的 9_9 不应保留
+        assertEquals(JSON.parseObject("{\"bg\":\"#ff0000\"}"), cells.get("2,0").getJSONObject("v"), "樣式原樣保留，不補值");
+        // config.merge 先清空，再由展開過程重建：原來的 9_9 不應保留
         assertTrue(sheet.getJSONObject("config").getJSONObject("merge").isEmpty());
         Mockito.verifyNoInteractions(dataSetService);
     }
 
     @Test
     public void testExpand_missingConfigOrMerge_mergeAddedOnlyWhenCellsMerged() {
-        // 没有 config（源抛 NPE）：创建 config；没有合并单元格时不加 merge，同源只清空已有的 merge
+        // 沒有 config（源拋 NPE）：建立 config；沒有合併單元格時不加 merge，同源只清空已有的 merge
         List<JSONObject> sheets = new ArrayList<>(JSON.parseArray("[{\"celldata\":[" + cell(0, 0, "a") + "]}]")
                 .toJavaList(JSONObject.class));
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
-        // 断言：没有 config 时创建空 config，没有合并单元格则不加 merge
+        // 斷言：沒有 config 時建立空 config，沒有合併單元格則不加 merge
         assertEquals(new JSONObject(), sheets.get(0).getJSONObject("config"));
         assertEquals(1, sheets.get(0).getJSONArray("celldata").size());
 
-        // config 没有 merge 但有合并单元格（源抛 NPE）：创建 merge，登记合并信息
+        // config 沒有 merge 但有合併單元格（源拋 NPE）：建立 merge，登記合併資訊
         sheets = new ArrayList<>(JSON.parseArray("[{\"config\":{},\"celldata\":["
                 + cell(0, 0, "a", "\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}") + "]}]").toJavaList(JSONObject.class));
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
-        // 断言：有合并单元格时创建 merge 并登记 0_0
+        // 斷言：有合併單元格時建立 merge 並登記 0_0
         assertEquals(Collections.singleton("0_0"), sheets.get(0).getJSONObject("config").getJSONObject("merge").keySet());
     }
 
     /**
-     * 空白单元格、合并单元格的边界，对照 AJ-Report V1.7.1 编译产物的实际输出：
-     * 夹具 preview-blank-cells.json 含带样式无值、v 为空串、空白、NBSP、只有 m、v 为 null、有值与无值的合并锚点及其被覆盖格、
-     * 未配置的坐标、动态单元格的空白 / NBSP / null 字段值；第二个工作表的 config 没有 merge。
-     * 夹具按现行内部模型只带 celldata（快照读出的内部模型没有二维 data），源 jar 的输出同样不带 data。
-     * 期望值 preview-blank-cells-source-expanded.json 由源 jar（aj-report-1.7.1.RELEASE.jar）里的
-     * ReportExcelServiceImpl.analysisReportData 展开同一夹具、同一数据得到。
-     * 与源的唯一差异（类注释差异 3）：无值但有样式的单元格、无值的合并起始格不再丢弃，按静态单元格输出；
-     * 断言把这些单元格单独拿出来核对，其余单元格与 config 仍须和源 jar 的输出逐个一致
+     * 空白單元格、合併單元格的邊界，對照 AJ-Report V1.7.1 編譯產物的實際輸出：
+     * 夾具 preview-blank-cells.json 含帶樣式無值、v 為空串、空白、NBSP、只有 m、v 為 null、有值與無值的合併錨點及其被覆蓋格、
+     * 未配置的座標、動態單元格的空白 / NBSP / null 欄位值；第二個工作表的 config 沒有 merge。
+     * 夾具按現行內部模型只帶 celldata（快照讀出的內部模型沒有二維 data），源 jar 的輸出同樣不帶 data。
+     * 期望值 preview-blank-cells-source-expanded.json 由源 jar（aj-report-1.7.1.RELEASE.jar）裡的
+     * ReportExcelServiceImpl.analysisReportData 展開同一夾具、同一資料得到。
+     * 與源的唯一差異（類註解差異 3）：無值但有樣式的單元格、無值的合併起始格不再丟棄，按靜態單元格輸出；
+     * 斷言把這些單元格單獨拿出來核對，其餘單元格與 config 仍須和源 jar 的輸出逐個一致
      */
     @Test
     public void testExpand_blankAndMergeCells_sameAsSourceJar() {
-        // 准备参数：读取夹具 preview-blank-cells.json
+        // 準備引數：讀取夾具 preview-blank-cells.json
         List<JSONObject> sheets = new ArrayList<>(JSON.parseArray(resource("preview-blank-cells.json")).toJavaList(JSONObject.class));
-        // mock 方法：数据集 sales 返回含空白、NBSP、null 的三行数据
-        mockData("sales", rowOf("name", "张三", "note", "  "), rowOf("name", "\u00a0", "note", null),
-                rowOf("name", "王五", "note", "超额"));
+        // mock 方法：資料集 sales 返回含空白、NBSP、null 的三行資料
+        mockData("sales", rowOf("name", "張三", "note", "  "), rowOf("name", "\u00a0", "note", null),
+                rowOf("name", "王五", "note", "超額"));
 
-        // 调用：传入 sales 的查询参数
-        expander("{\"sales\":{\"region\":\"华南\"}}").expand(sheets);
+        // 呼叫：傳入 sales 的查詢引數
+        expander("{\"sales\":{\"region\":\"華南\"}}").expand(sheets);
 
-        // 断言：无值但有样式、无值的合并起始格按静态输出（源丢弃），位置随本列扩展下移，样式原样保留；
-        // (6,1) 所在的第 1 列被第 5 行的动态单元格扩展了 2 行，下移到 (8,1)；被覆盖的格子仍不输出
+        // 斷言：無值但有樣式、無值的合併起始格按靜態輸出（源丟棄），位置隨本列擴充套件下移，樣式原樣保留；
+        // (6,1) 所在的第 1 列被第 5 行的動態單元格擴充套件了 2 行，下移到 (8,1)；被覆蓋的格子仍不輸出
         JSONArray expected = JSON.parseArray(resource("preview-blank-cells-source-expanded.json"));
         JSONArray actual = JSON.parseArray(JSON.toJSONString(sheets));
-        // 这些位置在源 jar 的输出里都没有单元格（动态单元格空值替换出的空串不在其中）
-        List<String> keptPositions = Arrays.asList("1,0", "1,1", "2,0", "8,1"); // (1,3) 是 NBSP，源已输出
+        // 這些位置在源 jar 的輸出裡都沒有單元格（動態單元格空值替換出的空串不在其中）
+        List<String> keptPositions = Arrays.asList("1,0", "1,1", "2,0", "8,1"); // (1,3) 是 NBSP，源已輸出
         JSONArray sheet0Cells = actual.getJSONObject(0).getJSONArray("celldata");
         Map<String, JSONObject> keptWithoutValue = new LinkedHashMap<>();
         for (Iterator<Object> it = sheet0Cells.iterator(); it.hasNext(); ) {
@@ -194,30 +194,30 @@ public class AjExcelSheetExpanderTest {
         assertEquals(JSON.parseObject("{\"v\":\"\",\"m\":\"\",\"bg\":\"#ff0000\"}"), keptWithoutValue.get("1,1"));
         assertEquals(JSON.parseObject("{\"bg\":\"#cccccc\",\"mc\":{\"r\":2,\"c\":0,\"rs\":2,\"cs\":2}}"), keptWithoutValue.get("2,0"));
         assertEquals(JSON.parseObject("{\"bg\":\"#eeeeee\"}"), keptWithoutValue.get("8,1"));
-        // 断言：无值的合并起始格保留合并，config.merge 多出 2_0；其余单元格与 config 和源 jar 的输出逐个工作表一致
+        // 斷言：無值的合併起始格保留合併，config.merge 多出 2_0；其餘單元格與 config 和源 jar 的輸出逐個工作表一致
         JSONObject actualMerge = actual.getJSONObject(0).getJSONObject("config").getJSONObject("merge");
         assertEquals(JSON.parseObject("{\"r\":2,\"c\":0,\"rs\":2,\"cs\":2}"), actualMerge.remove("2_0"));
         for (int i = 0; i < expected.size(); i++) {
             assertEquals(expected.getJSONObject(i), actual.getJSONObject(i), "工作表 " + i);
         }
         assertEquals(expected.size(), actual.size());
-        // 断言：数据集只取一次，且带的是自己的查询参数
-        verify(dataSetService).getDataSetDataPage("sales", Collections.singletonMap("region", "华南"));
+        // 斷言：資料集只取一次，且帶的是自己的查詢引數
+        verify(dataSetService).getDataSetDataPage("sales", Collections.singletonMap("region", "華南"));
     }
 
     @Test
     public void testExpand_richTextWithoutValue_keptAsStatic() {
-        // 准备参数：只有富文本段 ct.s 的单元格（合并后换行的文字常这样存）；只有格式 ct、没有 s 的单元格
+        // 準備引數：只有富文欄位 ct.s 的單元格（合併後換行的文字常這樣存）；只有格式 ct、沒有 s 的單元格
         List<JSONObject> sheets = sheets(
                 "{\"r\":0,\"c\":0,\"v\":{\"ct\":{\"fa\":\"General\",\"t\":\"inlineStr\","
                         + "\"s\":[{\"v\":\"第一行\\r\\n\",\"fc\":\"#ff0000\"},{\"v\":\"第二行\"}]}}}",
                 "{\"r\":1,\"c\":0,\"v\":{\"ct\":{\"fa\":\"General\",\"t\":\"inlineStr\",\"s\":[]}}}",
                 "{\"r\":2,\"c\":0,\"v\":{\"ct\":{\"fa\":\"General\",\"t\":\"g\"}}}");
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：富文本单元格原样输出；空的 s、只有格式的单元格仍是空白
+        // 斷言：富文字單元格原樣輸出；空的 s、只有格式的單元格仍是空白
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals(Collections.singletonList("0,0"), new ArrayList<>(cells.keySet()));
         assertEquals(2, cells.get("0,0").getJSONObject("v").getJSONObject("ct").getJSONArray("s").size());
@@ -226,18 +226,18 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_emptyMergeStart_keepsMerge_coveredCellsDoNotOverwrite() {
-        // 准备参数：左上角为空、有边框样式的合并区域 (0,0) 2 行 2 列，三个被覆盖的格子带背景色；左边的 (0,2) 有值
+        // 準備引數：左上角為空、有邊框樣式的合併區域 (0,0) 2 行 2 列，三個被覆蓋的格子帶背景色；左邊的 (0,2) 有值
         List<JSONObject> sheets = sheets(
                 "{\"r\":0,\"c\":0,\"v\":{\"ht\":0,\"mc\":{\"r\":0,\"c\":0,\"rs\":2,\"cs\":2}}}",
                 "{\"r\":0,\"c\":1,\"v\":{\"bg\":\"#ff0000\",\"mc\":{\"r\":0,\"c\":0}}}",
                 "{\"r\":1,\"c\":0,\"v\":{\"bg\":\"#ff0000\",\"mc\":{\"r\":0,\"c\":0}}}",
                 "{\"r\":1,\"c\":1,\"v\":{\"bg\":\"#ff0000\",\"mc\":{\"r\":0,\"c\":0}}}",
-                cell(0, 2, "右侧"));
+                cell(0, 2, "右側"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：只输出合并起始格和有值的格子；config.merge 只有完整的 0_0
+        // 斷言：只輸出合併起始格和有值的格子；config.merge 只有完整的 0_0
         JSONObject sheet = sheets.get(0);
         assertEquals(new ArrayList<>(Arrays.asList("0,0", "0,2")), new ArrayList<>(cells(sheet).keySet()));
         assertEquals(JSON.parseObject("{\"0_0\":{\"r\":0,\"c\":0,\"rs\":2,\"cs\":2}}"),
@@ -246,30 +246,30 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_coveredCellsWithHiddenValue_keepMergeStart() {
-        // 准备参数：第 0、1 列第 0 行是 3 行数据的动态单元格（两列各下移 2 行）；
-        // (1,0) 起 1 行 2 列的合并区域，被覆盖的 (1,1) 带隐藏值、显示文本、背景色和格式；
-        // (3,0) 起 2 行 1 列的合并区域，被覆盖的 (4,0) 带隐藏的占位符并勾选了自动扩展；(6,0) 是普通格子
+        // 準備引數：第 0、1 列第 0 行是 3 行資料的動態單元格（兩列各下移 2 行）；
+        // (1,0) 起 1 行 2 列的合併區域，被覆蓋的 (1,1) 帶隱藏值、顯示文字、背景色和格式；
+        // (3,0) 起 2 行 1 列的合併區域，被覆蓋的 (4,0) 帶隱藏的佔位符並勾選了自動擴充套件；(6,0) 是普通格子
         List<JSONObject> sheets = sheets(
                 cell(0, 0, "#{sales.name}"),
                 cell(0, 1, "#{sales.name}"),
-                "{\"r\":1,\"c\":0,\"v\":{\"v\":\"合计\",\"m\":\"合计\",\"mc\":{\"r\":1,\"c\":0,\"rs\":1,\"cs\":2}}}",
-                "{\"r\":1,\"c\":1,\"v\":{\"v\":\"隐藏\",\"m\":\"隐藏\",\"bg\":\"#ff0000\","
+                "{\"r\":1,\"c\":0,\"v\":{\"v\":\"合計\",\"m\":\"合計\",\"mc\":{\"r\":1,\"c\":0,\"rs\":1,\"cs\":2}}}",
+                "{\"r\":1,\"c\":1,\"v\":{\"v\":\"隱藏\",\"m\":\"隱藏\",\"bg\":\"#ff0000\","
                         + "\"ct\":{\"fa\":\"General\",\"t\":\"g\"},\"mc\":{\"r\":1,\"c\":0}}}",
-                "{\"r\":3,\"c\":0,\"v\":{\"v\":\"备注\",\"mc\":{\"r\":3,\"c\":0,\"rs\":2,\"cs\":1}}}",
+                "{\"r\":3,\"c\":0,\"v\":{\"v\":\"備註\",\"mc\":{\"r\":3,\"c\":0,\"rs\":2,\"cs\":1}}}",
                 "{\"r\":4,\"c\":0,\"v\":{\"v\":\"#{sales.name}\",\"auto\":\"1\",\"mc\":{\"r\":3,\"c\":0}}}",
                 cell(6, 0, "尾"));
         mockData("sales", rowOf("name", "a"), rowOf("name", "b"), rowOf("name", "c"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：config.merge 只有两个起始格，rs、cs 完整，行号随本列下移
+        // 斷言：config.merge 只有兩個起始格，rs、cs 完整，行號隨本列下移
         JSONObject sheet = sheets.get(0);
         assertEquals(JSON.parseObject("{\"3_0\":{\"r\":3,\"c\":0,\"rs\":1,\"cs\":2},\"5_0\":{\"r\":5,\"c\":0,\"rs\":2,\"cs\":1}}"),
                 sheet.getJSONObject("config").getJSONObject("merge"));
-        // 断言：被覆盖的格子原样输出（隐藏值、样式、格式不变），mc 指向下移后的起始格；隐藏的占位符不取数、不扩展
+        // 斷言：被覆蓋的格子原樣輸出（隱藏值、樣式、格式不變），mc 指向下移後的起始格；隱藏的佔位符不取數、不擴充套件
         Map<String, JSONObject> cells = cells(sheet);
-        assertEquals(JSON.parseObject("{\"v\":\"隐藏\",\"m\":\"隐藏\",\"bg\":\"#ff0000\","
+        assertEquals(JSON.parseObject("{\"v\":\"隱藏\",\"m\":\"隱藏\",\"bg\":\"#ff0000\","
                 + "\"ct\":{\"fa\":\"General\",\"t\":\"g\"},\"mc\":{\"r\":3,\"c\":0}}"), cells.get("3,1").getJSONObject("v"));
         assertEquals(JSON.parseObject("{\"v\":\"#{sales.name}\",\"auto\":\"1\",\"mc\":{\"r\":5,\"c\":0}}"),
                 cells.get("6,0").getJSONObject("v"));
@@ -281,37 +281,37 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_coveredCellWithHiddenValue_columnsExpandedDifferently() {
-        // 准备参数：第 0、2、3 列第 0 行是 3 行数据的动态单元格（下移 2 行），第 1 列第 0 行是静态格子（不下移）；
-        // 反例：(1,0) 起 1 行 2 列的合并区域，被覆盖的 (1,1) 带隐藏值，两列下移的行数不同；第 1 列的 (2,1) 是普通格子
-        // 正例：(1,2) 起 1 行 2 列的合并区域，被覆盖的 (1,3) 带隐藏值，两列下移的行数相同
+        // 準備引數：第 0、2、3 列第 0 行是 3 行資料的動態單元格（下移 2 行），第 1 列第 0 行是靜態格子（不下移）；
+        // 反例：(1,0) 起 1 行 2 列的合併區域，被覆蓋的 (1,1) 帶隱藏值，兩列下移的行數不同；第 1 列的 (2,1) 是普通格子
+        // 正例：(1,2) 起 1 行 2 列的合併區域，被覆蓋的 (1,3) 帶隱藏值，兩列下移的行數相同
         List<JSONObject> sheets = sheets(
                 cell(0, 0, "#{sales.name}"),
                 cell(0, 1, "b1"),
                 cell(0, 2, "#{sales.name}"),
                 cell(0, 3, "#{sales.name}"),
-                "{\"r\":1,\"c\":0,\"v\":{\"v\":\"合计\",\"mc\":{\"r\":1,\"c\":0,\"rs\":1,\"cs\":2}}}",
-                "{\"r\":1,\"c\":1,\"v\":{\"v\":\"隐藏B2\",\"bg\":\"#ff0000\",\"mc\":{\"r\":1,\"c\":0}}}",
-                "{\"r\":1,\"c\":2,\"v\":{\"v\":\"右合计\",\"mc\":{\"r\":1,\"c\":2,\"rs\":1,\"cs\":2}}}",
-                "{\"r\":1,\"c\":3,\"v\":{\"v\":\"隐藏D2\",\"ct\":{\"fa\":\"General\",\"t\":\"g\"},\"mc\":{\"r\":1,\"c\":2}}}",
+                "{\"r\":1,\"c\":0,\"v\":{\"v\":\"合計\",\"mc\":{\"r\":1,\"c\":0,\"rs\":1,\"cs\":2}}}",
+                "{\"r\":1,\"c\":1,\"v\":{\"v\":\"隱藏B2\",\"bg\":\"#ff0000\",\"mc\":{\"r\":1,\"c\":0}}}",
+                "{\"r\":1,\"c\":2,\"v\":{\"v\":\"右合計\",\"mc\":{\"r\":1,\"c\":2,\"rs\":1,\"cs\":2}}}",
+                "{\"r\":1,\"c\":3,\"v\":{\"v\":\"隱藏D2\",\"ct\":{\"fa\":\"General\",\"t\":\"g\"},\"mc\":{\"r\":1,\"c\":2}}}",
                 cell(2, 1, "b3"));
         mockData("sales", rowOf("name", "a"), rowOf("name", "b"), rowOf("name", "c"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：两个起始格都下移到第 3 行，合并定义完整
+        // 斷言：兩個起始格都下移到第 3 行，合併定義完整
         JSONObject sheet = sheets.get(0);
         assertEquals(JSON.parseObject("{\"3_0\":{\"r\":3,\"c\":0,\"rs\":1,\"cs\":2},\"3_2\":{\"r\":3,\"c\":2,\"rs\":1,\"cs\":2}}"),
                 sheet.getJSONObject("config").getJSONObject("merge"));
         Map<String, JSONObject> cells = cells(sheet);
-        // 断言（反例）：两列下移的行数不同，隐藏的 B2 不输出（既不留在 (1,1)，也不落到 (3,1)），第 1 列的 b1、b3 原位不变
+        // 斷言（反例）：兩列下移的行數不同，隱藏的 B2 不輸出（既不留在 (1,1)，也不落到 (3,1)），第 1 列的 b1、b3 原位不變
         assertFalse(cells.containsKey("1,1"));
         assertFalse(cells.containsKey("3,1"));
-        assertFalse(sheet.getJSONArray("celldata").toJSONString().contains("隐藏B2"));
+        assertFalse(sheet.getJSONArray("celldata").toJSONString().contains("隱藏B2"));
         assertEquals("b1", text(cells, 0, 1));
         assertEquals("b3", text(cells, 2, 1));
-        // 断言（正例）：两列下移的行数相同，隐藏的 D2 跟着起始格下移到 (3,3)，值、格式原样，mc 指向 (3,2)
-        assertEquals(JSON.parseObject("{\"v\":\"隐藏D2\",\"ct\":{\"fa\":\"General\",\"t\":\"g\"},\"mc\":{\"r\":3,\"c\":2}}"),
+        // 斷言（正例）：兩列下移的行數相同，隱藏的 D2 跟著起始格下移到 (3,3)，值、格式原樣，mc 指向 (3,2)
+        assertEquals(JSON.parseObject("{\"v\":\"隱藏D2\",\"ct\":{\"fa\":\"General\",\"t\":\"g\"},\"mc\":{\"r\":3,\"c\":2}}"),
                 cells.get("3,3").getJSONObject("v"));
         assertEquals(Arrays.asList("0,0", "1,0", "2,0", "0,1", "0,2", "1,2", "2,2", "0,3", "1,3", "2,3", "3,0", "3,2", "3,3", "2,1"),
                 new ArrayList<>(cells.keySet()));
@@ -319,37 +319,37 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_coveredCellWithHiddenValue_verticalMerge() {
-        // 准备参数（反例）：(0,0) 起 2 行 1 列的动态合并单元格（3 行数据），被覆盖的 (1,0) 带隐藏值；
-        // (0,2) 起 2 行 1 列、勾选自动扩展的合并单元格（右侧 (0,3) 是 3 行数据的动态单元格，扩展后变成 3 行），被覆盖的 (1,2) 带隐藏值
-        // 准备参数（正例）：(0,1) 是 3 行数据的动态单元格（第 1 列下移 2 行）；(1,1) 起 2 行 1 列的静态合并区域，被覆盖的 (2,1) 带隐藏值和背景色
+        // 準備引數（反例）：(0,0) 起 2 行 1 列的動態合併單元格（3 行資料），被覆蓋的 (1,0) 帶隱藏值；
+        // (0,2) 起 2 行 1 列、勾選自動擴充套件的合併單元格（右側 (0,3) 是 3 行資料的動態單元格，擴充套件後變成 3 行），被覆蓋的 (1,2) 帶隱藏值
+        // 準備引數（正例）：(0,1) 是 3 行資料的動態單元格（第 1 列下移 2 行）；(1,1) 起 2 行 1 列的靜態合併區域，被覆蓋的 (2,1) 帶隱藏值和背景色
         List<JSONObject> sheets = sheets(
                 "{\"r\":0,\"c\":0,\"v\":{\"v\":\"#{sales.name}\",\"mc\":{\"r\":0,\"c\":0,\"rs\":2,\"cs\":1}}}",
                 cell(0, 1, "#{sales.name}"),
-                "{\"r\":0,\"c\":2,\"v\":{\"v\":\"分组\",\"auto\":\"1\",\"mc\":{\"r\":0,\"c\":2,\"rs\":2,\"cs\":1}}}",
+                "{\"r\":0,\"c\":2,\"v\":{\"v\":\"分組\",\"auto\":\"1\",\"mc\":{\"r\":0,\"c\":2,\"rs\":2,\"cs\":1}}}",
                 cell(0, 3, "#{sales.name}"),
-                "{\"r\":1,\"c\":0,\"v\":{\"v\":\"隐藏A2\",\"mc\":{\"r\":0,\"c\":0}}}",
-                "{\"r\":1,\"c\":1,\"v\":{\"v\":\"备注\",\"mc\":{\"r\":1,\"c\":1,\"rs\":2,\"cs\":1}}}",
-                "{\"r\":1,\"c\":2,\"v\":{\"v\":\"隐藏C2\",\"mc\":{\"r\":0,\"c\":2}}}",
-                "{\"r\":2,\"c\":1,\"v\":{\"v\":\"隐藏B3\",\"bg\":\"#00ff00\",\"mc\":{\"r\":1,\"c\":1}}}");
+                "{\"r\":1,\"c\":0,\"v\":{\"v\":\"隱藏A2\",\"mc\":{\"r\":0,\"c\":0}}}",
+                "{\"r\":1,\"c\":1,\"v\":{\"v\":\"備註\",\"mc\":{\"r\":1,\"c\":1,\"rs\":2,\"cs\":1}}}",
+                "{\"r\":1,\"c\":2,\"v\":{\"v\":\"隱藏C2\",\"mc\":{\"r\":0,\"c\":2}}}",
+                "{\"r\":2,\"c\":1,\"v\":{\"v\":\"隱藏B3\",\"bg\":\"#00ff00\",\"mc\":{\"r\":1,\"c\":1}}}");
         mockData("sales", rowOf("name", "a"), rowOf("name", "b"), rowOf("name", "c"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：动态合并每行数据一个 2 行区域，自动扩展的区域变成 3 行，静态合并区域下移 2 行
+        // 斷言：動態合併每行資料一個 2 行區域，自動擴充套件的區域變成 3 行，靜態合併區域下移 2 行
         JSONObject sheet = sheets.get(0);
         assertEquals(JSON.parseObject("{\"0_0\":{\"r\":0,\"c\":0,\"rs\":2,\"cs\":1},\"2_0\":{\"r\":2,\"c\":0,\"rs\":2,\"cs\":1},"
                         + "\"4_0\":{\"r\":4,\"c\":0,\"rs\":2,\"cs\":1},\"0_2\":{\"r\":0,\"c\":2,\"rs\":3,\"cs\":1},"
                         + "\"3_1\":{\"r\":3,\"c\":1,\"rs\":2,\"cs\":1}}"),
                 sheet.getJSONObject("config").getJSONObject("merge"));
-        // 断言（反例）：起始格是动态、自动扩展的（区域形状已变、本列已按起始格扩展），隐藏的 A2、C2 不输出
+        // 斷言（反例）：起始格是動態、自動擴充套件的（區域形狀已變、本列已按起始格擴充套件），隱藏的 A2、C2 不輸出
         String output = sheet.getJSONArray("celldata").toJSONString();
-        assertFalse(output.contains("隐藏A2"), output);
-        assertFalse(output.contains("隐藏C2"), output);
-        // 断言（正例）：静态合并的起始格下移到 (3,1)，隐藏的 B3 跟着下移到 (4,1)，值、背景色原样，mc 指向 (3,1)
+        assertFalse(output.contains("隱藏A2"), output);
+        assertFalse(output.contains("隱藏C2"), output);
+        // 斷言（正例）：靜態合併的起始格下移到 (3,1)，隱藏的 B3 跟著下移到 (4,1)，值、背景色原樣，mc 指向 (3,1)
         Map<String, JSONObject> cells = cells(sheet);
-        assertEquals("备注", text(cells, 3, 1));
-        assertEquals(JSON.parseObject("{\"v\":\"隐藏B3\",\"bg\":\"#00ff00\",\"mc\":{\"r\":3,\"c\":1}}"),
+        assertEquals("備註", text(cells, 3, 1));
+        assertEquals(JSON.parseObject("{\"v\":\"隱藏B3\",\"bg\":\"#00ff00\",\"mc\":{\"r\":3,\"c\":1}}"),
                 cells.get("4,1").getJSONObject("v"));
         assertEquals(Arrays.asList("0,0", "2,0", "4,0", "0,1", "1,1", "2,1", "0,2", "0,3", "1,3", "2,3", "3,1", "4,1"),
                 new ArrayList<>(cells.keySet()));
@@ -357,16 +357,16 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_styledCellWithoutValue_ignoresAuto() {
-        // 准备参数：无值、有背景色、勾选了自动扩展的 (0,0)，右侧是 3 行数据的动态单元格
+        // 準備引數：無值、有背景色、勾選了自動擴充套件的 (0,0)，右側是 3 行資料的動態單元格
         List<JSONObject> sheets = sheets(
                 "{\"r\":0,\"c\":0,\"v\":{\"bg\":\"#ff0000\",\"auto\":\"1\"}}",
                 cell(0, 1, "#{sales.name}"));
         mockData("sales", rowOf("name", "a"), rowOf("name", "b"), rowOf("name", "c"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：无值的单元格按普通静态单元格输出，不向下合并
+        // 斷言：無值的單元格按普通靜態單元格輸出，不向下合併
         JSONObject sheet = sheets.get(0);
         Map<String, JSONObject> cells = cells(sheet);
         assertFalse(cells.get("0,0").getJSONObject("v").containsKey("mc"));
@@ -383,89 +383,89 @@ public class AjExcelSheetExpanderTest {
         }
     }
 
-    // ========== 动态单元格 ==========
+    // ========== 動態單元格 ==========
 
     @Test
     public void testExpand_dynamicByRow_shiftsCellsBelow() {
-        // 准备参数
-        // 表头在第 0 行，占位符在第 1 行，“合计”在第 2 行
+        // 準備引數
+        // 表頭在第 0 行，佔位符在第 1 行，“合計”在第 2 行
         List<JSONObject> sheets = sheets(
-                cell(0, 0, "姓名"), cell(0, 1, "年龄"),
+                cell(0, 0, "姓名"), cell(0, 1, "年齡"),
                 cell(1, 0, "#{emp.name}"), cell(1, 1, "#{emp.age}"),
-                cell(2, 0, "合计"));
-        // mock 方法：数据集 emp 返回 3 行
-        mockData("emp", rowOf("name", "张三", "age", 20), rowOf("name", "李四", "age", 30), rowOf("name", "王五", "age", 40));
+                cell(2, 0, "合計"));
+        // mock 方法：資料集 emp 返回 3 行
+        mockData("emp", rowOf("name", "張三", "age", 20), rowOf("name", "李四", "age", 30), rowOf("name", "王五", "age", 40));
         AjExcelSheetExpander expander = expander(null);
 
-        // 调用
+        // 呼叫
         expander.expand(sheets);
 
-        // 断言：动态单元格按行向下展开，下方单元格下移
+        // 斷言：動態單元格按行向下展開，下方單元格下移
         Map<String, JSONObject> cells = cells(sheets.get(0));
-        // 2 个表头 + 3 行 × 2 列 + 合计 = 9 个单元格
+        // 2 個表頭 + 3 行 × 2 列 + 合計 = 9 個單元格
         assertEquals(9, cells.size());
         assertEquals("姓名", text(cells, 0, 0));
-        assertEquals("张三", text(cells, 1, 0));
+        assertEquals("張三", text(cells, 1, 0));
         assertEquals("李四", text(cells, 2, 0));
         assertEquals("王五", text(cells, 3, 0));
         assertEquals("20", text(cells, 1, 1));
         assertEquals("30", text(cells, 2, 1));
         assertEquals("40", text(cells, 3, 1));
-        // 第 0 列已向下扩展 3 - 1 = 2 行：合计从第 2 行下移到第 4 行
-        assertEquals("合计", text(cells, 4, 0));
-        assertEquals("王五", text(cells, 3, 0)); // 原第 2 行的位置已被数据占用，合计不在第 2 行
-        assertNotEquals("合计", text(cells, 2, 0));
-        // 展开出来的单元格 m 与 v 一致
-        assertEquals("张三", cells.get("1,0").getJSONObject("v").getString("m"));
-        // 同一个数据集一次展开只取一次数
+        // 第 0 列已向下擴充套件 3 - 1 = 2 行：合計從第 2 行下移到第 4 行
+        assertEquals("合計", text(cells, 4, 0));
+        assertEquals("王五", text(cells, 3, 0)); // 原第 2 行的位置已被資料佔用，合計不在第 2 行
+        assertNotEquals("合計", text(cells, 2, 0));
+        // 展開出來的單元格 m 與 v 一致
+        assertEquals("張三", cells.get("1,0").getJSONObject("v").getString("m"));
+        // 同一個資料集一次展開只取一次數
         verify(dataSetService, times(1)).getDataSetDataPage(eq("emp"), any());
     }
 
     @Test
     public void testExpand_dynamicColumnsAreIndependent() {
-        // 准备参数
-        // 第 0 列展开 3 行，第 1 列的“合计”不受第 0 列影响
+        // 準備引數
+        // 第 0 列展開 3 行，第 1 列的“合計”不受第 0 列影響
         List<JSONObject> sheets = sheets(cell(0, 0, "#{emp.name}"), cell(1, 1, "底部"), cell(1, 0, "尾"));
         // mock 方法
         mockData("emp", rowOf("name", "a"), rowOf("name", "b"), rowOf("name", "c"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：各列独立展开
+        // 斷言：各列獨立展開
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals("a", text(cells, 0, 0));
         assertEquals("c", text(cells, 2, 0));
-        assertEquals("底部", text(cells, 1, 1)); // 第 1 列没有扩展，保持第 1 行
-        assertEquals("尾", text(cells, 3, 0)); // 第 0 列扩展了 2 行：1 -> 3
+        assertEquals("底部", text(cells, 1, 1)); // 第 1 列沒有擴充套件，保持第 1 行
+        assertEquals("尾", text(cells, 3, 0)); // 第 0 列擴充套件了 2 行：1 -> 3
     }
 
     @Test
     public void testExpand_textAroundPlaceholder_isKept_onlyFirstPlaceholderReplaced() {
-        // 准备参数：占位符前后带文字，且同一占位符出现两次
+        // 準備引數：佔位符前後帶文字，且同一佔位符出現兩次
         List<JSONObject> sheets = sheets(cell(0, 0, "姓名：#{emp.name}！#{emp.name}"));
         // mock 方法
-        mockData("emp", rowOf("name", "张三"));
+        mockData("emp", rowOf("name", "張三"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 同源：String.replace 会替换同一占位符的所有出现
-        // 断言：前后文字保留，同一占位符的所有出现都被替换
-        assertEquals("姓名：张三！张三", text(cells(sheets.get(0)), 0, 0));
+        // 同源：String.replace 會替換同一佔位符的所有出現
+        // 斷言：前後文字保留，同一佔位符的所有出現都被替換
+        assertEquals("姓名：張三！張三", text(cells(sheets.get(0)), 0, 0));
     }
 
     @Test
     public void testExpand_nullAndBlankField_becomeEmptyString() {
-        // 准备参数
+        // 準備引數
         List<JSONObject> sheets = sheets(cell(0, 0, "#{emp.name}"));
-        // mock 方法：三行，字段值分别为 null、字段不存在、空白文本
+        // mock 方法：三行，欄位值分別為 null、欄位不存在、空白文字
         mockData("emp", rowOf("name", null), rowOf("other", 1), rowOf("name", "  "));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：三行都展开成空字符串
+        // 斷言：三行都展開成空字串
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals(3, cells.size());
         assertEquals("", text(cells, 0, 0));
@@ -475,29 +475,29 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_emptyDataset_cellVanishesAndNothingShifts() {
-        // 准备参数
+        // 準備引數
         List<JSONObject> sheets = sheets(cell(0, 0, "#{emp.name}"), cell(1, 0, "下面"));
-        // mock 方法：数据集返回空列表
+        // mock 方法：資料集返回空列表
         mockData("emp");
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：动态单元格消失，下方单元格不下移
+        // 斷言：動態單元格消失，下方單元格不下移
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals(1, cells.size());
-        assertEquals("下面", text(cells, 1, 0)); // 同源：数据集为空时，下方单元格不下移
+        assertEquals("下面", text(cells, 1, 0)); // 同源：資料集為空時，下方單元格不下移
     }
 
     @Test
     public void testExpand_invalidPlaceholder_keptAsStaticTextWithoutFetch() {
-        // 没有 "."、字段为空，都不是合法占位符：原样输出，不取数
+        // 沒有 "."、欄位為空，都不是合法佔位符：原樣輸出，不取數
         List<JSONObject> sheets = sheets(cell(0, 0, "#{abc}"), cell(1, 0, "#{emp.}"), cell(2, 0, "}#{emp.name}"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：非法占位符原样输出，不取数
+        // 斷言：非法佔位符原樣輸出，不取數
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals("#{abc}", text(cells, 0, 0));
         assertEquals("#{emp.}", text(cells, 1, 0));
@@ -505,25 +505,25 @@ public class AjExcelSheetExpanderTest {
         Mockito.verifyNoInteractions(dataSetService);
     }
 
-    // ========== 合并单元格 ==========
+    // ========== 合併單元格 ==========
 
     @Test
     public void testExpand_staticMerge_positionAndMergeConfigFollowTheColumn() {
-        // (0,0) 动态展开 2 行；(1,1) 无关；(2,0) 静态合并 2 行 1 列
-        // 准备参数
+        // (0,0) 動態展開 2 行；(1,1) 無關；(2,0) 靜態合併 2 行 1 列
+        // 準備引數
         List<JSONObject> sheets = sheets(
                 cell(0, 0, "#{emp.name}"),
-                cell(2, 0, "合并", "\"mc\":{\"r\":2,\"c\":0,\"rs\":2,\"cs\":1}"));
+                cell(2, 0, "合併", "\"mc\":{\"r\":2,\"c\":0,\"rs\":2,\"cs\":1}"));
         // mock 方法
         mockData("emp", rowOf("name", "a"), rowOf("name", "b"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：静态合并单元格随所在列下移，mc 与 config.merge 同步
+        // 斷言：靜態合併單元格隨所在列下移，mc 與 config.merge 同步
         JSONObject sheet = sheets.get(0);
         Map<String, JSONObject> cells = cells(sheet);
-        // 第 0 列扩展 2 - 1 = 1 行：合并单元格从第 2 行下移到第 3 行，mc.r 同步
+        // 第 0 列擴充套件 2 - 1 = 1 行：合併單元格從第 2 行下移到第 3 行，mc.r 同步
         JSONObject merged = cells.get("3,0");
         assertNotNull(merged);
         assertEquals(3, merged.getJSONObject("v").getJSONObject("mc").getIntValue("r"));
@@ -535,165 +535,165 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_dynamicMerge_eachRowOccupiesRsRows_sameQuirkAsSource() {
-        // (1,0) 动态合并单元格，占 2 行；数据 2 行；(3,0) 在其下方
-        // 准备参数
+        // (1,0) 動態合併單元格，佔 2 行；資料 2 行；(3,0) 在其下方
+        // 準備引數
         List<JSONObject> sheets = sheets(
                 cell(1, 0, "#{emp.name}", "\"mc\":{\"r\":1,\"c\":0,\"rs\":2,\"cs\":1}"),
-                cell(3, 0, "结尾"));
+                cell(3, 0, "結尾"));
         // mock 方法
         mockData("emp", rowOf("name", "a"), rowOf("name", "b"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：动态合并单元格每行占 rs 行，与源的行为一致
+        // 斷言：動態合併單元格每行佔 rs 行，與源的行為一致
         JSONObject sheet = sheets.get(0);
         Map<String, JSONObject> cells = cells(sheet);
-        // 第 j 行数据的位置是 cnt + r + rs * j：1、3
+        // 第 j 行資料的位置是 cnt + r + rs * j：1、3
         assertEquals("a", text(cells, 1, 0));
         assertEquals("b", text(cells, 3, 0));
         assertEquals(1, cells.get("1,0").getJSONObject("v").getJSONObject("mc").getIntValue("r"));
         assertEquals(3, cells.get("3,0").getJSONObject("v").getJSONObject("mc").getIntValue("r"));
         assertEquals(new HashSet<>(Arrays.asList("1_0", "3_0")), sheet.getJSONObject("config").getJSONObject("merge").keySet());
-        // 同源：列扩展行数记为 cnt + rs * 行数 - 1 = 3（严格应是 rs * 行数 - rs = 2），所以结尾从 3 下移到 6
-        assertEquals("结尾", text(cells, 6, 0));
+        // 同源：列擴充套件行數記為 cnt + rs * 行數 - 1 = 3（嚴格應是 rs * 行數 - rs = 2），所以結尾從 3 下移到 6
+        assertEquals("結尾", text(cells, 6, 0));
     }
 
     @Test
     public void testExpand_staticAuto_mergesDownByRightDynamicRows() {
-        // 部门列 (1,0) 是静态扩展（auto=1），右侧 (1,1) 是动态单元格，数据 3 行
-        // 准备参数
+        // 部門列 (1,0) 是靜態擴充套件（auto=1），右側 (1,1) 是動態單元格，資料 3 行
+        // 準備引數
         List<JSONObject> sheets = sheets(
-                cell(1, 0, "研发部", "\"auto\":\"1\""),
+                cell(1, 0, "研發部", "\"auto\":\"1\""),
                 cell(1, 1, "#{emp.name}"),
                 cell(2, 0, "尾巴"));
         // mock 方法
         mockData("emp", rowOf("name", "a"), rowOf("name", "b"), rowOf("name", "c"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：静态扩展单元格按右侧动态行数向下合并
+        // 斷言：靜態擴充套件單元格按右側動態行數向下合併
         JSONObject sheet = sheets.get(0);
         Map<String, JSONObject> cells = cells(sheet);
-        // 右侧动态单元格 3 行 -> 静态单元格变为向下合并 3 行 1 列
+        // 右側動態單元格 3 行 -> 靜態單元格變為向下合併 3 行 1 列
         JSONObject dept = cells.get("1,0");
-        assertEquals("研发部", dept.getJSONObject("v").getString("v"));
+        assertEquals("研發部", dept.getJSONObject("v").getString("v"));
         JSONObject mc = dept.getJSONObject("v").getJSONObject("mc");
         assertEquals(3, mc.getIntValue("rs"));
         assertEquals(1, mc.getIntValue("cs"));
         assertEquals(1, mc.getIntValue("r"));
         assertEquals(0, mc.getIntValue("c"));
         assertEquals(new HashSet<>(Collections.singletonList("1_0")), sheet.getJSONObject("config").getJSONObject("merge").keySet());
-        // 右侧 3 个值
+        // 右側 3 個值
         assertEquals("a", text(cells, 1, 1));
         assertEquals("b", text(cells, 2, 1));
         assertEquals("c", text(cells, 3, 1));
-        // 第 0 列扩展 3 - 1 = 2 行：原来第 2 行的单元格下移到第 4 行
+        // 第 0 列擴充套件 3 - 1 = 2 行：原來第 2 行的單元格下移到第 4 行
         assertEquals("尾巴", text(cells, 4, 0));
     }
 
     @Test
     public void testExpand_staticAuto_singleRightRow_staysUnmerged() {
-        // 准备参数
-        List<JSONObject> sheets = sheets(cell(1, 0, "研发部", "\"auto\":\"1\""), cell(1, 1, "#{emp.name}"));
+        // 準備引數
+        List<JSONObject> sheets = sheets(cell(1, 0, "研發部", "\"auto\":\"1\""), cell(1, 1, "#{emp.name}"));
         // mock 方法
         mockData("emp", rowOf("name", "only"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：右侧只有 1 行时不合并，config.merge 为空
+        // 斷言：右側只有 1 行時不合並，config.merge 為空
         JSONObject dept = cells(sheets.get(0)).get("1,0");
-        assertFalse(dept.getJSONObject("v").containsKey("mc"), "右侧只有 1 行时不合并");
+        assertFalse(dept.getJSONObject("v").containsKey("mc"), "右側只有 1 行時不合並");
         assertTrue(sheets.get(0).getJSONObject("config").getJSONObject("merge").isEmpty());
     }
 
     @Test
     public void testExpand_staticMergeAuto_rsReplacedByRightRows() {
-        // (1,0) 静态合并扩展，原本合并 2 行；右侧 (1,1) 动态 3 行，(2,1) 静态
-        // rows = 3（动态，size>1 取 size）+ 1（静态）= 4
-        // 准备参数
+        // (1,0) 靜態合併擴充套件，原本合併 2 行；右側 (1,1) 動態 3 行，(2,1) 靜態
+        // rows = 3（動態，size>1 取 size）+ 1（靜態）= 4
+        // 準備引數
         List<JSONObject> sheets = sheets(
-                cell(1, 0, "组", "\"auto\":\"1\",\"mc\":{\"r\":1,\"c\":0,\"rs\":2,\"cs\":1}"),
+                cell(1, 0, "組", "\"auto\":\"1\",\"mc\":{\"r\":1,\"c\":0,\"rs\":2,\"cs\":1}"),
                 cell(1, 1, "#{emp.name}"),
-                cell(2, 1, "静态"),
+                cell(2, 1, "靜態"),
                 cell(3, 0, "尾"));
         // mock 方法
         mockData("emp", rowOf("name", "a"), rowOf("name", "b"), rowOf("name", "c"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：合并行数被右侧行数取代，下方单元格按扩展行数下移
+        // 斷言：合併行數被右側行數取代，下方單元格按擴充套件行數下移
         JSONObject sheet = sheets.get(0);
         Map<String, JSONObject> cells = cells(sheet);
         JSONObject group = cells.get("1,0");
         assertEquals(4, group.getJSONObject("v").getJSONObject("mc").getIntValue("rs"));
         assertEquals(4, sheet.getJSONObject("config").getJSONObject("merge").getJSONObject("1_0").getIntValue("rs"));
-        // 第 0 列扩展 cnt + rows - 原 rs = 4 - 2 = 2 行：尾从 3 下移到 5
+        // 第 0 列擴充套件 cnt + rows - 原 rs = 4 - 2 = 2 行：尾從 3 下移到 5
         assertEquals("尾", text(cells, 5, 0));
-        // 第 1 列：动态 3 行占 1..3，扩展 2 行，原第 2 行的静态单元格下移到第 4 行
+        // 第 1 列：動態 3 行佔 1..3，擴充套件 2 行，原第 2 行的靜態單元格下移到第 4 行
         assertEquals("c", text(cells, 3, 1));
-        assertEquals("静态", text(cells, 4, 1));
+        assertEquals("靜態", text(cells, 4, 1));
     }
 
     @Test
     public void testExpand_horizontalMergedDynamic_coveredColumnsShiftWithIt() {
-        // 准备参数：表一两层表头，数据行的姓名 (2,0) 横向合并 2 列（合并列），(2,2) 是成绩；
-        // 表二（第二表头）在第 4 行，A、B、C 三列各一个表头，第 5 行是数据和引用表一成绩的合计
+        // 準備引數：表一兩層表頭，資料行的姓名 (2,0) 橫向合併 2 列（合併列），(2,2) 是成績；
+        // 表二（第二表頭）在第 4 行，A、B、C 三列各一個表頭，第 5 行是資料和引用表一成績的合計
         List<JSONObject> sheets = sheets(
-                cell(0, 0, "学生", "\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}"), cell(0, 2, "成绩"),
-                cell(1, 0, "姓名", "\"mc\":{\"r\":1,\"c\":0,\"rs\":1,\"cs\":2}"), cell(1, 2, "分数"),
+                cell(0, 0, "學生", "\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":2}"), cell(0, 2, "成績"),
+                cell(1, 0, "姓名", "\"mc\":{\"r\":1,\"c\":0,\"rs\":1,\"cs\":2}"), cell(1, 2, "分數"),
                 cell(2, 0, "#{s.name}", "\"mc\":{\"r\":2,\"c\":0,\"rs\":1,\"cs\":2}"),
                 "{\"r\":2,\"c\":1,\"v\":{\"mc\":{\"r\":2,\"c\":0}}}",
                 cell(2, 2, "#{s.score}"),
-                cell(4, 0, "班级"), cell(4, 1, "说明"), cell(4, 2, "人数"),
-                cell(5, 1, "备注"), cell(5, 2, "=SUM(B3:C3)", "\"f\":\"=SUM(B3:C3)\""));
-        // mock 方法：3 行数据
+                cell(4, 0, "班級"), cell(4, 1, "說明"), cell(4, 2, "人數"),
+                cell(5, 1, "備註"), cell(5, 2, "=SUM(B3:C3)", "\"f\":\"=SUM(B3:C3)\""));
+        // mock 方法：3 行資料
         mockData("s", rowOf("name", "a", "score", 10), rowOf("name", "b", "score", 20), rowOf("name", "c", "score", 30));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：每行数据横向合并 2 列
+        // 斷言：每行資料橫向合併 2 列
         JSONObject sheet = sheets.get(0);
         Map<String, JSONObject> cells = cells(sheet);
         assertEquals(new HashSet<>(Arrays.asList("0_0", "1_0", "2_0", "3_0", "4_0")),
                 sheet.getJSONObject("config").getJSONObject("merge").keySet());
         assertEquals("c", text(cells, 4, 0));
-        // 断言：被合并覆盖的第 1 列与第 0、2 列同样下移 2 行，第二表头仍在同一行（源只下移第 0 列，「说明」留在第 4 行被遮住）
-        assertEquals("班级", text(cells, 6, 0));
-        assertEquals("说明", text(cells, 6, 1));
-        assertEquals("人数", text(cells, 6, 2));
-        assertEquals("备注", text(cells, 7, 1));
-        assertFalse(cells.containsKey("4,1"), "第 4 行第 1 列在合并区域里，不应有单元格");
-        // 断言：引用第 1 列的公式区域同样按扩展改写
+        // 斷言：被合併覆蓋的第 1 列與第 0、2 列同樣下移 2 行，第二表頭仍在同一行（源只下移第 0 列，「說明」留在第 4 行被遮住）
+        assertEquals("班級", text(cells, 6, 0));
+        assertEquals("說明", text(cells, 6, 1));
+        assertEquals("人數", text(cells, 6, 2));
+        assertEquals("備註", text(cells, 7, 1));
+        assertFalse(cells.containsKey("4,1"), "第 4 行第 1 列在合併區域裡，不應有單元格");
+        // 斷言：引用第 1 列的公式區域同樣按擴充套件改寫
         assertEquals("=SUM(B3:C5)", cells.get("7,2").getJSONObject("v").getString("f"));
     }
 
-    // ========== 数据集与查询参数 ==========
+    // ========== 資料集與查詢引數 ==========
 
     @Test
     public void testExpand_twoDataSets_withQueryParams() {
-        // 准备参数
+        // 準備引數
         List<JSONObject> sheets = sheets(cell(0, 0, "#{a.x}"), cell(0, 1, "#{b.y}"));
         // mock 方法
         mockData("a", rowOf("x", "a1"), rowOf("x", "a2"));
         mockData("b", rowOf("y", "b1"));
-        // 准备参数：为 a、b 配置各自的查询参数，另有未用到的 c
+        // 準備引數：為 a、b 配置各自的查詢引數，另有未用到的 c
         AjExcelSheetExpander expander = expander("{\"a\":{\"year\":\"2024\"},\"b\":{\"dept\":\"R&D\"},\"c\":{\"unused\":1}}");
 
-        // 调用
+        // 呼叫
         expander.expand(sheets);
 
-        // 断言：两个数据集各自展开
+        // 斷言：兩個資料集各自展開
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals("a1", text(cells, 0, 0));
         assertEquals("a2", text(cells, 1, 0));
         assertEquals("b1", text(cells, 0, 1));
         assertEquals(3, cells.size());
-        // 每个数据集只拿到自己的查询参数
+        // 每個資料集只拿到自己的查詢引數
         verify(dataSetService).getDataSetDataPage("a", Collections.singletonMap("year", "2024"));
         verify(dataSetService).getDataSetDataPage("b", Collections.singletonMap("dept", "R&D"));
         verify(dataSetService, never()).getDataSetDataPage(eq("c"), any());
@@ -701,37 +701,37 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_withoutSetParam_contextDataIsNull_withParamButNoEntry_isEmptyMap() {
-        // 准备参数：没有查询参数
+        // 準備引數：沒有查詢引數
         List<JSONObject> sheets = sheets(cell(0, 0, "#{a.x}"));
         // mock 方法
         mockData("a", rowOf("x", "1"));
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
-        // 断言：没有查询参数时，取数参数为 null
+        // 斷言：沒有查詢引數時，取數引數為 null
         verify(dataSetService).getDataSetDataPage("a", null);
 
         Mockito.clearInvocations(dataSetService);
-        // 准备参数：配置了查询参数，但没有数据集 a 的条目
+        // 準備引數：配置了查詢引數，但沒有資料集 a 的條目
         sheets = sheets(cell(0, 0, "#{a.x}"));
-        // 调用
+        // 呼叫
         expander("{\"other\":{\"k\":\"v\"}}").expand(sheets);
-        // 断言：取数参数为空 Map
+        // 斷言：取數引數為空 Map
         verify(dataSetService).getDataSetDataPage("a", new HashMap<>());
     }
 
     @Test
     public void testExpand_setCodeFilter_deniedSetIsNotFetchedAndKeptAsText() {
-        // 准备参数
+        // 準備引數
         List<JSONObject> sheets = sheets(cell(0, 0, "#{a.x}"), cell(0, 1, "#{secret.y}"));
         // mock 方法
         mockData("a", rowOf("x", "ok"));
-        // 准备参数：数据集过滤器只放行 a
+        // 準備引數：資料集過濾器只放行 a
         AjExcelSheetExpander expander = new AjExcelSheetExpander(dataSetService, null, "a"::equals);
 
-        // 调用
+        // 呼叫
         expander.expand(sheets);
 
-        // 断言：被拒绝的数据集不取数，占位符保留为文本
+        // 斷言：被拒絕的資料集不取數，佔位符保留為文字
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals("ok", text(cells, 0, 0));
         assertEquals("#{secret.y}", text(cells, 0, 1));
@@ -740,69 +740,69 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_mergedResultSerializesWithoutRefs() {
-        // 合并信息与单元格共用同一个 mc 对象，序列化时不能出现 $ref
-        // 准备参数
+        // 合併資訊與單元格共用同一個 mc 物件，序列化時不能出現 $ref
+        // 準備引數
         List<JSONObject> sheets = sheets(
-                cell(1, 0, "研发部", "\"auto\":\"1\""),
+                cell(1, 0, "研發部", "\"auto\":\"1\""),
                 cell(1, 1, "#{emp.name}"));
         // mock 方法
         mockData("emp", rowOf("name", "a"), rowOf("name", "b"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：序列化结果没有 $ref，重新解析后合并信息正确
+        // 斷言：序列化結果沒有 $ref，重新解析後合併資訊正確
         String json = JSON.toJSONString(sheets);
         assertFalse(json.contains("$ref"), json);
         JSONArray reparsed = JSON.parseArray(json);
         assertEquals(2, reparsed.getJSONObject(0).getJSONObject("config").getJSONObject("merge").getJSONObject("1_0").getIntValue("rs"));
     }
 
-    // ========== 上游跟进：字段名带点号、数值类型、公式引用 ==========
+    // ========== 上游跟進：欄位名帶點號、數值型別、公式引用 ==========
 
     @Test
     public void testExpand_fieldLabelWithDots_splitAtFirstDot() {
-        // 准备参数：字段名本身带点号（未起别名的表前缀、函数表达式），以及普通别名、带前缀文本的占位符（上游跟进 UP-05）
+        // 準備引數：欄位名本身帶點號（未起別名的表字首、函式表示式），以及普通別名、帶字首文字的佔位符（上游跟進 UP-05）
         List<JSONObject> sheets = sheets(
                 cell(0, 0, "#{s.t.name}"),
                 cell(0, 1, "#{s.FROM_UNIXTIME(t.c/1000)}"),
                 cell(0, 2, "#{s.alias_name}"),
-                cell(0, 3, "时间：#{s.FROM_UNIXTIME(t.c/1000)}"));
+                cell(0, 3, "時間：#{s.FROM_UNIXTIME(t.c/1000)}"));
         // mock 方法
-        mockData("s", rowOf("t.name", "张三", "FROM_UNIXTIME(t.c/1000)", "2024-01-02 03:04:05", "alias_name", "别名"));
+        mockData("s", rowOf("t.name", "張三", "FROM_UNIXTIME(t.c/1000)", "2024-01-02 03:04:05", "alias_name", "別名"));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：只按第一个点号切出数据集编码，其后整段是字段名；同一数据集只取一次
+        // 斷言：只按第一個點號切出資料集編碼，其後整段是欄位名；同一資料集只取一次
         Map<String, JSONObject> cells = cells(sheets.get(0));
-        assertEquals("张三", text(cells, 0, 0));
+        assertEquals("張三", text(cells, 0, 0));
         assertEquals("2024-01-02 03:04:05", text(cells, 0, 1));
-        assertEquals("别名", text(cells, 0, 2));
-        assertEquals("时间：2024-01-02 03:04:05", text(cells, 0, 3));
+        assertEquals("別名", text(cells, 0, 2));
+        assertEquals("時間：2024-01-02 03:04:05", text(cells, 0, 3));
         verify(dataSetService, times(1)).getDataSetDataPage(eq("s"), any());
     }
 
     @Test
     public void testExpand_numericFields_writtenAsNumbersAndTextKept() {
-        // 准备参数：同一组字段放在不同格式的单元格里（上游跟进 UP-30）
+        // 準備引數：同一組欄位放在不同格式的單元格里（上游跟進 UP-30）
         List<JSONObject> sheets = sheets(
-                cell(0, 0, "#{s.amount}"), // 没有格式：数值，常规显示
-                cell(0, 1, "#{s.amount}", "\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"}"), // 数值格式：按格式显示
-                cell(0, 2, "#{s.code}"), // 前导零的文本：保持文本
-                cell(0, 3, "#{s.amount}", "\"ct\":{\"fa\":\"@\",\"t\":\"s\"}"), // 文本格式：保持文本
-                cell(0, 4, "金额#{s.amount}"), // 带前后缀：文本
-                cell(0, 5, "#{s.text}", "\"ct\":{\"fa\":\"0.0\",\"t\":\"n\"}"), // 数值格式下的数字文本：数值
-                cell(0, 6, "#{s.big}")); // 超过 15 位有效数字：文本
+                cell(0, 0, "#{s.amount}"), // 沒有格式：數值，常規顯示
+                cell(0, 1, "#{s.amount}", "\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"}"), // 數值格式：按格式顯示
+                cell(0, 2, "#{s.code}"), // 前導零的文字：保持文字
+                cell(0, 3, "#{s.amount}", "\"ct\":{\"fa\":\"@\",\"t\":\"s\"}"), // 文字格式：保持文字
+                cell(0, 4, "金額#{s.amount}"), // 帶前字尾：文字
+                cell(0, 5, "#{s.text}", "\"ct\":{\"fa\":\"0.0\",\"t\":\"n\"}"), // 數值格式下的數字文字：數值
+                cell(0, 6, "#{s.big}")); // 超過 15 位有效數字：文字
         // mock 方法
         mockData("s",
                 rowOf("amount", new BigDecimal("1234.5"), "code", "007", "text", "12", "big", new BigDecimal("1234567890123456.7")),
                 rowOf("amount", 2000, "code", null, "text", "x", "big", 1L));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：第一行
+        // 斷言：第一行
         Map<String, JSONObject> cells = cells(sheets.get(0));
         JSONObject number = cells.get("0,0").getJSONObject("v");
         assertEquals(1234.5, ((Number) number.get("v")).doubleValue());
@@ -815,11 +815,11 @@ public class AjExcelSheetExpanderTest {
         assertNull(cells.get("0,2").getJSONObject("v").get("ct"));
         assertEquals("1234.5", cells.get("0,3").getJSONObject("v").get("v"));
         assertEquals("s", cells.get("0,3").getJSONObject("v").getJSONObject("ct").getString("t"));
-        assertEquals("金额1234.5", cells.get("0,4").getJSONObject("v").get("v"));
+        assertEquals("金額1234.5", cells.get("0,4").getJSONObject("v").get("v"));
         assertEquals(12L, cells.get("0,5").getJSONObject("v").get("v"));
         assertEquals("12.0", cells.get("0,5").getJSONObject("v").getString("m"));
         assertEquals("1234567890123456.7", cells.get("0,6").getJSONObject("v").get("v"));
-        // 断言：第二行，整数存成整数；数值格式下的非数字文本、空值仍是文本
+        // 斷言：第二行，整數存成整數；數值格式下的非數字文字、空值仍是文字
         assertEquals(2000L, cells.get("1,0").getJSONObject("v").get("v"));
         assertEquals("2000", cells.get("1,0").getJSONObject("v").getString("m"));
         assertEquals("", cells.get("1,2").getJSONObject("v").get("v"));
@@ -829,11 +829,11 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_largeIntegersAsDouble_highPrecisionKeptAsText() {
-        // 准备参数：同一个金额占位符（数值格式）展开多行；另一列是文本格式（上游跟进 UP-30）
+        // 準備引數：同一個金額佔位符（數值格式）展開多行；另一列是文字格式（上游跟進 UP-30）
         List<JSONObject> sheets = sheets(cell(0, 0, "#{s.amount}", "\"ct\":{\"fa\":\"General\",\"t\":\"n\"}"),
                 cell(0, 1, "#{s.amount}", "\"ct\":{\"fa\":\"@\",\"t\":\"s\"}"));
-        // mock 方法：DECIMAL(20) 的 ±10^19（BigDecimal、BigInteger 两种 JDBC 类型）、真正超过 15 位有效数字的数、
-        // double 溢出与下溢、Infinity、15 位整数、小数
+        // mock 方法：DECIMAL(20) 的 ±10^19（BigDecimal、BigInteger 兩種 JDBC 型別）、真正超過 15 位有效數字的數、
+        // double 溢位與下溢、Infinity、15 位整數、小數
         mockData("s",
                 rowOf("amount", new BigDecimal("10000000000000000000")),
                 rowOf("amount", new java.math.BigInteger("-10000000000000000000")),
@@ -844,81 +844,81 @@ public class AjExcelSheetExpanderTest {
                 rowOf("amount", new BigDecimal("999999999999999")),
                 rowOf("amount", new BigDecimal("-0.000001")));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：±10^19 超出 long 但 Excel 能准确表示，存成 double 数值，不溢出成负数
+        // 斷言：±10^19 超出 long 但 Excel 能準確表示，存成 double 數值，不溢位成負數
         Map<String, JSONObject> cells = cells(sheets.get(0));
         JSONObject positive = cells.get("0,0").getJSONObject("v");
         assertEquals(1e19, positive.get("v"));
-        assertEquals("10000000000000000000", positive.getString("m")); // 常规格式显示完整数字（POI NumberToTextConverter）
+        assertEquals("10000000000000000000", positive.getString("m")); // 常規格式顯示完整數字（POI NumberToTextConverter）
         assertEquals("n", positive.getJSONObject("ct").getString("t"));
         assertEquals(-1e19, cells.get("1,0").getJSONObject("v").get("v"));
-        // 断言：真正超过 15 位有效数字、double 溢出或下溢、Infinity 的保持原值文本
+        // 斷言：真正超過 15 位有效數字、double 溢位或下溢、Infinity 的保持原值文字
         assertEquals("10000000000000000001", cells.get("2,0").getJSONObject("v").get("v"));
         assertTrue(cells.get("3,0").getJSONObject("v").get("v") instanceof String);
         assertTrue(cells.get("4,0").getJSONObject("v").get("v") instanceof String);
         assertEquals("Infinity", cells.get("5,0").getJSONObject("v").get("v"));
-        // 断言：15 位整数仍是整数，小数仍是数值
+        // 斷言：15 位整數仍是整數，小數仍是數值
         assertEquals(999999999999999L, cells.get("6,0").getJSONObject("v").get("v"));
         assertEquals(-0.000001, ((Number) cells.get("7,0").getJSONObject("v").get("v")).doubleValue());
-        // 断言：文本格式的列不变，仍为原值文本
+        // 斷言：文字格式的列不變，仍為原值文字
         assertEquals("10000000000000000000", cells.get("0,1").getJSONObject("v").get("v"));
         assertEquals("s", cells.get("0,1").getJSONObject("v").getJSONObject("ct").getString("t"));
     }
 
     /**
-     * 公式引用随展开改写的模板：A2 展开；A3 合计、A4 引用合计、B1 引用上方、B2 引用展开格本身、C3 跨两列的区域；第二个工作表跨表引用
+     * 公式引用隨展開改寫的範本：A2 展開；A3 合計、A4 引用合計、B1 引用上方、B2 引用展開格本身、C3 跨兩列的區域；第二個工作表跨表引用
      */
     private static List<JSONObject> formulaSheets() {
-        String sheet1 = "{\"name\":\"明细\",\"config\":{},\"calcChain\":[{\"r\":2,\"c\":0,\"index\":0},{\"r\":3,\"c\":0,\"index\":0},"
+        String sheet1 = "{\"name\":\"明細\",\"config\":{},\"calcChain\":[{\"r\":2,\"c\":0,\"index\":0},{\"r\":3,\"c\":0,\"index\":0},"
                 + "{\"r\":0,\"c\":1,\"index\":0},{\"r\":2,\"c\":2,\"index\":0}],\"celldata\":["
-                + cell(0, 0, "金额") + "," + cell(1, 0, "#{s.amount}") + ","
+                + cell(0, 0, "金額") + "," + cell(1, 0, "#{s.amount}") + ","
                 + "{\"r\":2,\"c\":0,\"v\":{\"v\":0,\"f\":\"=SUM(A2:A2)\"}},"
                 + "{\"r\":3,\"c\":0,\"v\":{\"v\":0,\"f\":\"=A3*2\"}},"
-                + "{\"r\":0,\"c\":1,\"v\":{\"v\":\"金额\",\"f\":\"=A1\"}},"
+                + "{\"r\":0,\"c\":1,\"v\":{\"v\":\"金額\",\"f\":\"=A1\"}},"
                 + "{\"r\":1,\"c\":1,\"v\":{\"v\":0,\"f\":\"=A2\"}},"
                 + "{\"r\":2,\"c\":2,\"v\":{\"v\":0,\"f\":\"=SUM(A2:B2)\"}},"
                 + "{\"r\":3,\"c\":2,\"v\":{\"v\":0,\"f\":\"=SUM(A3\"}}]}";
-        String sheet2 = "{\"name\":\"汇总\",\"celldata\":["
-                + "{\"r\":0,\"c\":0,\"v\":{\"v\":0,\"f\":\"=SUM(明细!A2:A2)\"}},"
-                + "{\"r\":1,\"c\":0,\"v\":{\"v\":0,\"f\":\"=明细!A3+A1\"}}]}";
+        String sheet2 = "{\"name\":\"彙總\",\"celldata\":["
+                + "{\"r\":0,\"c\":0,\"v\":{\"v\":0,\"f\":\"=SUM(明細!A2:A2)\"}},"
+                + "{\"r\":1,\"c\":0,\"v\":{\"v\":0,\"f\":\"=明細!A3+A1\"}}]}";
         return new ArrayList<>(JSON.parseArray("[" + sheet1 + "," + sheet2 + "]").toJavaList(JSONObject.class));
     }
 
     private static String formula(Map<String, JSONObject> cells, int r, int c) {
         JSONObject cell = cells.get(r + "," + c);
-        assertNotNull(cell, "(" + r + "," + c + ") 应该有单元格，实际有 " + cells.keySet());
+        assertNotNull(cell, "(" + r + "," + c + ") 應該有單元格，實際有 " + cells.keySet());
         return cell.getJSONObject("v").getString("f");
     }
 
     @Test
     public void testExpand_formulaReferencesFollowExpandedRows() {
-        // 准备参数：A2 展开 3 行（上游跟进 UP-30）
+        // 準備引數：A2 展開 3 行（上游跟進 UP-30）
         List<JSONObject> sheets = formulaSheets();
         // mock 方法
         mockData("s", rowOf("amount", 10), rowOf("amount", 20), rowOf("amount", 30));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：展开的数值
+        // 斷言：展開的數值
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals(30L, cells.get("3,0").getJSONObject("v").get("v"));
-        // 断言：下方的公式单元格下移 2 行；合计区间延伸到展开后的最后一行，引用合计的公式跟着下移
+        // 斷言：下方的公式單元格下移 2 行；合計區間延伸到展開後的最後一行，引用合計的公式跟著下移
         assertEquals("=SUM(A2:A4)", formula(cells, 4, 0));
         assertEquals("=A5*2", formula(cells, 5, 0));
-        // 断言：引用上方单元格、引用展开格本身（第一行）的公式不变
+        // 斷言：引用上方單元格、引用展開格本身（第一行）的公式不變
         assertEquals("=A1", formula(cells, 0, 1));
         assertEquals("=A2", formula(cells, 1, 1));
-        // 断言：跨两列的区域取最晚的结束行；无法解析的公式原样保留
+        // 斷言：跨兩列的區域取最晚的結束行；無法解析的公式原樣保留
         assertEquals("=SUM(A2:B4)", formula(cells, 2, 2));
         assertEquals("=SUM(A3", formula(cells, 3, 2));
-        // 断言：跨工作表引用按被引用工作表的扩展改写，本表引用不变
+        // 斷言：跨工作表引用按被引用工作表的擴充套件改寫，本表引用不變
         Map<String, JSONObject> summary = cells(sheets.get(1));
-        assertEquals("=SUM(明细!A2:A4)", formula(summary, 0, 0));
-        assertEquals("=明细!A5+A1", formula(summary, 1, 0));
-        // 断言：计算链的行号同公式单元格的新位置
+        assertEquals("=SUM(明細!A2:A4)", formula(summary, 0, 0));
+        assertEquals("=明細!A5+A1", formula(summary, 1, 0));
+        // 斷言：計算鏈的行號同公式單元格的新位置
         JSONArray calcChain = sheets.get(0).getJSONArray("calcChain");
         assertEquals(Arrays.asList(4, 5, 0, 2), calcChain.stream().map(o -> ((JSONObject) o).getInteger("r"))
                 .collect(java.util.stream.Collectors.toList()));
@@ -926,21 +926,21 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_formulaReferences_noRowsOrSingleRow_unchanged() {
-        // 准备参数、mock 方法：数据集 0 行（展开格消失、下方不上移）
+        // 準備引數、mock 方法：資料集 0 行（展開格消失、下方不上移）
         List<JSONObject> empty = formulaSheets();
         mockData("s");
         expander(null).expand(empty);
-        // 断言：没有扩展，公式与位置都不变
+        // 斷言：沒有擴充套件，公式與位置都不變
         Map<String, JSONObject> cells = cells(empty.get(0));
         assertEquals("=SUM(A2:A2)", formula(cells, 2, 0));
         assertEquals("=A3*2", formula(cells, 3, 0));
-        assertEquals("=SUM(明细!A2:A2)", formula(cells(empty.get(1)), 0, 0));
+        assertEquals("=SUM(明細!A2:A2)", formula(cells(empty.get(1)), 0, 0));
 
-        // 准备参数、mock 方法：数据集 1 行
+        // 準備引數、mock 方法：資料集 1 行
         List<JSONObject> single = formulaSheets();
         mockData("s", rowOf("amount", 10));
         expander(null).expand(single);
-        // 断言：1 行不扩展，公式与位置都不变
+        // 斷言：1 行不擴充套件，公式與位置都不變
         cells = cells(single.get(0));
         assertEquals("=SUM(A2:A2)", formula(cells, 2, 0));
         assertEquals("=A3*2", formula(cells, 3, 0));
@@ -948,31 +948,31 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_formulaReferences_mergedDynamicAndAutoCells() {
-        // 准备参数：A2 是纵向合并 2 行的动态单元格；B2 是自动扩展的静态格，右侧 C2 动态；A6 合计 A2:A3，C6 合计 C2
+        // 準備引數：A2 是縱向合併 2 行的動態單元格；B2 是自動擴充套件的靜態格，右側 C2 動態；A6 合計 A2:A3，C6 合計 C2
         List<JSONObject> sheets = sheets(
                 cell(1, 0, "#{s.v}", "\"mc\":{\"r\":1,\"c\":0,\"rs\":2,\"cs\":1}"),
                 "{\"r\":2,\"c\":0,\"v\":{\"mc\":{\"r\":1,\"c\":0}}}",
-                cell(1, 1, "分组", "\"auto\":\"1\""),
+                cell(1, 1, "分組", "\"auto\":\"1\""),
                 cell(1, 2, "#{s.v}"),
                 "{\"r\":5,\"c\":0,\"v\":{\"v\":0,\"f\":\"=SUM(A2:A3)\"}}",
                 "{\"r\":5,\"c\":2,\"v\":{\"v\":0,\"f\":\"=SUM(C2:C2)\"}}");
         // mock 方法
         mockData("s", rowOf("v", 1), rowOf("v", 2));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：合并的动态格每行占 2 行，A 列扩展 2 * 2 - 1 = 3 行（同源）；合计跟着下移，区间到展开后实际占到的最后一行（A5，
-        // 第二行数据的合并 A4:A5），引用的 A3 在模板合并范围内，同样取实际的最后一行
+        // 斷言：合併的動態格每行佔 2 行，A 列擴充套件 2 * 2 - 1 = 3 行（同源）；合計跟著下移，區間到展開後實際佔到的最後一行（A5，
+        // 第二行資料的合併 A4:A5），引用的 A3 在範本合併範圍內，同樣取實際的最後一行
         Map<String, JSONObject> cells = cells(sheets.get(0));
         assertEquals(2L, cells.get("3,0").getJSONObject("v").get("v"));
         assertEquals("=SUM(A2:A5)", formula(cells, 8, 0));
-        // 断言：C 列扩展 1 行
+        // 斷言：C 列擴充套件 1 行
         assertEquals("=SUM(C2:C3)", formula(cells, 6, 2));
     }
 
     /**
-     * 展开后 A 列的公式单元格（按行号）：同一位置可能有合并留下的空格子，只取带公式的
+     * 展開後 A 列的公式單元格（按行號）：同一位置可能有合併留下的空格子，只取帶公式的
      */
     private static String formulaInColumn(JSONObject sheet, int r, int c) {
         for (Object o : sheet.getJSONArray("celldata")) {
@@ -981,12 +981,12 @@ public class AjExcelSheetExpanderTest {
                 return cell.getJSONObject("v").getString("f");
             }
         }
-        return fail("(" + r + "," + c + ") 应该有公式单元格");
+        return fail("(" + r + "," + c + ") 應該有公式單元格");
     }
 
     @Test
     public void testExpand_formulaReferences_sheetNameCaseAndDuplicateNames() {
-        // 准备参数：Data 表 A2 展开；Summary 表用小写的 data! 跨表引用；两个没有名称（默认名）的工作表各自展开不同行数（上游跟进 UP-30）
+        // 準備引數：Data 表 A2 展開；Summary 表用小寫的 data! 跨表引用；兩個沒有名稱（預設名）的工作表各自展開不同行數（上游跟進 UP-30）
         String data = "{\"name\":\"Data\",\"celldata\":[" + cell(1, 0, "#{s.v}") + "]}";
         String summary = "{\"name\":\"Summary\",\"celldata\":[{\"r\":0,\"c\":0,\"v\":{\"v\":0,\"f\":\"=SUM(data!A2:A2)\"}}]}";
         String unnamed1 = "{\"celldata\":[" + cell(1, 0, "#{s.v}") + ",{\"r\":2,\"c\":0,\"v\":{\"v\":0,\"f\":\"=SUM(A2:A2)\"}}]}";
@@ -997,116 +997,116 @@ public class AjExcelSheetExpanderTest {
         mockData("s", rowOf("v", 1), rowOf("v", 2), rowOf("v", 3));
         mockData("t", rowOf("v", 1), rowOf("v", 2));
 
-        // 调用
+        // 呼叫
         expander(null).expand(sheets);
 
-        // 断言：跨表引用的表名大小写不同也按 Data 的扩展改写，表名原样保留
+        // 斷言：跨表引用的表名大小寫不同也按 Data 的擴充套件改寫，表名原樣保留
         assertEquals("=SUM(data!A2:A4)", formula(cells(sheets.get(1)), 0, 0));
-        // 断言：两个默认名工作表各按自己的扩展改写，互不覆盖
+        // 斷言：兩個預設名工作表各按自己的擴充套件改寫，互不覆蓋
         assertEquals("=SUM(A2:A4)", formula(cells(sheets.get(2)), 4, 0));
         assertEquals("=SUM(A2:A3)", formula(cells(sheets.get(3)), 3, 0));
     }
 
     @Test
     public void testExpand_formulaReferences_staticAutoMergeShrinkAndGrow() {
-        // 准备参数：A2 是自动扩展的静态合并格（模板占 A2:A4），右侧 B2 动态；A5 引用合并起始格与整个合并范围
-        String merged = cell(1, 0, "分组", "\"auto\":\"1\",\"mc\":{\"r\":1,\"c\":0,\"rs\":3,\"cs\":1}");
+        // 準備引數：A2 是自動擴充套件的靜態合併格（範本佔 A2:A4），右側 B2 動態；A5 引用合併起始格與整個合併範圍
+        String merged = cell(1, 0, "分組", "\"auto\":\"1\",\"mc\":{\"r\":1,\"c\":0,\"rs\":3,\"cs\":1}");
         String covered1 = "{\"r\":2,\"c\":0,\"v\":{\"mc\":{\"r\":1,\"c\":0}}}";
         String covered2 = "{\"r\":3,\"c\":0,\"v\":{\"mc\":{\"r\":1,\"c\":0}}}";
         String formulas = "{\"r\":4,\"c\":0,\"v\":{\"v\":0,\"f\":\"=COUNTA(A2:A2)+COUNTA(A2:A4)\"}}";
-        // mock 方法：B2 只有 1 行，合并缩短为 1 行（A 列上移 2 行）
+        // mock 方法：B2 只有 1 行，合併縮短為 1 行（A 列上移 2 行）
         List<JSONObject> shrink = sheets(merged, covered1, covered2, cell(1, 1, "#{s.v}"), formulas);
         mockData("s", rowOf("v", 1));
         expander(null).expand(shrink);
-        // 断言：合计上移到第 3 行；引用合并范围的都落在实际的 A2，没有负的、倒序的行号
+        // 斷言：合計上移到第 3 行；引用合併範圍的都落在實際的 A2，沒有負的、倒序的行號
         assertEquals("=COUNTA(A2:A2)+COUNTA(A2:A2)", formulaInColumn(shrink.get(0), 2, 0));
 
-        // mock 方法：B2 有 5 行，合并变长为 5 行（A 列下移 2 行）
+        // mock 方法：B2 有 5 行，合併變長為 5 行（A 列下移 2 行）
         List<JSONObject> grow = sheets(merged, covered1, covered2, cell(1, 1, "#{s.v}"), formulas);
         mockData("s", rowOf("v", 1), rowOf("v", 2), rowOf("v", 3), rowOf("v", 4), rowOf("v", 5));
         expander(null).expand(grow);
-        // 断言：合计下移到第 7 行；引用合并起始格的区间也延伸到实际的最后一行 A6
+        // 斷言：合計下移到第 7 行；引用合併起始格的區間也延伸到實際的最後一行 A6
         assertEquals("=COUNTA(A2:A6)+COUNTA(A2:A6)", formulaInColumn(grow.get(0), 6, 0));
     }
 
-    // ========== 上游跟进：展开超过工作表行数 ==========
+    // ========== 上游跟進：展開超過工作表行數 ==========
 
     @Test
     public void testExpand_rowCount_coversExpandedMergesAndKeepsLargerTemplate() {
-        // 准备参数：A1 动态、每行数据合并 2 行；模板行数 10，另有不带 row 的同样模板
+        // 準備引數：A1 動態、每行資料合併 2 行；範本行數 10，另有不帶 row 的同樣範本
         String dynamicMerge = cell(0, 0, "#{s.v}", "\"mc\":{\"r\":0,\"c\":0,\"rs\":2,\"cs\":1}");
-        // mock 方法：s 有 100 行，A 列占到第 200 行（末行数据合并在 A199:A200，最后一个单元格在第 199 行）
+        // mock 方法：s 有 100 行，A 列佔到第 200 行（末行資料合併在 A199:A200，最後一個單元格在第 199 行）
         JSONObject[] rows = new JSONObject[100];
         for (int i = 0; i < rows.length; i++) {
             rows[i] = rowOf("v", i);
         }
         mockData("s", rows);
 
-        // 调用：模板行数 10，小于展开后占到的行数
+        // 呼叫：範本行數 10，小於展開後佔到的行數
         List<JSONObject> small = sheets(dynamicMerge);
         small.get(0).put("row", 10);
         expander(null).expand(small);
-        // 断言：行数扩到末行合并的最后一行，不只到最后一个单元格
+        // 斷言：行數擴到末行合併的最後一行，不只到最後一個單元格
         assertEquals(198, small.get(0).getJSONArray("celldata").getJSONObject(99).getIntValue("r"));
         assertEquals(200, small.get(0).getIntValue("row"));
 
-        // 调用：模板行数 1000，大于展开后占到的行数
+        // 呼叫：範本行數 1000，大於展開後佔到的行數
         List<JSONObject> large = sheets(dynamicMerge);
         large.get(0).put("row", 1000);
         expander(null).expand(large);
-        // 断言：保持模板的行数，留出的空白行照常显示
+        // 斷言：保持範本的行數，留出的空白行照常顯示
         assertEquals(1000, large.get(0).getIntValue("row"));
 
-        // 调用：没有 row，按 Luckysheet 默认的 84 行比较
+        // 呼叫：沒有 row，按 Luckysheet 預設的 84 行比較
         List<JSONObject> missing = sheets(dynamicMerge);
         expander(null).expand(missing);
-        // 断言：超过默认行数时写入
+        // 斷言：超過預設行數時寫入
         assertEquals(200, missing.get(0).getIntValue("row"));
 
-        // 调用：没有 row、展开后不超过默认行数
+        // 呼叫：沒有 row、展開後不超過預設行數
         List<JSONObject> fits = sheets(cell(0, 0, "a"), cell(83, 0, "b"));
         expander(null).expand(fits);
-        // 断言：不写入 row，同源
+        // 斷言：不寫入 row，同源
         assertFalse(fits.get(0).containsKey("row"));
     }
 
-    // ========== 上游 I9AKF7：延迟生成，与流式写出的结果同逐格展开、内存写出 ==========
+    // ========== 上游 I9AKF7：延遲生成，與流式寫出的結果同逐格展開、記憶體寫出 ==========
 
     /**
-     * 延迟生成、流式写出用的纯表格模板：两层带样式的表头（合并、边框、行高、列宽）、数值 / 文本 / 日期格式 / 前后缀的动态列、
-     * 静态自动扩展列、纵向合并的动态列（不延迟）、表格下方的静态单元格与第二个数据集的表格
+     * 延遲生成、流式寫出用的純表格範本：兩層帶樣式的表頭（合併、邊框、行高、列寬）、數值 / 文字 / 日期格式 / 前字尾的動態列、
+     * 靜態自動擴充套件列、縱向合併的動態列（不延遲）、表格下方的靜態單元格與第二個資料集的表格
      */
     private static List<JSONObject> deferTemplate() {
-        String json = "[{\"name\":\"明细\",\"status\":1,\"row\":40,\"config\":{"
+        String json = "[{\"name\":\"明細\",\"status\":1,\"row\":40,\"config\":{"
                 + "\"columnlen\":{\"0\":120,\"1\":90,\"3\":140},\"rowlen\":{\"0\":32,\"2\":24,\"12\":28},"
                 + "\"borderInfo\":["
                 + "{\"rangeType\":\"range\",\"borderType\":\"border-all\",\"style\":1,\"color\":\"#333333\",\"range\":[{\"row\":[0,2],\"column\":[0,5]}]},"
                 + "{\"rangeType\":\"cell\",\"value\":{\"row_index\":4,\"col_index\":6,\"b\":{\"style\":2,\"color\":\"#ff0000\"}}}]},"
                 + "\"celldata\":["
-                + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"销售明细\",\"m\":\"销售明细\",\"bl\":1,\"fs\":16,\"ht\":0,\"bg\":\"#ffcc00\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":6}}},"
+                + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"銷售明細\",\"m\":\"銷售明細\",\"bl\":1,\"fs\":16,\"ht\":0,\"bg\":\"#ffcc00\",\"mc\":{\"r\":0,\"c\":0,\"rs\":1,\"cs\":6}}},"
                 + "{\"r\":0,\"c\":1,\"v\":{\"mc\":{\"r\":0,\"c\":0}}},"
-                + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"地区\",\"m\":\"地区\",\"bl\":1}},"
-                + "{\"r\":1,\"c\":1,\"v\":{\"v\":\"名称\",\"m\":\"名称\",\"bl\":1}},"
-                + "{\"r\":1,\"c\":2,\"v\":{\"v\":\"金额\",\"m\":\"金额\",\"bl\":1,\"ht\":2}},"
+                + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"地區\",\"m\":\"地區\",\"bl\":1}},"
+                + "{\"r\":1,\"c\":1,\"v\":{\"v\":\"名稱\",\"m\":\"名稱\",\"bl\":1}},"
+                + "{\"r\":1,\"c\":2,\"v\":{\"v\":\"金額\",\"m\":\"金額\",\"bl\":1,\"ht\":2}},"
                 + "{\"r\":1,\"c\":3,\"v\":{\"v\":\"日期\",\"m\":\"日期\",\"bl\":1}},"
-                + "{\"r\":1,\"c\":4,\"v\":{\"v\":\"说明\",\"m\":\"说明\",\"bl\":1}},"
-                + "{\"r\":1,\"c\":5,\"v\":{\"v\":\"编号\",\"m\":\"编号\",\"bl\":1}},"
-                // 静态自动扩展列：按右侧动态列的行数向下合并
-                + "{\"r\":2,\"c\":0,\"v\":{\"v\":\"华东\",\"m\":\"华东\",\"auto\":\"1\",\"vt\":0}},"
+                + "{\"r\":1,\"c\":4,\"v\":{\"v\":\"說明\",\"m\":\"說明\",\"bl\":1}},"
+                + "{\"r\":1,\"c\":5,\"v\":{\"v\":\"編號\",\"m\":\"編號\",\"bl\":1}},"
+                // 靜態自動擴充套件列：按右側動態列的行數向下合併
+                + "{\"r\":2,\"c\":0,\"v\":{\"v\":\"華東\",\"m\":\"華東\",\"auto\":\"1\",\"vt\":0}},"
                 + "{\"r\":2,\"c\":1,\"v\":{\"v\":\"#{big.name}\",\"m\":\"#{big.name}\",\"fc\":\"#0000ff\"}},"
                 + "{\"r\":2,\"c\":2,\"v\":{\"v\":\"#{big.amount}\",\"m\":\"#{big.amount}\",\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"},\"ht\":2}},"
                 + "{\"r\":2,\"c\":3,\"v\":{\"v\":\"#{big.day}\",\"m\":\"#{big.day}\",\"ct\":{\"fa\":\"yyyy-MM-dd\",\"t\":\"d\"}}},"
-                + "{\"r\":2,\"c\":4,\"v\":{\"v\":\"备注：#{big.memo}\",\"m\":\"备注：#{big.memo}\",\"tb\":\"2\"}},"
+                + "{\"r\":2,\"c\":4,\"v\":{\"v\":\"備註：#{big.memo}\",\"m\":\"備註：#{big.memo}\",\"tb\":\"2\"}},"
                 + "{\"r\":2,\"c\":5,\"v\":{\"v\":\"#{big.code}\",\"m\":\"#{big.code}\",\"ct\":{\"fa\":\"@\",\"t\":\"s\"}}},"
-                // 纵向合并的动态列（每行占 2 行，不延迟生成）
+                // 縱向合併的動態列（每行佔 2 行，不延遲生成）
                 + "{\"r\":2,\"c\":7,\"v\":{\"v\":\"#{sub.label}\",\"m\":\"#{sub.label}\",\"mc\":{\"r\":2,\"c\":7,\"rs\":2,\"cs\":1}}},"
                 + "{\"r\":3,\"c\":7,\"v\":{\"mc\":{\"r\":2,\"c\":7}}},"
-                // 表格下方：静态单元格（随扩展下移）、第二个数据集
-                + "{\"r\":4,\"c\":0,\"v\":{\"v\":\"合计行（静态）\",\"m\":\"合计行（静态）\",\"it\":1}},"
-                + "{\"r\":4,\"c\":6,\"v\":{\"v\":\"只有边框的右侧格\",\"m\":\"只有边框的右侧格\"}},"
+                // 表格下方：靜態單元格（隨擴充套件下移）、第二個資料集
+                + "{\"r\":4,\"c\":0,\"v\":{\"v\":\"合計行（靜態）\",\"m\":\"合計行（靜態）\",\"it\":1}},"
+                + "{\"r\":4,\"c\":6,\"v\":{\"v\":\"只有邊框的右側格\",\"m\":\"只有邊框的右側格\"}},"
                 + "{\"r\":6,\"c\":1,\"v\":{\"v\":\"#{sub.label}\",\"m\":\"#{sub.label}\",\"bg\":\"#eeeeee\"}},"
                 + "{\"r\":6,\"c\":2,\"v\":{\"v\":\"#{sub.value}\",\"m\":\"#{sub.value}\"}},"
-                + "{\"r\":12,\"c\":0,\"v\":{\"v\":\"页脚\",\"m\":\"页脚\"}}"
+                + "{\"r\":12,\"c\":0,\"v\":{\"v\":\"頁尾\",\"m\":\"頁尾\"}}"
                 + "]}]";
         return new ArrayList<>(JSON.parseArray(json).toJavaList(JSONObject.class));
     }
@@ -1115,7 +1115,7 @@ public class AjExcelSheetExpanderTest {
         List<JSONObject> big = new ArrayList<>();
         for (int i = 0; i < bigRows; i++) {
             JSONObject row = new JSONObject();
-            row.put("name", "名称" + i);
+            row.put("name", "名稱" + i);
             row.put("amount", i % 7 == 0 ? new BigDecimal(i + ".25") : (Object) (i * 3));
             row.put("day", "2026-11-" + String.format("%02d", i % 28 + 1));
             row.put("memo", i % 5 == 0 ? null : "第" + i + "行");
@@ -1151,18 +1151,18 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_deferred_materializeSameAsEager() {
-        // 准备参数
+        // 準備引數
         mockBigData(50);
 
-        // 调用：不延迟、延迟后原位展开
+        // 呼叫：不延遲、延遲後原位展開
         List<JSONObject> eager = expandBig(false);
         List<JSONObject> deferred = expandBig(true);
         long deferredCells = AjExcelSheetExpander.countDeferredCells(deferred);
         AjExcelSheetExpander.materialize(deferred);
 
-        // 断言：5 个不合并的动态列 × 50 行延迟生成；纵向合并、第二个数据集的 2 列 × 3 行也延迟（各 3 行），合并的不延迟
+        // 斷言：5 個不合並的動態列 × 50 行延遲生成；縱向合併、第二個資料集的 2 列 × 3 行也延遲（各 3 行），合併的不延遲
         assertEquals(5 * 50 + 2 * 3, deferredCells);
-        // 断言：原位展开后的工作表（celldata 顺序、合并、行数）与不延迟时完全相同
+        // 斷言：原位展開後的工作表（celldata 順序、合併、行數）與不延遲時完全相同
         assertEquals(JSON.toJSONString(eager),
                 JSON.toJSONString(deferred));
         assertEquals(0, AjExcelSheetExpander.countDeferredCells(deferred));
@@ -1170,31 +1170,31 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_deferred_streamingSameAsInMemory() throws IOException {
-        // 准备参数：模板可流式写出；数据跨过刷盘间隔
+        // 準備引數：範本可流式寫出；資料跨過刷盤間隔
         assertTrue(AjXlsExportUtil.isStreamable(deferTemplate()));
         mockBigData(2600);
 
-        // 调用：原来的逐格展开 + 内存写出、延迟生成 + 流式写出
+        // 呼叫：原來的逐格展開 + 記憶體寫出、延遲生成 + 流式寫出
         try (XSSFWorkbook expected = inMemoryXlsx(expandBig(false));
              XSSFWorkbook actual = streamingXlsx(expandBig(true))) {
-            // 断言：逐个单元格的值、显示文本、样式一致
+            // 斷言：逐個單元格的值、顯示文字、樣式一致
             assertWorkbookEquals(expected, actual);
-            // 断言：抽查几个位置
+            // 斷言：抽查幾個位置
             Sheet sheet = actual.getSheetAt(0);
             DataFormatter formatter = new DataFormatter(Locale.CHINA);
-            assertEquals("名称2599", sheet.getRow(2 + 2599).getCell(1).getStringCellValue());
+            assertEquals("名稱2599", sheet.getRow(2 + 2599).getCell(1).getStringCellValue());
             assertEquals(CellType.NUMERIC, sheet.getRow(2 + 7).getCell(2).getCellType());
             assertEquals("7.25", formatter.formatCellValue(sheet.getRow(2 + 7).getCell(2)).replace(",", ""));
             assertEquals("00005", sheet.getRow(2 + 5).getCell(5).getStringCellValue());
-            assertEquals("备注：", sheet.getRow(2 + 5).getCell(4).getStringCellValue());
-            assertEquals("合计行（静态）", sheet.getRow(2 + 2600 + 1).getCell(0).getStringCellValue());
+            assertEquals("備註：", sheet.getRow(2 + 5).getCell(4).getStringCellValue());
+            assertEquals("合計行（靜態）", sheet.getRow(2 + 2600 + 1).getCell(0).getStringCellValue());
             assertTrue(sheet.getMergedRegions().contains(CellRangeAddress.valueOf("A3:A2602")));
         }
     }
 
     @Test
     public void testExpand_deferred_streamingBordersBeyondContentSameAsInMemory() throws IOException {
-        // 准备参数：边框逐行叠加，范围远超内容（跨过刷盘间隔）、彼此交叠、有清除、有只落在空白位置的单格边框、有不合法的
+        // 準備引數：邊框逐行疊加，範圍遠超內容（跨過刷盤間隔）、彼此交疊、有清除、有隻落在空白位置的單格邊框、有不合法的
         mockBigData(120);
         List<JSONObject> eager = expandBig(false);
         List<JSONObject> deferred = expandBig(true);
@@ -1211,7 +1211,7 @@ public class AjExcelSheetExpanderTest {
                     + "]"));
         }
 
-        // 调用、断言：逐个单元格（含只有边框的行）的值、样式、行高与内存写出一致
+        // 呼叫、斷言：逐個單元格（含只有邊框的行）的值、樣式、行高與記憶體寫出一致
         try (XSSFWorkbook expected = inMemoryXlsx(eager);
              XSSFWorkbook actual = streamingXlsx(deferred)) {
             assertWorkbookEquals(expected, actual);
@@ -1222,9 +1222,9 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_deferred_streamingHiddenRowsSameAsInMemory() throws IOException {
-        // 准备参数：120 行数据展开后，数据在第 3..122 行，合计行 124、第二个表格 126..128、页脚 132（下标从 0 起为 123、125..127、131）；
-        // 隐藏：有内容的数据行 5、两表之间的空白行 124、页脚前的空白行 129、页脚之后的空白行 200 与跨过刷盘间隔的 3000；
-        // 空白行 124 另设行高（建出的隐藏行同非流式不设行高），不隐藏的空白行 122、128、130 不建
+        // 準備引數：120 行資料展開後，資料在第 3..122 行，合計行 124、第二個表格 126..128、頁尾 132（下標從 0 起為 123、125..127、131）；
+        // 隱藏：有內容的資料行 5、兩表之間的空白行 124、頁尾前的空白行 129、頁尾之後的空白行 200 與跨過刷盤間隔的 3000；
+        // 空白行 124 另設行高（建出的隱藏行同非流式不設行高），不隱藏的空白行 122、128、130 不建
         mockBigData(120);
         List<JSONObject> eager = expandBig(false);
         List<JSONObject> deferred = expandBig(true);
@@ -1235,28 +1235,28 @@ public class AjExcelSheetExpanderTest {
             config.getJSONObject("rowlen").put("124", 40);
         }
 
-        // 调用：原来的逐格展开 + 内存写出、延迟生成 + 流式写出
+        // 呼叫：原來的逐格展開 + 記憶體寫出、延遲生成 + 流式寫出
         try (XSSFWorkbook expected = inMemoryXlsx(eager);
              XSSFWorkbook actual = streamingXlsx(deferred)) {
-            // 断言：逐行一致（含隐藏、行高、只建隐藏行的空白行）
+            // 斷言：逐行一致（含隱藏、行高、只建隱藏行的空白行）
             assertWorkbookEquals(expected, actual);
             Sheet sheet = actual.getSheetAt(0);
             assertEquals(3000, sheet.getLastRowNum());
             for (int r : new int[]{5, 124, 129, 200, 3000}) {
-                assertTrue(sheet.getRow(r).getZeroHeight(), "隐藏行 " + r);
+                assertTrue(sheet.getRow(r).getZeroHeight(), "隱藏行 " + r);
             }
-            assertEquals("名称3", sheet.getRow(5).getCell(1).getStringCellValue());
+            assertEquals("名稱3", sheet.getRow(5).getCell(1).getStringCellValue());
             assertEquals(30f, sheet.getRow(5).getHeightInPoints());
             assertEquals(0, sheet.getRow(124).getPhysicalNumberOfCells());
             assertEquals(sheet.getDefaultRowHeightInPoints(), sheet.getRow(124).getHeightInPoints());
             assertFalse(sheet.getRow(4).getZeroHeight());
-            // 断言：不隐藏的空白行不建
+            // 斷言：不隱藏的空白行不建
             assertNull(sheet.getRow(122));
             assertNull(sheet.getRow(128));
             assertNull(sheet.getRow(130));
             assertNull(sheet.getRow(201));
         }
-        // 断言：PDF 的工作簿只隐藏最后一行之前的行（AjXlsPdfWriter 不画隐藏行，见 AjXlsExportUtil 的差异 12），之后的不建，不会多画空白行
+        // 斷言：PDF 的工作簿只隱藏最後一行之前的行（AjXlsPdfWriter 不畫隱藏行，見 AjXlsExportUtil 的差異 12），之後的不建，不會多畫空白行
         AjExcelSheetExpander.materialize(deferred);
         try (XSSFWorkbook pdf = AjXlsExportUtil.buildPdfWorkbook(deferred)) {
             assertEquals(131, pdf.getSheetAt(0).getLastRowNum());
@@ -1268,15 +1268,15 @@ public class AjExcelSheetExpanderTest {
     }
 
     /**
-     * 不能流式写出的模板：在 {@link #deferTemplate} 上加公式（同表整列求和、跨工作表引用）、富文本、嵌入图片、图表，
-     * 以及第二个工作表里带公式的动态单元格（不延迟生成）
+     * 不能流式寫出的範本：在 {@link #deferTemplate} 上加公式（同表整列求和、跨工作表引用）、富文字、嵌入圖片、圖表，
+     * 以及第二個工作表裡帶公式的動態單元格（不延遲生成）
      */
     private static List<JSONObject> complexTemplate() {
         List<JSONObject> sheets = deferTemplate();
         JSONObject sheet = sheets.get(0);
         JSONArray cellData = sheet.getJSONArray("celldata");
         cellData.add(JSON.parseObject("{\"r\":4,\"c\":2,\"v\":{\"f\":\"=SUM(C3:C3)\",\"v\":0,\"m\":\"0\",\"ct\":{\"fa\":\"#,##0.00\",\"t\":\"n\"},\"bl\":1}}"));
-        cellData.add(JSON.parseObject("{\"r\":12,\"c\":3,\"v\":{\"ct\":{\"fa\":\"General\",\"t\":\"inlineStr\",\"s\":[{\"v\":\"粗\",\"bl\":1},{\"v\":\"体\"}]}}}"));
+        cellData.add(JSON.parseObject("{\"r\":12,\"c\":3,\"v\":{\"ct\":{\"fa\":\"General\",\"t\":\"inlineStr\",\"s\":[{\"v\":\"粗\",\"bl\":1},{\"v\":\"體\"}]}}}"));
         sheet.put("images", JSON.parseObject("{\"img\":{\"type\":\"3\",\"src\":\"data:image/png;base64,"
                 + "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==\","
                 + "\"default\":{\"left\":500,\"top\":30,\"width\":40,\"height\":20}}}"));
@@ -1284,10 +1284,10 @@ public class AjExcelSheetExpanderTest {
                 + "\"chartOptions\":{\"chart_id\":\"c1\",\"chartAllType\":\"echarts|column|default\",\"rangeTxt\":\"B2:C3\","
                 + "\"rangeArray\":[{\"row\":[1,2],\"column\":[1,2]}],"
                 + "\"rangeColCheck\":{\"exits\":true,\"range\":[0,0]},\"rangeRowCheck\":{\"exits\":true,\"range\":[0,0]},"
-                + "\"defaultOption\":{\"title\":{\"show\":true,\"text\":\"金额\"},\"legend\":{\"show\":true}}}}]"));
-        sheets.add(JSON.parseObject("{\"name\":\"汇总\",\"config\":{},\"celldata\":["
-                + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"明细合计\",\"m\":\"明细合计\"}},"
-                + "{\"r\":0,\"c\":1,\"v\":{\"f\":\"=SUM(明细!C3:C3)\",\"v\":0,\"m\":\"0\"}},"
+                + "\"defaultOption\":{\"title\":{\"show\":true,\"text\":\"金額\"},\"legend\":{\"show\":true}}}}]"));
+        sheets.add(JSON.parseObject("{\"name\":\"彙總\",\"config\":{},\"celldata\":["
+                + "{\"r\":0,\"c\":0,\"v\":{\"v\":\"明細合計\",\"m\":\"明細合計\"}},"
+                + "{\"r\":0,\"c\":1,\"v\":{\"f\":\"=SUM(明細!C3:C3)\",\"v\":0,\"m\":\"0\"}},"
                 + "{\"r\":1,\"c\":0,\"v\":{\"v\":\"#{sub.label}\",\"m\":\"#{sub.label}\"}},"
                 + "{\"r\":1,\"c\":1,\"v\":{\"v\":\"#{sub.value}\",\"m\":\"#{sub.value}\",\"f\":\"=A2\"}}]}"));
         return sheets;
@@ -1295,22 +1295,22 @@ public class AjExcelSheetExpanderTest {
 
     @Test
     public void testExpand_deferred_complexInMemorySameAsEager() throws IOException {
-        // 准备参数：有公式、富文本、图片、图表，不能流式写出
+        // 準備引數：有公式、富文字、圖片、圖表，不能流式寫出
         assertFalse(AjXlsExportUtil.isStreamable(complexTemplate()));
         mockBigData(300);
 
-        // 调用：原来的逐格展开 + 内存写出、延迟生成 + 内存写出（建到哪一行才生成）
+        // 呼叫：原來的逐格展開 + 記憶體寫出、延遲生成 + 記憶體寫出（建到哪一行才生成）
         List<JSONObject> eager = complexTemplate();
         new AjExcelSheetExpander(dataSetService, null, null).expand(eager);
         List<JSONObject> deferred = complexTemplate();
         new AjExcelSheetExpander(dataSetService, null, null).setDeferDynamicCells(true).expand(deferred);
-        // 断言：不合并的动态列延迟生成；带公式的动态单元格（汇总!B2）不延迟，同公式一样逐个改写引用
+        // 斷言：不合並的動態列延遲生成；帶公式的動態單元格（彙總!B2）不延遲，同公式一樣逐個改寫引用
         assertEquals(5 * 300 + 2 * 3 + 3, AjExcelSheetExpander.countDeferredCells(deferred));
         try (XSSFWorkbook expected = inMemoryXlsx(eager);
              XSSFWorkbook actual = inMemoryXlsx(deferred)) {
-            // 断言：逐个单元格的值（公式单元格比公式文本）、样式、合并、行高列宽一致
+            // 斷言：逐個單元格的值（公式單元格比公式文字）、樣式、合併、行高列寬一致
             assertWorkbookEquals(expected, actual);
-            // 断言：公式按展开后的数据改写、缓存值一致
+            // 斷言：公式按展開後的資料改寫、快取值一致
             for (int i = 0; i < expected.getNumberOfSheets(); i++) {
                 for (Row row : expected.getSheetAt(i)) {
                     for (Cell cell : row) {
@@ -1339,14 +1339,14 @@ public class AjExcelSheetExpanderTest {
                     sum = amount;
                 }
                 Cell memo = row.getCell(3);
-                richText |= memo != null && memo.getCellType() == CellType.STRING && "粗体".equals(memo.getStringCellValue());
+                richText |= memo != null && memo.getCellType() == CellType.STRING && "粗體".equals(memo.getStringCellValue());
             }
             assertNotNull(sum);
             assertEquals("SUM(C3:C302)", sum.getCellFormula());
             assertEquals(total, sum.getNumericCellValue(), 0.000001);
             assertEquals(total, actual.getSheetAt(1).getRow(0).getCell(1).getNumericCellValue(), 0.000001);
             assertTrue(richText);
-            // 断言：图片、图表一致，图表的数据区域随展开延伸
+            // 斷言：圖片、圖表一致，圖表的資料區域隨展開延伸
             assertEquals(1, actual.getAllPictures().size());
             List<XSSFChart> expectedCharts = ((XSSFSheet) expected.getSheetAt(0)).getDrawingPatriarch().getCharts();
             List<XSSFChart> actualCharts = ((XSSFSheet) detail).getDrawingPatriarch().getCharts();
@@ -1354,7 +1354,7 @@ public class AjExcelSheetExpanderTest {
             assertEquals(expectedCharts.get(0).getCTChart().toString(), actualCharts.get(0).getCTChart().toString());
             assertTrue(actualCharts.get(0).getCTChart().toString().contains("$C$3:$C$302"));
         }
-        // 断言：PDF 的工作簿同样直接按延迟生成的单元格建，与逐格展开时一致
+        // 斷言：PDF 的工作簿同樣直接按延遲生成的單元格建，與逐格展開時一致
         try (XSSFWorkbook expected = AjXlsExportUtil.buildPdfWorkbook(eager);
              XSSFWorkbook actual = AjXlsExportUtil.buildPdfWorkbook(deferred)) {
             assertWorkbookEquals(expected, actual);
@@ -1369,11 +1369,11 @@ public class AjExcelSheetExpanderTest {
             Sheet a = actual.getSheetAt(i);
             assertEquals(e.getSheetName(), a.getSheetName());
             assertEquals(e.isSelected(), a.isSelected());
-            assertEquals(new HashSet<>(e.getMergedRegions()), new HashSet<>(a.getMergedRegions()), "合并区域");
+            assertEquals(new HashSet<>(e.getMergedRegions()), new HashSet<>(a.getMergedRegions()), "合併區域");
             for (int col = 0; col < 10; col++) {
-                assertEquals(e.getColumnWidth(col), a.getColumnWidth(col), "列宽 " + col);
+                assertEquals(e.getColumnWidth(col), a.getColumnWidth(col), "列寬 " + col);
             }
-            assertEquals(e.getLastRowNum(), a.getLastRowNum(), "最后一行");
+            assertEquals(e.getLastRowNum(), a.getLastRowNum(), "最後一行");
             int compared = 0;
             for (int r = 0; r <= e.getLastRowNum(); r++) {
                 Row er = e.getRow(r);
@@ -1383,8 +1383,8 @@ public class AjExcelSheetExpanderTest {
                     continue;
                 }
                 assertEquals(er.getHeightInPoints(), ar.getHeightInPoints(), "行高 " + r);
-                assertEquals(er.getZeroHeight(), ar.getZeroHeight(), "隐藏 " + r);
-                assertEquals(cellKeys(er), cellKeys(ar), "行 " + r + " 的单元格");
+                assertEquals(er.getZeroHeight(), ar.getZeroHeight(), "隱藏 " + r);
+                assertEquals(cellKeys(er), cellKeys(ar), "行 " + r + " 的單元格");
                 for (Cell ec : er) {
                     Cell ac = ar.getCell(ec.getColumnIndex());
                     String where = ec.getAddress().formatAsString();
@@ -1418,10 +1418,10 @@ public class AjExcelSheetExpanderTest {
         return color == null ? null : color.getARGBHex();
     }
 
-    // TODO @AI：AjExcelSheetExpander 所爱 的 Test 噢。DONE：（原 AjExcelSheetExpanderLayoutTest，并入为本类的 @Nested LayoutTest；用例测的都是 AjExcelSheetExpander 的展开）
+    // TODO @AI：AjExcelSheetExpander 所愛 的 Test 噢。DONE：（原 AjExcelSheetExpanderLayoutTest，併入為本類的 @Nested LayoutTest；用例測的都是 AjExcelSheetExpander 的展開）
     /**
-     * {@link AjExcelSheetExpander} 的主从、横向扩展、分组与交叉表、条件隐藏行（类注释的差异 11，上游跟进 UP-F05）的单元测试；
-     * 模板按上游 issue 的场景手写：I5YB0O 主从、IC1MSV 横向排列、IDP517 交叉表、IIB434 按条件隐藏行
+     * {@link AjExcelSheetExpander} 的主從、橫向擴充套件、分組與交叉表、條件隱藏行（類註解的差異 11，上游跟進 UP-F05）的單元測試；
+     * 範本按上游 issue 的場景手寫：I5YB0O 主從、IC1MSV 橫向排列、IDP517 交叉表、IIB434 按條件隱藏行
      */
     @Nested
     class LayoutTest {
@@ -1433,7 +1433,7 @@ public class AjExcelSheetExpanderTest {
             dataSetService = Mockito.mock(AjDataSetService.class);
         }
 
-        // ========== 构造工具 ==========
+        // ========== 構造工具 ==========
 
         private static String cell(int r, int c, String text) {
             return "{\"r\":" + r + ",\"c\":" + c + ",\"v\":{\"v\":\"" + text + "\",\"m\":\"" + text + "\"}}";
@@ -1471,81 +1471,81 @@ public class AjExcelSheetExpanderTest {
             Map<String, JSONObject> map = new LinkedHashMap<>();
             for (Object o : sheet.getJSONArray("celldata")) {
                 JSONObject cell = (JSONObject) o;
-                assertNull(map.put(cell.getInteger("r") + "," + cell.getInteger("c"), cell), "位置重复：" + cell);
+                assertNull(map.put(cell.getInteger("r") + "," + cell.getInteger("c"), cell), "位置重複：" + cell);
             }
             return map;
         }
 
         private static Object value(Map<String, JSONObject> cells, int r, int c) {
             JSONObject cell = cells.get(r + "," + c);
-            assertNotNull(cell, "(" + r + "," + c + ") 应该有单元格，实际有 " + cells.keySet());
+            assertNotNull(cell, "(" + r + "," + c + ") 應該有單元格，實際有 " + cells.keySet());
             return cell.getJSONObject("v").get("v");
         }
 
         private static List<JSONObject> salesRows() {
-            return Arrays.asList(rowOf("region", "华东", "month", "1月", "amount", 10),
-                    rowOf("region", "华东", "month", "2月", "amount", 20),
-                    rowOf("region", "华北", "month", "1月", "amount", 5),
-                    rowOf("region", "华东", "month", "1月", "amount", new BigDecimal("1.5")),
-                    rowOf("region", "华南", "month", "2月", "amount", 7));
+            return Arrays.asList(rowOf("region", "華東", "month", "1月", "amount", 10),
+                    rowOf("region", "華東", "month", "2月", "amount", 20),
+                    rowOf("region", "華北", "month", "1月", "amount", 5),
+                    rowOf("region", "華東", "month", "1月", "amount", new BigDecimal("1.5")),
+                    rowOf("region", "華南", "month", "2月", "amount", 7));
         }
 
-        // ========== 主从（已可表达） ==========
+        // ========== 主從（已可表達） ==========
 
         @Test
         public void testExpand_masterDetail_twoDataSets() {
-            // 准备参数：I5YB0O 的主从——主表一行（家庭地址、成员数量），明细两行（姓名、年龄），下方还有备注
-            mockData("family", rowOf("address", "XX 路 1 号", "members", 2));
-            mockData("member", rowOf("name", "张三", "age", 10), rowOf("name", "李四", "age", 20));
+            // 準備引數：I5YB0O 的主從——主表一行（家庭地址、成員數量），明細兩行（姓名、年齡），下方還有備註
+            mockData("family", rowOf("address", "XX 路 1 號", "members", 2));
+            mockData("member", rowOf("name", "張三", "age", 10), rowOf("name", "李四", "age", 20));
             List<JSONObject> sheets = sheets("{}",
                     cell(0, 0, "家庭地址"), cell(0, 1, "#{family.address}"),
-                    cell(1, 0, "家庭成员数量"), cell(1, 1, "#{family.members}"),
-                    cell(2, 0, "姓名"), cell(2, 1, "年龄"),
+                    cell(1, 0, "家庭成員數量"), cell(1, 1, "#{family.members}"),
+                    cell(2, 0, "姓名"), cell(2, 1, "年齡"),
                     cell(3, 0, "#{member.name}"), cell(3, 1, "#{member.age}"),
-                    cell(5, 0, "备注"));
+                    cell(5, 0, "備註"));
 
-            // 调用
+            // 呼叫
             Map<String, JSONObject> cells = cells(expand(sheets).get(0));
 
-            // 断言：主表字段各一格，明细向下两行，备注随明细下移一行
-            assertEquals("XX 路 1 号", value(cells, 0, 1));
+            // 斷言：主表欄位各一格，明細向下兩行，備註隨明細下移一行
+            assertEquals("XX 路 1 號", value(cells, 0, 1));
             assertEquals(2L, ((Number) value(cells, 1, 1)).longValue());
-            assertEquals("张三", value(cells, 3, 0));
+            assertEquals("張三", value(cells, 3, 0));
             assertEquals("李四", value(cells, 4, 0));
             assertEquals(20L, ((Number) value(cells, 4, 1)).longValue());
-            assertEquals("备注", value(cells, 6, 0));
+            assertEquals("備註", value(cells, 6, 0));
         }
 
-        // ========== 横向扩展 ==========
+        // ========== 橫向擴充套件 ==========
 
         @Test
         public void testExpand_horizontal_shiftsRightCellsAndMerges() {
-            // 准备参数：IC1MSV 的横向排列——姓名、分数两行都横向扩展，右侧有「合计」和一个横向合并的静态单元格
+            // 準備引數：IC1MSV 的橫向排列——姓名、分數兩行都橫向擴充套件，右側有「合計」和一個橫向合併的靜態單元格
             mockData("score", rowOf("name", "甲", "score", 80), rowOf("name", "乙", "score", 50),
                     rowOf("name", "丙", "score", 70));
             List<JSONObject> sheets = sheets("{\"merge\":{\"1_3\":{\"r\":1,\"c\":3,\"rs\":1,\"cs\":2}},\"columnlen\":{\"1\":120}}",
-                    cell(0, 0, "姓名"), cell(0, 1, "#{score.name}", "\"expand\":\"h\""), cell(0, 2, "合计"),
-                    cell(1, 0, "分数"), cell(1, 1, "#{score.score}", "\"expand\":\"h\""),
-                    cell(1, 3, "说明", "\"mc\":{\"r\":1,\"c\":3,\"rs\":1,\"cs\":2}"),
+                    cell(0, 0, "姓名"), cell(0, 1, "#{score.name}", "\"expand\":\"h\""), cell(0, 2, "合計"),
+                    cell(1, 0, "分數"), cell(1, 1, "#{score.score}", "\"expand\":\"h\""),
+                    cell(1, 3, "說明", "\"mc\":{\"r\":1,\"c\":3,\"rs\":1,\"cs\":2}"),
                     cell(3, 1, "下方"));
 
-            // 调用
+            // 呼叫
             JSONObject sheet = expand(sheets).get(0);
             Map<String, JSONObject> cells = cells(sheet);
 
-            // 断言：B..D 依次为三行数据，「合计」右移到 E，合并单元格右移到 F 并按新位置登记，下方不动
+            // 斷言：B..D 依次為三行資料，「合計」右移到 E，合併單元格右移到 F 並按新位置登記，下方不動
             assertEquals("甲", value(cells, 0, 1));
             assertEquals("乙", value(cells, 0, 2));
             assertEquals("丙", value(cells, 0, 3));
-            assertEquals("合计", value(cells, 0, 4));
+            assertEquals("合計", value(cells, 0, 4));
             assertEquals(50L, ((Number) value(cells, 1, 2)).longValue());
-            assertEquals("说明", value(cells, 1, 5));
+            assertEquals("說明", value(cells, 1, 5));
             JSONObject merge = sheet.getJSONObject("config").getJSONObject("merge");
             assertEquals(Collections.singleton("1_5"), merge.keySet());
             assertEquals(5, merge.getJSONObject("1_5").getIntValue("c"));
             assertEquals(5, cells.get("1,5").getJSONObject("v").getJSONObject("mc").getIntValue("c"));
             assertEquals("下方", value(cells, 3, 1));
-            // 列数扩到实际占到的列数，扩展出的列沿用模板列宽
+            // 列數擴到實際佔到的列數，擴充套件出的列沿用範本列寬
             assertEquals(7, sheet.getIntValue("column"));
             JSONObject columnLen = sheet.getJSONObject("config").getJSONObject("columnlen");
             assertEquals(120, columnLen.getIntValue("2"));
@@ -1555,8 +1555,8 @@ public class AjExcelSheetExpanderTest {
 
         @Test
         public void testExpand_horizontal_formulasBordersCoveredCells() throws Exception {
-            // 准备参数：A1 横向扩展 3 格；同一行右侧 B1 常量 10、C1 =B1*2、D1:E1 横向合并（E1 带隐藏值）、F1:F2 跨行合并（F2 带隐藏值）；
-            // 第 2 行没有横向扩展：A2 常量 5、C2 =B1+A2；第 3 行引用第 1 行：=C1、SUM(A1:A1)（跨行且各行右移不同的区域见 testExpand_horizontal_reshapedRangeRejected）
+            // 準備引數：A1 橫向擴充套件 3 格；同一行右側 B1 常量 10、C1 =B1*2、D1:E1 橫向合併（E1 帶隱藏值）、F1:F2 跨行合併（F2 帶隱藏值）；
+            // 第 2 行沒有橫向擴充套件：A2 常量 5、C2 =B1+A2；第 3 行引用第 1 行：=C1、SUM(A1:A1)（跨行且各行右移不同的區域見 testExpand_horizontal_reshapedRangeRejected）
             mockData("score", rowOf("name", "甲"), rowOf("name", "乙"), rowOf("name", "丙"));
             String border = "\"borderInfo\":["
                     + "{\"rangeType\":\"cell\",\"value\":{\"row_index\":0,\"col_index\":1,\"l\":{\"style\":1,\"color\":\"#000000\"}}},"
@@ -1567,25 +1567,25 @@ public class AjExcelSheetExpanderTest {
                     cell(0, 0, "#{score.name}", "\"expand\":\"h\""),
                     "{\"r\":0,\"c\":1,\"v\":{\"v\":10,\"m\":\"10\",\"ct\":{\"fa\":\"General\",\"t\":\"n\"}}}",
                     "{\"r\":0,\"c\":2,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=B1*2\"}}",
-                    cell(0, 3, "合并", "\"mc\":{\"r\":0,\"c\":3,\"rs\":1,\"cs\":2}"),
-                    cell(0, 4, "隐藏E", "\"mc\":{\"r\":0,\"c\":3}"),
+                    cell(0, 3, "合併", "\"mc\":{\"r\":0,\"c\":3,\"rs\":1,\"cs\":2}"),
+                    cell(0, 4, "隱藏E", "\"mc\":{\"r\":0,\"c\":3}"),
                     cell(0, 5, "跨行", "\"mc\":{\"r\":0,\"c\":5,\"rs\":2,\"cs\":1}"),
                     "{\"r\":1,\"c\":0,\"v\":{\"v\":5,\"m\":\"5\",\"ct\":{\"fa\":\"General\",\"t\":\"n\"}}}",
                     "{\"r\":1,\"c\":2,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=B1+A2\"}}",
-                    cell(1, 5, "隐藏F", "\"mc\":{\"r\":0,\"c\":5}"),
+                    cell(1, 5, "隱藏F", "\"mc\":{\"r\":0,\"c\":5}"),
                     "{\"r\":2,\"c\":0,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=C1\"}}",
                     "{\"r\":2,\"c\":1,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=SUM(A1:A1)\"}}");
             sheets.get(0).put("calcChain", JSON.parseArray("[{\"r\":0,\"c\":2,\"index\":\"1\"},{\"r\":2,\"c\":0,\"index\":\"1\"}]"));
 
-            // 调用
+            // 呼叫
             JSONObject sheet = expand(sheets).get(0);
             Map<String, JSONObject> cells = cells(sheet);
 
-            // 断言：A1..C1 为三行数据；常量、公式、合并整体右移 2 列，公式引用同一行右移后的常量（不是填进旧 B1 的数据）
+            // 斷言：A1..C1 為三行資料；常量、公式、合併整體右移 2 列，公式引用同一行右移後的常量（不是填進舊 B1 的資料）
             assertEquals("丙", value(cells, 0, 2));
             assertEquals(10, ((Number) value(cells, 0, 3)).intValue());
             assertEquals("=D1*2", formula(cells, 0, 4));
-            // 断言：横向合并 D1:E1 → F1:G1，被覆盖的 G1 的 mc 指向新起始格；跨行合并 F1:F2 → H1:H2，下方被覆盖的 H2 跟随起始格
+            // 斷言：橫向合併 D1:E1 → F1:G1，被覆蓋的 G1 的 mc 指向新起始格；跨行合併 F1:F2 → H1:H2，下方被覆蓋的 H2 跟隨起始格
             JSONObject merge = sheet.getJSONObject("config").getJSONObject("merge");
             assertEquals(new HashSet<>(Arrays.asList("0_5", "0_7")), merge.keySet());
             assertEquals(2, merge.getJSONObject("0_5").getIntValue("cs"));
@@ -1593,12 +1593,12 @@ public class AjExcelSheetExpanderTest {
             assertEquals(7, cells.get("1,7").getJSONObject("v").getJSONObject("mc").getIntValue("c"));
             assertEquals(0, cells.get("1,7").getJSONObject("v").getJSONObject("mc").getIntValue("r"));
             assertNull(cells.get("1,5"));
-            // 断言：第 2、3 行不右移；交叉引用按被引用格所在行的右移改写
+            // 斷言：第 2、3 行不右移；交叉引用按被引用格所在行的右移改寫
             assertEquals(5, ((Number) value(cells, 1, 0)).intValue());
             assertEquals("=D1+A2", formula(cells, 1, 2));
             assertEquals("=E1", formula(cells, 2, 0));
             assertEquals("=SUM(A1:C1)", formula(cells, 2, 1));
-            // 断言：计算链、边框的列号同样右移；跨两行右移不同的选区边框、不合法的边框原样保留
+            // 斷言：計算鏈、邊框的列號同樣右移；跨兩行右移不同的選區邊框、不合法的邊框原樣保留
             assertEquals(Arrays.asList(4, 0), Arrays.asList(sheet.getJSONArray("calcChain").getJSONObject(0).getIntValue("c"),
                     sheet.getJSONArray("calcChain").getJSONObject(1).getIntValue("c")));
             JSONArray borders = sheet.getJSONObject("config").getJSONArray("borderInfo");
@@ -1607,7 +1607,7 @@ public class AjExcelSheetExpanderTest {
             assertEquals("[1,1]", borders.getJSONObject(2).getJSONArray("range").getJSONObject(0).getString("column"));
             assertEquals("bad", borders.getJSONObject(3).getString("range"));
 
-            // 调用、断言：导出 xlsx 的公式缓存值按右移后的位置计算（E1 = D1 * 2 = 20，C2 = D1 + A2 = 15），合并区域、边框在新位置
+            // 呼叫、斷言：匯出 xlsx 的公式快取值按右移後的位置計算（E1 = D1 * 2 = 20，C2 = D1 + A2 = 15），合併區域、邊框在新位置
             try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(AjXlsExportUtil.toXlsxBytes(sheets)))) {
                 Sheet xlsx = workbook.getSheetAt(0);
                 assertEquals(20, xlsx.getRow(0).getCell(4).getNumericCellValue());
@@ -1621,36 +1621,36 @@ public class AjExcelSheetExpanderTest {
 
         @Test
         public void testExpand_horizontal_crossRowMergeShiftsSpannedRows() throws Exception {
-            // 准备参数：A1 横向扩展 3 格；B1:B2 跨两行合并（常量 10）；第 2 行没有横向扩展，D2 是独立的值、E2 =B1，B2 左边框
-            //（Codex codex-f05-cross-row 的场景：合并区域右移到 D1:D2 后，第 2 行原来的 D2 被盖住）
+            // 準備引數：A1 橫向擴充套件 3 格；B1:B2 跨兩行合併（常量 10）；第 2 行沒有橫向擴充套件，D2 是獨立的值、E2 =B1，B2 左邊框
+            //（Codex codex-f05-cross-row 的場景：合併區域右移到 D1:D2 後，第 2 行原來的 D2 被蓋住）
             mockData("score", rowOf("score", 80), rowOf("score", 50), rowOf("score", 70));
             List<JSONObject> sheets = sheets("{\"merge\":{\"0_1\":{\"r\":0,\"c\":1,\"rs\":2,\"cs\":1}},\"borderInfo\":["
                             + "{\"rangeType\":\"cell\",\"value\":{\"row_index\":1,\"col_index\":1,\"l\":{\"style\":1,\"color\":\"#000000\"}}}]}",
                     cell(0, 0, "#{score.score}", "\"expand\":\"h\""),
                     "{\"r\":0,\"c\":1,\"v\":{\"v\":10,\"m\":\"10\",\"ct\":{\"fa\":\"General\",\"t\":\"n\"},\"mc\":{\"r\":0,\"c\":1,\"rs\":2,\"cs\":1}}}",
                     "{\"r\":1,\"c\":1,\"v\":{\"mc\":{\"r\":0,\"c\":1}}}",
-                    cell(1, 3, "在第二行的独立值"),
+                    cell(1, 3, "在第二行的獨立值"),
                     "{\"r\":1,\"c\":4,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"=B1\"}}");
 
-            // 调用
+            // 呼叫
             JSONObject sheet = expand(sheets).get(0);
             Map<String, JSONObject> cells = cells(sheet);
 
-            // 断言：合并区域右移到 D1:D2；它跨到的第 2 行，原来在 B 列及右侧的单元格同样右移 2 列，不被盖住；公式、边框同样右移
+            // 斷言：合併區域右移到 D1:D2；它跨到的第 2 行，原來在 B 列及右側的單元格同樣右移 2 列，不被蓋住；公式、邊框同樣右移
             JSONObject merge = sheet.getJSONObject("config").getJSONObject("merge");
             assertEquals(Collections.singleton("0_3"), merge.keySet());
             assertEquals(2, merge.getJSONObject("0_3").getIntValue("rs"));
             assertNull(cells.get("1,3"));
-            assertEquals("在第二行的独立值", value(cells, 1, 5));
+            assertEquals("在第二行的獨立值", value(cells, 1, 5));
             assertEquals("=D1", formula(cells, 1, 6));
             assertEquals(3, sheet.getJSONObject("config").getJSONArray("borderInfo").getJSONObject(0)
                     .getJSONObject("value").getIntValue("col_index"));
 
-            // 调用、断言：导出 xlsx 同样（合并 D1:D2、F2 的值还在、G2 = D1 = 10）
+            // 呼叫、斷言：匯出 xlsx 同樣（合併 D1:D2、F2 的值還在、G2 = D1 = 10）
             try (XSSFWorkbook workbook = new XSSFWorkbook(new ByteArrayInputStream(AjXlsExportUtil.toXlsxBytes(sheets)))) {
                 Sheet xlsx = workbook.getSheetAt(0);
                 assertTrue(xlsx.getMergedRegions().contains(CellRangeAddress.valueOf("D1:D2")));
-                assertEquals("在第二行的独立值", xlsx.getRow(1).getCell(5).getStringCellValue());
+                assertEquals("在第二行的獨立值", xlsx.getRow(1).getCell(5).getStringCellValue());
                 assertEquals(10, xlsx.getRow(1).getCell(6).getNumericCellValue());
                 assertEquals(BorderStyle.THIN, xlsx.getRow(1).getCell(3).getCellStyle().getBorderLeft());
             }
@@ -1658,8 +1658,8 @@ public class AjExcelSheetExpanderTest {
 
         @Test
         public void testExpand_horizontal_reshapedRangeRejected() {
-            // 准备参数：A1 横向扩展 3 格（80、50、70），B1 = 10、B2 = 5，C3 引用 B1:B2；B1 右移到 D1、B2 不动，区域不再是矩形
-            //（Codex codex-f05-reshaped-range 的场景：原公式保留时读到 A1 扩展出的 50，算成 55 而不是 15）
+            // 準備引數：A1 橫向擴充套件 3 格（80、50、70），B1 = 10、B2 = 5，C3 引用 B1:B2；B1 右移到 D1、B2 不動，區域不再是矩形
+            //（Codex codex-f05-reshaped-range 的場景：原公式保留時讀到 A1 擴充套件出的 50，算成 55 而不是 15）
             mockData("score", rowOf("score", 80), rowOf("score", 50), rowOf("score", 70));
             for (String f : Arrays.asList("=SUM(B1:B2)", "=INDEX(B1:B2,2)")) {
                 List<JSONObject> sheets = sheets("{}",
@@ -1668,16 +1668,16 @@ public class AjExcelSheetExpanderTest {
                         "{\"r\":1,\"c\":1,\"v\":{\"v\":5,\"m\":\"5\",\"ct\":{\"fa\":\"General\",\"t\":\"n\"}}}",
                         "{\"r\":2,\"c\":2,\"v\":{\"v\":0,\"m\":\"0\",\"f\":\"" + f + "\"}}");
 
-                // 调用，并断言：明确报错，不静默返回旧公式
+                // 呼叫，並斷言：明確報錯，不靜默返回舊公式
                 ServiceException ex = assertThrows(ServiceException.class, () -> expand(sheets));
                 assertEquals(AJ_EXCEL_LAYOUT_UNSUPPORTED.getCode(), ex.getCode());
-                assertEquals("模板暂不支持：公式 " + f + " 引用的区域 B1:B2 横向扩展后各行错位，请调整模板后重试", ex.getMessage());
+                assertEquals("範本暫不支援：公式 " + f + " 引用的區域 B1:B2 橫向擴充套件後各行錯位，請調整範本後重試", ex.getMessage());
             }
         }
 
         @Test
         public void testExpand_horizontal_crossRowMergeOverlapsOwnExpansionRejected() {
-            // 准备参数：A1 横向扩展 3 格使 B1:B2 合并右移到 D1:D2；第 2 行 A2 自身横向扩展
+            // 準備引數：A1 橫向擴充套件 3 格使 B1:B2 合併右移到 D1:D2；第 2 行 A2 自身橫向擴充套件
             mockData("score", rowOf("score", 80), rowOf("score", 50), rowOf("score", 70));
             mockData("five", rowOf("n", 1), rowOf("n", 2), rowOf("n", 3), rowOf("n", 4), rowOf("n", 5));
             mockData("two", rowOf("n", 1), rowOf("n", 2));
@@ -1685,17 +1685,17 @@ public class AjExcelSheetExpanderTest {
             String mergeStart = "{\"r\":0,\"c\":1,\"v\":{\"v\":10,\"m\":\"10\",\"mc\":{\"r\":0,\"c\":1,\"rs\":2,\"cs\":1}}}";
             String covered = "{\"r\":1,\"c\":1,\"v\":{\"mc\":{\"r\":0,\"c\":1}}}";
 
-            // 调用、断言：A2 扩 5 格到 A2:E2，第 4 格 D2 落进合并区域 D1:D2，明确报错（不吞值）
+            // 呼叫、斷言：A2 擴 5 格到 A2:E2，第 4 格 D2 落進合併區域 D1:D2，明確報錯（不吞值）
             ServiceException ex = assertThrows(ServiceException.class, () -> expand(sheets(merge,
                     cell(0, 0, "#{score.score}", "\"expand\":\"h\""), mergeStart, covered,
                     cell(1, 0, "#{five.n}", "\"expand\":\"h\""))));
             assertEquals(AJ_EXCEL_LAYOUT_UNSUPPORTED.getCode(), ex.getCode());
-            assertEquals("模板暂不支持：A2 横向扩展后与合并区域 B1:B2 重叠，请调整模板后重试", ex.getMessage());
-            // 调用、断言：合并区域不右移时，A2 扩到 B2 同样被盖住，同样报错
+            assertEquals("範本暫不支援：A2 橫向擴充套件後與合併區域 B1:B2 重疊，請調整範本後重試", ex.getMessage());
+            // 呼叫、斷言：合併區域不右移時，A2 擴到 B2 同樣被蓋住，同樣報錯
             assertThrows(ServiceException.class, () -> expand(sheets(merge, mergeStart, covered,
                     cell(1, 0, "#{five.n}", "\"expand\":\"h\""))));
 
-            // 调用、断言：A2 只扩 2 格到 A2:B2，在右移后的 D1:D2 左侧，不重叠，照常展开
+            // 呼叫、斷言：A2 只擴 2 格到 A2:B2，在右移後的 D1:D2 左側，不重疊，照常展開
             JSONObject sheet = expand(sheets(merge, cell(0, 0, "#{score.score}", "\"expand\":\"h\""), mergeStart, covered,
                     cell(1, 0, "#{two.n}", "\"expand\":\"h\""))).get(0);
             Map<String, JSONObject> cells = cells(sheet);
@@ -1706,57 +1706,57 @@ public class AjExcelSheetExpanderTest {
 
         private static String formula(Map<String, JSONObject> cells, int r, int c) {
             JSONObject cell = cells.get(r + "," + c);
-            assertNotNull(cell, "(" + r + "," + c + ") 应该有单元格，实际有 " + cells.keySet());
+            assertNotNull(cell, "(" + r + "," + c + ") 應該有單元格，實際有 " + cells.keySet());
             return cell.getJSONObject("v").getString("f");
         }
 
-        // ========== 分组与交叉表 ==========
+        // ========== 分組與交叉表 ==========
 
         @Test
         public void testExpand_crossTab() {
-            // 准备参数：IDP517 的交叉表——月份横向分组、地区纵向分组、金额在交叉处；下方 B、C 列的说明在交叉表覆盖的列，D 列不在
+            // 準備引數：IDP517 的交叉表——月份橫向分組、地區縱向分組、金額在交叉處；下方 B、C 列的說明在交叉表覆蓋的列，D 列不在
             mockData("sales", salesRows().toArray(new JSONObject[0]));
             List<JSONObject> sheets = sheets("{}",
-                    cell(0, 0, "地区"), cell(0, 1, "#{sales.month}", "\"expand\":\"h\",\"group\":\"1\""),
+                    cell(0, 0, "地區"), cell(0, 1, "#{sales.month}", "\"expand\":\"h\",\"group\":\"1\""),
                     cell(1, 0, "#{sales.region}", "\"group\":\"1\""), cell(1, 1, "#{sales.amount}"),
-                    cell(3, 0, "合计行"), cell(3, 1, "说明B"), cell(3, 2, "说明C"), cell(3, 3, "说明D"));
+                    cell(3, 0, "合計行"), cell(3, 1, "說明B"), cell(3, 2, "說明C"), cell(3, 3, "說明D"));
 
-            // 调用
+            // 呼叫
             Map<String, JSONObject> cells = cells(expand(sheets).get(0));
 
-            // 断言：表头 1月、2月；地区按出现顺序；交叉处为求和，没有数据的格子为空
+            // 斷言：表頭 1月、2月；地區按出現順序；交叉處為求和，沒有資料的格子為空
             assertEquals("1月", value(cells, 0, 1));
             assertEquals("2月", value(cells, 0, 2));
-            assertEquals("华东", value(cells, 1, 0));
-            assertEquals("华北", value(cells, 2, 0));
-            assertEquals("华南", value(cells, 3, 0));
+            assertEquals("華東", value(cells, 1, 0));
+            assertEquals("華北", value(cells, 2, 0));
+            assertEquals("華南", value(cells, 3, 0));
             assertEquals(11.5, ((Number) value(cells, 1, 1)).doubleValue());
             assertEquals(20L, ((Number) value(cells, 1, 2)).longValue());
             assertEquals(5L, ((Number) value(cells, 2, 1)).longValue());
             assertEquals("", value(cells, 2, 2));
             assertEquals("", value(cells, 3, 1));
             assertEquals(7L, ((Number) value(cells, 3, 2)).longValue());
-            // 下方：A、B、C 列随交叉表下移两行，D 列不在交叉表覆盖的列里、不动
-            assertEquals("合计行", value(cells, 5, 0));
-            assertEquals("说明B", value(cells, 5, 1));
-            assertEquals("说明C", value(cells, 5, 2));
-            assertEquals("说明D", value(cells, 3, 3));
+            // 下方：A、B、C 列隨交叉表下移兩行，D 列不在交叉表覆蓋的列裡、不動
+            assertEquals("合計行", value(cells, 5, 0));
+            assertEquals("說明B", value(cells, 5, 1));
+            assertEquals("說明C", value(cells, 5, 2));
+            assertEquals("說明D", value(cells, 3, 3));
         }
 
         @Test
         public void testExpand_groupedVerticalSum() {
-            // 准备参数：地区纵向分组，金额按地区汇总；左侧自动扩展的静态单元格按分组的行数合并
+            // 準備引數：地區縱向分組，金額按地區彙總；左側自動擴充套件的靜態單元格按分組的行數合併
             mockData("sales", salesRows().toArray(new JSONObject[0]));
             List<JSONObject> sheets = sheets("{}",
-                    cell(0, 0, "销售", "\"auto\":\"1\""), cell(0, 1, "#{sales.region}", "\"group\":\"1\""),
+                    cell(0, 0, "銷售", "\"auto\":\"1\""), cell(0, 1, "#{sales.region}", "\"group\":\"1\""),
                     cell(0, 2, "#{sales.amount}"));
 
-            // 调用
+            // 呼叫
             JSONObject sheet = expand(sheets).get(0);
             Map<String, JSONObject> cells = cells(sheet);
 
-            // 断言：三个地区三行，金额为各地区之和；自动扩展的单元格合并 3 行（不是数据集的 5 行）
-            assertEquals("华东", value(cells, 0, 1));
+            // 斷言：三個地區三行，金額為各地區之和；自動擴充套件的單元格合併 3 行（不是資料集的 5 行）
+            assertEquals("華東", value(cells, 0, 1));
             assertEquals(31.5, ((Number) value(cells, 0, 2)).doubleValue());
             assertEquals(5L, ((Number) value(cells, 1, 2)).longValue());
             assertEquals(7L, ((Number) value(cells, 2, 2)).longValue());
@@ -1764,11 +1764,11 @@ public class AjExcelSheetExpanderTest {
             assertEquals(7, cells.size());
         }
 
-        // ========== 条件隐藏行 ==========
+        // ========== 條件隱藏行 ==========
 
         @Test
         public void testExpand_hideIf() {
-            // 准备参数：IIB434 的按条件隐藏行——分数低于 60 的行隐藏；另一张表按地区汇总，金额为 5 的行隐藏
+            // 準備引數：IIB434 的按條件隱藏行——分數低於 60 的行隱藏；另一張表按地區彙總，金額為 5 的行隱藏
             mockData("score", rowOf("name", "甲", "score", 80), rowOf("name", "乙", "score", 50),
                     rowOf("name", "丙", "score", 70));
             mockData("sales", salesRows().toArray(new JSONObject[0]));
@@ -1776,40 +1776,40 @@ public class AjExcelSheetExpanderTest {
                     cell(0, 0, "#{score.name}"), cell(0, 1, "#{score.score}", "\"hideIf\":\"<60\""),
                     cell(4, 0, "#{sales.region}", "\"group\":\"1\""), cell(4, 1, "#{sales.amount}", "\"hideIf\":\"=5\""));
 
-            // 调用
+            // 呼叫
             JSONObject sheet = expand(sheets).get(0);
 
-            // 断言：第 2 行（乙）隐藏；汇总表从第 6 行起（上方下移 2 行），华北（第 7 行）隐藏；单元格照常输出
+            // 斷言：第 2 行（乙）隱藏；彙總表從第 6 行起（上方下移 2 行），華北（第 7 行）隱藏；單元格照常輸出
             JSONObject rowHidden = sheet.getJSONObject("config").getJSONObject("rowhidden");
             assertEquals(new HashSet<>(Arrays.asList("1", "7")), rowHidden.keySet());
             assertEquals("乙", value(cells(sheet), 1, 0));
-            assertEquals("华北", value(cells(sheet), 7, 0));
+            assertEquals("華北", value(cells(sheet), 7, 0));
         }
 
         @Test
         public void testMatchesCondition() {
             assertTrue(AjExcelSheetExpander.matchesCondition("空", null));
-            assertTrue(AjExcelSheetExpander.matchesCondition("为空", " "));
+            assertTrue(AjExcelSheetExpander.matchesCondition("為空", " "));
             assertFalse(AjExcelSheetExpander.matchesCondition("空", 0));
             assertTrue(AjExcelSheetExpander.matchesCondition("非空", "a"));
             assertTrue(AjExcelSheetExpander.matchesCondition(">=10", 10));
             assertTrue(AjExcelSheetExpander.matchesCondition("< 0", new BigDecimal("-0.5")));
             assertFalse(AjExcelSheetExpander.matchesCondition("<0", "abc"));
             assertTrue(AjExcelSheetExpander.matchesCondition("=0", new BigDecimal("0.00")));
-            assertTrue(AjExcelSheetExpander.matchesCondition("!=作废", "正常"));
-            assertTrue(AjExcelSheetExpander.matchesCondition("=作废", "作废"));
-            assertFalse(AjExcelSheetExpander.matchesCondition("作废", "作废"));
-            assertFalse(AjExcelSheetExpander.matchesCondition("", "作废"));
+            assertTrue(AjExcelSheetExpander.matchesCondition("!=作廢", "正常"));
+            assertTrue(AjExcelSheetExpander.matchesCondition("=作廢", "作廢"));
+            assertFalse(AjExcelSheetExpander.matchesCondition("作廢", "作廢"));
+            assertFalse(AjExcelSheetExpander.matchesCondition("", "作廢"));
         }
 
         @Test
         public void testExport_hiddenRows_xlsxAndStreaming() throws Exception {
-            // 准备参数：隐藏第 2 行（乙）
+            // 準備引數：隱藏第 2 行（乙）
             mockData("score", rowOf("name", "甲", "score", 80), rowOf("name", "乙", "score", 50),
                     rowOf("name", "丙", "score", 70));
             String[] template = {cell(0, 0, "#{score.name}"), cell(0, 1, "#{score.score}", "\"hideIf\":\"<60\"")};
 
-            // 调用、断言：内存写出与流式写出（延迟生成）都把第 2 行写成隐藏行，其他行不隐藏
+            // 呼叫、斷言：記憶體寫出與流式寫出（延遲生成）都把第 2 行寫成隱藏行，其他行不隱藏
             List<JSONObject> eager = expand(sheets("{}", template));
             assertHiddenRow(AjXlsExportUtil.toXlsxBytes(eager));
             List<JSONObject> deferred = sheets("{}", template);

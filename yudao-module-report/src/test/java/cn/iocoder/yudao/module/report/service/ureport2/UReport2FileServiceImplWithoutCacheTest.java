@@ -21,11 +21,11 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 /**
- * {@link UReport2FileServiceImpl} 在关闭 UReport2（ureport.enabled=false）时的单元测试类
+ * {@link UReport2FileServiceImpl} 在關閉 UReport2（ureport.enabled=false）時的單元測試類
  *
- * 此时 UReport2Configuration 不生效，没有 {@link UReport2ReportDefinitionCache} Bean，Service 仍然可以创建，并正常删除模板
+ * 此時 UReport2Configuration 不生效，沒有 {@link UReport2ReportDefinitionCache} Bean，Service 仍然可以建立，並正常刪除範本
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import({UReport2FileServiceImpl.class, UReport2FileServiceImplTest.TenantTestConfiguration.class})
 public class UReport2FileServiceImplWithoutCacheTest extends BaseDbUnitTest {
@@ -57,16 +57,16 @@ public class UReport2FileServiceImplWithoutCacheTest extends BaseDbUnitTest {
 
     @Test
     public void testDeleteFile_withoutReportDefinitionCache() {
-        // 断言：没有模板缓存 Bean
+        // 斷言：沒有範本快取 Bean
         assertNull(applicationContext.getBeanProvider(UReport2ReportDefinitionCache.class).getIfAvailable());
-        // mock 数据
+        // mock 資料
         ureport2FileService.saveFile(new UReport2FileSaveReqVO().setName(NAME).setContent("<ureport>v1</ureport>"));
         Long id = ureport2FileMapper.selectByName(NAME).getId();
         assertNotNull(id);
 
-        // 调用
+        // 呼叫
         ureport2FileService.deleteFile(id);
-        // 断言：正常删除，保存、删除各发布一次版本号
+        // 斷言：正常刪除，儲存、刪除各發布一次版本號
         assertNull(ureport2FileMapper.selectById(id));
         verify(ureport2FileVersionRedisDAO, times(2)).refresh(eq(TENANT_ID), eq("db:" + NAME));
     }

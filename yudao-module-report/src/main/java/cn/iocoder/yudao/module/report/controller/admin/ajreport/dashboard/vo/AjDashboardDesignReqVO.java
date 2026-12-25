@@ -6,26 +6,26 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "管理后台 - AJ 大屏保存设计 Request VO")
+@Schema(description = "管理後台 - AJ 大屏儲存設計 Request VO")
 @Data
 public class AjDashboardDesignReqVO {
 
-    @Schema(description = "报表编号，取自设计详情：报表删除后同编码重建时，旧设计器的保存被拒绝", requiredMode = Schema.RequiredMode.REQUIRED,
+    @Schema(description = "報表編號，取自設計詳情：報表刪除後同編碼重建時，舊設計器的儲存被拒絕", requiredMode = Schema.RequiredMode.REQUIRED,
             example = "1024")
-    @NotNull(message = "报表编号不能为空")
+    @NotNull(message = "報表編號不能為空")
     private Long reportId;
 
-    @Schema(description = "报表编码", requiredMode = Schema.RequiredMode.REQUIRED, example = "sales_screen")
-    @NotBlank(message = "报表编码不能为空")
-    @Size(max = 50, message = "报表编码长度不能超过 50")
+    @Schema(description = "報表編碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "sales_screen")
+    @NotBlank(message = "報表編碼不能為空")
+    @Size(max = 50, message = "報表編碼長度不能超過 50")
     private String reportCode;
 
-    @Schema(description = "设计内容：设计器生成的 {dashboard, widgets} JSON 串，原样保存，读设计时原样放在 AjDashboardDesignRespVO 的 content 里",
+    @Schema(description = "設計內容：設計器生成的 {dashboard, widgets} JSON 串，原樣儲存，讀設計時原樣放在 AjDashboardDesignRespVO 的 content 裡",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "设计内容不能为空")
+    @NotBlank(message = "設計內容不能為空")
     private String content;
 
-    @Schema(description = "版本号，必填：带回设计详情或上次保存返回的版本号（还没保存过设计的报表也返回版本号）", example = "0")
+    @Schema(description = "版本號，必填：帶回設計詳情或上次儲存返回的版本號（還沒儲存過設計的報表也返回版本號）", example = "0")
     private Integer version;
 
 }

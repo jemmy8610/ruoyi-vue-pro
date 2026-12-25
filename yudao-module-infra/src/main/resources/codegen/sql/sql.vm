@@ -1,13 +1,13 @@
-## 通用变量定义
+## 通用變數定義
 #if ($importEnable)
-#set ($functionNames = ['查询', '创建', '更新', '删除', '导出', '导入'])
+#set ($functionNames = ['查詢', '建立', '更新', '刪除', '匯出', '匯入'])
 #set ($functionOps = ['query', 'create', 'update', 'delete', 'export', 'import'])
 #else
-#set ($functionNames = ['查询', '创建', '更新', '删除', '导出'])
+#set ($functionNames = ['查詢', '建立', '更新', '刪除', '匯出'])
 #set ($functionOps = ['query', 'create', 'update', 'delete', 'export'])
 #end
 ##
-## 宏定义：生成按钮 SQL（通用部分）
+## 宏定義：生成按鈕 SQL（通用部分）
 #macro(insertButtonSql $parentIdVar)
 #foreach ($functionName in $functionNames)
 #set ($index = $foreach.count - 1)
@@ -24,7 +24,7 @@
 ##
 ## ======================= MySQL / OceanBase =======================
 #if ($dbType.name() == 'MYSQL' || $dbType.name() == 'OCEAN_BASE')
--- 菜单 SQL
+-- 選單 SQL
 INSERT INTO system_menu(
     name, permission, type, sort, parent_id,
     path, icon, component, status, component_name
@@ -34,10 +34,10 @@ VALUES (
     '${simpleClassName_strikeCase}', '', '${table.moduleName}/${table.businessName}/index', 0, '${table.className}'
 );
 
--- 按钮父菜单ID
+-- 按鈕父選單ID
 SELECT @parentId := LAST_INSERT_ID();
 
--- 按钮 SQL
+-- 按鈕 SQL
 #foreach ($functionName in $functionNames)
 #set ($index = $foreach.count - 1)
 INSERT INTO system_menu(
@@ -50,9 +50,9 @@ VALUES (
 );
 #end
 ##
-## ======================= Oracle / 达梦 DM / 神通 OSCAR =======================
+## ======================= Oracle / 達夢 DM / 神通 OSCAR =======================
 #elseif ($dbType.name() == 'ORACLE' || $dbType.name() == 'DM' || $dbType.name() == 'OSCAR')
--- 菜单 SQL
+-- 選單 SQL
 INSERT INTO system_menu(
     name, permission, type, sort, parent_id,
     path, icon, component, status, component_name
@@ -62,16 +62,16 @@ VALUES (
     '${simpleClassName_strikeCase}', '', '${table.moduleName}/${table.businessName}/index', 0, '${table.className}'
 );
 
--- 按钮父菜单ID
--- 说明：Oracle/达梦/神通 使用序列获取上一个插入的 ID
+-- 按鈕父選單ID
+-- 說明：Oracle/達夢/神通 使用序列取得上一個插入的 ID
 #if ($dbType.name() == 'OSCAR')
--- 注意：神通需要 system_menu 的 id 默认使用 system_menu_seq 序列，参见 sql/tools/README.md 的神通部分
+-- 注意：神通需要 system_menu 的 id 預設使用 system_menu_seq 序列，參見 sql/tools/README.md 的神通部分
 #end
 DECLARE
     v_parent_id NUMBER;
 BEGIN
     SELECT system_menu_seq.CURRVAL INTO v_parent_id FROM DUAL;
-    -- 按钮 SQL
+    -- 按鈕 SQL
 #foreach ($functionName in $functionNames)
 #set ($index = $foreach.count - 1)
     INSERT INTO system_menu(
@@ -86,9 +86,9 @@ BEGIN
 END;
 /
 ##
-## ======================= PostgreSQL / 人大金仓 KingbaseES =======================
+## ======================= PostgreSQL / 人大金倉 KingbaseES =======================
 #elseif ($dbType.name() == 'POSTGRE_SQL' || $dbType.name() == 'KINGBASE_ES')
--- 菜单 SQL
+-- 選單 SQL
 INSERT INTO system_menu(
     name, permission, type, sort, parent_id,
     path, icon, component, status, component_name
@@ -98,14 +98,14 @@ VALUES (
     '${simpleClassName_strikeCase}', '', '${table.moduleName}/${table.businessName}/index', 0, '${table.className}'
 );
 
--- 按钮父菜单ID
--- 说明：PostgreSQL/KingbaseES 使用 lastval() 获取上一个插入的序列值
+-- 按鈕父選單ID
+-- 說明：PostgreSQL/KingbaseES 使用 lastval() 取得上一個插入的序列值
 DO $$
 DECLARE
     v_parent_id BIGINT;
 BEGIN
     v_parent_id := lastval();
-    -- 按钮 SQL
+    -- 按鈕 SQL
 #foreach ($functionName in $functionNames)
 #set ($index = $foreach.count - 1)
     INSERT INTO system_menu(
@@ -121,7 +121,7 @@ END $$;
 ##
 ## ======================= SQL Server =======================
 #elseif ($dbType.name() == 'SQL_SERVER' || $dbType.name() == 'SQL_SERVER2005')
--- 菜单 SQL
+-- 選單 SQL
 INSERT INTO system_menu(
     name, permission, type, sort, parent_id,
     path, icon, component, status, component_name
@@ -131,12 +131,12 @@ VALUES (
     '${simpleClassName_strikeCase}', '', '${table.moduleName}/${table.businessName}/index', 0, '${table.className}'
 );
 
--- 按钮父菜单ID
--- 说明：SQL Server 使用 SCOPE_IDENTITY() 获取上一个插入的自增 ID
+-- 按鈕父選單ID
+-- 說明：SQL Server 使用 SCOPE_IDENTITY() 取得上一個插入的自增 ID
 DECLARE @parentId BIGINT;
 SET @parentId = SCOPE_IDENTITY();
 
--- 按钮 SQL
+-- 按鈕 SQL
 #foreach ($functionName in $functionNames)
 #set ($index = $foreach.count - 1)
 INSERT INTO system_menu(
@@ -149,14 +149,14 @@ VALUES (
 );
 #end
 ##
-## ======================= 不支持的数据库类型 =======================
+## ======================= 不支援的資料庫型別 =======================
 #else
 -- !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
--- 注意：当前数据库类型 ${dbType.name()} 暂不支持自动生成菜单 SQL
--- 请参考以下 MySQL 语法，手动修改为您的数据库对应的语法
+-- 注意：目前資料庫型別 ${dbType.name()} 暫不支援自動生成選單 SQL
+-- 請參考以下 MySQL 語法，手動修改為您的資料庫對應的語法
 -- !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 
--- 菜单 SQL
+-- 選單 SQL
 INSERT INTO system_menu(
     name, permission, type, sort, parent_id,
     path, icon, component, status, component_name
@@ -166,15 +166,15 @@ VALUES (
     '${simpleClassName_strikeCase}', '', '${table.moduleName}/${table.businessName}/index', 0, '${table.className}'
 );
 
--- 按钮父菜单ID
--- TODO: 请根据您的数据库类型，修改获取上一个插入 ID 的方式
+-- 按鈕父選單ID
+-- TODO: 請根據您的資料庫型別，修改取得上一個插入 ID 的方式
 -- MySQL: SELECT @parentId := LAST_INSERT_ID();
 -- Oracle: SELECT system_menu_seq.CURRVAL INTO v_parent_id FROM DUAL;
 -- PostgreSQL: SELECT lastval() INTO v_parent_id;
 -- SQL Server: SET @parentId = SCOPE_IDENTITY();
 SELECT @parentId := LAST_INSERT_ID();
 
--- 按钮 SQL
+-- 按鈕 SQL
 #foreach ($functionName in $functionNames)
 #set ($index = $foreach.count - 1)
 INSERT INTO system_menu(

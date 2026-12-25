@@ -34,7 +34,7 @@ import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUti
  *
  * @author 芋道原始碼
  */
-@Tag(name = "管理後臺 - OAuth2.0 使用者")
+@Tag(name = "管理後台 - OAuth2.0 使用者")
 @RestController
 @RequestMapping("/system/oauth2/user")
 @Validated

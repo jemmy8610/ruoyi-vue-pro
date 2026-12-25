@@ -5,7 +5,7 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "管理後臺 - 地區節點 Response VO")
+@Schema(description = "管理後台 - 地區節點 Response VO")
 @Data
 public class AreaNodeRespVO {
 

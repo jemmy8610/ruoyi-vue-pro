@@ -28,7 +28,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 字典型別")
+@Tag(name = "管理後台 - 字典型別")
 @RestController
 @RequestMapping("/system/dict-type")
 @Validated

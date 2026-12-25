@@ -12,106 +12,106 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * AJ 报表分享 Service 接口（匿名访问端）
+ * AJ 報表分享 Service 介面（匿名訪問端）
  *
- * 匿名请求没有可信的租户：调用方（Controller）先用 {@link #getTenantIdByShareCode(String)} 或 {@link #getTenantIdByAccessToken(String)}
- * 按库里的分享记录定位租户，再切换到该租户调用其它方法；这里每次请求都重新查库校验
+ * 匿名請求沒有可信的租戶：呼叫方（Controller）先用 {@link #getTenantIdByShareCode(String)} 或 {@link #getTenantIdByAccessToken(String)}
+ * 按庫裡的分享記錄定位租戶，再切換到該租戶呼叫其它方法；這裡每次請求都重新查庫驗證
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AjShareAccessService {
 
     /**
-     * 获得分享的基本信息：报表类型、名称、是否需要分享码
+     * 獲得分享的基本資訊：報表型別、名稱、是否需要分享碼
      *
-     * 分享不存在、禁用、过期，或其报表不存在、禁用，统一抛「链接已失效」
+     * 分享不存在、禁用、過期，或其報表不存在、禁用，統一拋「連結已失效」
      *
-     * @param code 分享编码
-     * @return 分享基本信息，不含分享码和令牌
+     * @param code 分享編碼
+     * @return 分享基本資訊，不含分享碼和權杖
      */
     AjShareInfoRespVO getShareInfo(String code);
 
     /**
-     * 校验分享码并签发访问令牌
+     * 驗證分享碼並簽發訪問權杖
      *
-     * 输错计数放 Redis，达到上限后锁定，锁定期间即使分享码正确也拒绝；成功后清零。没有设分享码的分享不需要分享码
+     * 輸錯計數放 Redis，達到上限後鎖定，鎖定期間即使分享碼正確也拒絕；成功後清零。沒有設分享碼的分享不需要分享碼
      *
-     * @param reqVO 分享编码、分享码
-     * @return 访问令牌及其有效期
+     * @param reqVO 分享編碼、分享碼
+     * @return 訪問權杖及其有效期
      */
     AjShareVerifyRespVO verify(AjShareVerifyReqVO reqVO);
 
     /**
-     * 校验访问令牌，并重新查库校验分享和报表，供匿名访问接口调用
+     * 驗證訪問權杖，並重新查庫驗證分享和報表，供匿名訪問介面呼叫
      *
-     * 校验项：令牌签名与有效期；分享存在（未逻辑删除）、未过期、种子摘要一致；报表存在、启用、编号与令牌一致、类型与期望一致。
-     * 任何一项不满足，统一抛「链接已失效」，不区分原因
+     * 驗證項：權杖簽名與有效期；分享存在（未邏輯刪除）、未過期、種子摘要一致；報表存在、啟用、編號與權杖一致、型別與期望一致。
+     * 任何一項不滿足，統一拋「連結已失效」，不區分原因
      *
-     * 下游读取内容、取数都按返回的这一行的编号进行，不再按编码查：令牌校验通过之后报表被删除、
-     * 同编码重建，已经开始的请求也读不到新报表
+     * 下游讀取內容、取數都按返回的這一行的編號進行，不再按編碼查：權杖驗證透過之後報表被刪除、
+     * 同編碼重建，已經開始的請求也讀不到新報表
      *
-     * @param accessToken        访问令牌（请求头 Aj-Share-Token）
-     * @param expectedReportType 期望的报表类型，见 AjReportTypeEnum
-     * @return 报表的元数据（不含设计内容）
+     * @param accessToken        訪問權杖（請求頭 Aj-Share-Token）
+     * @param expectedReportType 期望的報表型別，見 AjReportTypeEnum
+     * @return 報表的後設資料（不含設計內容）
      */
     AjReportDO validateAccess(String accessToken, String expectedReportType);
 
     /**
-     * 校验访问令牌对应一个有效的数据报表（Excel、Word、PDF）分享，校验项同 {@link #validateAccess(String, String)}
+     * 驗證訪問權杖對應一個有效的資料報表（Excel、Word、PDF）分享，驗證項同 {@link #validateAccess(String, String)}
      *
-     * 数据报表的匿名接口不区分 Excel、Word、PDF：下游按返回的这一行的编号和类型取内容、分派处理
+     * 資料報表的匿名介面不區分 Excel、Word、PDF：下游按返回的這一行的編號和型別取內容、分派處理
      *
-     * @param accessToken 访问令牌
-     * @return 报表的元数据（不含设计内容）
+     * @param accessToken 訪問權杖
+     * @return 報表的後設資料（不含設計內容）
      */
     AjReportDO validateDocumentAccess(String accessToken);
 
     /**
-     * 匿名访问大屏：形状同管理端的大屏详情
+     * 匿名訪問大屏：形狀同管理端的大屏詳情
      *
-     * @param accessToken 访问令牌
-     * @return 大屏详情
+     * @param accessToken 訪問權杖
+     * @return 大屏詳情
      */
     AjDashboardDesignRespVO getDashboard(String accessToken);
 
     /**
-     * 匿名访问大屏取数：数据集编码必须在该报表已保存组件引用的数据集里，否则拒绝
+     * 匿名訪問大屏取數：資料集編碼必須在該報表已儲存元件引用的資料集裡，否則拒絕
      *
-     * @param accessToken 访问令牌
-     * @param reqVO       取数请求
-     * @return 数据行：列名 -> 值
+     * @param accessToken 訪問權杖
+     * @param reqVO       取數請求
+     * @return 資料行：列名 -> 值
      */
     List<Map<String, Object>> getDashboardData(String accessToken, AjDashboardGetDataReqVO reqVO);
 
     /**
-     * 匿名访问大屏表格组件分页取数（上游跟进 UP-F23）：令牌、数据集范围的校验同 {@link #getDashboardData}
+     * 匿名訪問大屏表格元件分頁取數（上游跟進 UP-F23）：權杖、資料集範圍的驗證同 {@link #getDashboardData}
      *
-     * @param accessToken 访问令牌
-     * @param reqVO       取数请求，contextData 带 pageNo、pageSize
-     * @return 当页数据行和总数
+     * @param accessToken 訪問權杖
+     * @param reqVO       取數請求，contextData 帶 pageNo、pageSize
+     * @return 當頁資料行和總數
      */
     PageResult<Map<String, Object>> getDashboardDataPage(String accessToken, AjDashboardGetDataReqVO reqVO);
 
-    // ========== 多租户 ==========
+    // ========== 多租戶 ==========
 
     /**
-     * 按分享编码获得分享所属的租户编号，并校验租户可用（未禁用、未过期）
+     * 按分享編碼獲得分享所屬的租戶編號，並驗證租戶可用（未禁用、未過期）
      *
-     * 只用这一次查询忽略租户，不采用请求头里的租户编号；分享不存在、已删除，或租户不可用，统一抛「链接已失效」
+     * 只用這一次查詢忽略租戶，不採用請求頭裡的租戶編號；分享不存在、已刪除，或租戶不可用，統一拋「連結已失效」
      *
-     * @param shareCode 分享编码
-     * @return 租户编号
+     * @param shareCode 分享編碼
+     * @return 租戶編號
      */
-    // DONE @AI：getTenantIdByShareCode？还是 Code 这样更统一点；已统一为 getTenantIdByShareCode(String shareCode)
+    // DONE @AI：getTenantIdByShareCode？還是 Code 這樣更統一點；已統一為 getTenantIdByShareCode(String shareCode)
     Long getTenantIdByShareCode(String shareCode);
 
     /**
-     * 按访问令牌获得分享所属的租户编号，同 {@link #getTenantIdByShareCode(String)}
+     * 按訪問權杖獲得分享所屬的租戶編號，同 {@link #getTenantIdByShareCode(String)}
      *
-     * 这里只校验令牌的签名和有效期，切换租户后仍须调用 {@link #validateAccess(String, String)} 完整校验
+     * 這裡只驗證權杖的簽名和有效期，切換租戶後仍須呼叫 {@link #validateAccess(String, String)} 完整驗證
      *
-     * @param accessToken 访问令牌
-     * @return 租户编号
+     * @param accessToken 訪問權杖
+     * @return 租戶編號
      */
     // DONE @AI：getTenantIdByAccessToken
     Long getTenantIdByAccessToken(String accessToken);

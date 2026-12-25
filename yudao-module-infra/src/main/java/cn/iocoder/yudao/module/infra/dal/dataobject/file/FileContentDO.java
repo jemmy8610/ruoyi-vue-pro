@@ -9,14 +9,14 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 文件内容表
+ * 檔案內容表
  *
- * 专门用于存储 {@link DBFileClient} 的文件内容
+ * 專門用於儲存 {@link DBFileClient} 的檔案內容
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("infra_file_content")
-@KeySequence("infra_file_content_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_file_content_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -25,22 +25,22 @@ import lombok.*;
 public class FileContentDO extends BaseDO {
 
     /**
-     * 编号，数据库自增
+     * 編號，資料庫自增
      */
     @TableId
     private Long id;
     /**
-     * 配置编号
+     * 配置編號
      *
-     * 关联 {@link FileConfigDO#getId()}
+     * 關聯 {@link FileConfigDO#getId()}
      */
     private Long configId;
     /**
-     * 路径，即文件名
+     * 路徑，即檔名
      */
     private String path;
     /**
-     * 文件内容
+     * 檔案內容
      */
     private byte[] content;
 

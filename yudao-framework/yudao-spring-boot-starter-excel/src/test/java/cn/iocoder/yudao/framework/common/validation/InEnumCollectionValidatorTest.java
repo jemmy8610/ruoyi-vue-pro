@@ -13,15 +13,15 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link InEnumCollectionValidator} 的单元测试
+ * {@link InEnumCollectionValidator} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class InEnumCollectionValidatorTest {
 
     @Test
     public void testIsValid_messageUsesCandidates() {
-        // 准备参数
+        // 準備引數
         InEnum annotation = mock(InEnum.class);
         doReturn(CommonStatusEnum.class).when(annotation).value();
         InEnumCollectionValidator validator = new InEnumCollectionValidator();
@@ -30,10 +30,10 @@ public class InEnumCollectionValidatorTest {
         ConstraintValidatorContext context = mock(ConstraintValidatorContext.class);
         ConstraintValidatorContext.ConstraintViolationBuilder builder =
                 mock(ConstraintValidatorContext.ConstraintViolationBuilder.class);
-        when(context.getDefaultConstraintMessageTemplate()).thenReturn("必须在指定范围 {value}");
-        when(context.buildConstraintViolationWithTemplate("必须在指定范围 [0, 1]")).thenReturn(builder);
+        when(context.getDefaultConstraintMessageTemplate()).thenReturn("必須在指定範圍 {value}");
+        when(context.buildConstraintViolationWithTemplate("必須在指定範圍 [0, 1]")).thenReturn(builder);
 
-        // 调用，并断言：提示语给出合法候选值，而不是请求里的值
+        // 呼叫，並斷言：提示語給出合法候選值，而不是請求裡的值
         assertFalse(validator.isValid(Arrays.asList(0, 2), context));
         verify(context).disableDefaultConstraintViolation();
         verify(builder).addConstraintViolation();

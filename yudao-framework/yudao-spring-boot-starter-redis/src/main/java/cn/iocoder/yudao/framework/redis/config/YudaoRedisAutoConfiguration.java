@@ -8,19 +8,19 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.data.redis.serializer.RedisSerializer;
 
 /**
- * Redis 配置类
+ * Redis 配置類
  */
-@AutoConfiguration(before = RedissonAutoConfigurationV4.class) // 目的：使用自己定义的 RedisTemplate Bean
+@AutoConfiguration(before = RedissonAutoConfigurationV4.class) // 目的：使用自己定義的 RedisTemplate Bean
 public class YudaoRedisAutoConfiguration {
 
     /**
-     * 创建 RedisTemplate Bean，使用 JSON 序列化方式
+     * 建立 RedisTemplate Bean，使用 JSON 序列化方式
      */
     @Bean
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory factory) {
-        // 创建 RedisTemplate 对象
+        // 建立 RedisTemplate 物件
         RedisTemplate<String, Object> template = new RedisTemplate<>();
-        // 设置 RedisConnection 工厂。😈 它就是实现多种 Java Redis 客户端接入的秘密工厂。感兴趣的胖友，可以自己去撸下。
+        // 設定 RedisConnection 工廠。😈 它就是實現多種 Java Redis 客戶端接入的秘密工廠。感興趣的胖友，可以自己去擼下。
         template.setConnectionFactory(factory);
         // 使用 String 序列化方式，序列化 KEY 。
         template.setKeySerializer(RedisSerializer.string());
@@ -35,8 +35,8 @@ public class YudaoRedisAutoConfiguration {
     @SuppressWarnings("UnnecessaryLocalVariable")
     public static RedisSerializer<?> buildRedisSerializer() {
         RedisSerializer<Object> json = RedisSerializer.json();
-        // 特殊：spring boot 4.x 无需解决 LocalDateTime 的序列化
-        // 原因：Spring Data Redis 4 使用 Jackson 3，RedisSerializer.json() 已支持 Java Time 类型
+        // 特殊：spring boot 4.x 無需解決 LocalDateTime 的序列化
+        // 原因：Spring Data Redis 4 使用 Jackson 3，RedisSerializer.json() 已支援 Java Time 型別
         return json;
     }
 

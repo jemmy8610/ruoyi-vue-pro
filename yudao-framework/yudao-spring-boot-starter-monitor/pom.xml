@@ -12,7 +12,7 @@
     <packaging>jar</packaging>
 
     <name>${project.artifactId}</name>
-    <description>服务监控，提供链路追踪、日志服务、指标收集等等功能</description>
+    <description>服務監控，提供鏈路追蹤、日誌服務、指標收集等等功能</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <dependencies>
@@ -27,20 +27,20 @@
             <artifactId>spring-boot-starter-aspectj</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- Web 相關 -->
         <dependency>
             <groupId>org.springframework</groupId>
             <artifactId>spring-web</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有 TraceFilter 使用 -->
+            <scope>provided</scope> <!-- 設定為 provided，只有 TraceFilter 使用 -->
         </dependency>
 
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope> <!-- 设置为 provided，只有 TraceFilter 使用 -->
+            <scope>provided</scope> <!-- 設定為 provided，只有 TraceFilter 使用 -->
         </dependency>
 
-        <!-- 监控相关 -->
+        <!-- 監控相關 -->
         <dependency>
             <groupId>io.opentelemetry</groupId>
             <artifactId>opentelemetry-api</artifactId>
@@ -62,7 +62,7 @@
             <optional>true</optional>
         </dependency>
 
-        <!-- Micrometer 对 Prometheus 的支持 -->
+        <!-- Micrometer 對 Prometheus 的支援 -->
         <dependency>
             <groupId>io.micrometer</groupId>
             <artifactId>micrometer-registry-prometheus</artifactId>
@@ -71,7 +71,7 @@
 
         <dependency>
             <groupId>de.codecentric</groupId>
-            <artifactId>spring-boot-admin-starter-client</artifactId> <!-- 实现 Spring Boot Admin Client 客户端 -->
+            <artifactId>spring-boot-admin-starter-client</artifactId> <!-- 實現 Spring Boot Admin Client 客戶端 -->
             <optional>true</optional>
         </dependency>
     </dependencies>

@@ -1,5 +1,5 @@
 <template>
-  <Dialog v-model="dialogVisible" title="学生导入" width="400">
+  <Dialog v-model="dialogVisible" title="學生匯入" width="400">
     <el-upload
       ref="uploadRef"
       v-model:file-list="fileList"
@@ -12,23 +12,23 @@
       drag
     >
       <Icon icon="ep:upload" />
-      <div class="el-upload__text">将文件拖到此处，或<em>点击上传</em></div>
+      <div class="el-upload__text">將檔案拖到此處，或<em>點選上傳</em></div>
       <template #tip>
         <div class="el-upload__tip text-center">
-          <span>仅允许导入 xls、xlsx 格式文件。</span>
+          <span>僅允許匯入 xls、xlsx 格式檔案。</span>
           <el-link
             :underline="false"
             style="font-size: 12px; vertical-align: baseline"
             type="primary"
             @click="handleDownloadTemplate"
           >
-            下载模板
+            下載範本
           </el-link>
         </div>
       </template>
     </el-upload>
     <template #footer>
-      <el-button :disabled="formLoading" type="primary" @click="submitForm">确 定</el-button>
+      <el-button :disabled="formLoading" type="primary" @click="submitForm">確 定</el-button>
       <el-button @click="dialogVisible = false">取 消</el-button>
     </template>
   </Dialog>
@@ -37,28 +37,28 @@
 import type { UploadUserFile } from 'element-plus'
 import { StudentApi } from '@/api/infra/demo'
 
-/** 学生 导入 */
+/** 學生 匯入 */
 defineOptions({ name: 'StudentImportForm' })
 
-const message = useMessage() // 消息弹窗
+const message = useMessage() // 訊息彈窗
 
-const dialogVisible = ref(false) // 弹窗的是否展示
-const formLoading = ref(false) // 表单的加载中：上传、下载模板
+const dialogVisible = ref(false) // 彈窗的是否展示
+const formLoading = ref(false) // 表單的載入中：上傳、下載範本
 const uploadRef = ref()
 const fileList = ref<UploadUserFile[]>([])
 
-/** 打开弹窗 */
+/** 開啟彈窗 */
 const open = async () => {
   dialogVisible.value = true
   await resetForm()
 }
-defineExpose({ open }) // 提供 open 方法，用于打开弹窗
+defineExpose({ open }) // 提供 open 方法，用於開啟彈窗
 
-/** 提交导入 */
-const emit = defineEmits(['success']) // 定义 success 事件，用于操作成功后的回调
+/** 提交匯入 */
+const emit = defineEmits(['success']) // 定義 success 事件，用於操作成功後的回撥
 const submitForm = async () => {
   if (fileList.value.length === 0) {
-    message.error('请上传文件')
+    message.error('請上傳檔案')
     return
   }
   formLoading.value = true
@@ -67,7 +67,7 @@ const submitForm = async () => {
     formData.append('file', fileList.value[0].raw as Blob)
     const res = await StudentApi.importStudent(formData)
     const data = res.data
-    let text = '导入成功数量：' + data.successCount + '；导入失败数量：' + data.failureCount + '；'
+    let text = '匯入成功數量：' + data.successCount + '；匯入失敗數量：' + data.failureCount + '；'
     if (data.failureCount > 0) {
       for (const rowNo in data.failureRows) {
         text += '< 第' + rowNo + '行: ' + data.failureRows[rowNo] + ' >'
@@ -82,18 +82,18 @@ const submitForm = async () => {
   }
 }
 
-/** 下载导入模板 */
+/** 下載匯入範本 */
 const handleDownloadTemplate = async () => {
   const data = await StudentApi.importStudentTemplate()
-  download.excel(data, '学生导入模板.xls')
+  download.excel(data, '學生匯入範本.xls')
 }
 
-/** 文件超限 */
+/** 檔案超限 */
 const handleExceed = (): void => {
-  message.error('最多只能上传一个文件！')
+  message.error('最多隻能上傳一個檔案！')
 }
 
-/** 重置表单 */
+/** 重設表單 */
 const resetForm = async () => {
   fileList.value = []
   await nextTick()

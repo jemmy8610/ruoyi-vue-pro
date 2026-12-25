@@ -11,9 +11,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * AJ 数据源 Mapper
+ * AJ 資料來源 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface AjDataSourceMapper extends BaseMapperX<AjDataSourceDO> {

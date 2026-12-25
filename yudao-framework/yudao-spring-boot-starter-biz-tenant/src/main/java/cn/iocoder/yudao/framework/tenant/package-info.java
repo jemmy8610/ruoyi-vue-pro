@@ -1,12 +1,12 @@
 /**
- * 多租户，支持如下层面：
- * 1. DB：基于 MyBatis Plus 多租户的功能实现。
- * 2. Redis：通过在 Redis Key 上拼接租户编号的方式，进行隔离。
- * 3. Web：请求 HTTP API 时，解析 Header 的 tenant-id 租户编号，添加到租户上下文。
- * 4. Security：校验当前登陆的用户，是否越权访问其它租户的数据。
- * 5. Job：在 JobHandler 执行任务时，会按照每个租户，都独立并行执行一次。
- * 6. MQ：在 Producer 发送消息时，Header 带上 tenant-id 租户编号；在 Consumer 消费消息时，将 Header 的 tenant-id 租户编号，添加到租户上下文。
- * 7. Async：异步需要保证 ThreadLocal 的传递性，通过使用阿里开源的 TransmittableThreadLocal 实现。相关的改造点，可见：
+ * 多租戶，支援如下層面：
+ * 1. DB：基於 MyBatis Plus 多租戶的功能實現。
+ * 2. Redis：透過在 Redis Key 上拼接租戶編號的方式，進行隔離。
+ * 3. Web：請求 HTTP API 時，解析 Header 的 tenant-id 租戶編號，新增到租戶上下文。
+ * 4. Security：驗證目前登陸的使用者，是否越權訪問其它租戶的資料。
+ * 5. Job：在 JobHandler 執行任務時，會按照每個租戶，都獨立並行執行一次。
+ * 6. MQ：在 Producer 傳送訊息時，Header 帶上 tenant-id 租戶編號；在 Consumer 消費訊息時，將 Header 的 tenant-id 租戶編號，新增到租戶上下文。
+ * 7. Async：非同步需要保證 ThreadLocal 的傳遞性，透過使用阿里開源的 TransmittableThreadLocal 實現。相關的改造點，可見：
  *      1）Spring Async：
  *          {@link cn.iocoder.yudao.framework.quartz.config.YudaoAsyncAutoConfiguration#threadPoolTaskExecutorBeanPostProcessor()}
  *      2）Spring Security：

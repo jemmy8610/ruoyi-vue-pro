@@ -16,9 +16,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@link LambdaUpdateWrapperX} 的单元测试
+ * {@link LambdaUpdateWrapperX} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class LambdaUpdateWrapperXTest {
 
@@ -29,16 +29,16 @@ public class LambdaUpdateWrapperXTest {
 
     @Test
     public void testSetNullIfAbsent_value() {
-        // 调用：字段值为 null 时，追加空值更新
+        // 呼叫：欄位值為 null 時，追加空值更新
         LambdaUpdateWrapperX<TestDO> query = new LambdaUpdateWrapperX<TestDO>()
                 .setNullIfAbsent(TestDO::getName, null);
 
-        // 断言
+        // 斷言
         assertTrue(query.getSqlSet().startsWith("name="));
         assertEquals(1, query.getParamNameValuePairs().size());
         assertTrue(query.getParamNameValuePairs().containsValue(null));
 
-        // 调用，并断言：非 null 值不追加更新，空字符串、空集合、0 和 false 同样保留
+        // 呼叫，並斷言：非 null 值不追加更新，空字串、空集合、0 和 false 同樣保留
         for (Object value : new Object[]{"name", "", Collections.emptyList(), 0, false}) {
             query = new LambdaUpdateWrapperX<TestDO>().setNullIfAbsent(TestDO::getName, value);
             assertNull(query.getSqlSet());
@@ -48,20 +48,20 @@ public class LambdaUpdateWrapperXTest {
 
     @Test
     public void testSetNullIfAbsent_entity() {
-        // 准备参数
+        // 準備引數
         TestDO entity = new TestDO();
         entity.setId(7L);
         entity.setName("保留原值");
 
-        // 调用
+        // 呼叫
         LambdaUpdateWrapperX<TestDO> query = new LambdaUpdateWrapperX<TestDO>()
                 .eq(TestDO::getId, entity.getId())
                 .setNullIfAbsent(entity, TestDO::getName, TestDO::getDescription);
 
-        // 断言：仅清空指定的 null 字段，非 null 字段不追加更新
+        // 斷言：僅清空指定的 null 欄位，非 null 欄位不追加更新
         assertTrue(query.getSqlSet().startsWith("description="));
         assertFalse(query.getSqlSet().contains("name="));
-        // 断言：实体只提供字段值，WHERE 条件仍由显式 eq 指定
+        // 斷言：實體只提供欄位值，WHERE 條件仍由顯式 eq 指定
         assertTrue(query.getSqlSegment().contains("id ="));
         assertNull(query.getEntity());
         assertEquals(2, query.getParamNameValuePairs().size());

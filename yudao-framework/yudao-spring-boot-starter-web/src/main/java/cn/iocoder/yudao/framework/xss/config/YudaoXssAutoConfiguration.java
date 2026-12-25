@@ -20,7 +20,7 @@ import static cn.iocoder.yudao.framework.web.config.YudaoWebAutoConfiguration.cr
 
 @AutoConfiguration
 @EnableConfigurationProperties(XssProperties.class)
-@ConditionalOnProperty(prefix = "yudao.xss", name = "enable", havingValue = "true", matchIfMissing = true) // 设置为 false 时，禁用
+@ConditionalOnProperty(prefix = "yudao.xss", name = "enable", havingValue = "true", matchIfMissing = true) // 設定為 false 時，禁用
 public class YudaoXssAutoConfiguration implements WebMvcConfigurer {
 
     /**
@@ -35,7 +35,7 @@ public class YudaoXssAutoConfiguration implements WebMvcConfigurer {
     }
 
     /**
-     * 注册 Jackson 的序列化器，用于处理 json 类型参数的 xss 过滤
+     * 註冊 Jackson 的序列化器，用於處理 json 型別引數的 xss 過濾
      *
      * @return JsonMapperBuilderCustomizer
      */
@@ -45,13 +45,13 @@ public class YudaoXssAutoConfiguration implements WebMvcConfigurer {
     public JsonMapperBuilderCustomizer xssJacksonCustomizer(XssProperties properties,
                                                             PathMatcher pathMatcher,
                                                             XssCleaner xssCleaner) {
-        // 在反序列化时进行 xss 过滤，可以替换使用 XssStringJsonSerializer，在序列化时进行处理
+        // 在反序列化時進行 xss 過濾，可以替換使用 XssStringJsonSerializer，在序列化時進行處理
         return builder -> builder.addModule(new tools.jackson.databind.module.SimpleModule("XssStringModule")
                 .addDeserializer(String.class, new XssStringJsonDeserializer(properties, pathMatcher, xssCleaner)));
     }
 
     /**
-     * 创建 XssFilter Bean，解决 Xss 安全问题
+     * 建立 XssFilter Bean，解決 Xss 安全問題
      */
     @Bean
     @ConditionalOnBean(XssCleaner.class)

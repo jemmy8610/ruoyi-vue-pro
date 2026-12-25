@@ -5,22 +5,22 @@ import cn.iocoder.yudao.framework.common.exception.enums.ServiceErrorCodeRange;
 import lombok.Data;
 
 /**
- * 错误码对象
+ * 錯誤碼物件
  *
- * 全局错误码，占用 [0, 999], 参见 {@link GlobalErrorCodeConstants}
- * 业务异常错误码，占用 [1 000 000 000, +∞)，参见 {@link ServiceErrorCodeRange}
+ * 全域性錯誤碼，佔用 [0, 999], 參見 {@link GlobalErrorCodeConstants}
+ * 業務異常錯誤碼，佔用 [1 000 000 000, +∞)，參見 {@link ServiceErrorCodeRange}
  *
- * TODO 错误码设计成对象的原因，为未来的 i18 国际化做准备
+ * TODO 錯誤碼設計成物件的原因，為未來的 i18 國際化做準備
  */
 @Data
 public class ErrorCode {
 
     /**
-     * 错误码
+     * 錯誤碼
      */
     private final Integer code;
     /**
-     * 错误提示
+     * 錯誤提示
      */
     private final String msg;
 

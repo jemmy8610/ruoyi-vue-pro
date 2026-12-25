@@ -6,21 +6,21 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Schema(description = "管理後臺 - 【開放介面】訪問令牌 Response VO")
+@Schema(description = "管理後台 - 【開放介面】訪問權杖 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class OAuth2OpenAccessTokenRespVO {
 
-    @Schema(description = "訪問令牌", requiredMode = Schema.RequiredMode.REQUIRED, example = "tudou")
+    @Schema(description = "訪問權杖", requiredMode = Schema.RequiredMode.REQUIRED, example = "tudou")
     @JsonProperty("access_token")
     private String accessToken;
 
-    @Schema(description = "重新整理令牌", requiredMode = Schema.RequiredMode.REQUIRED, example = "nice")
+    @Schema(description = "重新整理權杖", requiredMode = Schema.RequiredMode.REQUIRED, example = "nice")
     @JsonProperty("refresh_token")
     private String refreshToken;
 
-    @Schema(description = "令牌型別", requiredMode = Schema.RequiredMode.REQUIRED, example = "bearer")
+    @Schema(description = "權杖型別", requiredMode = Schema.RequiredMode.REQUIRED, example = "bearer")
     @JsonProperty("token_type")
     private String tokenType;
 

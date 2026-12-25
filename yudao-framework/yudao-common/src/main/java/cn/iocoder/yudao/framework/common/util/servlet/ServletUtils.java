@@ -17,17 +17,17 @@ import java.io.IOException;
 import java.util.Map;
 
 /**
- * 客户端工具类
+ * 客戶端工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ServletUtils {
 
     /**
-     * 返回 JSON 字符串
+     * 返回 JSON 字串
      *
-     * @param response 响应
-     * @param object   对象，会序列化成 JSON 字符串
+     * @param response 響應
+     * @param object   物件，會序列化成 JSON 字串
      */
     public static void writeJSON(HttpServletResponse response, Object object) {
         String content = JsonUtils.toJsonString(object);
@@ -35,7 +35,7 @@ public class ServletUtils {
     }
 
     /**
-     * @param request 请求
+     * @param request 請求
      * @return ua
      */
     public static String getUserAgent(HttpServletRequest request) {
@@ -44,20 +44,20 @@ public class ServletUtils {
     }
 
     /**
-     * 获得指定名称的 Cookie
+     * 獲得指定名稱的 Cookie
      *
-     * @param request 请求
-     * @param name Cookie 名称
-     * @return Cookie，不存在时返回 null
+     * @param request 請求
+     * @param name Cookie 名稱
+     * @return Cookie，不存在時返回 null
      */
     public static Cookie getCookie(HttpServletRequest request, String name) {
         return JakartaServletUtil.getCookie(request, name);
     }
 
     /**
-     * 写入 Cookie
+     * 寫入 Cookie
      *
-     * @param response 响应
+     * @param response 響應
      * @param cookie Cookie
      */
     public static void addCookie(HttpServletResponse response, Cookie cookie) {
@@ -65,7 +65,7 @@ public class ServletUtils {
     }
 
     /**
-     * 获得请求
+     * 獲得請求
      *
      * @return HttpServletRequest
      */
@@ -98,7 +98,7 @@ public class ServletUtils {
     }
 
     public static String getBody(HttpServletRequest request) {
-        // 只有在 json 请求在读取，因为只有 CacheRequestBodyFilter 才会进行缓存，支持重复读取
+        // 只有在 json 請求在讀取，因為只有 CacheRequestBodyFilter 才會進行快取，支援重複讀取
         if (isJsonRequest(request)) {
             return JakartaServletUtil.getBody(request);
         }
@@ -106,7 +106,7 @@ public class ServletUtils {
     }
 
     public static byte[] getBodyBytes(HttpServletRequest request) {
-        // 只有在 json 请求在读取，因为只有 CacheRequestBodyFilter 才会进行缓存，支持重复读取
+        // 只有在 json 請求在讀取，因為只有 CacheRequestBodyFilter 才會進行快取，支援重複讀取
         if (isJsonRequest(request)) {
             return JakartaServletUtil.getBodyBytes(request);
         }
@@ -126,11 +126,11 @@ public class ServletUtils {
     }
 
     /**
-     * 输出附件，内容类型为 application/octet-stream
+     * 輸出附件，內容型別為 application/octet-stream
      *
-     * @param response 响应
+     * @param response 響應
      * @param filename 附件名
-     * @param content  文件内容
+     * @param content  檔案內容
      */
     public static void writeAttachment(HttpServletResponse response, String filename, byte[] content)
             throws IOException {
@@ -138,12 +138,12 @@ public class ServletUtils {
     }
 
     /**
-     * 输出附件，由浏览器下载
+     * 輸出附件，由瀏覽器下載
      *
-     * @param response    响应
+     * @param response    響應
      * @param filename    附件名
-     * @param contentType 内容类型
-     * @param content     文件内容
+     * @param contentType 內容型別
+     * @param content     檔案內容
      */
     public static void writeAttachment(HttpServletResponse response, String filename, String contentType,
                                        byte[] content) throws IOException {
@@ -151,12 +151,12 @@ public class ServletUtils {
     }
 
     /**
-     * 输出在浏览器里直接打开的文件，例如打印用的 PDF
+     * 輸出在瀏覽器裡直接開啟的檔案，例如列印用的 PDF
      *
-     * @param response    响应
-     * @param filename    文件名
-     * @param contentType 内容类型
-     * @param content     文件内容
+     * @param response    響應
+     * @param filename    檔名
+     * @param contentType 內容型別
+     * @param content     檔案內容
      */
     public static void writeInline(HttpServletResponse response, String filename, String contentType,
                                    byte[] content) throws IOException {
@@ -164,9 +164,9 @@ public class ServletUtils {
     }
 
     /**
-     * 设置内容类型、Content-Disposition（文件名按 UTF-8 编码）、内容长度后，再输出文件内容
+     * 設定內容型別、Content-Disposition（檔名按 UTF-8 編碼）、內容長度後，再輸出檔案內容
      *
-     * 响应头必须在写内容之前设置：内容超过响应缓冲区时，响应会被提交，之后再设置的响应头不生效
+     * 響應頭必須在寫內容之前設定：內容超過響應緩衝區時，響應會被提交，之後再設定的響應頭不生效
      */
     private static void writeContent(HttpServletResponse response, String dispositionType, String filename,
                                      String contentType, byte[] content) throws IOException {

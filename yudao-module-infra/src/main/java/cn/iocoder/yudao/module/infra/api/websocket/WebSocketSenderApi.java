@@ -3,40 +3,40 @@ package cn.iocoder.yudao.module.infra.api.websocket;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 
 /**
- * WebSocket 发送器的 API 接口
+ * WebSocket 傳送器的 API 介面
  *
- * 对 WebSocketMessageSender 进行封装，提供给其它模块使用
+ * 對 WebSocketMessageSender 進行封裝，提供給其它模組使用
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface WebSocketSenderApi {
 
 
     /**
-     * 发送消息给指定用户
+     * 傳送訊息給指定使用者
      *
-     * @param userType 用户类型
-     * @param userId 用户编号
-     * @param messageType 消息类型
-     * @param messageContent 消息内容，JSON 格式
+     * @param userType 使用者型別
+     * @param userId 使用者編號
+     * @param messageType 訊息型別
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(Integer userType, Long userId, String messageType, String messageContent);
 
     /**
-     * 发送消息给指定用户类型
+     * 傳送訊息給指定使用者型別
      *
-     * @param userType 用户类型
-     * @param messageType 消息类型
-     * @param messageContent 消息内容，JSON 格式
+     * @param userType 使用者型別
+     * @param messageType 訊息型別
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(Integer userType, String messageType, String messageContent);
 
     /**
-     * 发送消息给指定 Session
+     * 傳送訊息給指定 Session
      *
-     * @param sessionId Session 编号
-     * @param messageType 消息类型
-     * @param messageContent 消息内容，JSON 格式
+     * @param sessionId Session 編號
+     * @param messageType 訊息型別
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(String sessionId, String messageType, String messageContent);
 

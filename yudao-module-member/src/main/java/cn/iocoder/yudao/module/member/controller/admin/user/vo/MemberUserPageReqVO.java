@@ -10,44 +10,44 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理后台 - 会员用户分页 Request VO")
+@Schema(description = "管理後台 - 會員使用者分頁 Request VO")
 @Data
 public class MemberUserPageReqVO extends PageParam {
 
-    @Schema(description = "会员编号", example = "1024")
+    @Schema(description = "會員編號", example = "1024")
     private Long id;
 
-    @Schema(description = "手机号", example = "15601691300")
+    @Schema(description = "手機號碼", example = "15601691300")
     private String mobile;
 
-    @Schema(description = "邮箱", example = "member@iocoder.cn")
+    @Schema(description = "信箱", example = "member@iocoder.cn")
     private String email;
 
-    @Schema(description = "用户昵称", example = "李四")
+    @Schema(description = "使用者暱稱", example = "李四")
     private String nickname;
 
-    @Schema(description = "状态", example = "0")
+    @Schema(description = "狀態", example = "0")
     private Integer status;
 
-    @Schema(description = "最后登录时间")
+    @Schema(description = "最後登入時間")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] loginDate;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private LocalDateTime[] createTime;
 
-    @Schema(description = "会员标签编号列表", example = "[1, 2]")
+    @Schema(description = "會員標籤編號列表", example = "[1, 2]")
     private List<Long> tagIds;
 
-    @Schema(description = "会员等级编号", example = "1")
+    @Schema(description = "會員等級編號", example = "1")
     private Long levelId;
 
-    @Schema(description = "用户分组编号", example = "1")
+    @Schema(description = "使用者分組編號", example = "1")
     private Long groupId;
 
-    // TODO 芋艿：注册用户类型；
+    // TODO 芋艿：註冊使用者型別；
 
-    // TODO 芋艿：登录用户类型；
+    // TODO 芋艿：登入使用者型別；
 
 }

@@ -16,49 +16,49 @@ import java.util.Collection;
 public class CodegenProperties {
 
     /**
-     * 生成的 Java 代码的基础包
+     * 生成的 Java 程式碼的基礎包
      */
-    @NotNull(message = "Java 代码的基础包不能为空")
+    @NotNull(message = "Java 程式碼的基礎包不能為空")
     private String basePackage;
 
     /**
-     * 数据库名数组
+     * 資料庫名陣列
      */
-    @NotEmpty(message = "数据库不能为空")
+    @NotEmpty(message = "資料庫不能為空")
     private Collection<String> dbSchemas;
 
     /**
-     * 代码生成的前端类型（默认）
+     * 程式碼產生的前端型別（預設）
      *
-     * 枚举 {@link CodegenFrontTypeEnum#getType()}
+     * 列舉 {@link CodegenFrontTypeEnum#getType()}
      */
-    @NotNull(message = "代码生成的前端类型不能为空")
+    @NotNull(message = "程式碼產生的前端型別不能為空")
     private Integer frontType;
 
     /**
-     * 代码生成的 VO 类型
+     * 程式碼產生的 VO 型別
      *
-     * 枚举 {@link CodegenVOTypeEnum#getType()}
+     * 列舉 {@link CodegenVOTypeEnum#getType()}
      */
-    @NotNull(message = "代码生成的 VO 类型不能为空")
+    @NotNull(message = "程式碼產生的 VO 型別不能為空")
     private Integer voType;
 
     /**
-     * 是否生成批量删除接口
+     * 是否生成批次刪除介面
      */
-    @NotNull(message = "是否生成批量删除接口不能为空")
+    @NotNull(message = "是否生成批次刪除介面不能為空")
     private Boolean deleteBatchEnable;
 
     /**
-     * 是否生成单元测试
+     * 是否生成單元測試
      */
-    @NotNull(message = "是否生成单元测试不能为空")
+    @NotNull(message = "是否生成單元測試不能為空")
     private Boolean unitTestEnable;
 
     /**
-     * 是否生成 Excel 导入接口
+     * 是否生成 Excel 匯入介面
      */
-    @NotNull(message = "是否生成 Excel 导入接口不能为空")
+    @NotNull(message = "是否生成 Excel 匯入介面不能為空")
     private Boolean importEnable;
 
 }

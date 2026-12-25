@@ -21,72 +21,72 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.AJ_EXCEL_EXPORT_FAILED;
 
 /**
- * 用 PDFBox 把工作簿的第一个工作表画成 PDF，重写自 AJ-Report ReportExcelServiceImpl 的 convertExcelToPdf（源用 iText 的 PdfPTable）
+ * 用 PDFBox 把工作簿的第一個工作表畫成 PDF，重寫自 AJ-Report ReportExcelServiceImpl 的 convertExcelToPdf（源用 iText 的 PdfPTable）
  *
  * 版面同源：
- * 1. A4 纵向、36pt 页边距；表格占满可用宽度，各列等宽，不看 Excel 列宽、行高。
- *    差异：第一个工作表的页面设置是横向时（查看设置选了横向，见 AjXlsExportUtil#applyPageSetup）画成 A4 横向，其余版面不变（上游跟进 UP-F03）
- * 2. 列数取行的物理列数（getLastCellNum）；不还原合并单元格：合并的起始格按普通单元格画在自己那一列，被覆盖的格子是空白格
- * 3. 单元格内边距 2pt、行距 1 倍字号，文本按列宽自动换行，行高按文本所需高度
- * 4. 每个单元格（含空白格）画 0.5pt 黑色细边框（iText 的单元格默认带边框）；单元格自己设置了边框时再按其样式、颜色叠加
- * 5. 水平对齐：没有指定（GENERAL）或居中时居中（源的样式对象 ht 默认 0，即居中），显式左、右对齐保留；
- *    字体大小、颜色、粗体、斜体、删除线、背景色按单元格样式还原
- * 6. 自动分页：一行放不下剩余高度就换到下一页；不重复表头（源也没有）
+ * 1. A4 縱向、36pt 頁邊距；表格佔滿可用寬度，各列等寬，不看 Excel 列寬、行高。
+ *    差異：第一個工作表的頁面設定是橫向時（檢視設定選了橫向，見 AjXlsExportUtil#applyPageSetup）畫成 A4 橫向，其餘版面不變（上游跟進 UP-F03）
+ * 2. 列數取行的物理列數（getLastCellNum）；不還原合併單元格：合併的起始格按普通單元格畫在自己那一列，被覆蓋的格子是空白格
+ * 3. 單元格內邊距 2pt、行距 1 倍字號，文字按列寬自動換行，行高按文字所需高度
+ * 4. 每個單元格（含空白格）畫 0.5pt 黑色細邊框（iText 的單元格預設帶邊框）；單元格自己設定了邊框時再按其樣式、顏色疊加
+ * 5. 水平對齊：沒有指定（GENERAL）或居中時居中（源的樣式物件 ht 預設 0，即居中），顯式左、右對齊保留；
+ *    字型大小、顏色、粗體、斜體、刪除線、背景色按單元格樣式還原
+ * 6. 自動分頁：一行放不下剩餘高度就換到下一頁；不重複表頭（源也沒有）
  *
- * 与源的差异：
- * 1. 列数取各行物理列数的最大值（源只取第一行，后面的行更宽时多出的列被丢掉，第一行不存在时报错）；第一行最宽时与源相同
- *    为什么不对齐？源会丢数据或报错
- * 2. 没有单元格的空行保留一行默认字号的高度（源只剩内边距）；空表输出一张空白 A4（源报错）
- *    为什么不对齐？源的空行看不出是一行，空表直接导出失败
- * 3. 垂直对齐按单元格的 vt，没有时居中（源按 ht 推断）；模板没有指定时两者都是居中
- *    为什么不对齐？源按 ht 推断是缺陷，显式左、右对齐的单元格会被画成顶部、底部对齐
- * 4. 中文字体由 {@link AjPdfFontLoader} 子集嵌入（源用不嵌入的 STSong-Light）；字体里没有的字符用 ? 代替
- *    为什么不对齐？宿主用 PDFBox，没有 iText 的亚洲字体包；字形宽度不同，个别文本的换行位置可能与源不同
- * 5. 文字里单独的 \r 同 \n、\r\n 换行（源丢掉单独的 \r，前后两行连成一行）；换行方式 tb 为 0、1 的单元格同样按换行与列宽分行（版面 3，同源）
- *    为什么不对齐？预览把单独的 \r 当作换行（见 AjExcelPreviewUtil），PDF 应与之一致（上游 ICC9BM、ICCAAJ）
+ * 與源的差異：
+ * 1. 列數取各行物理列數的最大值（源只取第一行，後面的行更寬時多出的列被丟掉，第一行不存在時報錯）；第一行最寬時與源相同
+ *    為什麼不對齊？源會丟資料或報錯
+ * 2. 沒有單元格的空行保留一行預設字號的高度（源只剩內邊距）；空表輸出一張空白 A4（源報錯）
+ *    為什麼不對齊？源的空行看不出是一行，空表直接匯出失敗
+ * 3. 垂直對齊按單元格的 vt，沒有時居中（源按 ht 推斷）；範本沒有指定時兩者都是居中
+ *    為什麼不對齊？源按 ht 推斷是缺陷，顯式左、右對齊的單元格會被畫成頂部、底部對齊
+ * 4. 中文字型由 {@link AjPdfFontLoader} 子集嵌入（源用不嵌入的 STSong-Light）；字型裡沒有的字元用 ? 代替
+ *    為什麼不對齊？宿主用 PDFBox，沒有 iText 的亞洲字型包；字形寬度不同，個別文字的換行位置可能與源不同
+ * 5. 文字裡單獨的 \r 同 \n、\r\n 換行（源丟掉單獨的 \r，前後兩行連成一行）；換行方式 tb 為 0、1 的單元格同樣按換行與列寬分行（版面 3，同源）
+ *    為什麼不對齊？預覽把單獨的 \r 當作換行（見 AjExcelPreviewUtil），PDF 應與之一致（上游 ICC9BM、ICCAAJ）
  *
- * 公式单元格与预览、xlsx 走同一条 POI 计算路径（{@link AjXlsExportUtil#evaluateFormulas}），全部工作表都参与计算，
- * 跨工作表的引用可以算出；无法计算时显示 {@link AjXlsExportUtil#FORMULA_FAILED_ERROR}
+ * 公式單元格與預覽、xlsx 走同一條 POI 計算路徑（{@link AjXlsExportUtil#evaluateFormulas}），全部工作表都參與計算，
+ * 跨工作表的引用可以算出；無法計算時顯示 {@link AjXlsExportUtil#FORMULA_FAILED_ERROR}
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AjXlsPdfWriter {
 
     /**
-     * 页边距，单位：磅（36 磅 = 0.5 英寸）
+     * 頁邊距，單位：磅（36 磅 = 0.5 英寸）
      */
     private static final float MARGIN = 36f;
     /**
-     * 单元格内边距，单位：磅；同 iText PdfPCell 的默认值
+     * 單元格內邊距，單位：磅；同 iText PdfPCell 的預設值
      */
     private static final float PADDING = 2f;
     /**
-     * 行距相对字号的倍数；同 iText Phrase 的默认行距
+     * 行距相對字號的倍數；同 iText Phrase 的預設行距
      */
     private static final float LINE_HEIGHT_FACTOR = 1f;
     /**
-     * 单元格没有设置字号时的默认字号，单位：磅
+     * 單元格沒有設定字號時的預設字號，單位：磅
      */
     private static final float DEFAULT_FONT_SIZE = 10f;
 
     /**
-     * 把工作簿的第一个工作表画成 PDF
+     * 把工作簿的第一個工作表畫成 PDF
      *
-     * @param workbook       工作簿，只画第一个工作表；公式按全部工作表计算后写入缓存值
-     * @param configuredPath 配置的字体文件路径，可为空
-     * @param fontFinder     系统字体探测
-     * @return PDF 内容
+     * @param workbook       工作簿，只畫第一個工作表；公式按全部工作表計算後寫入快取值
+     * @param configuredPath 配置的字型檔案路徑，可為空
+     * @param fontFinder     系統字型探測
+     * @return PDF 內容
      */
     public static byte[] write(Workbook workbook, String configuredPath, AjPdfSystemFontFinder fontFinder) {
-        // 公式先按展开后的数据计算，绘制时只读缓存值
+        // 公式先按展開後的資料計算，繪製時只讀快取值
         AjXlsExportUtil.evaluateFormulas(workbook);
         try (PDDocument document = new PDDocument()) {
-            // 1. 加载并子集嵌入中文字体；字体资源要在文档保存之后才关闭
+            // 1. 載入並子集嵌入中文字型；字型資源要在文件儲存之後才關閉
             AjPdfFont font = AjPdfFontLoader.load(document, configuredPath, fontFinder);
             try {
-                // 2. 排版、分页、绘制，再保存
+                // 2. 排版、分頁、繪製，再儲存
                 new Renderer(workbook, document, font).render();
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 document.save(out);
@@ -99,31 +99,31 @@ public final class AjXlsPdfWriter {
         }
     }
 
-    // ========== 绘制 ==========
+    // ========== 繪製 ==========
 
     /**
-     * 单元格的版面信息
+     * 單元格的版面資訊
      */
     @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
     private static final class CellLayout {
 
         /**
-         * 单元格
+         * 單元格
          */
         private final Cell cell;
         /**
-         * 按宽度换行后的文本行
+         * 按寬度換行後的文字行
          */
         private List<String> lines = Collections.emptyList();
         /**
-         * 字号
+         * 字號
          */
         private float fontSize = DEFAULT_FONT_SIZE;
 
     }
 
     /**
-     * 一次绘制的排版状态：已用区域、列宽、行高
+     * 一次繪製的排版狀態：已用區域、列寬、行高
      */
     private static final class Renderer {
 
@@ -132,28 +132,28 @@ public final class AjXlsPdfWriter {
          */
         private final Workbook workbook;
         /**
-         * PDF 文档
+         * PDF 文件
          */
         private final PDDocument document;
         /**
-         * PDF 字体
+         * PDF 字型
          */
         private final AjPdfFont font;
         /**
-         * 单元格显示文本的格式化器
+         * 單元格顯示文字的格式化器
          */
         private final DataFormatter formatter = AjXlsExportUtil.newFormulaResultFormatter();
 
         /**
-         * 已用区域的行数
+         * 已用區域的行數
          */
         private int rowCount;
         /**
-         * 已用区域的列数
+         * 已用區域的列數
          */
         private int colCount;
         /**
-         * 列宽
+         * 列寬
          */
         private float columnWidth;
         /**
@@ -161,11 +161,11 @@ public final class AjXlsPdfWriter {
          */
         private float[] rowHeight;
         /**
-         * 当前绘制的工作表
+         * 目前繪製的工作表
          */
         private Sheet sheet;
         /**
-         * 纸张：A4 纵向；页面设置是横向时为 A4 横向
+         * 紙張：A4 縱向；頁面設定是橫向時為 A4 橫向
          */
         private PDRectangle pageSize = PDRectangle.A4;
 
@@ -176,10 +176,10 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 绘制第一个工作表：计算已用区域，排版列宽与行高，分页后逐页绘制
+         * 繪製第一個工作表：計算已用區域，排版列寬與行高，分頁後逐頁繪製
          */
         private void render() throws IOException {
-            // 1. 已用区域；空表输出一张空白 A4
+            // 1. 已用區域；空表輸出一張空白 A4
             sheet = workbook.getNumberOfSheets() > 0 ? workbook.getSheetAt(0) : null;
             if (sheet != null && sheet.getPrintSetup().getLandscape()) {
                 pageSize = new PDRectangle(PDRectangle.A4.getHeight(), PDRectangle.A4.getWidth());
@@ -189,20 +189,20 @@ public final class AjXlsPdfWriter {
                 document.addPage(new PDPage(pageSize));
                 return;
             }
-            // 2. 排版：各列等宽（同源 PdfPTable 宽度 100%），再排各单元格的文本行与行高
+            // 2. 排版：各列等寬（同源 PdfPTable 寬度 100%），再排各單元格的文字行與行高
             columnWidth = (pageSize.getWidth() - 2 * MARGIN) / colCount;
             Map<Long, CellLayout> layouts = layoutCells();
-            // 3. 分页并逐页绘制
+            // 3. 分頁並逐頁繪製
             List<int[]> pages = paginate();
             for (int[] page : pages) {
                 drawPage(page[0], page[1], layouts);
             }
         }
 
-        // ---------- 版面计算 ----------
+        // ---------- 版面計算 ----------
 
         /**
-         * 计算已用的行数、列数：列数取各行物理列数的最大值，合并区域不额外扩列（同源不还原合并）
+         * 計算已用的行數、列數：列數取各行物理列數的最大值，合併區域不額外擴列（同源不還原合併）
          */
         private void computeUsedRange() {
             rowCount = 0;
@@ -219,10 +219,10 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 排版各单元格的文本，算出行高：取本行各单元格文本所需高度的最大值；没有单元格的行保留一行默认字号的高度；
-         * 隐藏的行（xlsx 的隐藏行，如 Excel 报表按条件隐藏的行）高度为 0、不排版，绘制时跳过
+         * 排版各單元格的文字，算出行高：取本行各單元格文字所需高度的最大值；沒有單元格的行保留一行預設字號的高度；
+         * 隱藏的行（xlsx 的隱藏行，如 Excel 報表按條件隱藏的行）高度為 0、不排版，繪製時跳過
          *
-         * @return 位置 -> 单元格版面
+         * @return 位置 -> 單元格版面
          */
         private Map<Long, CellLayout> layoutCells() {
             Map<Long, CellLayout> layouts = new HashMap<>();
@@ -248,7 +248,7 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 计算单元格的字号和换行后的文本行
+         * 計算單元格的字號和換行後的文字行
          */
         private void prepareText(CellLayout layout, float maxWidth) {
             Cell cell = layout.cell;
@@ -259,7 +259,7 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * @return 单元格的显示文本，公式取已计算的缓存值
+         * @return 單元格的顯示文字，公式取已計算的快取值
          */
         private String displayText(Cell cell) {
             try {
@@ -270,7 +270,7 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 去掉控制字符，字体里没有的字符换成 ?；\r\n、单独的 \r 都按 \n 换行，见类注释的差异 5
+         * 去掉控制字元，字型裡沒有的字元換成 ?；\r\n、單獨的 \r 都按 \n 換行，見類註解的差異 5
          */
         private String sanitize(String text) {
             StringBuilder sb = new StringBuilder(text.length());
@@ -280,7 +280,7 @@ public final class AjXlsPdfWriter {
                 } else if (cp == '\t') {
                     sb.append(' ');
                 } else if (Character.isISOControl(cp) || Character.getType(cp) == Character.FORMAT) {
-                    // 丢弃
+                    // 丟棄
                 } else if (font.hasGlyph(cp)) {
                     sb.appendCodePoint(cp);
                 } else if (font.hasGlyph('?')) {
@@ -293,14 +293,14 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 按宽度换行：中文逐字，西文尽量在空格处断开
+         * 按寬度換行：中文逐字，西文儘量在空格處斷開
          */
         private List<String> wrap(String text, float fontSize, float maxWidth) {
             List<String> lines = new ArrayList<>();
             for (String paragraph : text.split("\n", -1)) {
                 StringBuilder line = new StringBuilder();
                 float width = 0;
-                int lastSpaceLength = -1; // 最近一个空格之后在 line 里的长度
+                int lastSpaceLength = -1; // 最近一個空格之後在 line 裡的長度
                 int[] codePoints = paragraph.codePoints().toArray();
                 for (int cp : codePoints) {
                     float w = font.width(cp) * fontSize;
@@ -333,7 +333,7 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * @return 文本在指定字号下的宽度
+         * @return 文字在指定字號下的寬度
          */
         private float measure(String text, float fontSize) {
             float width = 0;
@@ -344,7 +344,7 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * @return 每页的 {起始行, 结束行}
+         * @return 每頁的 {起始行, 結束行}
          */
         private List<int[]> paginate() {
             List<int[]> pages = new ArrayList<>();
@@ -363,10 +363,10 @@ public final class AjXlsPdfWriter {
             return pages;
         }
 
-        // ---------- 绘制 ----------
+        // ---------- 繪製 ----------
 
         /**
-         * 绘制一页：本页各行的全部单元格（含空白格）
+         * 繪製一頁：本頁各行的全部單元格（含空白格）
          */
         private void drawPage(int firstRow, int lastRow, Map<Long, CellLayout> layouts) throws IOException {
             PDPage page = new PDPage(pageSize);
@@ -386,9 +386,9 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 画一个单元格：背景、边框、文本
+         * 畫一個單元格：背景、邊框、文字
          *
-         * @param layout 可为 null：没有单元格对象的空白位置
+         * @param layout 可為 null：沒有單元格物件的空白位置
          */
         private void drawCell(PDPageContentStream cs, CellLayout layout, float x, float yTop, float width, float height)
                 throws IOException {
@@ -400,7 +400,7 @@ public final class AjXlsPdfWriter {
                 cs.addRect(x, yTop - height, width, height);
                 cs.fill();
             }
-            // 默认细边框
+            // 預設細邊框
             cs.setStrokingColor(0f, 0f, 0f);
             cs.setLineWidth(0.5f);
             cs.addRect(x, yTop - height, width, height);
@@ -408,14 +408,14 @@ public final class AjXlsPdfWriter {
             if (style != null) {
                 drawStyleBorders(cs, style, x, yTop, width, height);
             }
-            // 文本
+            // 文字
             if (layout != null) {
                 drawText(cs, layout, style, x, yTop, width, height);
             }
         }
 
         /**
-         * 按单元格样式叠加四条边框
+         * 按單元格樣式疊加四條邊框
          */
         private void drawStyleBorders(PDPageContentStream cs, CellStyle style, float x, float yTop, float width, float height)
                 throws IOException {
@@ -435,7 +435,7 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 画一条边框：线宽、虚线按 POI 的边框样式近似，没有颜色时用黑色
+         * 畫一條邊框：線寬、虛線按 POI 的邊框樣式近似，沒有顏色時用黑色
          */
         private void drawBorderLine(PDPageContentStream cs, BorderStyle style, XSSFColor color, float x1, float y1,
                                     float x2, float y2) throws IOException {
@@ -487,7 +487,7 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 画单元格文本：按垂直、水平对齐定位每一行，裁剪在单元格内；粗体用描边模拟，斜体用倾斜矩阵，删除线、下划线单独画线
+         * 畫單元格文字：按垂直、水平對齊定位每一行，裁剪在單元格內；粗體用描邊模擬，斜體用傾斜矩陣，刪除線、下劃線單獨畫線
          */
         private void drawText(PDPageContentStream cs, CellLayout layout, CellStyle style, float x, float yTop, float width,
                               float height) throws IOException {
@@ -530,7 +530,7 @@ public final class AjXlsPdfWriter {
                 }
                 float lineWidth = measure(line, size);
                 float tx;
-                // GENERAL 表示单元格没有指定水平对齐：AJ-Report 的 PDF 导出在这种情况下是居中（它的样式对象里 ht 默认值是 0，即居中）
+                // GENERAL 表示單元格沒有指定水平對齊：AJ-Report 的 PDF 匯出在這種情況下是居中（它的樣式物件裡 ht 預設值是 0，即居中）
                 if (horizontal == HorizontalAlignment.CENTER || horizontal == HorizontalAlignment.CENTER_SELECTION
                         || horizontal == HorizontalAlignment.GENERAL) {
                     tx = x + (width - lineWidth) / 2;
@@ -543,7 +543,7 @@ public final class AjXlsPdfWriter {
                 cs.beginText();
                 cs.setFont(font.getFont(), size);
                 if (bold) {
-                    // 单一字体：用填充加描边模拟粗体
+                    // 單一字型：用填充加描邊模擬粗體
                     cs.setRenderingMode(RenderingMode.FILL_STROKE);
                     cs.setStrokingColor(color[0] / 255f, color[1] / 255f, color[2] / 255f);
                     cs.setLineWidth(size * 0.03f);
@@ -575,10 +575,10 @@ public final class AjXlsPdfWriter {
             }
         }
 
-        // ---------- 颜色 ----------
+        // ---------- 顏色 ----------
 
         /**
-         * @return 纯色填充的背景色 RGB；没有填充返回 null
+         * @return 純色填充的背景色 RGB；沒有填充返回 null
          */
         private static int[] fillColor(CellStyle style) {
             if (style.getFillPattern() != FillPatternType.SOLID_FOREGROUND) {
@@ -600,7 +600,7 @@ public final class AjXlsPdfWriter {
         }
 
         /**
-         * 单元格位置的键：行号 * 16384 + 列号
+         * 單元格位置的鍵：行號 * 16384 + 列號
          */
         private static long key(int row, int col) {
             return row * 16384L + col;

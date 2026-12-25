@@ -8,60 +8,60 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 用户收件地址 Service 接口
+ * 使用者收件地址 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AddressService {
 
     /**
-     * 创建用户收件地址
+     * 建立使用者收件地址
      *
      *
-     * @param userId 用户编号
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param userId 使用者編號
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createAddress(Long userId, @Valid AppAddressCreateReqVO createReqVO);
 
     /**
-     * 更新用户收件地址
+     * 更新使用者收件地址
      *
-     * @param userId 用户编号
-     * @param updateReqVO 更新信息
+     * @param userId 使用者編號
+     * @param updateReqVO 更新資訊
      */
     void updateAddress(Long userId, @Valid AppAddressUpdateReqVO updateReqVO);
 
     /**
-     * 删除用户收件地址
+     * 刪除使用者收件地址
      *
-     * @param userId 用户编号
-     * @param id 编号
+     * @param userId 使用者編號
+     * @param id 編號
      */
     void deleteAddress(Long userId, Long id);
 
     /**
-     * 获得用户收件地址
+     * 獲得使用者收件地址
      *
-     * @param userId 用户编号
-     * @param id 编号
-     * @return 用户收件地址
+     * @param userId 使用者編號
+     * @param id 編號
+     * @return 使用者收件地址
      */
     MemberAddressDO getAddress(Long userId, Long id);
 
     /**
-     * 获得用户收件地址列表
+     * 獲得使用者收件地址列表
      *
-     * @param userId 用户编号
-     * @return 用户收件地址列表
+     * @param userId 使用者編號
+     * @return 使用者收件地址列表
      */
     List<MemberAddressDO> getAddressList(Long userId);
 
     /**
-     * 获得用户默认的收件地址
+     * 獲得使用者預設的收件地址
      *
-     * @param userId 用户编号
-     * @return 用户收件地址
+     * @param userId 使用者編號
+     * @return 使用者收件地址
      */
     MemberAddressDO getDefaultUserAddress(Long userId);
 

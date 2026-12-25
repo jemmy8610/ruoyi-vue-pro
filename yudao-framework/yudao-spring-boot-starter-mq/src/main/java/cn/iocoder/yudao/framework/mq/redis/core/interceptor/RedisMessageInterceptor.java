@@ -3,11 +3,11 @@ package cn.iocoder.yudao.framework.mq.redis.core.interceptor;
 import cn.iocoder.yudao.framework.mq.redis.core.message.AbstractRedisMessage;
 
 /**
- * {@link AbstractRedisMessage} 消息拦截器
- * 通过拦截器，作为插件机制，实现拓展。
- * 例如说，多租户场景下的 MQ 消息处理
+ * {@link AbstractRedisMessage} 訊息攔截器
+ * 透過攔截器，作為外掛機制，實現拓展。
+ * 例如說，多租戶場景下的 MQ 訊息處理
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface RedisMessageInterceptor {
 

@@ -1,4 +1,4 @@
-### 请求 /member/user/profile/get 接口 => 没有权限
+### 請求 /member/user/profile/get 介面 => 沒有許可權
 GET {{appApi}}/member/user/get
 Authorization: Bearer test245
 tenant-id: {{appTenantId}}

@@ -21,9 +21,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.*;
 
 /**
- * 学生 Service 实现类
+ * 學生 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -44,7 +44,7 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 
     @Override
     public void updateStudent(InfraStudentSaveReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateStudentExists(updateReqVO.getId());
         // 更新
         InfraStudentDO updateObj = BeanUtils.toBean(updateReqVO, InfraStudentDO.class);
@@ -53,15 +53,15 @@ public class InfraStudentServiceImpl implements InfraStudentService {
 
     @Override
     public void deleteStudent(Long id) {
-        // 校验存在
+        // 驗證存在
         validateStudentExists(id);
-        // 删除
+        // 刪除
         studentMapper.deleteById(id);
     }
 
     @Override
         public void deleteStudentList(List<Long> ids) {
-        // 删除
+        // 刪除
         studentMapper.deleteByIds(ids);
         }
 

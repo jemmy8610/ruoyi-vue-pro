@@ -7,40 +7,40 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - AJ 数据源类型的连接表单 Response VO")
+@Schema(description = "管理後台 - AJ 資料來源型別的連線表單 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class AjDataSourceTypeRespVO {
 
-    @Schema(description = "数据源类型，参见 AjDataSourceTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "mysql")
+    @Schema(description = "資料來源型別，參見 AjDataSourceTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "mysql")
     private String type;
 
-    @Schema(description = "连接表单的字段", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "連線表單的欄位", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<Field> fields;
 
-    @Schema(description = "连接表单的字段")
+    @Schema(description = "連線表單的欄位")
     @Data
     @NoArgsConstructor
     @AllArgsConstructor
     public static class Field {
 
-        @Schema(description = "在连接配置 JSON 里的键", requiredMode = Schema.RequiredMode.REQUIRED, example = "jdbcUrl")
+        @Schema(description = "在連線配置 JSON 裡的鍵", requiredMode = Schema.RequiredMode.REQUIRED, example = "jdbcUrl")
         private String name;
 
-        @Schema(description = "显示名", requiredMode = Schema.RequiredMode.REQUIRED, example = "连接串")
+        @Schema(description = "顯示名", requiredMode = Schema.RequiredMode.REQUIRED, example = "連線串")
         private String label;
 
         @Schema(description = "是否必填", requiredMode = Schema.RequiredMode.REQUIRED, example = "true")
         private Boolean required;
 
-        @Schema(description = "输入提示")
+        @Schema(description = "輸入提示")
         private String placeholder;
 
-        @Schema(description = "输入框类型：text、password、textarea", requiredMode = Schema.RequiredMode.REQUIRED, example = "text")
+        @Schema(description = "輸入框型別：text、password、textarea", requiredMode = Schema.RequiredMode.REQUIRED, example = "text")
         private String inputType;
 
-        @Schema(description = "默认值")
+        @Schema(description = "預設值")
         private String defaultValue;
 
     }

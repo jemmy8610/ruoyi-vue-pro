@@ -11,14 +11,14 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理後臺 - 站內信模版分頁 Request VO")
+@Schema(description = "管理後台 - 站內信範本分頁 Request VO")
 @Data
 public class NotifyTemplatePageReqVO extends PageParam {
 
-    @Schema(description = "模版編碼", example = "test_01")
+    @Schema(description = "範本編碼", example = "test_01")
     private String code;
 
-    @Schema(description = "模版名稱", example = "我是名稱")
+    @Schema(description = "範本名稱", example = "我是名稱")
     private String name;
 
     @Schema(description = "狀態，參見 CommonStatusEnum 列舉類", example = "1")

@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import jakarta.annotation.Resource;
 
 /**
- * 会员用户 Producer
+ * 會員使用者 Producer
  *
  * @author owen
  */
@@ -20,9 +20,9 @@ public class MemberUserProducer {
     private ApplicationContext applicationContext;
 
     /**
-     * 发送 {@link MemberUserCreateMessage} 消息
+     * 傳送 {@link MemberUserCreateMessage} 訊息
      *
-     * @param userId 用户编号
+     * @param userId 使用者編號
      */
     public void sendUserCreateMessage(Long userId) {
         applicationContext.publishEvent(new MemberUserCreateMessage().setUserId(userId));

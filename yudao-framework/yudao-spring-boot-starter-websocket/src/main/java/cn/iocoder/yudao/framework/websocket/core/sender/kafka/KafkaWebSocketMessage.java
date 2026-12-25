@@ -3,45 +3,45 @@ package cn.iocoder.yudao.framework.websocket.core.sender.kafka;
 import lombok.Data;
 
 /**
- * Kafka 广播 WebSocket 的消息
+ * Kafka 廣播 WebSocket 的訊息
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class KafkaWebSocketMessage {
 
     /**
-     * Session 编号
+     * Session 編號
      */
     private String sessionId;
     /**
-     * 用户类型
+     * 使用者型別
      */
     private Integer userType;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
 
     /**
-     * 消息类型
+     * 訊息型別
      */
     private String messageType;
     /**
-     * 消息内容
+     * 訊息內容
      */
     private String messageContent;
 
     /**
-     * 事件编号
+     * 事件編號
      */
     private String eventId;
     /**
-     * 租户编号
+     * 租戶編號
      */
     private Long tenantId;
     /**
-     * 发送时间，单位：毫秒
+     * 傳送時間，單位：毫秒
      */
     private Long timestamp;
 

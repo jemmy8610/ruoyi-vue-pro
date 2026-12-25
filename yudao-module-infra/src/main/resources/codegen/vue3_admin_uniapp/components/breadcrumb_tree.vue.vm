@@ -40,16 +40,16 @@ const emit = defineEmits<{
   'update:modelValue': [value: number]
 }>()
 
-const items = ref<BreadcrumbItem[]>([]) // 面包屑数据
+const items = ref<BreadcrumbItem[]>([]) // 麵包屑資料
 
-/** 监听外部值变化 */
+/** 監聽外部值變化 */
 watch(() => props.modelValue, (value) => {
   if (value === 0) {
     items.value = []
   }
 })
 
-/** 点击面包屑 */
+/** 點選麵包屑 */
 function handleClick(index: number) {
   if (index === -1) {
     reset()
@@ -61,13 +61,13 @@ function handleClick(index: number) {
   }
 }
 
-/** 进入子层级 */
+/** 進入子層級 */
 function enter(item: BreadcrumbItem) {
   items.value.push(item)
   emit('update:modelValue', item.id)
 }
 
-/** 返回上一层级 */
+/** 返回上一層級 */
 function back(): boolean {
   if (items.value.length === 0) {
     return false
@@ -77,7 +77,7 @@ function back(): boolean {
   return true
 }
 
-/** 重置面包屑 */
+/** 重設麵包屑 */
 function reset() {
   items.value = []
   emit('update:modelValue', 0)

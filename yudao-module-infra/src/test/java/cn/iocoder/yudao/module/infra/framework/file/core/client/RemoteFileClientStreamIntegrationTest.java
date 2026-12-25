@@ -27,9 +27,9 @@ import java.util.Arrays;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * 远程文件客户端文件流读写的集成测试
+ * 遠端檔案客戶端檔案流讀寫的整合測試
  *
- * 通过 {@code -Dinfra.file.integration=true} 开启，复用以下 FTP、SFTP 和 S3 测试服务
+ * 透過 {@code -Dinfra.file.integration=true} 開啟，複用以下 FTP、SFTP 和 S3 測試服務
  *
  * <pre>{@code
  * docker run -d --name cms-file-ftp -p 32121:21 -p 32130-32139:32130-32139 \
@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.*;
  *   minio/minio server /data --address :9000
  * }</pre>
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @EnabledIfSystemProperty(named = "infra.file.integration", matches = "true")
 public class RemoteFileClientStreamIntegrationTest {
@@ -63,22 +63,22 @@ public class RemoteFileClientStreamIntegrationTest {
     }
 
     /**
-     * 验证 FTP 读取不存在的文件或目录时返回 null，且不泄漏连接
+     * 驗證 FTP 讀取不存在的檔案或目錄時返回 null，且不洩漏連線
      *
-     * 反复读取缺失路径后，共享连接和独立连接仍能正常读写。
+     * 反覆讀取缺失路徑後，共享連線和獨立連線仍能正常讀寫。
      */
     private static void executeFtpMissingOperations(FtpFileClient client) throws Exception {
-        // 准备：已存在的目录中放一个文件
+        // 準備：已存在的目錄中放一個檔案
         String directory = "missing-" + IdUtil.fastSimpleUUID();
         String existing = directory + "/exists.txt";
         client.upload("exists".getBytes(), existing, "text/plain");
         try {
-            // 文件不存在、目录不存在（550）都返回 null，由下载接口按 404 处理；反复调用验证独立连接都已释放
+            // 檔案不存在、目錄不存在（550）都返回 null，由下載介面按 404 處理；反覆呼叫驗證獨立連線都已釋放
             for (int i = 0; i < 20; i++) {
                 assertNull(client.getStream(directory + "/missing-" + i + ".txt"));
                 assertNull(client.getStream("missing-dir-" + IdUtil.fastSimpleUUID() + "/a.txt"));
             }
-            // 之后共享连接与独立连接仍可正常读写
+            // 之後共享連線與獨立連線仍可正常讀寫
             try (InputStream input = client.getStream(existing)) {
                 assertArrayEquals("exists".getBytes(), input.readAllBytes());
             }
@@ -116,19 +116,19 @@ public class RemoteFileClientStreamIntegrationTest {
     }
 
     /**
-     * 三种远程存储共用的流式读写校验
+     * 三種遠端儲存共用的流式讀寫驗證
      *
-     * 覆盖大文件流式上传、读取流未关闭时共享连接上的其它操作，以及字节数组接口。结束后删除测试文件。
+     * 覆蓋大檔案流式上傳、讀取流未關閉時共享連線上的其它操作，以及位元組陣列介面。結束後刪除測試檔案。
      */
     private static void executeStreamOperations(FileClient client) throws Exception {
-        // 1. 上传超过 SDK 默认回退长度和探测上限的文件流
+        // 1. 上傳超過 SDK 預設回退長度和探測上限的檔案流
         byte[] content = RandomUtil.randomBytes(5 * 1024 * 1024 + 13);
         String path = "stream-" + IdUtil.fastSimpleUUID() + "/中文 a+b.bin";
         String otherPath = "stream-" + IdUtil.fastSimpleUUID() + "/other.txt";
         try {
             client.upload(new ByteArrayInputStream(content), content.length, path, "application/octet-stream");
 
-            // 2. 读取流未结束时，共享连接上的其它操作不被阻塞，读取完成后内容完整
+            // 2. 讀取流未結束時，共享連線上的其它操作不被阻塞，讀取完成後內容完整
             try (InputStream input = client.getStream(path)) {
                 byte[] head = input.readNBytes(1024);
                 client.upload("other".getBytes(), otherPath, "text/plain");
@@ -137,7 +137,7 @@ public class RemoteFileClientStreamIntegrationTest {
                 System.arraycopy(rest, 0, actual, head.length, rest.length);
                 assertArrayEquals(content, actual);
             }
-            // 3. 原字节数组读取接口保持可用
+            // 3. 原位元組陣列讀取介面保持可用
             assertArrayEquals(content, client.getContent(path));
             assertArrayEquals("other".getBytes(), client.getContent(otherPath));
         } finally {
@@ -147,9 +147,9 @@ public class RemoteFileClientStreamIntegrationTest {
     }
 
     /**
-     * 预先创建 S3 测试桶，作为流式读写校验的准备步骤
+     * 預先建立 S3 測試桶，作為流式讀寫驗證的準備步驟
      *
-     * 使用路径风格访问并关闭分块编码，与本地 MinIO 容器保持一致。
+     * 使用路徑風格訪問並關閉分塊編碼，與本地 MinIO 容器保持一致。
      */
     private static void createS3Bucket(S3FileClientConfig config) {
         S3Configuration serviceConfig = S3Configuration.builder()
@@ -165,7 +165,7 @@ public class RemoteFileClientStreamIntegrationTest {
                 .build()) {
             client.createBucket(CreateBucketRequest.builder().bucket(config.getBucket()).build());
         } catch (S3Exception ex) {
-            // 409 表示桶已存在，重复执行时继续，其它异常照常抛出
+            // 409 表示桶已存在，重複執行時繼續，其它異常照常丟擲
             if (ex.statusCode() != 409) {
                 throw ex;
             }

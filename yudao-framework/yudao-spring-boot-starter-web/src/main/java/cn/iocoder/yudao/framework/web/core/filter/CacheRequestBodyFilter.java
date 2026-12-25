@@ -11,17 +11,17 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
- * Request Body 缓存 Filter，实现它的可重复读取
+ * Request Body 快取 Filter，實現它的可重複讀取
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class CacheRequestBodyFilter extends OncePerRequestFilter {
 
     /**
      * 需要排除的 URI
      *
-     * 1. 排除 Spring Boot Admin 相关请求，避免客户端连接中断导致的异常。
-     *    例如说：<a href="https://github.com/YunaiV/ruoyi-vue-pro/issues/795">795 ISSUE</a>
+     * 1. 排除 Spring Boot Admin 相關請求，避免客戶端連線中斷導致的異常。
+     *    例如說：<a href="https://github.com/YunaiV/ruoyi-vue-pro/issues/795">795 ISSUE</a>
      */
     private static final String[] IGNORE_URIS = {"/admin/", "/actuator/"};
 
@@ -33,13 +33,13 @@ public class CacheRequestBodyFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        // 1. 校验是否为排除的 URL
+        // 1. 驗證是否為排除的 URL
         String requestURI = request.getRequestURI();
         if (StrUtil.startWithAny(requestURI, IGNORE_URIS)) {
             return true;
         }
 
-        // 2. 只处理 json 请求内容
+        // 2. 只處理 json 請求內容
         return !ServletUtils.isJsonRequest(request);
     }
 

@@ -1,12 +1,12 @@
-#set ($subTable = $subTables.get($subIndex))##当前表
-#set ($subColumns = $subColumnsList.get($subIndex))##当前字段数组
-#set ($subJoinColumn = $subJoinColumns.get($subIndex))##当前 join 字段
+#set ($subTable = $subTables.get($subIndex))##目前表
+#set ($subColumns = $subColumnsList.get($subIndex))##目前欄位陣列
+#set ($subJoinColumn = $subJoinColumns.get($subIndex))##目前 join 欄位
 #set ($subSimpleClassName = $subSimpleClassNames.get($subIndex))
-#set ($subJoinColumn = $subJoinColumns.get($subIndex))##当前 join 字段
-#set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大写
+#set ($subJoinColumn = $subJoinColumns.get($subIndex))##目前 join 欄位
+#set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大寫
 <template>
   <div class="app-container">
-    #if ( $subTable.subJoinMany )## 情况一：一对多，table + form
+    #if ( $subTable.subJoinMany )## 情況一：一對多，table + form
       <el-form
         ref="formRef"
         :model="formData"
@@ -16,7 +16,7 @@
         :inline-message="true"
       >
         <el-table :data="formData" class="-mt-10px">
-          <el-table-column label="序号" type="index" width="100" />
+          <el-table-column label="序號" type="index" width="100" />
             #foreach($column in $subColumns)
                 #if ($column.createOperation || $column.updateOperation)
                     #set ($dictType = $column.dictType)
@@ -24,16 +24,16 @@
                     #set ($javaType = $column.javaType)
                     #set ($AttrName = $column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
                     #set ($comment = $column.columnComment)
-                    #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写
-                    #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主键，不用在表单里
+                    #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 欄位，不用填寫
+                    #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主鍵，不用在表單裡
                       <el-table-column label="${comment}" min-width="150">
                         <template v-slot="{ row, $index }">
                           <el-form-item :prop="`${$index}.${javaField}`" :rules="formRules.${javaField}" class="mb-0px!">
-                            <el-input v-model="row.${javaField}" placeholder="请输入${comment}" />
+                            <el-input v-model="row.${javaField}" placeholder="請輸入${comment}" />
                           </el-form-item>
                         </template>
                       </el-table-column>
-                    #elseif($column.htmlType == "imageUpload")## 图片上传
+                    #elseif($column.htmlType == "imageUpload")## 圖片上傳
                         #set ($hasImageUploadColumn = true)
                       <el-table-column label="${comment}" min-width="200">
                         <template v-slot="{ row, $index }">
@@ -42,7 +42,7 @@
                           </el-form-item>
                         </template>
                       </el-table-column>
-                    #elseif($column.htmlType == "fileUpload")## 文件上传
+                    #elseif($column.htmlType == "fileUpload")## 檔案上傳
                         #set ($hasFileUploadColumn = true)
                       <el-table-column label="${comment}" min-width="200">
                         <template v-slot="{ row, $index }">
@@ -51,7 +51,7 @@
                           </el-form-item>
                         </template>
                       </el-table-column>
-                    #elseif($column.htmlType == "editor")## 文本编辑器
+                    #elseif($column.htmlType == "editor")## 文字編輯器
                         #set ($hasEditorColumn = true)
                       <el-table-column label="${comment}" min-width="400">
                         <template v-slot="{ row, $index }">
@@ -64,61 +64,61 @@
                       <el-table-column label="${comment}" min-width="150">
                         <template v-slot="{ row, $index }">
                           <el-form-item :prop="`${$index}.${javaField}`" :rules="formRules.${javaField}" class="mb-0px!">
-                            <el-select v-model="row.${javaField}" placeholder="请选择${comment}">
-                                #if ("" != $dictType)## 有数据字典
+                            <el-select v-model="row.${javaField}" placeholder="請選擇${comment}">
+                                #if ("" != $dictType)## 有資料字典
                                   <el-option v-for="dict in this.getDictDatas(DICT_TYPE.$dictType.toUpperCase())"
                                              :key="dict.value" :label="dict.label" #if ($column.javaType == "Integer" || $column.javaType == "Long"):value="parseInt(dict.value)"#else:value="dict.value"#end />
-                                #else##没数据字典
-                                  <el-option label="请选择字典生成" value="" />
+                                #else##沒資料字典
+                                  <el-option label="請選擇字典生成" value="" />
                                 #end
                             </el-select>
                           </el-form-item>
                         </template>
                       </el-table-column>
-                    #elseif($column.htmlType == "checkbox")## 多选框
+                    #elseif($column.htmlType == "checkbox")## 多選框
                       <el-table-column label="${comment}" min-width="150">
                         <template v-slot="{ row, $index }">
                           <el-form-item :prop="`${$index}.${javaField}`" :rules="formRules.${javaField}" class="mb-0px!">
                             <el-checkbox-group v-model="row.${javaField}">
-                                #if ("" != $dictType)## 有数据字典
+                                #if ("" != $dictType)## 有資料字典
                                   <el-checkbox v-for="dict in this.getDictDatas(DICT_TYPE.$dictType.toUpperCase())"
                                                :key="dict.value" #if($column.javaType == "Integer" || $column.javaType == "Long"):label="parseInt(dict.value)"#else:label="dict.value"#end>{{dict.label}}</el-checkbox>
-                                #else##没数据字典
-                                  <el-checkbox>请选择字典生成</el-checkbox>
+                                #else##沒資料字典
+                                  <el-checkbox>請選擇字典生成</el-checkbox>
                                 #end
                             </el-checkbox-group>
                           </el-form-item>
                         </template>
                       </el-table-column>
-                    #elseif($column.htmlType == "radio")## 单选框
+                    #elseif($column.htmlType == "radio")## 單選框
                       <el-table-column label="${comment}" min-width="150">
                         <template v-slot="{ row, $index }">
                           <el-form-item :prop="`${$index}.${javaField}`" :rules="formRules.${javaField}" class="mb-0px!">
                             <el-radio-group v-model="row.${javaField}">
-                                #if ("" != $dictType)## 有数据字典
+                                #if ("" != $dictType)## 有資料字典
                                   <el-radio v-for="dict in this.getDictDatas(DICT_TYPE.$dictType.toUpperCase())"
                                             :key="dict.value" #if($column.javaType == "Integer" || $column.javaType == "Long"):label="parseInt(dict.value)"
                                             #else:label="dict.value"#end>{{dict.label}}</el-radio>
-                                #else##没数据字典
-                                  <el-radio label="1">请选择字典生成</el-radio>
+                                #else##沒資料字典
+                                  <el-radio label="1">請選擇字典生成</el-radio>
                                 #end
                             </el-radio-group>
                           </el-form-item>
                         </template>
                       </el-table-column>
-                    #elseif($column.htmlType == "datetime")## 时间框
+                    #elseif($column.htmlType == "datetime")## 時間框
                       <el-table-column label="${comment}" min-width="150">
                         <template v-slot="{ row, $index }">
                           <el-form-item :prop="`${$index}.${javaField}`" :rules="formRules.${javaField}" class="mb-0px!">
-                            <el-date-picker clearable v-model="row.${javaField}" type="date" value-format="timestamp" placeholder="选择${comment}" />
+                            <el-date-picker clearable v-model="row.${javaField}" type="date" value-format="timestamp" placeholder="選擇${comment}" />
                           </el-form-item>
                         </template>
                       </el-table-column>
-                    #elseif($column.htmlType == "textarea")## 文本框
+                    #elseif($column.htmlType == "textarea")## 文字框
                       <el-table-column label="${comment}" min-width="200">
                         <template v-slot="{ row, $index }">
                           <el-form-item :prop="`${$index}.${javaField}`" :rules="formRules.${javaField}" class="mb-0px!">
-                            <el-input v-model="row.${javaField}" type="textarea" placeholder="请输入${comment}" />
+                            <el-input v-model="row.${javaField}" type="textarea" placeholder="請輸入${comment}" />
                           </el-form-item>
                         </template>
                       </el-table-column>
@@ -133,9 +133,9 @@
         </el-table>
       </el-form>
       <el-row justify="center" class="mt-3">
-        <el-button @click="handleAdd" round>+ 添加${subTable.classComment}</el-button>
+        <el-button @click="handleAdd" round>+ 新增${subTable.classComment}</el-button>
       </el-row>
-    #else## 情况二：一对一，form
+    #else## 情況二：一對一，form
       <el-form
         ref="formRef"
         :model="formData"
@@ -150,67 +150,67 @@
                   #set ($javaType = $column.javaType)
                   #set ($AttrName = $column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
                   #set ($comment = $column.columnComment)
-                  #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写
+                  #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 欄位，不用填寫
                   #elseif ($column.htmlType == "input" && !$column.primaryKey)
                     <el-form-item label="${comment}" prop="${javaField}">
-                      <el-input v-model="formData.${javaField}" placeholder="请输入${comment}" />
+                      <el-input v-model="formData.${javaField}" placeholder="請輸入${comment}" />
                     </el-form-item>
-                  #elseif($column.htmlType == "imageUpload")## 图片上传
+                  #elseif($column.htmlType == "imageUpload")## 圖片上傳
                       #set ($hasImageUploadColumn = true)
                     <el-form-item label="${comment}">
                       <ImageUpload v-model="formData.${javaField}"/>
                     </el-form-item>
-                  #elseif($column.htmlType == "fileUpload")## 文件上传
+                  #elseif($column.htmlType == "fileUpload")## 檔案上傳
                       #set ($hasFileUploadColumn = true)
                     <el-form-item label="${comment}">
                       <FileUpload v-model="formData.${javaField}"/>
                     </el-form-item>
-                  #elseif($column.htmlType == "editor")## 文本编辑器
+                  #elseif($column.htmlType == "editor")## 文字編輯器
                       #set ($hasEditorColumn = true)
                     <el-form-item label="${comment}">
                       <Editor v-model="formData.${javaField}" :min-height="192"/>
                     </el-form-item>
                   #elseif($column.htmlType == "select")## 下拉框
                     <el-form-item label="${comment}" prop="${javaField}">
-                      <el-select v-model="formData.${javaField}" placeholder="请选择${comment}">
-                          #if ("" != $dictType)## 有数据字典
+                      <el-select v-model="formData.${javaField}" placeholder="請選擇${comment}">
+                          #if ("" != $dictType)## 有資料字典
                             <el-option v-for="dict in this.getDictDatas(DICT_TYPE.$dictType.toUpperCase())"
                                        :key="dict.value" :label="dict.label" #if ($column.javaType == "Integer" || $column.javaType == "Long"):value="parseInt(dict.value)"#else:value="dict.value"#end />
-                          #else##没数据字典
-                            <el-option label="请选择字典生成" value="" />
+                          #else##沒資料字典
+                            <el-option label="請選擇字典生成" value="" />
                           #end
                       </el-select>
                     </el-form-item>
-                  #elseif($column.htmlType == "checkbox")## 多选框
+                  #elseif($column.htmlType == "checkbox")## 多選框
                     <el-form-item label="${comment}" prop="${javaField}">
                       <el-checkbox-group v-model="formData.${javaField}">
-                          #if ("" != $dictType)## 有数据字典
+                          #if ("" != $dictType)## 有資料字典
                             <el-checkbox v-for="dict in this.getDictDatas(DICT_TYPE.$dictType.toUpperCase())"
                                          :key="dict.value" #if($column.javaType == "Integer" || $column.javaType == "Long"):label="parseInt(dict.value)"#else:label="dict.value"#end>{{dict.label}}</el-checkbox>
-                          #else##没数据字典
-                            <el-checkbox>请选择字典生成</el-checkbox>
+                          #else##沒資料字典
+                            <el-checkbox>請選擇字典生成</el-checkbox>
                           #end
                       </el-checkbox-group>
                     </el-form-item>
-                  #elseif($column.htmlType == "radio")## 单选框
+                  #elseif($column.htmlType == "radio")## 單選框
                     <el-form-item label="${comment}" prop="${javaField}">
                       <el-radio-group v-model="formData.${javaField}">
-                          #if ("" != $dictType)## 有数据字典
+                          #if ("" != $dictType)## 有資料字典
                             <el-radio v-for="dict in this.getDictDatas(DICT_TYPE.$dictType.toUpperCase())"
                                       :key="dict.value" #if($column.javaType == "Integer" || $column.javaType == "Long"):label="parseInt(dict.value)"
                                       #else:label="dict.value"#end>{{dict.label}}</el-radio>
-                          #else##没数据字典
-                            <el-radio label="1">请选择字典生成</el-radio>
+                          #else##沒資料字典
+                            <el-radio label="1">請選擇字典生成</el-radio>
                           #end
                       </el-radio-group>
                     </el-form-item>
-                  #elseif($column.htmlType == "datetime")## 时间框
+                  #elseif($column.htmlType == "datetime")## 時間框
                     <el-form-item label="${comment}" prop="${javaField}">
-                      <el-date-picker clearable v-model="formData.${javaField}" type="date" value-format="timestamp" placeholder="选择${comment}" />
+                      <el-date-picker clearable v-model="formData.${javaField}" type="date" value-format="timestamp" placeholder="選擇${comment}" />
                     </el-form-item>
-                  #elseif($column.htmlType == "textarea")## 文本框
+                  #elseif($column.htmlType == "textarea")## 文字框
                     <el-form-item label="${comment}" prop="${javaField}">
-                      <el-input v-model="formData.${javaField}" type="textarea" placeholder="请输入${comment}" />
+                      <el-input v-model="formData.${javaField}" type="textarea" placeholder="請輸入${comment}" />
                     </el-form-item>
                   #end
               #end
@@ -245,7 +245,7 @@
         #end
     },
     props: {
-      // ${subJoinColumn.columnComment}（主表的关联字段）
+      // ${subJoinColumn.columnComment}（主表的關聯欄位）
       ${subJoinColumn.javaField}: {
         type: #if ($subJoinColumn.javaType == "String")String#else Number#end,
         default: undefined
@@ -253,25 +253,25 @@
     },
     data() {
       return {
-        // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
+        // 表單的載入中：1）修改時的資料載入；2）提交的按鈕禁用
         formLoading: false,
-        // 表单参数
+        // 表單引數
         formData: [],
-        // 表单校验
+        // 表單驗證
         formRules: {
             #foreach ($column in $subColumns)
-                #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 创建或者更新操作 && 要求非空 && 非主键
+                #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 建立或者更新操作 && 要求非空 && 非主鍵
                     #set($comment=$column.columnComment)
-                        $column.javaField: [{ required: true, message: "${comment}不能为空", trigger: #if($column.htmlType == "select")"change"#else"blur"#end }],
+                        $column.javaField: [{ required: true, message: "${comment}不能為空", trigger: #if($column.htmlType == "select")"change"#else"blur"#end }],
                 #end
             #end
         },
       };
     },
-    watch:{/** 监听主表的关联字段的变化，加载对应的子表数据 */
+    watch:{/** 監聽主表的關聯欄位的變化，載入對應的子表資料 */
       ${subJoinColumn.javaField}:{
         handler(val) {
-          // 1. 重置表单
+          // 1. 重設表單
             #if ( $subTable.subJoinMany )
               this.formData = []
             #else
@@ -287,20 +287,20 @@
                   #end
               }
             #end
-          // 2. val 非空，则加载数据
+          // 2. val 非空，則載入資料
           if (!val) {
             return;
           }
           try {
             this.formLoading = true;
-            // 这里还是需要获取一下 this 的不然取不到 formData
+            // 這裡還是需要取得一下 this 的不然取不到 formData
             const that = this;
             #if ( $subTable.subJoinMany )
             ${simpleClassName}Api.get${subSimpleClassName}ListBy${SubJoinColumnName}(val).then(function (res){
             #if ($codegenHelper.hasCollectionFormColumn($subColumns))
               (res.data || []).forEach(function (row) {
             #foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-                row.${column.javaField} = row.${column.javaField} || []; // 多选字段：历史数据可能为 null
+                row.${column.javaField} = row.${column.javaField} || []; // 多選欄位：歷史資料可能為 null
             #end
               });
             #end
@@ -313,7 +313,7 @@
                 return
               }
             #foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-              data.${column.javaField} = data.${column.javaField} || []; // 多选字段：历史数据可能为 null
+              data.${column.javaField} = data.${column.javaField} || []; // 多選欄位：歷史資料可能為 null
             #end
               that.formData = data;
             })
@@ -327,7 +327,7 @@
     },
     methods: {
         #if ( $subTable.subJoinMany )
-          /** 新增按钮操作 */
+          /** 新增按鈕操作 */
           handleAdd() {
             const row = {
                 #foreach ($column in $subColumns)
@@ -343,16 +343,16 @@
             row.${subJoinColumn.javaField} = this.${subJoinColumn.javaField};
             this.formData.push(row);
           },
-          /** 删除按钮操作 */
+          /** 刪除按鈕操作 */
           handleDelete(index) {
             this.formData.splice(index, 1);
           },
         #end
-      /** 表单校验 */
+      /** 表單驗證 */
       validate(){
         return this.#[[$]]#refs["formRef"].validate();
       },
-      /** 表单值 */
+      /** 表單值 */
       getData(){
         return this.formData;
       }

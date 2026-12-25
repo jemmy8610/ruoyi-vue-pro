@@ -26,7 +26,7 @@ public class SocialUserDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 社交平臺的型別
+     * 社交平台的型別
      *
      * 列舉 {@link SocialTypeEnum}
      */

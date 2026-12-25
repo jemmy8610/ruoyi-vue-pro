@@ -3,24 +3,24 @@ package cn.iocoder.yudao.module.infra.websocket.message;
 import lombok.Data;
 
 /**
- * 示例：server -> client 同步消息
+ * 示例：server -> client 同步訊息
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class DemoReceiveMessage {
 
     /**
-     * 接收人的编号
+     * 接收人的編號
      */
     private Long fromUserId;
     /**
-     * 内容
+     * 內容
      */
     private String text;
 
     /**
-     * 是否单聊
+     * 是否單聊
      */
     private Boolean single;
 

@@ -31,7 +31,7 @@ import static ${OperateTypeEnumClassName}.*;
 
 import ${basePackage}.module.${table.moduleName}.controller.${sceneEnum.basePackage}.${table.businessName}.vo.*;
 import ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName}.${table.className}DO;
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #foreach ($subTable in $subTables)
 import ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName}.${subTable.className}DO;
 #end
@@ -39,7 +39,7 @@ import ${basePackage}.module.${table.moduleName}.service.${table.businessName}.$
 
 @Tag(name = "${sceneEnum.name} - ${table.classComment}")
 @RestController
-##二级的 businessName 暂时不算在 HTTP 路径上，可以根据需要写
+##二級的 businessName 暫時不算在 HTTP 路徑上，可以根據需要寫
 @RequestMapping("/${table.moduleName}/${simpleClassName_strikeCase}")
 @Validated
 public class ${sceneEnum.prefixClass}${table.className}Controller {
@@ -48,7 +48,7 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
     private ${table.className}Service ${classNameVar}Service;
 
     @PostMapping("/create")
-    @Operation(summary = "创建${table.classComment}")
+    @Operation(summary = "建立${table.classComment}")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:create')")
 #end
@@ -67,8 +67,8 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除${table.classComment}")
-    @Parameter(name = "id", description = "编号", required = true)
+    @Operation(summary = "刪除${table.classComment}")
+    @Parameter(name = "id", description = "編號", required = true)
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:delete')")
 #end
@@ -79,8 +79,8 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 
 #if ( $table.templateType != 2 && $deleteBatchEnable)
     @DeleteMapping("/delete-list")
-    @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除${table.classComment}")
+    @Parameter(name = "ids", description = "編號", required = true)
+    @Operation(summary = "批次刪除${table.classComment}")
     #if ($sceneEnum.scene == 1)
                 @PreAuthorize("@ss.hasPermission('${permissionPrefix}:delete')")
     #end
@@ -91,8 +91,8 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 #end
 
     @GetMapping("/get")
-    @Operation(summary = "获得${table.classComment}")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得${table.classComment}")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
 #end
@@ -107,7 +107,7 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 
 #if ( $table.templateType != 2 )
     @GetMapping("/page")
-    @Operation(summary = "获得${table.classComment}分页")
+    @Operation(summary = "獲得${table.classComment}分頁")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
 #end
@@ -120,10 +120,10 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 #end
     }
 
-## 特殊：树表专属逻辑（树不需要分页接口）
+## 特殊：樹表專屬邏輯（樹不需要分頁介面）
 #else
     @GetMapping("/list")
-    @Operation(summary = "获得${table.classComment}列表")
+    @Operation(summary = "獲得${table.classComment}列表")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
 #end
@@ -138,7 +138,7 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 
 #end
     @GetMapping("/export-excel")
-    @Operation(summary = "导出${table.classComment} Excel")
+    @Operation(summary = "匯出${table.classComment} Excel")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:export')")
 #end
@@ -148,35 +148,35 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
               HttpServletResponse response) throws IOException {
         pageReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<${table.className}DO> list = ${classNameVar}Service.get${simpleClassName}Page(pageReqVO).getList();
-        // 导出 Excel
-        ExcelUtils.write(response, "${table.classComment}.xls", "数据", ${respVOClass}.class,
+        // 匯出 Excel
+        ExcelUtils.write(response, "${table.classComment}.xls", "資料", ${respVOClass}.class,
                         BeanUtils.toBean(list, ${respVOClass}.class));
     }
-## 特殊：树表专属逻辑（树不需要分页接口）
+## 特殊：樹表專屬邏輯（樹不需要分頁介面）
 #else
     public void export${simpleClassName}Excel(@Valid ${sceneEnum.prefixClass}${table.className}ListReqVO listReqVO,
               HttpServletResponse response) throws IOException {
         List<${table.className}DO> list = ${classNameVar}Service.get${simpleClassName}List(listReqVO);
-        // 导出 Excel
-        ExcelUtils.write(response, "${table.classComment}.xls", "数据", ${respVOClass}.class,
+        // 匯出 Excel
+        ExcelUtils.write(response, "${table.classComment}.xls", "資料", ${respVOClass}.class,
                         BeanUtils.toBean(list, ${respVOClass}.class));
     }
 #end
 #if ($importEnable)
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "获得导入${table.classComment}模板")
+    @Operation(summary = "獲得匯入${table.classComment}範本")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:import')")
 #end
     public void importTemplate(HttpServletResponse response) throws IOException {
-        ExcelUtils.write(response, "${table.classComment}导入模板.xls", "数据",
+        ExcelUtils.write(response, "${table.classComment}匯入範本.xls", "資料",
                 ${sceneEnum.prefixClass}${table.className}ImportExcelVO.class, Collections.emptyList());
     }
 
     @PostMapping("/import")
-    @Operation(summary = "导入${table.classComment}")
-    @Parameter(name = "file", description = "Excel 文件", required = true)
+    @Operation(summary = "匯入${table.classComment}")
+    @Parameter(name = "file", description = "Excel 檔案", required = true)
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:import')")
 #end
@@ -186,22 +186,22 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
     }
 #end
 
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #foreach ($subTable in $subTables)
 #set ($index = $foreach.count - 1)
 #set ($subSimpleClassName = $subSimpleClassNames.get($index))
-#set ($subPrimaryColumn = $subPrimaryColumns.get($index))##当前 primary 字段
-#set ($subJoinColumn = $subJoinColumns.get($index))##当前 join 字段
-#set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大写
+#set ($subPrimaryColumn = $subPrimaryColumns.get($index))##目前 primary 欄位
+#set ($subJoinColumn = $subJoinColumns.get($index))##目前 join 欄位
+#set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大寫
 #set ($subSimpleClassName_strikeCase = $subSimpleClassName_strikeCases.get($index))
 #set ($subJoinColumn_strikeCase = $subJoinColumn_strikeCases.get($index))
 #set ($subClassNameVar = $subClassNameVars.get($index))
     // ==================== 子表（$subTable.classComment） ====================
 
-## 情况一：MASTER_ERP 时，需要分查询页子表
+## 情況一：MASTER_ERP 時，需要分查詢頁子表
 #if ( $table.templateType == 11 )
     @GetMapping("/${subSimpleClassName_strikeCase}/page")
-    @Operation(summary = "获得${subTable.classComment}分页")
+    @Operation(summary = "獲得${subTable.classComment}分頁")
     @Parameter(name = "${subJoinColumn.javaField}", description = "${subJoinColumn.columnComment}")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
@@ -211,11 +211,11 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
         return success(${classNameVar}Service.get${subSimpleClassName}Page(pageReqVO, ${subJoinColumn.javaField}));
     }
 
-## 情况二：非 MASTER_ERP 时，需要列表查询子表
+## 情況二：非 MASTER_ERP 時，需要列表查詢子表
 #else
     #if ( $subTable.subJoinMany )
     @GetMapping("/${subSimpleClassName_strikeCase}/list-by-${subJoinColumn_strikeCase}")
-    @Operation(summary = "获得${subTable.classComment}列表")
+    @Operation(summary = "獲得${subTable.classComment}列表")
     @Parameter(name = "${subJoinColumn.javaField}", description = "${subJoinColumn.columnComment}")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
@@ -226,7 +226,7 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 
     #else
     @GetMapping("/${subSimpleClassName_strikeCase}/get-by-${subJoinColumn_strikeCase}")
-    @Operation(summary = "获得${subTable.classComment}")
+    @Operation(summary = "獲得${subTable.classComment}")
     @Parameter(name = "${subJoinColumn.javaField}", description = "${subJoinColumn.columnComment}")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
@@ -237,10 +237,10 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 
     #end
 #end
-## 特殊：MASTER_ERP 时，支持单个的新增、修改、删除操作
+## 特殊：MASTER_ERP 時，支援單個的新增、修改、刪除操作
 #if ( $table.templateType == 11 )
     @PostMapping("/${subSimpleClassName_strikeCase}/create")
-    @Operation(summary = "创建${subTable.classComment}")
+    @Operation(summary = "建立${subTable.classComment}")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:create')")
 #end
@@ -259,8 +259,8 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
     }
 
     @DeleteMapping("/${subSimpleClassName_strikeCase}/delete")
-    @Parameter(name = "id", description = "编号", required = true)
-    @Operation(summary = "删除${subTable.classComment}")
+    @Parameter(name = "id", description = "編號", required = true)
+    @Operation(summary = "刪除${subTable.classComment}")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:delete')")
 #end
@@ -271,8 +271,8 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 
 #if ($deleteBatchEnable)
     @DeleteMapping("/${subSimpleClassName_strikeCase}/delete-list")
-    @Parameter(name = "ids", description = "编号", required = true)
-    @Operation(summary = "批量删除${subTable.classComment}")
+    @Parameter(name = "ids", description = "編號", required = true)
+    @Operation(summary = "批次刪除${subTable.classComment}")
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:delete')")
 #end
@@ -283,8 +283,8 @@ public class ${sceneEnum.prefixClass}${table.className}Controller {
 #end
 
 	@GetMapping("/${subSimpleClassName_strikeCase}/get")
-	@Operation(summary = "获得${subTable.classComment}")
-	@Parameter(name = "id", description = "编号", required = true)
+	@Operation(summary = "獲得${subTable.classComment}")
+	@Parameter(name = "id", description = "編號", required = true)
 #if ($sceneEnum.scene == 1)
     @PreAuthorize("@ss.hasPermission('${permissionPrefix}:query')")
 #end

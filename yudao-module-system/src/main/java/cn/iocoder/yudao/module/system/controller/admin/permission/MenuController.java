@@ -23,7 +23,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 選單")
+@Tag(name = "管理後台 - 選單")
 @RestController
 @RequestMapping("/system/menu")
 @Validated
@@ -67,7 +67,7 @@ public class MenuController {
     }
 
     @GetMapping("/list")
-    @Operation(summary = "獲取選單列表", description = "用於【選單管理】介面。超級管理員的查詢範圍不受租戶套餐限制")
+    @Operation(summary = "取得選單列表", description = "用於【選單管理】介面。超級管理員的查詢範圍不受租戶套餐限制")
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
     public CommonResult<List<MenuRespVO>> getMenuList(@Valid MenuListReqVO reqVO) {
         List<MenuDO> list = menuService.getMenuListByTenant(reqVO);
@@ -76,7 +76,7 @@ public class MenuController {
     }
 
     @GetMapping({"/list-all-simple", "simple-list"})
-    @Operation(summary = "獲取選單精簡資訊列表",
+    @Operation(summary = "取得選單精簡資訊列表",
             description = "只包含被開啟的選單，用於【角色分配選單】等功能的選項。超級管理員的查詢範圍不受租戶套餐限制")
     public CommonResult<List<MenuSimpleRespVO>> getSimpleMenuList() {
         List<MenuDO> list = menuService.getMenuListByTenant(
@@ -87,7 +87,7 @@ public class MenuController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "獲取選單資訊")
+    @Operation(summary = "取得選單資訊")
     @PreAuthorize("@ss.hasPermission('system:menu:query')")
     public CommonResult<MenuRespVO> getMenu(@RequestParam("id") Long id) {
         MenuDO menu = menuService.getMenu(id);

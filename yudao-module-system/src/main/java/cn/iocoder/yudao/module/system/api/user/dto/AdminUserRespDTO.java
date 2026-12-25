@@ -45,7 +45,7 @@ public class AdminUserRespDTO {
      */
     private String mobile;
     /**
-     * 使用者郵箱
+     * 使用者信箱
      */
     private String email;
     /**

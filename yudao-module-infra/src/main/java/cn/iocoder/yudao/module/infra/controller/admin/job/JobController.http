@@ -1,4 +1,4 @@
-### 请求 /infra/job/sync 接口 => 成功
+### 請求 /infra/job/sync 介面 => 成功
 POST {{baseUrl}}/infra/job/sync
 Content-Type: application/json
 tenant-id: {{adminTenantId}}

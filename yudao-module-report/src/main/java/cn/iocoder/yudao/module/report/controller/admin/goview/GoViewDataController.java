@@ -23,7 +23,7 @@ import java.util.*;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理后台 - GoView 数据", description = "提供 SQL、HTTP 等数据查询的能力")
+@Tag(name = "管理後台 - GoView 資料", description = "提供 SQL、HTTP 等資料查詢的能力")
 @RestController
 @RequestMapping("/report/go-view/data")
 @Validated
@@ -33,23 +33,23 @@ public class GoViewDataController {
     private GoViewDataService goViewDataService;
 
     @PostMapping("/get-by-sql")
-    @Operation(summary = "使用 SQL 查询数据", description = "只允许单条只读 SELECT；可读取的表、列与租户范围，仍取决于本接口的菜单权限与数据库账号的权限")
+    @Operation(summary = "使用 SQL 查詢資料", description = "只允許單條只讀 SELECT；可讀取的表、列與租戶範圍，仍取決於本介面的選單許可權與資料庫帳號的許可權")
     @PreAuthorize("@ss.hasPermission('report:go-view-data:get-by-sql')")
     public CommonResult<GoViewDataRespVO> getDataBySQL(@Valid @RequestBody GoViewDataGetBySqlReqVO reqVO) {
         return success(goViewDataService.getDataBySQL(reqVO.getSql()));
     }
 
     @RequestMapping("/get-by-http")
-    @Operation(summary = "使用 HTTP 查询数据", description = "这个只是示例接口，实际应该每个查询，都要写一个接口")
+    @Operation(summary = "使用 HTTP 查詢資料", description = "這個只是示例介面，實際應該每個查詢，都要寫一個介面")
     @PreAuthorize("@ss.hasPermission('report:go-view-data:get-by-http')")
     public CommonResult<GoViewDataRespVO> getDataByHttp(
             @RequestParam(required = false) Map<String, String> params,
-            @RequestBody(required = false) String body) { // params、body 按照需要去接收，这里仅仅是示例
+            @RequestBody(required = false) String body) { // params、body 按照需要去接收，這裡僅僅是示例
         GoViewDataRespVO respVO = new GoViewDataRespVO();
-        // 1. 数据维度
-        respVO.setDimensions(Arrays.asList("日期", "PV", "UV")); // PV 是每天访问次数；UV 是每天访问人数
-        // 2. 明细数据列表
-        // 目前通过随机的方式生成。一般来说，这里你可以写逻辑来实现数据的返回
+        // 1. 資料維度
+        respVO.setDimensions(Arrays.asList("日期", "PV", "UV")); // PV 是每天訪問次數；UV 是每天訪問人數
+        // 2. 明細資料列表
+        // 目前透過隨機的方式生成。一般來說，這裡你可以寫邏輯來實現資料的返回
         respVO.setSource(new LinkedList<>());
         for (int i = 1; i <= 12; i++) {
             String date = "2021-" + (i < 10 ? "0" + i : i);

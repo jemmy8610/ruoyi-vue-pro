@@ -11,53 +11,53 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * AJ 报表分享 Service 接口（管理端）
+ * AJ 報表分享 Service 介面（管理端）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface AjShareService {
 
     /**
-     * 创建分享：按报表类型要求大屏、Excel、Word 或 PDF 的分享权限
+     * 建立分享：按報表型別要求大屏、Excel、Word 或 PDF 的分享許可權
      *
-     * @param createReqVO 创建信息
-     * @return 分享编码、链接、分享码（仅此一次）、有效期
+     * @param createReqVO 建立資訊
+     * @return 分享編碼、連結、分享碼（僅此一次）、有效期
      */
     AjShareCreateRespVO createShare(@Valid AjShareCreateReqVO createReqVO);
 
     /**
-     * 获得分享分页，含已过期的分享；已删除（撤销）的不返回
+     * 獲得分享分頁，含已過期的分享；已刪除（撤銷）的不返回
      *
-     * @param pageReqVO 分页查询
-     * @return 分享分页
+     * @param pageReqVO 分頁查詢
+     * @return 分享分頁
      */
     PageResult<AjShareDO> getSharePage(AjSharePageReqVO pageReqVO);
 
     /**
-     * 延期：在原过期时间上顺延，不改令牌种子，已签发的访问令牌继续可用
+     * 延期：在原過期時間上順延，不改權杖種子，已簽發的訪問權杖繼續可用
      *
-     * @param delayReqVO 延期信息
+     * @param delayReqVO 延期資訊
      */
     void delayShare(@Valid AjShareDelayReqVO delayReqVO);
 
     /**
-     * 删除分享（逻辑删除，即撤销）；已签发的访问令牌在下一次请求时失效
+     * 刪除分享（邏輯刪除，即撤銷）；已簽發的訪問權杖在下一次請求時失效
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteShare(Long id);
 
     /**
-     * 批量删除分享，同一个事务；任一编号不存在时整批回滚
+     * 批次刪除分享，同一個事務；任一編號不存在時整批迴滾
      *
-     * @param ids 编号数组
+     * @param ids 編號陣列
      */
     void deleteShareList(List<Long> ids);
 
     /**
-     * 撤销报表的全部分享（逻辑删除），删除报表时在同一个事务里调用；不做权限判断
+     * 撤銷報表的全部分享（邏輯刪除），刪除報表時在同一個事務裡呼叫；不做許可權判斷
      *
-     * @param reportCode 报表编码
+     * @param reportCode 報表編碼
      */
     void deleteShareListByReportCode(String reportCode);
 

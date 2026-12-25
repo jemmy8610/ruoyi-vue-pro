@@ -7,30 +7,30 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理后台 - 示例联系人新增/修改 Request VO")
+@Schema(description = "管理後台 - 示例聯絡人新增/修改 Request VO")
 @Data
 public class Demo01ContactSaveReqVO {
 
-    @Schema(description = "编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "21555")
+    @Schema(description = "編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "21555")
     private Long id;
 
-    @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "张三")
-    @NotEmpty(message = "名字不能为空")
+    @Schema(description = "名字", requiredMode = Schema.RequiredMode.REQUIRED, example = "張三")
+    @NotEmpty(message = "名字不能為空")
     private String name;
 
-    @Schema(description = "性别", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "性别不能为空")
+    @Schema(description = "性別", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "性別不能為空")
     private Integer sex;
 
     @Schema(description = "出生年", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "出生年不能为空")
+    @NotNull(message = "出生年不能為空")
     private LocalDateTime birthday;
 
-    @Schema(description = "简介", requiredMode = Schema.RequiredMode.REQUIRED, example = "你说的对")
-    @NotEmpty(message = "简介不能为空")
+    @Schema(description = "簡介", requiredMode = Schema.RequiredMode.REQUIRED, example = "你說的對")
+    @NotEmpty(message = "簡介不能為空")
     private String description;
 
-    @Schema(description = "头像")
+    @Schema(description = "頭像")
     private String avatar;
 
 }

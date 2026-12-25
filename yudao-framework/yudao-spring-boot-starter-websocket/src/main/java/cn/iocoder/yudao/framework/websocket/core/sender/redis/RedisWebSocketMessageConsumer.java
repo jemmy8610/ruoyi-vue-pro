@@ -6,9 +6,9 @@ import cn.iocoder.yudao.framework.mq.redis.core.pubsub.AbstractRedisChannelMessa
 import lombok.RequiredArgsConstructor;
 
 /**
- * {@link RedisWebSocketMessage} 广播消息的消费者，真正把消息发送出去
+ * {@link RedisWebSocketMessage} 廣播訊息的消費者，真正把訊息傳送出去
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @RequiredArgsConstructor
 public class RedisWebSocketMessageConsumer extends AbstractRedisChannelMessageListener<RedisWebSocketMessage> {

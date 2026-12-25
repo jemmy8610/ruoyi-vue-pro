@@ -4,14 +4,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
 import ${jakartaPackage}.validation.constraints.*;
-## 处理 BigDecimal 字段的引入
+## 處理 BigDecimal 欄位的引入
 #foreach ($column in $columns)
 #if (${column.javaType} == "BigDecimal")
 import java.math.BigDecimal;
 #break
 #end
 #end
-## 处理 LocalDateTime 字段的引入
+## 處理 LocalDateTime 欄位的引入
 #foreach ($column in $columns)
 #if ((${column.createOperation} || ${column.updateOperation}) && ${column.javaType} == "LocalDateTime")
 import org.springframework.format.annotation.DateTimeFormat;
@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 #break
 #end
 #end
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #foreach ($subTable in $subTables)
 import ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.businessName}.${subTable.className}DO;
 #end
@@ -28,25 +28,25 @@ import ${basePackage}.module.${table.moduleName}.dal.dataobject.${table.business
 @Data
 public class ${sceneEnum.prefixClass}${table.className}SaveReqVO {
 
-## 逐个处理字段
+## 逐個處理欄位
 #foreach ($column in $columns)
 #if (${column.createOperation} || ${column.updateOperation})
-## 1. 处理 Swagger 注解
+## 1. 處理 Swagger 註解
     @Schema(description = "${column.columnComment}"#if (!${column.nullable}), requiredMode = Schema.RequiredMode.REQUIRED#end#if ("$!column.example" != ""), example = "${column.example}"#end)
-## 2. 处理 Validator 参数校验
+## 2. 處理 Validator 引數驗證
 #if (!${column.nullable} && !${column.primaryKey})
-#if (${column.javaType} == 'String' || $codegenHelper.isCollection($column))## 字符串、集合字段，使用 @NotEmpty 校验，避免空字符串、空数组
-    @NotEmpty(message = "${column.columnComment}不能为空")
+#if (${column.javaType} == 'String' || $codegenHelper.isCollection($column))## 字串、集合欄位，使用 @NotEmpty 驗證，避免空字串、空陣列
+    @NotEmpty(message = "${column.columnComment}不能為空")
 #else
-    @NotNull(message = "${column.columnComment}不能为空")
+    @NotNull(message = "${column.columnComment}不能為空")
 #end
 #end
-## 3. 处理字段定义
+## 3. 處理欄位定義
     private ${codegenHelper.getJavaType($column)} ${column.javaField};
 
 #end
 #end
-## 特殊：主子表专属逻辑（非 ERP 模式）
+## 特殊：主子表專屬邏輯（非 ERP 模式）
 #if ( $subTables && $subTables.size() > 0 && $table.templateType != 11 )
 #foreach ($subTable in $subTables)
 #set ($index = $foreach.count - 1)

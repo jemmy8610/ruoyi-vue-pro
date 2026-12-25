@@ -6,12 +6,12 @@ import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import java.util.Objects;
 
 /**
- * 拓展 MyBatis Plus LambdaUpdateWrapper 类，主要增加如下功能：
+ * 拓展 MyBatis Plus LambdaUpdateWrapper 類，主要增加如下功能：
  * <p>
- * 1. 增加 setNullIfAbsent 方法，在字段值为 null 时，显式更新为空；空字符串、空集合不视为缺失。
- * 2. 支持传入实体和多个字段，统一处理空值更新；实体不加入 WHERE 条件。
+ * 1. 增加 setNullIfAbsent 方法，在欄位值為 null 時，顯式更新為空；空字串、空集合不視為缺失。
+ * 2. 支援傳入實體和多個欄位，統一處理空值更新；實體不加入 WHERE 條件。
  *
- * @param <T> 数据类型
+ * @param <T> 資料型別
  */
 public class LambdaUpdateWrapperX<T> extends LambdaUpdateWrapper<T> {
 
@@ -21,11 +21,11 @@ public class LambdaUpdateWrapperX<T> extends LambdaUpdateWrapper<T> {
     }
 
     /**
-     * 根据实体中的值，统一处理指定字段的空值更新
+     * 根據實體中的值，統一處理指定欄位的空值更新
      *
-     * @param entity 提供字段值的实体，不加入 WHERE 条件
-     * @param columns 允许清空的字段
-     * @return 更新条件
+     * @param entity 提供欄位值的實體，不加入 WHERE 條件
+     * @param columns 允許清空的欄位
+     * @return 更新條件
      */
     @SafeVarargs
     public final LambdaUpdateWrapperX<T> setNullIfAbsent(T entity, SFunction<T, ?>... columns) {
@@ -36,7 +36,7 @@ public class LambdaUpdateWrapperX<T> extends LambdaUpdateWrapper<T> {
         return this;
     }
 
-    // ========== 重写父类方法，方便链式调用 ==========
+    // ========== 重寫父類方法，方便鏈式呼叫 ==========
 
     @Override
     public LambdaUpdateWrapperX<T> eq(boolean condition, SFunction<T, ?> column, Object value) {

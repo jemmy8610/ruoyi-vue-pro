@@ -31,9 +31,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 
 /**
- * {@link OAuth2ApproveServiceImpl} 的单元测试类
+ * {@link OAuth2ApproveServiceImpl} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import(OAuth2ApproveServiceImpl.class)
 public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
@@ -49,7 +49,7 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void checkForPreApproval_clientAutoApprove() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
@@ -58,10 +58,10 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
         when(oauth2ClientService.validateOAuth2ClientFromCache(eq(clientId)))
                 .thenReturn(randomPojo(OAuth2ClientDO.class).setAutoApproveScopes(requestedScopes));
 
-        // 调用
+        // 呼叫
         boolean success = oauth2ApproveService.checkForPreApproval(userId, userType,
                 clientId, requestedScopes);
-        // 断言
+        // 斷言
         assertTrue(success);
         List<OAuth2ApproveDO> result = oauth2ApproveMapper.selectList();
         assertEquals(1, result.size());
@@ -75,7 +75,7 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void checkForPreApproval_approve() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
@@ -83,22 +83,22 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
         // mock 方法
         when(oauth2ClientService.validateOAuth2ClientFromCache(eq(clientId)))
                 .thenReturn(randomPojo(OAuth2ClientDO.class).setAutoApproveScopes(null));
-        // mock 数据
+        // mock 資料
         OAuth2ApproveDO approve = randomPojo(OAuth2ApproveDO.class).setUserId(userId)
                 .setUserType(userType).setClientId(clientId).setScope("read")
                 .setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), 1L, ChronoUnit.DAYS)).setApproved(true); // 同意
         oauth2ApproveMapper.insert(approve);
 
-        // 调用
+        // 呼叫
         boolean success = oauth2ApproveService.checkForPreApproval(userId, userType,
                 clientId, requestedScopes);
-        // 断言
+        // 斷言
         assertTrue(success);
     }
 
     @Test
     public void checkForPreApproval_reject() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
@@ -106,30 +106,30 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
         // mock 方法
         when(oauth2ClientService.validateOAuth2ClientFromCache(eq(clientId)))
                 .thenReturn(randomPojo(OAuth2ClientDO.class).setAutoApproveScopes(null));
-        // mock 数据
+        // mock 資料
         OAuth2ApproveDO approve = randomPojo(OAuth2ApproveDO.class).setUserId(userId)
                 .setUserType(userType).setClientId(clientId).setScope("read")
-                .setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), 1L, ChronoUnit.DAYS)).setApproved(false); // 拒绝
+                .setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), 1L, ChronoUnit.DAYS)).setApproved(false); // 拒絕
         oauth2ApproveMapper.insert(approve);
 
-        // 调用
+        // 呼叫
         boolean success = oauth2ApproveService.checkForPreApproval(userId, userType,
                 clientId, requestedScopes);
-        // 断言
+        // 斷言
         assertFalse(success);
     }
 
     @Test
     public void testUpdateAfterApproval_none() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
 
-        // 调用
+        // 呼叫
         boolean success = oauth2ApproveService.updateAfterApproval(userId, userType, clientId,
                 null);
-        // 断言
+        // 斷言
         assertTrue(success);
         List<OAuth2ApproveDO> result = oauth2ApproveMapper.selectList();
         assertEquals(0, result.size());
@@ -137,18 +137,18 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateAfterApproval_approved() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
-        Map<String, Boolean> requestedScopes = new LinkedHashMap<>(); // 有序，方便判断
+        Map<String, Boolean> requestedScopes = new LinkedHashMap<>(); // 有序，方便判斷
         requestedScopes.put("read", true);
         requestedScopes.put("write", false);
 
-        // 调用
+        // 呼叫
         boolean success = oauth2ApproveService.updateAfterApproval(userId, userType, clientId,
                 requestedScopes);
-        // 断言：selectList 没有排序，按 scope 取记录
+        // 斷言：selectList 沒有排序，按 scope 取記錄
         assertTrue(success);
         List<OAuth2ApproveDO> result = oauth2ApproveMapper.selectList();
         assertEquals(2, result.size());
@@ -173,7 +173,7 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateAfterApproval_reject() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
@@ -181,10 +181,10 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
         requestedScopes.put("write", false);
         // mock 方法
 
-        // 调用
+        // 呼叫
         boolean success = oauth2ApproveService.updateAfterApproval(userId, userType, clientId,
                 requestedScopes);
-        // 断言
+        // 斷言
         assertFalse(success);
         List<OAuth2ApproveDO> result = oauth2ApproveMapper.selectList();
         assertEquals(1, result.size());
@@ -199,27 +199,27 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetApproveList() {
-        // 准备参数
+        // 準備引數
         Long userId = 10L;
         Integer userType = UserTypeEnum.ADMIN.getValue();
         String clientId = randomString();
-        // mock 数据
+        // mock 資料
         OAuth2ApproveDO approve = randomPojo(OAuth2ApproveDO.class).setUserId(userId)
                 .setUserType(userType).setClientId(clientId).setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), 1L, ChronoUnit.DAYS).withNano(0));
-        oauth2ApproveMapper.insert(approve); // 未过期
+        oauth2ApproveMapper.insert(approve); // 未過期
         oauth2ApproveMapper.insert(ObjectUtil.clone(approve).setId(null)
-                .setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), -1L, ChronoUnit.DAYS))); // 已过期
+                .setExpiresTime(LocalDateTimeUtil.offset(LocalDateTime.now(), -1L, ChronoUnit.DAYS))); // 已過期
 
-        // 调用
+        // 呼叫
         List<OAuth2ApproveDO> result = oauth2ApproveService.getApproveList(userId, userType, clientId);
-        // 断言
+        // 斷言
         assertEquals(1, result.size());
         assertPojoEquals(approve, result.get(0));
     }
 
     @Test
     public void testSaveApprove_insert() {
-        // 准备参数
+        // 準備引數
         Long userId = randomLongId();
         Integer userType = randomEle(UserTypeEnum.values()).getValue();
         String clientId = randomString();
@@ -228,10 +228,10 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
         LocalDateTime expireTime = LocalDateTime.ofInstant(randomDay(1, 30).toInstant(), ZoneId.systemDefault()).withNano(0);
         // mock 方法
 
-        // 调用
+        // 呼叫
         oauth2ApproveService.saveApprove(userId, userType, clientId,
                 scope, approved, expireTime);
-        // 断言
+        // 斷言
         List<OAuth2ApproveDO> result = oauth2ApproveMapper.selectList();
         assertEquals(1, result.size());
         assertEquals(userId, result.get(0).getUserId());
@@ -244,10 +244,10 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveApprove_update() {
-        // mock 数据
+        // mock 資料
         OAuth2ApproveDO approve = randomPojo(OAuth2ApproveDO.class);
         oauth2ApproveMapper.insert(approve);
-        // 准备参数
+        // 準備引數
         Long userId = approve.getUserId();
         Integer userType = approve.getUserType();
         String clientId = approve.getClientId();
@@ -256,10 +256,10 @@ public class OAuth2ApproveServiceImplTest extends BaseDbUnitTest {
         LocalDateTime expireTime = LocalDateTime.ofInstant(randomDay(1, 30).toInstant(), ZoneId.systemDefault()).withNano(0);
         // mock 方法
 
-        // 调用
+        // 呼叫
         oauth2ApproveService.saveApprove(userId, userType, clientId,
                 scope, approved, expireTime);
-        // 断言
+        // 斷言
         List<OAuth2ApproveDO> result = oauth2ApproveMapper.selectList();
         assertEquals(1, result.size());
         assertEquals(approve.getId(), result.get(0).getId());

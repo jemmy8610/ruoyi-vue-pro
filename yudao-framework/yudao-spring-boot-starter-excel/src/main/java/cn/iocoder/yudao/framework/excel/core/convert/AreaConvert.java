@@ -12,7 +12,7 @@ import org.apache.fesod.sheet.metadata.data.WriteCellData;
 import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
 
 /**
- * Excel 数据地区转换器
+ * Excel 資料地區轉換器
  *
  * @author HUIHUI
  */
@@ -21,25 +21,25 @@ public class AreaConvert implements Converter<Object> {
 
     @Override
     public Class<?> supportJavaTypeKey() {
-        throw new UnsupportedOperationException("暂不支持，也不需要");
+        throw new UnsupportedOperationException("暫不支援，也不需要");
     }
 
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
-        throw new UnsupportedOperationException("暂不支持，也不需要");
+        throw new UnsupportedOperationException("暫不支援，也不需要");
     }
 
     @Override
     public Object convertToJavaData(ReadCellData readCellData, ExcelContentProperty contentProperty,
                                     GlobalConfiguration globalConfiguration) {
-        // 解析地区编号
+        // 解析地區編號
         String label = readCellData.getStringValue();
         Area area = AreaUtils.parseArea(label);
         if (area == null) {
             log.error("[convertToJavaData][label({}) 解析不掉]", label);
             return null;
         }
-        // 将 value 转换成对应的属性
+        // 將 value 轉換成對應的屬性
         Class<?> fieldClazz = contentProperty.getField().getType();
         return Convert.convert(fieldClazz, area.getId());
     }
@@ -47,15 +47,15 @@ public class AreaConvert implements Converter<Object> {
     @Override
     public WriteCellData<String> convertToExcelData(Object object, ExcelContentProperty contentProperty,
                                                     GlobalConfiguration globalConfiguration) {
-        // 空时，返回空
+        // 空時，返回空
         if (object == null) {
             return new WriteCellData<>("");
         }
-        // 将地区编号转换成地区全路径（与 convertToJavaData 的 parseArea 对应，使用 "/" 分隔）
+        // 將地區編號轉換成地區全路徑（與 convertToJavaData 的 parseArea 對應，使用 "/" 分隔）
         Integer id = Convert.convert(Integer.class, object);
         String path = AreaUtils.format(id, "/");
         if (path == null) {
-            log.error("[convertToExcelData][id({}) 转换不了]", id);
+            log.error("[convertToExcelData][id({}) 轉換不了]", id);
             return new WriteCellData<>("");
         }
         return new WriteCellData<>(path);

@@ -5,27 +5,27 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "匿名访问 - AJ 数据报表详情、预览 Response VO：只含可以公开的字段，不含编号、版本号、审计字段；各类型给哪些字段见字段说明")
+@Schema(description = "匿名訪問 - AJ 資料報表詳情、預覽 Response VO：只含可以公開的欄位，不含編號、版本號、審計欄位；各型別給哪些欄位見欄位說明")
 @Data
 public class AjShareDocumentRespVO {
 
-    @Schema(description = "报表名称", example = "销售报表")
+    @Schema(description = "報表名稱", example = "銷售報表")
     private String reportName;
 
-    @Schema(description = "报表类型，参见 AjReportTypeEnum 枚举", example = "excel")
+    @Schema(description = "報表型別，參見 AjReportTypeEnum 列舉", example = "excel")
     private String reportType;
 
-    @Schema(description = "报表编码，仅 Excel 报表返回", example = "excel_demo")
+    @Schema(description = "報表編碼，僅 Excel 報表返回", example = "excel_demo")
     private String reportCode;
 
-    @Schema(description = "数据集编码，仅 Excel 报表返回", example = "[\"set_a\", \"set_b\"]")
+    @Schema(description = "資料集編碼，僅 Excel 報表返回", example = "[\"set_a\", \"set_b\"]")
     private List<String> setCodes;
 
-    @Schema(description = "数据集查询参数 JSON，仅 Excel 报表返回；预览时是本次实际使用的参数")
+    @Schema(description = "資料集查詢引數 JSON，僅 Excel 報表返回；預覽時是本次實際使用的引數")
     private String setParam;
 
-    @Schema(description = "Excel 报表：Univer 工作簿快照的 JSON 串，详情是模板，预览是展开数据集之后可直接渲染的快照；"
-            + "Word 报表：仅预览返回，填好数据的 Univer 文档快照；PDF 报表：仅预览返回，按渲染白名单组装的公开快照")
+    @Schema(description = "Excel 報表：Univer 工作簿快照的 JSON 串，詳情是範本，預覽是展開資料集之後可直接渲染的快照；"
+            + "Word 報表：僅預覽返回，填好資料的 Univer 文件快照；PDF 報表：僅預覽返回，按渲染白名單組裝的公開快照")
     private String content;
 
 }

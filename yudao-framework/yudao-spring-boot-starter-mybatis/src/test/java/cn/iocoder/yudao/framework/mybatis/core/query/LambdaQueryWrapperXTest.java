@@ -14,9 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@link LambdaQueryWrapperX} 的单元测试
+ * {@link LambdaQueryWrapperX} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class LambdaQueryWrapperXTest {
 
@@ -27,12 +27,12 @@ public class LambdaQueryWrapperXTest {
 
     @Test
     public void testBetweenIfPresent_overlap() {
-        // 调用，并断言：空范围不追加条件
+        // 呼叫，並斷言：空範圍不追加條件
         assertEquals("", new LambdaQueryWrapperX<TestDO>()
                 .betweenIfPresent(TestDO::getStartTime, TestDO::getEndTime, null)
                 .getSqlSegment());
 
-        // 调用，并断言：双边范围使用闭区间重叠条件
+        // 呼叫，並斷言：雙邊範圍使用閉區間重疊條件
         LocalDateTime beginTime = LocalDateTime.of(2026, 8, 1, 0, 0);
         LocalDateTime endTime = LocalDateTime.of(2026, 8, 31, 23, 59);
         String sqlSegment = new LambdaQueryWrapperX<TestDO>()
@@ -42,7 +42,7 @@ public class LambdaQueryWrapperXTest {
         assertTrue(sqlSegment.contains("start_time <="));
         assertTrue(sqlSegment.contains("end_time >="));
 
-        // 调用，并断言：单边范围只追加对应的重叠边界
+        // 呼叫，並斷言：單邊範圍只追加對應的重疊邊界
         sqlSegment = new LambdaQueryWrapperX<TestDO>()
                 .betweenIfPresent(TestDO::getStartTime, TestDO::getEndTime,
                         new LocalDateTime[]{beginTime})

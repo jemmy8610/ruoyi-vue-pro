@@ -1,13 +1,13 @@
 /**
- * SSE（Server-Sent Events）框架，支持多节点的广播
+ * SSE（Server-Sent Events）框架，支援多節點的廣播
  *
- * 与 WebSocket 框架相互独立：消息、发送器、Consumer、配置与连接管理各自一套，只复用 MQ 的连接模板。分包与 WebSocket 对齐：
- * 1. config：配置项与自动配置
- * 2. core.controller：connect、close 接口
- * 3. core.message：SSE 消息
- * 4. core.sender：发送器，local、redis、rocketmq、rabbitmq、kafka 子包为各自的发送器与 Consumer
- * 5. core.session：连接、连接管理、关闭原因
- * 6. core.codec：事件帧编码、响应头
- * 7. core.scheduler：心跳、令牌过期与僵尸连接清理、优雅停机
+ * 與 WebSocket 框架相互獨立：訊息、傳送器、Consumer、配置與連線管理各自一套，只複用 MQ 的連線範本。分包與 WebSocket 對齊：
+ * 1. config：設定項與自動配置
+ * 2. core.controller：connect、close 介面
+ * 3. core.message：SSE 訊息
+ * 4. core.sender：傳送器，local、redis、rocketmq、rabbitmq、kafka 子包為各自的傳送器與 Consumer
+ * 5. core.session：連線、連線管理、關閉原因
+ * 6. core.codec：事件幀編碼、響應頭
+ * 7. core.scheduler：心跳、權杖過期與殭屍連線清理、優雅停機
  */
 package cn.iocoder.yudao.framework.sse;

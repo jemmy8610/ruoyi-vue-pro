@@ -29,7 +29,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 /**
  * 騰訊雲簡訊功能實現
  *
- * 參見 <a href="https://cloud.tencent.com/document/product/382/52077">文件</a>
+ * 參見 <a href="https://cloud.tencent.com/document/product/382/52077">檔案</a>
  *
  * @author shiwp
  */
@@ -59,7 +59,7 @@ public class TencentSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 引數校驗騰訊雲的 SDK AppId
+     * 引數驗證騰訊雲的 SDK AppId
      *
      * 原因是：騰訊雲發放簡訊的時候，需要額外的引數 sdkAppId
      *
@@ -121,7 +121,7 @@ public class TencentSmsClient extends AbstractSmsClient {
                     .setSuccess("SUCCESS".equals(statusObj.getStr("report_status"))) // 是否接收成功
                     .setErrorCode(statusObj.getStr("errmsg")) // 狀態報告編碼
                     .setErrorMsg(statusObj.getStr("description")) // 狀態報告描述
-                    .setMobile(statusObj.getStr("mobile")) // 手機號
+                    .setMobile(statusObj.getStr("mobile")) // 手機號碼
                     .setReceiveTime(statusObj.getLocalDateTime("user_receive_time", null)) // 狀態報告時間
                     .setSerialNo(statusObj.getStr("sid")); // 傳送序列號
         });

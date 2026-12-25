@@ -11,23 +11,23 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 
-@Schema(description = "用户 APP - 校验手机验证码 Request VO")
+@Schema(description = "使用者 APP - 驗證手機驗證碼 Request VO")
 @Data
 public class AppAuthSmsValidateReqVO {
 
-    @Schema(description = "手机号", example = "15601691234")
+    @Schema(description = "手機號碼", example = "15601691234")
     @Mobile
     private String mobile;
 
-    @Schema(description = "发送场景,对应 SmsSceneEnum 枚举", example = "1")
-    @NotNull(message = "发送场景不能为空")
+    @Schema(description = "傳送場景,對應 SmsSceneEnum 列舉", example = "1")
+    @NotNull(message = "傳送場景不能為空")
     @InEnum(SmsSceneEnum.class)
     private Integer scene;
 
-    @Schema(description = "手机验证码", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @NotEmpty(message = "手机验证码不能为空")
-    @Length(min = 4, max = 6, message = "手机验证码长度为 4-6 位")
-    @Pattern(regexp = "^[0-9]+$", message = "手机验证码必须都是数字")
+    @Schema(description = "手機驗證碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @NotEmpty(message = "手機驗證碼不能為空")
+    @Length(min = 4, max = 6, message = "手機驗證碼長度為 4-6 位")
+    @Pattern(regexp = "^[0-9]+$", message = "手機驗證碼必須都是數字")
     private String code;
 
 }

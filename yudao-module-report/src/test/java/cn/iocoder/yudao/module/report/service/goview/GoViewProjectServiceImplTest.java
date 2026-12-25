@@ -21,9 +21,9 @@ import static cn.iocoder.yudao.module.report.enums.ErrorCodeConstants.GO_VIEW_PR
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * {@link GoViewProjectServiceImpl} 的单元测试类
+ * {@link GoViewProjectServiceImpl} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import(GoViewProjectServiceImpl.class)
 public class GoViewProjectServiceImplTest extends BaseDbUnitTest {
@@ -36,14 +36,14 @@ public class GoViewProjectServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateProject_success() {
-        // 准备参数
+        // 準備引數
         GoViewProjectCreateReqVO reqVO = randomPojo(GoViewProjectCreateReqVO.class);
 
-        // 调用
+        // 呼叫
         Long goViewProjectId = goViewProjectService.createProject(reqVO);
-        // 断言
+        // 斷言
         assertNotNull(goViewProjectId);
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         GoViewProjectDO goViewProject = goViewProjectMapper.selectById(goViewProjectId);
         assertPojoEquals(reqVO, goViewProject);
         assertEquals(CommonStatusEnum.DISABLE.getStatus(), goViewProject.getStatus());
@@ -51,84 +51,84 @@ public class GoViewProjectServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateProject_success() {
-        // mock 数据
+        // mock 資料
         GoViewProjectDO dbGoViewProject = randomPojo(GoViewProjectDO.class);
-        goViewProjectMapper.insert(dbGoViewProject);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        goViewProjectMapper.insert(dbGoViewProject);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         GoViewProjectUpdateReqVO reqVO = randomPojo(GoViewProjectUpdateReqVO.class, o -> {
-            o.setId(dbGoViewProject.getId()); // 设置更新的 ID
+            o.setId(dbGoViewProject.getId()); // 設定更新的 ID
             o.setStatus(randomCommonStatus());
         });
 
-        // 调用
+        // 呼叫
         goViewProjectService.updateProject(reqVO);
-        // 校验是否更新正确
-        GoViewProjectDO goViewProject = goViewProjectMapper.selectById(reqVO.getId()); // 获取最新的
+        // 驗證是否更新正確
+        GoViewProjectDO goViewProject = goViewProjectMapper.selectById(reqVO.getId()); // 取得最新的
         assertPojoEquals(reqVO, goViewProject);
     }
 
     @Test
     public void testUpdateProject_notExists() {
-        // 准备参数
+        // 準備引數
         GoViewProjectUpdateReqVO reqVO = randomPojo(GoViewProjectUpdateReqVO.class);
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> goViewProjectService.updateProject(reqVO), GO_VIEW_PROJECT_NOT_EXISTS);
     }
 
     @Test
     public void testDeleteProject_success() {
-        // mock 数据
+        // mock 資料
         GoViewProjectDO dbGoViewProject = randomPojo(GoViewProjectDO.class);
-        goViewProjectMapper.insert(dbGoViewProject);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        goViewProjectMapper.insert(dbGoViewProject);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbGoViewProject.getId();
 
-        // 调用
+        // 呼叫
         goViewProjectService.deleteProject(id);
-        // 校验数据不存在了
+        // 驗證資料不存在了
         assertNull(goViewProjectMapper.selectById(id));
     }
 
     @Test
     public void testDeleteProject_notExists() {
-        // 准备参数
+        // 準備引數
         Long id = randomLongId();
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> goViewProjectService.deleteProject(id), GO_VIEW_PROJECT_NOT_EXISTS);
     }
 
     @Test
     public void testGetProject() {
-        // mock 数据
+        // mock 資料
         GoViewProjectDO dbGoViewProject = randomPojo(GoViewProjectDO.class);
-        goViewProjectMapper.insert(dbGoViewProject);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        goViewProjectMapper.insert(dbGoViewProject);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbGoViewProject.getId();
 
-        // 调用
+        // 呼叫
         GoViewProjectDO goViewProject = goViewProjectService.getProject(id);
-        // 断言
+        // 斷言
         assertPojoEquals(dbGoViewProject, goViewProject);
     }
 
     @Test
     public void testGetMyProjectPage() {
-        // mock 数据
-        GoViewProjectDO dbGoViewProject = randomPojo(GoViewProjectDO.class, o -> { // 等会查询到
+        // mock 資料
+        GoViewProjectDO dbGoViewProject = randomPojo(GoViewProjectDO.class, o -> { // 等會查詢到
             o.setCreator("1");
         });
         goViewProjectMapper.insert(dbGoViewProject);
-        // 测试 userId 不匹配
+        // 測試 userId 不匹配
         goViewProjectMapper.insert(cloneIgnoreId(dbGoViewProject, o -> o.setCreator("2")));
-        // 准备参数
+        // 準備引數
         PageParam reqVO = new PageParam();
         Long userId = 1L;
 
-        // 调用
+        // 呼叫
         PageResult<GoViewProjectDO> pageResult = goViewProjectService.getMyProjectPage(reqVO, userId);
-        // 断言
+        // 斷言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbGoViewProject, pageResult.getList().get(0));
@@ -136,14 +136,14 @@ public class GoViewProjectServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetMyProjectPage_userIdNull() {
-        // mock 数据：creator 为字面量 "null"
+        // mock 資料：creator 為字面量 "null"
         goViewProjectMapper.insert(randomPojo(GoViewProjectDO.class, o -> o.setCreator("null")));
-        // 准备参数
+        // 準備引數
         PageParam reqVO = new PageParam();
 
-        // 调用
+        // 呼叫
         PageResult<GoViewProjectDO> pageResult = goViewProjectService.getMyProjectPage(reqVO, null);
-        // 断言：null 按 SQL NULL 比较，不会匹配字面量 "null"
+        // 斷言：null 按 SQL NULL 比較，不會匹配字面量 "null"
         assertEquals(0, pageResult.getTotal());
         assertTrue(pageResult.getList().isEmpty());
     }

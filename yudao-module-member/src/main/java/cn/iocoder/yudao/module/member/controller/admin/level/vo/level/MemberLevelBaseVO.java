@@ -12,41 +12,41 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 /**
- * 会员等级 Base VO，提供给添加、修改、详细的子 VO 使用
- * 如果子 VO 存在差异的字段，请不要添加到这里，影响 Swagger 文档生成
+ * 會員等級 Base VO，提供給新增、修改、詳細的子 VO 使用
+ * 如果子 VO 存在差異的欄位，請不要新增到這裡，影響 Swagger 文件生成
  */
 @Data
 public class MemberLevelBaseVO {
 
-    @Schema(description = "等级名称", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
-    @NotBlank(message = "等级名称不能为空")
+    @Schema(description = "等級名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋艿")
+    @NotBlank(message = "等級名稱不能為空")
     private String name;
 
-    @Schema(description = "升级经验", requiredMode = Schema.RequiredMode.REQUIRED, example = "100")
-    @NotNull(message = "升级经验不能为空")
-    @Positive(message = "升级经验必须大于 0")
+    @Schema(description = "升級經驗", requiredMode = Schema.RequiredMode.REQUIRED, example = "100")
+    @NotNull(message = "升級經驗不能為空")
+    @Positive(message = "升級經驗必須大於 0")
     private Integer experience;
 
-    @Schema(description = "等级", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "等级不能为空")
-    @Positive(message = "等级必须大于 0")
+    @Schema(description = "等級", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "等級不能為空")
+    @Positive(message = "等級必須大於 0")
     private Integer level;
 
     @Schema(description = "享受折扣", requiredMode = Schema.RequiredMode.REQUIRED, example = "98")
-    @NotNull(message = "享受折扣不能为空")
-    @Range(min = 0, max = 100, message = "享受折扣的范围为 0-100")
+    @NotNull(message = "享受折扣不能為空")
+    @Range(min = 0, max = 100, message = "享受折扣的範圍為 0-100")
     private Integer discountPercent;
 
-    @Schema(description = "等级图标", example = "https://www.iocoder.cn/yudao.jpg")
-    @URL(message = "等级图标必须是 URL 格式")
+    @Schema(description = "等級圖示", example = "https://www.iocoder.cn/yudao.jpg")
+    @URL(message = "等級圖示必須是 URL 格式")
     private String icon;
 
-    @Schema(description = "等级背景图", example = "https://www.iocoder.cn/yudao.jpg")
-    @URL(message = "等级背景图必须是 URL 格式")
+    @Schema(description = "等級背景圖", example = "https://www.iocoder.cn/yudao.jpg")
+    @URL(message = "等級背景圖必須是 URL 格式")
     private String backgroundUrl;
 
-    @Schema(description = "状态", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "状态不能为空")
+    @Schema(description = "狀態", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "狀態不能為空")
     @InEnum(CommonStatusEnum.class)
     private Integer status;
 

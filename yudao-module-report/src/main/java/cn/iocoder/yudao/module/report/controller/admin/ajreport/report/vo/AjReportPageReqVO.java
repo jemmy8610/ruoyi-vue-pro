@@ -6,21 +6,21 @@ import cn.iocoder.yudao.module.report.enums.ajreport.report.AjReportTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理后台 - AJ 报表分页 Request VO")
+@Schema(description = "管理後台 - AJ 報表分頁 Request VO")
 @Data
 public class AjReportPageReqVO extends PageParam {
 
-    @Schema(description = "报表名称，模糊匹配", example = "销售大屏")
+    @Schema(description = "報表名稱，模糊匹配", example = "銷售大屏")
     private String name;
 
-    @Schema(description = "报表作者，模糊匹配", example = "admin")
+    @Schema(description = "報表作者，模糊匹配", example = "admin")
     private String author;
 
-    @Schema(description = "报表编码，模糊匹配", example = "sales_screen")
+    @Schema(description = "報表編碼，模糊匹配", example = "sales_screen")
     private String code;
 
-    @Schema(description = "报表类型，精确匹配，参见 AjReportTypeEnum 枚举", example = "screen")
-    @InEnum(value = AjReportTypeEnum.class, message = "报表类型必须是 {value}")
+    @Schema(description = "報表型別，精確匹配，參見 AjReportTypeEnum 列舉", example = "screen")
+    @InEnum(value = AjReportTypeEnum.class, message = "報表型別必須是 {value}")
     private String type;
 
 }

@@ -15,9 +15,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * {@link TimestampLocalDateTimeDeserializer} 的单元测试
+ * {@link TimestampLocalDateTimeDeserializer} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class TimestampLocalDateTimeDeserializerTest {
 
@@ -35,7 +35,7 @@ public class TimestampLocalDateTimeDeserializerTest {
 
     @Test
     public void testEpochMilliNumber() throws Exception {
-        // 1700000000000 = 2023-11-14T22:13:20Z（本地时区换算后）
+        // 1700000000000 = 2023-11-14T22:13:20Z（本地時區換算後）
         LocalDateTime expected = LocalDateTime.ofInstant(Instant.ofEpochMilli(1700000000000L),
                 ZoneId.systemDefault());
         assertEquals(expected, parse("1700000000000"));
@@ -71,7 +71,7 @@ public class TimestampLocalDateTimeDeserializerTest {
 
     @Test
     public void testIsoWithOffset() throws Exception {
-        // 前端 Date 对象序列化：带 Z（UTC）。2026-09-11T00:00:00Z 换算到系统时区
+        // 前端 Date 物件序列化：帶 Z（UTC）。2026-09-11T00:00:00Z 換算到系統時區
         LocalDateTime expected = OffsetDateTime.parse("2026-09-11T00:00:00Z")
                 .atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         assertEquals(expected, parse("\"2026-09-11T00:00:00Z\""));
@@ -79,7 +79,7 @@ public class TimestampLocalDateTimeDeserializerTest {
 
     @Test
     public void testIsoWithOffsetMillis() throws Exception {
-        // JSON.stringify(Date) 实际产物：带毫秒 + Z（无 value-format 的 Date 对象控件提交格式）
+        // JSON.stringify(Date) 實際產物：帶毫秒 + Z（無 value-format 的 Date 物件控制元件提交格式）
         LocalDateTime expected = OffsetDateTime.parse("2026-09-11T00:00:00.000Z")
                 .atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         assertEquals(expected, parse("\"2026-09-11T00:00:00.000Z\""));
@@ -87,7 +87,7 @@ public class TimestampLocalDateTimeDeserializerTest {
 
     @Test
     public void testIsoWithOffsetPlus() throws Exception {
-        // 带 +08:00 时区偏移的形式
+        // 帶 +08:00 時區偏移的形式
         LocalDateTime expected = OffsetDateTime.parse("2026-09-11T08:00:00.000+08:00")
                 .atZoneSameInstant(ZoneId.systemDefault()).toLocalDateTime();
         assertEquals(expected, parse("\"2026-09-11T08:00:00.000+08:00\""));
@@ -135,7 +135,7 @@ public class TimestampLocalDateTimeDeserializerTest {
 
     @Test
     public void testInvalidThrows() {
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertThrows(Exception.class, () -> parse("\"not-a-date\""));
     }
 

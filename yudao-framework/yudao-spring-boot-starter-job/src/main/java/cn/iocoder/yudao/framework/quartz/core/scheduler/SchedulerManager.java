@@ -8,15 +8,15 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception0;
 
 /**
- * {@link org.quartz.Scheduler} 的管理器，负责创建任务
+ * {@link org.quartz.Scheduler} 的管理器，負責建立任務
  *
- * 考虑到实现的简洁性，我们使用 jobHandlerName 作为唯一标识，即：
+ * 考慮到實現的簡潔性，我們使用 jobHandlerName 作為唯一標識，即：
  * 1. Job 的 {@link JobDetail#getKey()}
  * 2. Trigger 的 {@link Trigger#getKey()}
  *
- * 另外，jobHandlerName 对应到 Spring Bean 的名字，直接调用
+ * 另外，jobHandlerName 對應到 Spring Bean 的名字，直接呼叫
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SchedulerManager {
 
@@ -27,71 +27,71 @@ public class SchedulerManager {
     }
 
     /**
-     * 添加 Job 到 Quartz 中
+     * 新增 Job 到 Quartz 中
      *
-     * @param jobId 任务编号
-     * @param jobHandlerName 任务处理器的名字
-     * @param jobHandlerParam 任务处理器的参数
-     * @param cronExpression CRON 表达式
-     * @param retryCount 重试次数
-     * @param retryInterval 重试间隔
-     * @throws SchedulerException 添加异常
+     * @param jobId 任務編號
+     * @param jobHandlerName 任務處理器的名字
+     * @param jobHandlerParam 任務處理器的引數
+     * @param cronExpression CRON 表示式
+     * @param retryCount 重試次數
+     * @param retryInterval 重試間隔
+     * @throws SchedulerException 新增異常
      */
     public void addJob(Long jobId, String jobHandlerName, String jobHandlerParam, String cronExpression,
                        Integer retryCount, Integer retryInterval)
             throws SchedulerException {
         validateScheduler();
-        // 创建 JobDetail 对象
+        // 建立 JobDetail 物件
         JobDetail jobDetail = JobBuilder.newJob(JobHandlerInvoker.class)
                 .usingJobData(JobDataKeyEnum.JOB_ID.name(), jobId)
                 .usingJobData(JobDataKeyEnum.JOB_HANDLER_NAME.name(), jobHandlerName)
                 .withIdentity(jobHandlerName).build();
-        // 创建 Trigger 对象
+        // 建立 Trigger 物件
         Trigger trigger = this.buildTrigger(jobHandlerName, jobHandlerParam, cronExpression, retryCount, retryInterval);
-        // 新增 Job 调度
+        // 新增 Job 排程
         scheduler.scheduleJob(jobDetail, trigger);
     }
 
     /**
      * 更新 Job 到 Quartz
      *
-     * @param jobHandlerName 任务处理器的名字
-     * @param jobHandlerParam 任务处理器的参数
-     * @param cronExpression CRON 表达式
-     * @param retryCount 重试次数
-     * @param retryInterval 重试间隔
-     * @throws SchedulerException 更新异常
+     * @param jobHandlerName 任務處理器的名字
+     * @param jobHandlerParam 任務處理器的引數
+     * @param cronExpression CRON 表示式
+     * @param retryCount 重試次數
+     * @param retryInterval 重試間隔
+     * @throws SchedulerException 更新異常
      */
     public void updateJob(String jobHandlerName, String jobHandlerParam, String cronExpression,
                           Integer retryCount, Integer retryInterval)
             throws SchedulerException {
         validateScheduler();
-        // 创建新 Trigger 对象
+        // 建立新 Trigger 物件
         Trigger newTrigger = this.buildTrigger(jobHandlerName, jobHandlerParam, cronExpression, retryCount, retryInterval);
-        // 修改调度
+        // 修改排程
         scheduler.rescheduleJob(new TriggerKey(jobHandlerName), newTrigger);
     }
 
     /**
-     * 删除 Quartz 中的 Job
+     * 刪除 Quartz 中的 Job
      *
-     * @param jobHandlerName 任务处理器的名字
-     * @throws SchedulerException 删除异常
+     * @param jobHandlerName 任務處理器的名字
+     * @throws SchedulerException 刪除異常
      */
     public void deleteJob(String jobHandlerName) throws SchedulerException {
         validateScheduler();
-        // 暂停 Trigger 对象
+        // 暫停 Trigger 物件
         scheduler.pauseTrigger(new TriggerKey(jobHandlerName));
-        // 取消并删除 Job 调度
+        // 取消並刪除 Job 排程
         scheduler.unscheduleJob(new TriggerKey(jobHandlerName));
         scheduler.deleteJob(new JobKey(jobHandlerName));
     }
 
     /**
-     * 暂停 Quartz 中的 Job
+     * 暫停 Quartz 中的 Job
      *
-     * @param jobHandlerName 任务处理器的名字
-     * @throws SchedulerException 暂停异常
+     * @param jobHandlerName 任務處理器的名字
+     * @throws SchedulerException 暫停異常
      */
     public void pauseJob(String jobHandlerName) throws SchedulerException {
         validateScheduler();
@@ -99,10 +99,10 @@ public class SchedulerManager {
     }
 
     /**
-     * 启动 Quartz 中的 Job
+     * 啟動 Quartz 中的 Job
      *
-     * @param jobHandlerName 任务处理器的名字
-     * @throws SchedulerException 启动异常
+     * @param jobHandlerName 任務處理器的名字
+     * @throws SchedulerException 啟動異常
      */
     public void resumeJob(String jobHandlerName) throws SchedulerException {
         validateScheduler();
@@ -111,18 +111,18 @@ public class SchedulerManager {
     }
 
     /**
-     * 立即触发一次 Quartz 中的 Job
+     * 立即觸發一次 Quartz 中的 Job
      *
-     * @param jobId 任务编号
-     * @param jobHandlerName 任务处理器的名字
-     * @param jobHandlerParam 任务处理器的参数
-     * @throws SchedulerException 触发异常
+     * @param jobId 任務編號
+     * @param jobHandlerName 任務處理器的名字
+     * @param jobHandlerParam 任務處理器的引數
+     * @throws SchedulerException 觸發異常
      */
     public void triggerJob(Long jobId, String jobHandlerName, String jobHandlerParam)
             throws SchedulerException {
         validateScheduler();
-        // 触发任务
-        JobDataMap data = new JobDataMap(); // 无需重试，所以不设置 retryCount 和 retryInterval
+        // 觸發任務
+        JobDataMap data = new JobDataMap(); // 無需重試，所以不設定 retryCount 和 retryInterval
         data.put(JobDataKeyEnum.JOB_ID.name(), jobId);
         data.put(JobDataKeyEnum.JOB_HANDLER_NAME.name(), jobHandlerName);
         data.put(JobDataKeyEnum.JOB_HANDLER_PARAM.name(), jobHandlerParam);
@@ -130,9 +130,9 @@ public class SchedulerManager {
     }
 
     /**
-     * 构建 Cron 触发器
+     * 構建 Cron 觸發器
      *
-     * 触发器以处理器名作为标识。处理器参数和重试配置写入触发器的 JobDataMap，执行时由 JobHandlerInvoker 读取。
+     * 觸發器以處理器名作為標識。處理器引數和重試配置寫入觸發器的 JobDataMap，執行時由 JobHandlerInvoker 讀取。
      */
     private Trigger buildTrigger(String jobHandlerName, String jobHandlerParam, String cronExpression,
                                  Integer retryCount, Integer retryInterval) {
@@ -148,7 +148,7 @@ public class SchedulerManager {
     private void validateScheduler() {
         if (scheduler == null) {
             throw exception0(NOT_IMPLEMENTED.getCode(),
-                    "[定时任务 - 已禁用][参考 https://doc.iocoder.cn/job/ 开启]");
+                    "[排程任務 - 已禁用][參考 https://doc.iocoder.cn/job/ 開啟]");
         }
     }
 

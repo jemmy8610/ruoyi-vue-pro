@@ -6,15 +6,15 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Redis 消息抽象基类
+ * Redis 訊息抽象基類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public abstract class AbstractRedisMessage {
 
     /**
-     * 头
+     * 頭
      */
     private Map<String, String> headers = new HashMap<>();
 

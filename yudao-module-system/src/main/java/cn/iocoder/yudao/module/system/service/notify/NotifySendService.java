@@ -11,13 +11,13 @@ import java.util.Map;
 public interface NotifySendService {
 
     /**
-     * 傳送單條站內信給管理後臺的使用者
+     * 傳送單條站內信給管理後台的使用者
      *
-     * 在 mobile 為空時，使用 userId 載入對應管理員的手機號
+     * 在 mobile 為空時，使用 userId 載入對應管理員的手機號碼
      *
      * @param userId 使用者編號
-     * @param templateCode 簡訊模板編號
-     * @param templateParams 簡訊模板引數
+     * @param templateCode 簡訊範本編號
+     * @param templateParams 簡訊範本引數
      * @return 傳送日誌編號
      */
     Long sendSingleNotifyToAdmin(Long userId,
@@ -25,11 +25,11 @@ public interface NotifySendService {
     /**
      * 傳送單條站內信給使用者 APP 的使用者
      *
-     * 在 mobile 為空時，使用 userId 載入對應會員的手機號
+     * 在 mobile 為空時，使用 userId 載入對應會員的手機號碼
      *
      * @param userId 使用者編號
-     * @param templateCode 站內信模板編號
-     * @param templateParams 站內信模板引數
+     * @param templateCode 站內信範本編號
+     * @param templateParams 站內信範本引數
      * @return 傳送日誌編號
      */
     Long sendSingleNotifyToMember(Long userId,
@@ -40,8 +40,8 @@ public interface NotifySendService {
      *
      * @param userId 使用者編號
      * @param userType 使用者型別
-     * @param templateCode 站內信模板編號
-     * @param templateParams 站內信模板引數
+     * @param templateCode 站內信範本編號
+     * @param templateParams 站內信範本引數
      * @return 傳送日誌編號
      */
     Long sendSingleNotify( Long userId, Integer userType,

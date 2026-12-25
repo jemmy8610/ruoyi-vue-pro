@@ -1,10 +1,10 @@
-# 小程序 RTMP ↔ LiveKit 网关试验环境（默认关闭，勿用于生产）
-# 与上级目录的 LiveKit-only PoC 二选一：两者都占用 7880 等端口，启动本环境前先 docker compose -f ../docker-compose.yml down
+# 小程式 RTMP ↔ LiveKit 閘道器試驗環境（預設關閉，勿用於生產）
+# 與上級目錄的 LiveKit-only PoC 二選一：兩者都佔用 7880 等埠，啟動本環境前先 docker compose -f ../docker-compose.yml down
 #
-# 全部服务使用 host 网络：Ingress / Egress 作为 WebRTC 客户端连接 LiveKit 广播的 node_ip（127.0.0.1），
-# 端口映射模式下容器内的 127.0.0.1 不是 LiveKit；macOS 需 Docker Desktop 4.34+ 并开启 Settings → Resources → Network → Enable host networking
+# 全部服務使用 host 網路：Ingress / Egress 作為 WebRTC 客戶端連線 LiveKit 廣播的 node_ip（127.0.0.1），
+# 埠對映模式下容器內的 127.0.0.1 不是 LiveKit；macOS 需 Docker Desktop 4.34+ 並開啟 Settings → Resources → Network → Enable host networking
 #
-# 凭据通过同目录 .env 提供（参考 .env.example），必须与后端 yudao.im.rtc.api-key / api-secret 一致
+# 憑據透過同目錄 .env 提供（參考 .env.example），必須與後端 yudao.im.rtc.api-key / api-secret 一致
 name: yudao-livekit-mp-gateway
 
 services:
@@ -12,7 +12,7 @@ services:
     image: redis:7.4-alpine
     restart: unless-stopped
     network_mode: host
-    # LiveKit / Ingress / Egress 共享同一 Redis 交换任务；只监听回环、不持久化
+    # LiveKit / Ingress / Egress 共享同一 Redis 交換任務；只監聽迴環、不持久化
     command: ["redis-server", "--bind", "127.0.0.1", "--port", "16379", "--save", "", "--appendonly", "no"]
 
   livekit:
@@ -75,7 +75,7 @@ services:
     image: livekit/egress:v1.15.0
     restart: unless-stopped
     network_mode: host
-    # 官方运行方式要求；Track Composite 不启动 Chrome，但保持与官方镜像文档一致
+    # 官方執行方式要求；Track Composite 不啟動 Chrome，但保持與官方映象文件一致
     cap_add:
       - SYS_ADMIN
     depends_on:
@@ -102,7 +102,7 @@ services:
 
   mp-gateway:
     image: node:22-alpine
-    # 未显式开启时网关打印说明后退出，不自动重启
+    # 未顯式開啟時閘道器列印說明後退出，不自動重啟
     restart: "no"
     network_mode: host
     depends_on:
@@ -123,10 +123,10 @@ services:
       MP_GATEWAY_LIVEKIT_HTTP_URL: http://127.0.0.1:7880
       MP_GATEWAY_LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
       MP_GATEWAY_LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
-      # SRS 主机与端口固定为本 compose 内的实例，只允许通过 MP_GATEWAY_SRS_APP 调整专用 app 后缀
+      # SRS 主機與埠固定為本 compose 內的例項，只允許透過 MP_GATEWAY_SRS_APP 調整專用 app 字尾
       MP_GATEWAY_SRS_PUBLISH_BASE_URL: rtmp://127.0.0.1:1936/${MP_GATEWAY_SRS_APP:-yudao-mp-gw}
       MP_GATEWAY_SRS_PLAY_BASE_URL: rtmp://${MP_SRS_PLAY_PUBLIC_HOST:-127.0.0.1}:1936/${MP_GATEWAY_SRS_APP:-yudao-mp-gw}
-      # 以下可调参数未配置时为空串，由网关按 README 默认值处理
+      # 以下可調引數未配置時為空串，由閘道器按 README 預設值處理
       MP_GATEWAY_POLL_INTERVAL_MS: ${MP_GATEWAY_POLL_INTERVAL_MS:-}
       MP_GATEWAY_LEASE_TTL_MS: ${MP_GATEWAY_LEASE_TTL_MS:-}
       MP_GATEWAY_MAX_SESSION_MS: ${MP_GATEWAY_MAX_SESSION_MS:-}

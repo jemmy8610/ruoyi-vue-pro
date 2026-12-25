@@ -15,9 +15,9 @@ import java.io.OutputStreamWriter;
 import java.io.PrintWriter;
 
 /**
- * 加密响应 {@link HttpServletResponseWrapper} 实现类
+ * 加密響應 {@link HttpServletResponseWrapper} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ApiEncryptResponseWrapper extends HttpServletResponseWrapper {
 
@@ -38,11 +38,11 @@ public class ApiEncryptResponseWrapper extends HttpServletResponseWrapper {
         // 1.1 清空 body
         HttpServletResponse response = (HttpServletResponse) this.getResponse();
         response.resetBuffer();
-        // 1.2 获取 body
+        // 1.2 取得 body
         this.flushBuffer();
         byte[] body = byteArrayOutputStream.toByteArray();
 
-        // 2. 添加加密 header 标识
+        // 2. 新增加密 header 標識
         this.addHeader(properties.getHeader(), "true");
         // 特殊：特殊：https://juejin.cn/post/6867327674675625992
         this.addHeader("Access-Control-Expose-Headers", properties.getHeader());
@@ -50,7 +50,7 @@ public class ApiEncryptResponseWrapper extends HttpServletResponseWrapper {
         // 3.1 加密 body
         String encryptedBody = symmetricEncryptor != null ? symmetricEncryptor.encryptBase64(body)
                 : asymmetricEncryptor.encryptBase64(body, KeyType.PublicKey);
-        // 3.2 输出加密后的 body：（设置 header 要放在 response 的 write 之前）
+        // 3.2 輸出加密後的 body：（設定 header 要放在 response 的 write 之前）
         response.getWriter().write(encryptedBody);
     }
 

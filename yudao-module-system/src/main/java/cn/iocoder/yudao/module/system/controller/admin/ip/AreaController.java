@@ -20,7 +20,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 地區")
+@Tag(name = "管理後台 - 地區")
 @RestController
 @RequestMapping("/system/area")
 @Validated
@@ -30,7 +30,7 @@ public class AreaController {
     @Operation(summary = "獲得地區樹")
     public CommonResult<List<AreaNodeRespVO>> getAreaTree() {
         Area area = AreaUtils.getArea(Area.ID_CHINA);
-        Assert.notNull(area, "獲取不到中國");
+        Assert.notNull(area, "取得不到中國");
         return success(BeanUtils.toBean(area.getChildren(), AreaNodeRespVO.class));
     }
 

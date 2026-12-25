@@ -5,7 +5,7 @@ import cn.iocoder.yudao.module.system.framework.sms.core.property.SmsChannelProp
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * 簡訊客戶端的抽象類，提供模板方法，減少子類的冗餘程式碼
+ * 簡訊客戶端的抽象類，提供範本方法，減少子類的冗餘程式碼
  *
  * @author zzf
  * @since 2021/2/1 9:28

@@ -16,14 +16,14 @@ import jakarta.validation.constraints.NotNull;
 @Data
 public class WebProperties {
 
-    @NotNull(message = "APP API 不能为空")
+    @NotNull(message = "APP API 不能為空")
     @Valid
     private Api appApi = new Api("/app-api", "**.controller.app.**");
-    @NotNull(message = "Admin API 不能为空")
+    @NotNull(message = "Admin API 不能為空")
     @Valid
     private Api adminApi = new Api("/admin-api", "**.controller.admin.**");
 
-    @NotNull(message = "Admin UI 不能为空")
+    @NotNull(message = "Admin UI 不能為空")
     @Valid
     private Ui adminUi;
 
@@ -33,23 +33,23 @@ public class WebProperties {
     public static class Api {
 
         /**
-         * API 前缀，实现所有 Controller 提供的 RESTFul API 的统一前缀
+         * API 字首，實現所有 Controller 提供的 RESTFul API 的統一字首
          *
          *
-         * 意义：通过该前缀，避免 Swagger、Actuator 意外通过 Nginx 暴露出来给外部，带来安全性问题
-         *      这样，Nginx 只需要配置转发到 /api/* 的所有接口即可。
+         * 意義：透過該字首，避免 Swagger、Actuator 意外透過 Nginx 暴露出來給外部，帶來安全性問題
+         *      這樣，Nginx 只需要配置轉發到 /api/* 的所有介面即可。
          *
          * @see YudaoWebAutoConfiguration#configurePathMatch(PathMatchConfigurer)
          */
-        @NotEmpty(message = "API 前缀不能为空")
+        @NotEmpty(message = "API 字首不能為空")
         private String prefix;
 
         /**
-         * Controller 所在包的 Ant 路径规则
+         * Controller 所在包的 Ant 路徑規則
          *
-         * 主要目的是，给该 Controller 设置指定的 {@link #prefix}
+         * 主要目的是，給該 Controller 設定指定的 {@link #prefix}
          */
-        @NotEmpty(message = "Controller 所在包不能为空")
+        @NotEmpty(message = "Controller 所在包不能為空")
         private String controller;
 
     }
@@ -58,7 +58,7 @@ public class WebProperties {
     public static class Ui {
 
         /**
-         * 访问地址
+         * 訪問地址
          */
         private String url;
 

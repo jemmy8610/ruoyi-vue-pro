@@ -40,7 +40,7 @@ import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertSet;
 
-@Tag(name = "管理後臺 - 使用者")
+@Tag(name = "管理後台 - 使用者")
 @RestController
 @RequestMapping("/system/user")
 @Validated
@@ -86,7 +86,7 @@ public class UserController {
     }
 
     @PutMapping("/update-password")
-    @Operation(summary = "重置使用者密碼")
+    @Operation(summary = "重設使用者密碼")
     @PreAuthorize("@ss.hasPermission('system:user:update-password')")
     public CommonResult<Boolean> updateUserPassword(@Valid @RequestBody UserUpdatePasswordReqVO reqVO) {
         userService.updateUserPassword(reqVO.getId(), reqVO.getPassword());
@@ -132,7 +132,7 @@ public class UserController {
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
-    @Operation(summary = "獲取使用者精簡資訊列表", description = "只包含被開啟的使用者，主要用於前端的下拉選項")
+    @Operation(summary = "取得使用者精簡資訊列表", description = "只包含被開啟的使用者，主要用於前端的下拉選項")
     public CommonResult<List<UserSimpleRespVO>> getSimpleUserList(
             @RequestParam(value = "deptId", required = false) Long deptId) {
         List<AdminUserDO> list = userService.getUserListByStatus(
@@ -174,7 +174,7 @@ public class UserController {
     }
 
     @GetMapping("/get-import-template")
-    @Operation(summary = "獲得匯入使用者模板")
+    @Operation(summary = "獲得匯入使用者範本")
     public void importTemplate(HttpServletResponse response) throws IOException {
         // 手動建立匯出 demo
         List<UserImportExcelVO> list = Arrays.asList(
@@ -184,7 +184,7 @@ public class UserController {
                         .nickname("原始碼").status(CommonStatusEnum.DISABLE.getStatus()).sex(SexEnum.FEMALE.getSex()).build()
         );
         // 輸出
-        ExcelUtils.write(response, "使用者匯入模板.xls", "使用者列表", UserImportExcelVO.class, list);
+        ExcelUtils.write(response, "使用者匯入範本.xls", "使用者列表", UserImportExcelVO.class, list);
     }
 
     @PostMapping("/import")
@@ -200,10 +200,10 @@ public class UserController {
         return success(userService.importUserList(list, updateSupport));
     }
 
-    // ==================== 免鑑權介面（用於 IM 點頭像彈名片、加好友搜尋等場景） ====================
+    // ==================== 免權限驗證介面（用於 IM 點頭像彈名片、加好友搜尋等場景） ====================
 
     @GetMapping("/get-simple")
-    @Operation(summary = "獲得使用者精簡資訊", description = "用於點頭像彈名片等場景；免鑑權")
+    @Operation(summary = "獲得使用者精簡資訊", description = "用於點頭像彈名片等場景；免權限驗證")
     @Parameter(name = "id", description = "使用者編號", required = true, example = "1024")
     public CommonResult<UserSimpleRespVO> getSimpleUser(@RequestParam("id") Long id) {
         AdminUserDO user = userService.getUser(id);
@@ -218,7 +218,7 @@ public class UserController {
     }
 
     @GetMapping("/list-by-nickname")
-    @Operation(summary = "按暱稱模糊搜尋使用者精簡資訊", description = "用於加好友等場景；免鑑權；當前僅按暱稱匹配")
+    @Operation(summary = "按暱稱模糊搜尋使用者精簡資訊", description = "用於加好友等場景；免權限驗證；目前僅按暱稱匹配")
     @Parameter(name = "nickname", description = "暱稱關鍵詞", required = true, example = "芋道")
     public CommonResult<List<UserSimpleRespVO>> getSimpleUserListByNickname(@RequestParam("nickname") String nickname) {
         if (StrUtil.isBlank(nickname)) {

@@ -13,7 +13,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * OAuth2 重新整理令牌 Mapper
+ * OAuth2 重新整理權杖 Mapper
  *
  * @author 芋道原始碼
  */
@@ -25,19 +25,19 @@ public interface OAuth2RefreshTokenMapper extends BaseMapperX<OAuth2RefreshToken
                 .eq(OAuth2RefreshTokenDO::getRefreshToken, refreshToken));
     }
 
-    @TenantIgnore // 獲取 token 的時候，需要忽略租戶編號。原因是：一些場景下，可能不會傳遞 tenant-id 請求頭，例如說檔案上傳、積木報表等等
+    @TenantIgnore // 取得 token 的時候，需要忽略租戶編號。原因是：一些場景下，可能不會傳遞 tenant-id 請求頭，例如說檔案上傳、積木報表等等
     default OAuth2RefreshTokenDO selectByRefreshToken(String refreshToken) {
         return selectOne(OAuth2RefreshTokenDO::getRefreshToken, refreshToken);
     }
 
     /**
-     * 獲得多個使用者的重新整理令牌，用於批次撤銷令牌
+     * 獲得多個使用者的重新整理權杖，用於批次撤銷權杖
      *
-     * 只查編號、重新整理令牌，其它欄位為空：呼叫方按編號刪除記錄，並用重新整理令牌值清理 Redis 快取
+     * 只查編號、重新整理權杖，其它欄位為空：呼叫方按編號刪除記錄，並用重新整理權杖值清理 Redis 快取
      *
      * @param userIds 使用者編號集合
      * @param userType 使用者型別
-     * @return 只含編號、重新整理令牌的重新整理令牌列表
+     * @return 只含編號、重新整理權杖的重新整理權杖列表
      */
     default List<OAuth2RefreshTokenDO> selectListByUserIdsAndUserType(Collection<Long> userIds, Integer userType) {
         return selectList(new LambdaQueryWrapperX<OAuth2RefreshTokenDO>()
@@ -47,7 +47,7 @@ public interface OAuth2RefreshTokenMapper extends BaseMapperX<OAuth2RefreshToken
     }
 
     /**
-     * 物理刪除指定過期時間之前的重新整理令牌
+     * 物理刪除指定過期時間之前的重新整理權杖
      *
      * @param expiresTime 最大時間
      * @param limit       刪除條數，防止一次刪除太多

@@ -13,7 +13,7 @@ import cn.iocoder.yudao.module.system.api.logger.dto.OperateLogRespDTO;
 public interface OperateLogApi extends OperateLogCommonApi {
 
     /**
-     * 獲取指定模組的指定資料的操作日誌分頁
+     * 取得指定模組的指定資料的操作日誌分頁
      *
      * @param pageReqDTO 請求
      * @return 操作日誌分頁

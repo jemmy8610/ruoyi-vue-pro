@@ -41,7 +41,7 @@ public class AdminUserApiImpl implements AdminUserApi {
     }
 
     @Override
-    @DataPermission(enable = false) // 忽略資料許可權，指定手機號的 API 查詢用於跨模組資料拼接
+    @DataPermission(enable = false) // 忽略資料許可權，指定手機號碼的 API 查詢用於跨模組資料拼接
     public AdminUserRespDTO getUserByMobile(String mobile) {
         AdminUserDO user = userService.getUserByMobile(mobile);
         return BeanUtils.toBean(user, AdminUserRespDTO.class);
@@ -49,19 +49,19 @@ public class AdminUserApiImpl implements AdminUserApi {
 
     @Override
     public List<AdminUserRespDTO> getUserListBySubordinate(Long id) {
-        // 1.1 獲取使用者負責的部門
+        // 1.1 取得使用者負責的部門
         List<DeptDO> depts = deptService.getDeptListByLeaderUserId(id);
         if (CollUtil.isEmpty(depts)) {
             return Collections.emptyList();
         }
-        // 1.2 獲取所有子部門
+        // 1.2 取得所有子部門
         Set<Long> deptIds = convertSet(depts, DeptDO::getId);
         List<DeptDO> childDeptList = deptService.getChildDeptList(deptIds);
         if (CollUtil.isNotEmpty(childDeptList)) {
             deptIds.addAll(convertSet(childDeptList, DeptDO::getId));
         }
 
-        // 2. 獲取部門對應的使用者資訊
+        // 2. 取得部門對應的使用者資訊
         List<AdminUserDO> users = userService.getUserListByDeptIds(deptIds);
         users.removeIf(item -> ObjUtil.equals(item.getId(), id)); // 排除自己
         return BeanUtils.toBean(users, AdminUserRespDTO.class);

@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 import jakarta.annotation.Resource;
 
 /**
- * 物理删除 N 天前的错误日志的 Job
+ * 物理刪除 N 天前的錯誤日誌的 Job
  *
  * @author j-sentinel
  */
@@ -21,12 +21,12 @@ public class ErrorLogCleanJob implements JobHandler {
     private ApiErrorLogService apiErrorLogService;
 
     /**
-     * 清理超过（14）天的日志
+     * 清理超過（14）天的日誌
      */
     private static final Integer JOB_CLEAN_RETAIN_DAY = 14;
 
     /**
-     * 每次删除间隔的条数，如果值太高可能会造成数据库的压力过大
+     * 每次刪除間隔的條數，如果值太高可能會造成資料庫的壓力過大
      */
     private static final Integer DELETE_LIMIT = 100;
 
@@ -34,8 +34,8 @@ public class ErrorLogCleanJob implements JobHandler {
     @TenantIgnore
     public String execute(String param) {
         Integer count = apiErrorLogService.cleanApiErrorLog(JOB_CLEAN_RETAIN_DAY,DELETE_LIMIT);
-        log.info("[execute][定时执行清理错误日志数量 ({}) 个]", count);
-        return String.format("定时执行清理错误日志数量 %s 个", count);
+        log.info("[execute][定時執行清理錯誤日誌數量 ({}) 個]", count);
+        return String.format("定時執行清理錯誤日誌數量 %s 個", count);
     }
 
 }

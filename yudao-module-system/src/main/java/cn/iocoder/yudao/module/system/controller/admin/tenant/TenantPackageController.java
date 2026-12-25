@@ -23,7 +23,7 @@ import java.util.List;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 租戶套餐")
+@Tag(name = "管理後台 - 租戶套餐")
 @RestController
 @RequestMapping("/system/tenant-package")
 @Validated
@@ -83,7 +83,7 @@ public class TenantPackageController {
     }
 
     @GetMapping({"/get-simple-list", "simple-list"})
-    @Operation(summary = "獲取租戶套餐精簡資訊列表", description = "只包含被開啟的租戶套餐，主要用於前端的下拉選項")
+    @Operation(summary = "取得租戶套餐精簡資訊列表", description = "只包含被開啟的租戶套餐，主要用於前端的下拉選項")
     public CommonResult<List<TenantPackageSimpleRespVO>> getSimpleTenantPackageList() {
         List<TenantPackageDO> list = tenantPackageService.getTenantPackageListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(BeanUtils.toBean(list, TenantPackageSimpleRespVO.class));

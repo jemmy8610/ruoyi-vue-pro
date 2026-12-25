@@ -5,34 +5,34 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - AJ 数据报表导入文件 Response VO")
+@Schema(description = "管理後台 - AJ 資料報表匯入檔案 Response VO")
 @Data
 public class AjDocumentImportRespVO {
 
-    @Schema(description = "转换出的设计内容：目标报表类型对应的 Univer 快照的 JSON 串，未保存", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "轉換出的設計內容：目標報表型別對應的 Univer 快照的 JSON 串，未儲存", requiredMode = Schema.RequiredMode.REQUIRED)
     private String content;
 
-    @Schema(description = "文件名，仅 PDF 返回", example = "invoice.pdf")
+    @Schema(description = "檔名，僅 PDF 返回", example = "invoice.pdf")
     private String fileName;
 
-    @Schema(description = "页数，仅 PDF 返回", example = "2")
+    @Schema(description = "頁數，僅 PDF 返回", example = "2")
     private Integer pageCount;
 
-    @Schema(description = "不保留、降级、去掉的内容；没有时为空数组", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "不保留、降級、去掉的內容；沒有時為空陣列", requiredMode = Schema.RequiredMode.REQUIRED)
     private List<Warning> warnings;
 
-    @Schema(description = "导入时不保留、降级、去掉的内容")
+    @Schema(description = "匯入時不保留、降級、去掉的內容")
     @Data
     public static class Warning {
 
-        @Schema(description = "类型，Word 同 yudao-univer 的 IDocImportWarning.code", requiredMode = Schema.RequiredMode.REQUIRED,
+        @Schema(description = "型別，Word 同 yudao-univer 的 IDocImportWarning.code", requiredMode = Schema.RequiredMode.REQUIRED,
                 example = "UNSUPPORTED_SHAPE")
         private String code;
 
-        @Schema(description = "说明", requiredMode = Schema.RequiredMode.REQUIRED, example = "检测到 2 处矢量形状 (Shape)，导入不保留该元素")
+        @Schema(description = "說明", requiredMode = Schema.RequiredMode.REQUIRED, example = "檢測到 2 處向量形狀 (Shape)，匯入不保留該元素")
         private String message;
 
-        @Schema(description = "个数", example = "2")
+        @Schema(description = "個數", example = "2")
         private Integer count;
 
     }

@@ -8,7 +8,7 @@ import lombok.Data;
 
 import jakarta.validation.constraints.Size;
 
-@Schema(description = "管理後臺 - 字典型別分頁列表 Request VO")
+@Schema(description = "管理後台 - 字典型別分頁列表 Request VO")
 @Data
 public class DictDataPageReqVO extends PageParam {
 

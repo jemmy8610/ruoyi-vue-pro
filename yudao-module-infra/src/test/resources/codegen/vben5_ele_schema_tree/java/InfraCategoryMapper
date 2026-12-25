@@ -10,9 +10,9 @@ import org.apache.ibatis.annotations.Mapper;
 import cn.iocoder.yudao.module.infra.controller.admin.demo.vo.*;
 
 /**
- * 分类 Mapper
+ * 分類 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface InfraCategoryMapper extends BaseMapperX<InfraCategoryDO> {

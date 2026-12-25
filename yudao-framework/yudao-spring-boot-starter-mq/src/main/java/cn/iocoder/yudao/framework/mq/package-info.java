@@ -1,4 +1,4 @@
 /**
- * 消息队列，支持 Redis、RocketMQ、RabbitMQ、Kafka 四种
+ * 訊息佇列，支援 Redis、RocketMQ、RabbitMQ、Kafka 四種
  */
 package cn.iocoder.yudao.framework.mq;

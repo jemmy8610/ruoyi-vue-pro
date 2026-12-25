@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.redis.core.StringRedisTemplate;
 
 /**
- * HTTP API 签名的自动配置类
+ * HTTP API 簽名的自動配置類
  *
  * @author Zhougang
  */

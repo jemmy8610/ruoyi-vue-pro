@@ -27,7 +27,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理后台 - AJ 数据集")
+@Tag(name = "管理後台 - AJ 資料集")
 @RestController
 @RequestMapping("/report/aj/data-set")
 @Validated
@@ -37,14 +37,14 @@ public class AjDataSetController {
     private AjDataSetService dataSetService;
 
     @PostMapping("/create")
-    @Operation(summary = "创建 AJ 数据集", description = "含 JS/Groovy 脚本时另需 report:aj:data-set:script")
+    @Operation(summary = "建立 AJ 資料集", description = "含 JS/Groovy 指令碼時另需 report:aj:data-set:script")
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:create')")
     public CommonResult<Long> createDataSet(@Valid @RequestBody AjDataSetSaveReqVO createReqVO) {
         return success(dataSetService.createDataSet(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "修改 AJ 数据集", description = "脚本有变化时另需 report:aj:data-set:script")
+    @Operation(summary = "修改 AJ 資料集", description = "指令碼有變化時另需 report:aj:data-set:script")
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:update')")
     public CommonResult<Boolean> updateDataSet(@Valid @RequestBody AjDataSetSaveReqVO updateReqVO) {
         dataSetService.updateDataSet(updateReqVO);
@@ -52,8 +52,8 @@ public class AjDataSetController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 AJ 数据集", description = "逻辑删除，连带逻辑删除查询参数、数据转换")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "刪除 AJ 資料集", description = "邏輯刪除，連帶邏輯刪除查詢引數、資料轉換")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:delete')")
     public CommonResult<Boolean> deleteDataSet(@RequestParam("id") Long id) {
         dataSetService.deleteDataSet(id);
@@ -61,8 +61,8 @@ public class AjDataSetController {
     }
 
     @DeleteMapping("/delete-list")
-    @Operation(summary = "批量删除 AJ 数据集")
-    @Parameter(name = "ids", description = "编号数组", required = true)
+    @Operation(summary = "批次刪除 AJ 資料集")
+    @Parameter(name = "ids", description = "編號陣列", required = true)
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:delete')")
     public CommonResult<Boolean> deleteDataSetList(@RequestParam("ids") List<Long> ids) {
         dataSetService.deleteDataSetList(ids);
@@ -70,15 +70,15 @@ public class AjDataSetController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "获得 AJ 数据集", description = "连同查询参数、数据转换一起返回")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "獲得 AJ 資料集", description = "連同查詢引數、資料轉換一起返回")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:query')")
     public CommonResult<AjDataSetRespVO> getDataSet(@RequestParam("id") Long id) {
         return success(dataSetService.getDataSetDetail(id));
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 AJ 数据集分页")
+    @Operation(summary = "獲得 AJ 資料集分頁")
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:query')")
     public CommonResult<PageResult<AjDataSetRespVO>> getDataSetPage(@Valid AjDataSetPageReqVO pageReqVO) {
         PageResult<AjDataSetDO> pageResult = dataSetService.getDataSetPage(pageReqVO);
@@ -86,23 +86,23 @@ public class AjDataSetController {
     }
 
     @PostMapping("/copy")
-    @Operation(summary = "复制 AJ 数据集", description = "连同查询参数、数据转换；被复制的数据集含脚本时另需 report:aj:data-set:script")
+    @Operation(summary = "複製 AJ 資料集", description = "連同查詢引數、資料轉換；被複制的資料集含指令碼時另需 report:aj:data-set:script")
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:copy')")
     public CommonResult<Long> copyDataSet(@Valid @RequestBody AjDataSetCopyReqVO copyReqVO) {
         return success(dataSetService.copyDataSet(copyReqVO));
     }
 
     @PostMapping("/test")
-    @Operation(summary = "测试预览 AJ 数据集", description = "请求里出现 JS/Groovy 转换或 JS 校验规则时另需 report:aj:data-set:script；"
-            + "例外：带编号、有 report:aj:data-set:update 权限，且提交的脚本与库里一致时不需要")
+    @Operation(summary = "測試預覽 AJ 資料集", description = "請求裡出現 JS/Groovy 轉換或 JS 驗證規則時另需 report:aj:data-set:script；"
+            + "例外：帶編號、有 report:aj:data-set:update 許可權，且提交的指令碼與庫裡一致時不需要")
     @PreAuthorize("@ss.hasAnyPermissions('report:aj:data-set:create', 'report:aj:data-set:update')")
     public CommonResult<AjDataSetTestRespVO> testDataSet(@Valid @RequestBody AjDataSetTestReqVO testReqVO) {
         return success(dataSetService.testDataSet(testReqVO));
     }
 
     @GetMapping("/export")
-    @Operation(summary = "导出 AJ 数据集", description = "返回 JSON 文件流，格式同大屏 ZIP 里的 dataset.json：数据集连同查询参数、数据转换，不含数据源的连接配置")
-    @Parameter(name = "ids", description = "编号数组", required = true)
+    @Operation(summary = "匯出 AJ 資料集", description = "返回 JSON 檔案流，格式同大屏 ZIP 裡的 dataset.json：資料集連同查詢引數、資料轉換，不含資料來源的連線配置")
+    @Parameter(name = "ids", description = "編號陣列", required = true)
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:query')")
     public void exportDataSet(@RequestParam("ids") List<Long> ids, HttpServletResponse response) throws IOException {
         byte[] content = JsonUtils.toJsonByte(dataSetService.exportDataSetList(ids));
@@ -110,33 +110,33 @@ public class AjDataSetController {
     }
 
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @Operation(summary = "导入 AJ 数据集", description = "文件格式同导出；已存在同编码的跳过；含 JS/Groovy 脚本时另需 report:aj:data-set:script")
+    @Operation(summary = "匯入 AJ 資料集", description = "檔案格式同匯出；已存在同編碼的跳過；含 JS/Groovy 指令碼時另需 report:aj:data-set:script")
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:create')")
     public CommonResult<AjDataSetImportRespVO> importDataSet(@RequestParam("file") MultipartFile file) throws IOException {
         return success(dataSetService.importDataSetList(file.getBytes()));
     }
 
     @PostMapping("/verify-param")
-    @Operation(summary = "校验 AJ 数据集查询参数", description = "执行 JS 校验规则，返回布尔或替换后的字符串")
+    @Operation(summary = "驗證 AJ 資料集查詢引數", description = "執行 JS 驗證規則，返回布林或替換後的字串")
     @PreAuthorize("@ss.hasPermission('report:aj:data-set:script')")
     public CommonResult<Object> verifyDataSetParam(@Valid @RequestBody AjDataSetParamVerifyReqVO verifyReqVO) {
         return success(dataSetService.verifyDataSetParam(verifyReqVO));
     }
 
     @GetMapping("/simple-list")
-    @Operation(summary = "获得开启的 AJ 数据集精简列表", description = "登录即可")
+    @Operation(summary = "獲得開啟的 AJ 資料集精簡列表", description = "登入即可")
     public CommonResult<List<AjDataSetRespVO>> getSimpleDataSetList() {
         List<AjDataSetDO> list = dataSetService.getDataSetListByStatus(CommonStatusEnum.ENABLE.getStatus());
-        // 只返回编号、编码、名称、描述、类型：登录即可访问，不能带出查询内容、结果样例等字段
+        // 只返回編號、編碼、名稱、描述、型別：登入即可存取，不能帶出查詢內容、結果樣例等欄位
         return success(convertList(list, dataSet -> new AjDataSetRespVO().setId(dataSet.getId())
                 .setCode(dataSet.getCode()).setName(dataSet.getName())
                 .setDescription(dataSet.getDescription()).setType(dataSet.getType())));
     }
 
     @GetMapping("/get-by-code")
-    @Operation(summary = "按编码获得 AJ 数据集（最少披露）", description = "大屏、Excel、Word、PDF、打印模板设计器绑定数据集使用；"
-            + "数据集查询、大屏设计、数据报表（Excel、Word、PDF）设计、打印模板设计权限任一即可；不返回 query、sourceCode、脚本、sampleResult")
-    @Parameter(name = "setCode", description = "数据集编码", required = true, example = "order_list")
+    @Operation(summary = "按編碼獲得 AJ 資料集（最少披露）", description = "大屏、Excel、Word、PDF、列印範本設計器繫結資料集使用；"
+            + "資料集查詢、大屏設計、資料報表（Excel、Word、PDF）設計、列印範本設計許可權任一即可；不返回 query、sourceCode、指令碼、sampleResult")
+    @Parameter(name = "setCode", description = "資料集編碼", required = true, example = "order_list")
     @PreAuthorize("@ss.hasAnyPermissions('report:aj:data-set:query', 'report:aj:dashboard:design', 'report:aj:document:design', 'report:aj:print:design')")
     public CommonResult<AjDataSetCodeRespVO> getDataSetByCode(@RequestParam("setCode") String setCode) {
         return success(dataSetService.getDataSetByCode(setCode));

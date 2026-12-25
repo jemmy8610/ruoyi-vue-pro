@@ -12,9 +12,9 @@ import org.apache.ibatis.annotations.Param;
 import java.time.LocalDateTime;
 
 /**
- * API 访问日志 Mapper
+ * API 存取日誌 Mapper
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Mapper
 public interface ApiAccessLogMapper extends BaseMapperX<ApiAccessLogDO> {
@@ -33,11 +33,11 @@ public interface ApiAccessLogMapper extends BaseMapperX<ApiAccessLogDO> {
     }
 
     /**
-     * 物理删除指定时间之前的日志
+     * 物理刪除指定時間之前的日誌
      *
-     * @param createTime 最大时间
-     * @param limit      删除条数，防止一次删除太多
-     * @return 删除条数
+     * @param createTime 最大時間
+     * @param limit      刪除條數，防止一次刪除太多
+     * @return 刪除條數
      */
     @Delete("${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@deleteBatchByLessThan('infra_api_access_log', 'create_time', 'createTime', 'limit')}")
     Integer deleteByCreateTimeLt(@Param("createTime") LocalDateTime createTime, @Param("limit") Integer limit);

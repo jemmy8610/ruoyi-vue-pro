@@ -25,26 +25,26 @@ public class CodegenBuilderTest extends BaseMockitoUnitTest {
 
     @Test
     public void testBuildTable() {
-        // 准备参数
+        // 準備引數
         TableInfo tableInfo = mock(TableInfo.class);
         // mock 方法
         when(tableInfo.getName()).thenReturn("system_user");
-        when(tableInfo.getComment()).thenReturn("用户");
+        when(tableInfo.getComment()).thenReturn("使用者");
 
-        // 调用
+        // 呼叫
         CodegenTableDO table = codegenBuilder.buildTable(tableInfo);
-        // 断言
+        // 斷言
         assertEquals("system_user", table.getTableName());
-        assertEquals("用户", table.getTableComment());
+        assertEquals("使用者", table.getTableComment());
         assertEquals("system", table.getModuleName());
         assertEquals("user", table.getBusinessName());
         assertEquals("User", table.getClassName());
-        assertEquals("用户", table.getClassComment());
+        assertEquals("使用者", table.getClassComment());
     }
 
     @Test
     public void testBuildColumns() {
-        // 准备参数
+        // 準備引數
         Long tableId = randomLongId();
         TableField tableField = mock(TableField.class);
         List<TableField> tableFields = Collections.singletonList(tableField);
@@ -52,7 +52,7 @@ public class CodegenBuilderTest extends BaseMockitoUnitTest {
         TableField.MetaInfo metaInfo = mock(TableField.MetaInfo.class);
         when(tableField.getMetaInfo()).thenReturn(metaInfo);
         when(metaInfo.getJdbcType()).thenReturn(JdbcType.BIGINT);
-        when(tableField.getComment()).thenReturn("编号");
+        when(tableField.getComment()).thenReturn("編號");
         when(tableField.isKeyFlag()).thenReturn(true);
         IColumnType columnType = mock(IColumnType.class);
         when(tableField.getColumnType()).thenReturn(columnType);
@@ -60,15 +60,15 @@ public class CodegenBuilderTest extends BaseMockitoUnitTest {
         when(tableField.getName()).thenReturn("id2");
         when(tableField.getPropertyName()).thenReturn("id");
 
-        // 调用
+        // 呼叫
         List<CodegenColumnDO> columns = codegenBuilder.buildColumns(tableId, tableFields);
-        // 断言
+        // 斷言
         assertEquals(1, columns.size());
         CodegenColumnDO column = columns.get(0);
         assertEquals(tableId, column.getTableId());
         assertEquals("id2", column.getColumnName());
         assertEquals("BIGINT", column.getDataType());
-        assertEquals("编号", column.getColumnComment());
+        assertEquals("編號", column.getColumnComment());
         assertFalse(column.getNullable());
         assertTrue(column.getPrimaryKey());
         assertEquals(1, column.getOrdinalPosition());
@@ -86,16 +86,16 @@ public class CodegenBuilderTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSanitizeComment() {
-        // 1. null / 空字符串：原样返回
+        // 1. null / 空字串：原樣返回
         assertNull(codegenBuilder.sanitizeComment(null));
         assertEquals("", codegenBuilder.sanitizeComment(""));
-        // 2. 无英文引号：原样返回
-        assertEquals("无引号注释", codegenBuilder.sanitizeComment("无引号注释"));
-        // 3. 含英文双引号：替换为中文左双引号
-        assertEquals("含“双“引号", codegenBuilder.sanitizeComment("含\"双\"引号"));
-        // 4. 含英文单引号：替换为中文左单引号
-        assertEquals("含‘单‘引号", codegenBuilder.sanitizeComment("含'单'引号"));
-        // 5. 双 / 单引号混合
+        // 2. 無英文引號：原樣返回
+        assertEquals("無引號註解", codegenBuilder.sanitizeComment("無引號註解"));
+        // 3. 含英文雙引號：替換為中文左雙引號
+        assertEquals("含“雙“引號", codegenBuilder.sanitizeComment("含\"雙\"引號"));
+        // 4. 含英文單引號：替換為中文左單引號
+        assertEquals("含‘單‘引號", codegenBuilder.sanitizeComment("含'單'引號"));
+        // 5. 雙 / 單引號混合
         assertEquals("“混‘搭“‘", codegenBuilder.sanitizeComment("\"混'搭\"'"));
     }
 

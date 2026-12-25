@@ -106,12 +106,12 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link AjDocumentServiceImpl} 的单元测试：H2
+ * {@link AjDocumentServiceImpl} 的單元測試：H2
  *
- * 跨租户的用例见 @Nested 分组 {@link TenantTest}（要给 MyBatis Plus 加宿主的租户插件，按 OVERRIDE 独立装配）；
- * 匿名分享的跨层链路见 @Nested 分组 {@link ShareTest}。预览、导出、导入的模板与 docx 夹具见 {@link AjWordTestFixtures}
+ * 跨租戶的用例見 @Nested 分組 {@link TenantTest}（要給 MyBatis Plus 加宿主的租戶外掛，按 OVERRIDE 獨立裝配）；
+ * 匿名分享的跨層鏈路見 @Nested 分組 {@link ShareTest}。預覽、匯出、匯入的範本與 docx 夾具見 {@link AjWordTestFixtures}
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import({AjDocumentServiceImpl.class, AjDocumentExcelHandler.class, AjDocumentWordHandler.class, AjDocumentPdfHandler.class, AjReportServiceImpl.class, AjDocumentController.class, AjDocumentWordTest.SharePropertiesConfig.class})
 @SpringExtensionConfig(useTestClassScopedExtensionContext = true)
@@ -119,28 +119,28 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     private static final Long TENANT_ID = 2L;
     /**
-     * 另一个租户，跨租户用例用
+     * 另一個租戶，跨租戶用例用
      */
     private static final Long OTHER_TENANT_ID = 3L;
 
     /**
-     * 内容最大字节数：处理类上是包级可见的常量，跨包用反射读，随主代码变化
+     * 內容最大位元組數：處理類上是包級可見的常量，跨包用反射讀，隨主程式碼變化
      */
     private static final int CONTENT_MAX_BYTES = (Integer) ReflectionTestUtils.getField(AjDocumentWordHandler.class, "CONTENT_MAX_BYTES");
 
     private static final String REPORT_CODE = "word_sales";
     /**
-     * 报表类型：Word
+     * 報表型別：Word
      */
     private static final String WORD = "word";
     /**
-     * 保存的数据集查询参数：key 为数据集编码
+     * 儲存的資料集查詢引數：key 為資料集編碼
      */
     private static final String SET_PARAM = "{\"sales\":{\"year\":\"2024\"}}";
     /**
-     * 文档快照：字段顺序、空白、未知键与转义按原样保存，读取时逐字节相同
+     * 文件快照：欄位順序、空白、未知鍵與轉義按原樣儲存，讀取時逐位元組相同
      */
-    private static final String DOC_JSON = "{\"id\":\"doc-1\", \"body\":{\"dataStream\":\"销售 #{sales.name}\\r\\n\","
+    private static final String DOC_JSON = "{\"id\":\"doc-1\", \"body\":{\"dataStream\":\"銷售 #{sales.name}\\r\\n\","
             + "\"customBlocks\":[],\"x-unknown\":{\"k\":[1,2.50,null]}},\"documentStyle\":{\"pageSize\":{\"width\":595}}}";
 
     @Resource
@@ -174,7 +174,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @BeforeEach
     public void setUp() {
-        // 原来的后台用例隐含「有设计权限」：这里显式授予，没有设计权限的用例再改成 false
+        // 原來的後台用例隱含「有設計許可權」：這裡顯式授予，沒有設計許可權的用例再改成 false
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(true);
     }
 
@@ -186,16 +186,16 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     // ========== 工具 ==========
 
     /**
-     * 登记一条报表（Word 内容保存、预览都要先有报表）
+     * 登記一條報表（Word 內容儲存、預覽都要先有報表）
      */
     private AjReportDO insertReport(String code, String type) {
-        AjReportDO report = AjReportDO.builder().name("销售报告").code(code).groupName("演示").type(type).build();
+        AjReportDO report = AjReportDO.builder().name("銷售報告").code(code).groupName("演示").type(type).build();
         reportMapper.insert(report);
         return report;
     }
 
     /**
-     * 保存请求：报表编号取该编码当前未删除的报表，同设计器从详情里拿到的；报表不存在时为空
+     * 儲存請求：報表編號取該編碼目前未刪除的報表，同設計器從詳情裡拿到的；報表不存在時為空
      */
     private AjDocumentDesignReqVO saveReq(String code, List<String> setCodes, String setParam, String content, Integer version) {
         AjReportDO report = reportMapper.selectMetaByCode(code);
@@ -218,28 +218,28 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     }
 
     /**
-     * 报表当前的版本号：设计器打开时从详情里拿到，保存时带回；从未保存过内容的报表通常是 0
+     * 報表目前的版本號：設計器開啟時從詳情裡拿到，儲存時帶回；從未儲存過內容的報表通常是 0
      */
     private Integer version(String code) {
         return reportMapper.selectMetaByCode(code).getVersion();
     }
 
     /**
-     * 报表编号：匿名分享按校验令牌时确认的编号取内容
+     * 報表編號：匿名分享按驗證權杖時確認的編號取內容
      */
     private Long id(String code) {
         return reportMapper.selectMetaByCode(code).getId();
     }
 
     /**
-     * 带内容读出 Word 报表行
+     * 帶內容讀出 Word 報表行
      */
     private AjReportDO selectReport(String code) {
         return reportMapper.selectWithContentByCode(code, Collections.singletonList(WORD));
     }
 
     /**
-     * 按报表编码统计已保存过内容的未删除报表行数：内容与报表在同一行，没保存过内容的行不算
+     * 按報表編碼統計已儲存過內容的未刪除報表行數：內容與報表在同一行，沒儲存過內容的行不算
      */
     private int countContentRows(String reportCode) {
         return new JdbcTemplate(dataSource).queryForObject("select count(*) from \"report_aj_report\""
@@ -247,7 +247,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     }
 
     /**
-     * 按报表编码统计报表行数，绕过逻辑删除过滤
+     * 按報表編碼統計報表行數，繞過邏輯刪除過濾
      */
     private int countRows(String reportCode, boolean deleted) {
         return new JdbcTemplate(dataSource).queryForObject("select count(*) from \"report_aj_report\""
@@ -255,7 +255,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     }
 
     /**
-     * 模拟登录用户
+     * 模擬登入使用者
      */
     private static void mockLogin(Long userId) {
         SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(userId).setUserType(UserTypeEnum.ADMIN.getValue()),
@@ -266,50 +266,50 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testGetWordController_notSavedYet_basicInfoThenSavedContent() {
-        // mock 数据：新建的 Word 报表还没有内容；另有 Excel、大屏报表
+        // mock 資料：新建的 Word 報表還沒有內容；另有 Excel、大屏報表
         AjReportDO report = insertReport(REPORT_CODE, WORD);
         insertReport("excel_demo", "excel");
         insertReport("screen_demo", "screen");
 
-        // 调用：读未保存内容的 Word 报表
+        // 呼叫：讀未儲存內容的 Word 報表
         AjDocumentDesignRespVO unsaved = documentController.getDocumentDesign(REPORT_CODE).getData();
-        // 断言：报表编号、编码、名称、类型和报表当前的版本号照常返回；内容、数据集、参数为空
+        // 斷言：報表編號、編碼、名稱、型別和報表目前的版本號照常返回；內容、資料集、引數為空
         assertEquals(report.getId(), unsaved.getReportId());
         assertEquals(REPORT_CODE, unsaved.getReportCode());
-        assertEquals("销售报告", unsaved.getReportName());
+        assertEquals("銷售報告", unsaved.getReportName());
         assertEquals(WORD, unsaved.getReportType());
         assertEquals(0, unsaved.getVersion());
         assertNull(unsaved.getContent());
         assertNull(unsaved.getSetCodes());
         assertNull(unsaved.getSetParam());
-        // 断言：报表不存在、不是数据报表（大屏）、编码为空时返回 null
+        // 斷言：報表不存在、不是資料報表（大屏）、編碼為空時返回 null
         assertNull(documentController.getDocumentDesign("no_such_code").getData());
         assertNull(documentController.getDocumentDesign("screen_demo").getData());
         assertNull(documentController.getDocumentDesign("").getData());
-        // 断言：接口不分类型，Excel 报表的编码按库里的类型返回；页面按 reportType 判断是不是本设计器的报表
+        // 斷言：介面不分型別，Excel 報表的編碼按庫裡的型別返回；頁面按 reportType 判斷是不是本設計器的報表
         assertEquals("excel", documentController.getDocumentDesign("excel_demo").getData().getReportType());
 
-        // 调用：设计器按返回的报表编号、版本号首次保存，再读取
+        // 呼叫：設計器按返回的報表編號、版本號首次儲存，再讀取
         assertEquals(1, documentService.designDocument(saveReq(DOC_JSON, unsaved.getVersion()).setReportId(unsaved.getReportId())));
         AjDocumentDesignRespVO saved = documentController.getDocumentDesign(REPORT_CODE).getData();
-        // 断言：返回保存的内容（原样）、版本号与报表信息
+        // 斷言：返回儲存的內容（原樣）、版本號與報表資訊
         assertEquals(DOC_JSON, saved.getContent());
         assertEquals(codes("sales"), saved.getSetCodes());
         assertEquals(SET_PARAM, saved.getSetParam());
         assertEquals(1, saved.getVersion());
         assertEquals(report.getId(), saved.getReportId());
         assertEquals(report.getId(), saved.getId());
-        assertEquals("销售报告", saved.getReportName());
+        assertEquals("銷售報告", saved.getReportName());
         assertEquals(WORD, saved.getReportType());
     }
 
     @Test
     public void testSaveWord_firstSaveThenUpdate_sameRow() {
-        // mock 数据：登记报表，还没保存过内容，版本号为 0
+        // mock 資料：登記報表，還沒儲存過內容，版本號為 0
         insertReport(REPORT_CODE, WORD);
         assertNull(selectReport(REPORT_CODE).getContent());
 
-        // 首次保存：带报表当前的版本号，返回新版本号，内容写在报表行上
+        // 首次儲存：帶報表目前的版本號，返回新版本號，內容寫在報表行上
         assertEquals(1, documentService.designDocument(saveReq(DOC_JSON, version(REPORT_CODE))));
         AjReportDO inserted = selectReport(REPORT_CODE);
         assertEquals(codes("sales"), inserted.getSetCodes());
@@ -318,8 +318,8 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
         assertEquals(1, inserted.getVersion());
         assertFalse(inserted.getDeleted());
 
-        // 更新：同一接口、同一编码，带上版本号更新同一行，版本号递增，创建时间不变
-        String newJson = "{\"id\":\"doc-1\",\"body\":{\"dataStream\":\"新内容\\r\\n\"}}";
+        // 更新：同一介面、同一編碼，帶上版本號更新同一行，版本號遞增，建立時間不變
+        String newJson = "{\"id\":\"doc-1\",\"body\":{\"dataStream\":\"新內容\\r\\n\"}}";
         assertEquals(2, documentService.designDocument(saveReq(REPORT_CODE, codes("sales", "other"), "{}", newJson, 1)));
         assertEquals(1L, reportMapper.selectCount());
         AjReportDO updated = selectReport(REPORT_CODE);
@@ -333,35 +333,35 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_staleVersion_conflictAndNotOverwritten() {
-        // mock 数据：已保存一份 Word（版本 1）；两个设计器都打开了版本 1，A 先保存成功
+        // mock 資料：已儲存一份 Word（版本 1）；兩個設計器都開啟了版本 1，A 先儲存成功
         insertReport(REPORT_CODE, WORD);
         documentService.designDocument(saveReq(DOC_JSON, 0));
-        assertEquals(2, documentService.designDocument(saveReq(DOC_JSON.replace("销售", "A"), 1)));
+        assertEquals(2, documentService.designDocument(saveReq(DOC_JSON.replace("銷售", "A"), 1)));
 
-        // B 带着旧版本保存：冲突，内容保持 A 的
-        assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON.replace("销售", "B"), 1)),
+        // B 帶著舊版本儲存：衝突，內容保持 A 的
+        assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON.replace("銷售", "B"), 1)),
                 AJ_DATA_VERSION_CONFLICT);
         AjReportDO word = selectReport(REPORT_CODE);
         assertTrue(word.getContent().contains("A #{sales.name}"));
         assertEquals(2, word.getVersion());
-        // 不存在的版本号同样冲突；带上最新版本可以继续保存
+        // 不存在的版本號同樣衝突；帶上最新版本可以繼續儲存
         assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON, 9)), AJ_DATA_VERSION_CONFLICT);
         assertEquals(3, documentService.designDocument(saveReq(DOC_JSON, 2)));
     }
 
     @Test
     public void testSaveWord_versionRequired_rejected() {
-        // mock 数据：登记报表，还没有 Word 内容
+        // mock 資料：登記報表，還沒有 Word 內容
         insertReport(REPORT_CODE, WORD);
 
-        // 调用，并断言异常：从未保存过内容的报表也必须带版本号（用它当前的 0），不带版本号拒绝，不落库
+        // 呼叫，並斷言異常：從未儲存過內容的報表也必須帶版本號（用它目前的 0），不帶版本號拒絕，不落庫
         assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON, null)), AJ_REPORT_VERSION_REQUIRED);
         assertNull(selectReport(REPORT_CODE).getContent());
         assertEquals(0, version(REPORT_CODE));
 
-        // 调用：带上当前版本号保存成功；之后不带版本号同样拒绝，内容不变
+        // 呼叫：帶上目前版本號儲存成功；之後不帶版本號同樣拒絕，內容不變
         assertEquals(1, documentService.designDocument(saveReq(DOC_JSON, 0)));
-        assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON.replace("销售", "B"), null)),
+        assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON.replace("銷售", "B"), null)),
                 AJ_REPORT_VERSION_REQUIRED);
         assertEquals(DOC_JSON, selectReport(REPORT_CODE).getContent());
         assertEquals(1, version(REPORT_CODE));
@@ -369,11 +369,11 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_firstSaveRace_secondWithOldVersionConflicts() {
-        // mock 数据：登记报表，还没有 Word 内容；两个设计器打开时都没有内容（版本 0），A 先首次保存
+        // mock 資料：登記報表，還沒有 Word 內容；兩個設計器開啟時都沒有內容（版本 0），A 先首次儲存
         insertReport(REPORT_CODE, WORD);
         assertEquals(1, documentService.designDocument(saveReq(DOC_JSON, 0)));
 
-        // B 也带着版本 0 保存：冲突，不覆盖 A
+        // B 也帶著版本 0 儲存：衝突，不覆蓋 A
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, codes("other"), "{}", "{}", 0)),
                 AJ_DATA_VERSION_CONFLICT);
         assertEquals(1, countContentRows(REPORT_CODE));
@@ -383,49 +383,49 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_updateReportBasicInfo_staleDesignerConflicts() {
-        // mock 数据：报表已保存内容（版本 1）；设计器 A 打开了版本 1
+        // mock 資料：報表已儲存內容（版本 1）；設計器 A 開啟了版本 1
         AjReportDO report = insertReport(REPORT_CODE, WORD);
         documentService.designDocument(saveReq(DOC_JSON, 0));
         AjDocumentDesignRespVO opened = documentController.getDocumentDesign(REPORT_CODE).getData();
         assertEquals(1, opened.getVersion());
 
-        // 调用：另一个人修改了报表的基本信息，版本号加一
+        // 呼叫：另一個人修改了報表的基本資訊，版本號加一
         AjReportSaveReqVO updateReqVO = new AjReportSaveReqVO();
         updateReqVO.setId(report.getId());
         updateReqVO.setCode(REPORT_CODE);
         updateReqVO.setType(WORD);
-        updateReqVO.setName("销售报告（改名）");
+        updateReqVO.setName("銷售報告（改名）");
         updateReqVO.setVersion(1);
         reportService.updateReport(updateReqVO, Collections.singletonList(WORD));
         assertEquals(2, version(REPORT_CODE));
 
-        // 断言：旧设计页面 A 带着版本 1 保存，冲突，内容没被覆盖，名称保持新的
-        assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON.replace("销售", "A"), opened.getVersion())),
+        // 斷言：舊設計頁面 A 帶著版本 1 儲存，衝突，內容沒被覆蓋，名稱保持新的
+        assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON.replace("銷售", "A"), opened.getVersion())),
                 AJ_DATA_VERSION_CONFLICT);
         assertEquals(DOC_JSON, selectReport(REPORT_CODE).getContent());
-        assertEquals("销售报告（改名）", selectReport(REPORT_CODE).getName());
-        // 断言：重新打开拿到新版本后可以保存
-        assertEquals(3, documentService.designDocument(saveReq(DOC_JSON.replace("销售", "A"), version(REPORT_CODE))));
+        assertEquals("銷售報告（改名）", selectReport(REPORT_CODE).getName());
+        // 斷言：重新開啟拿到新版本後可以儲存
+        assertEquals(3, documentService.designDocument(saveReq(DOC_JSON.replace("銷售", "A"), version(REPORT_CODE))));
     }
 
     @Test
     public void testSaveWord_logicalDeletedThenRecreated() {
-        // mock 数据：保存两次，版本号到 2
+        // mock 資料：儲存兩次，版本號到 2
         AjReportDO oldReport = insertReport(REPORT_CODE, WORD);
         documentService.designDocument(saveReq(DOC_JSON, 0));
         documentService.designDocument(saveReq(DOC_JSON, 1));
         AjDocumentDesignReqVO stale = saveReq(DOC_JSON, 2);
 
-        // 逻辑删除报表（内容在同一行，一起删）：读不到旧内容，行仍在
+        // 邏輯刪除報表（內容在同一行，一起刪）：讀不到舊內容，行仍在
         reportService.deleteReport(oldReport.getId(), Collections.singletonList(WORD));
         assertNull(documentService.getDocumentDesign(REPORT_CODE));
         assertEquals(1, countRows(REPORT_CODE, true));
 
-        // 删除前打开的设计器带着旧版本保存：报表不存在，不会“复活”旧内容
+        // 刪除前開啟的設計器帶著舊版本儲存：報表不存在，不會“復活”舊內容
         assertServiceException(() -> documentService.designDocument(stale), AJ_REPORT_NOT_EXISTS);
         assertEquals(0, countRows(REPORT_CODE, false));
 
-        // 同编码重建后首次保存：新的一行、版本号从 0 开始，没有唯一索引的冲突
+        // 同編碼重建後首次儲存：新的一行、版本號從 0 開始，沒有唯一索引的衝突
         insertReport(REPORT_CODE, WORD);
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, codes("other"), null, "{}", 0)));
         assertEquals("{}", documentService.getDocumentDesign(REPORT_CODE).getContent());
@@ -435,27 +435,27 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_reportRecreated_staleDesignerRejected() {
-        // mock 数据：旧报表已保存（版本 1）；旧设计器 A 打开了已保存的内容
+        // mock 資料：舊報表已儲存（版本 1）；舊設計器 A 開啟了已儲存的內容
         AjReportDO oldReport = insertReport(REPORT_CODE, WORD);
         documentService.designDocument(saveReq(DOC_JSON, 0));
         AjDocumentDesignRespVO stale = documentController.getDocumentDesign(REPORT_CODE).getData();
-        // 删除报表后同编码重建
+        // 刪除報表後同編碼重建
         reportService.deleteReport(oldReport.getId(), Collections.singletonList(WORD));
         AjReportDO newReport = insertReport(REPORT_CODE, WORD);
 
-        // 调用，并断言：旧设计器 B（打开时还没有内容）带旧报表编号保存，拒绝，不在新报表上建内容
+        // 呼叫，並斷言：舊設計器 B（開啟時還沒有內容）帶舊報表編號儲存，拒絕，不在新報表上建內容
         assertServiceException(() -> documentService.designDocument(saveReq("{}", 0).setReportId(oldReport.getId())),
                 AJ_REPORT_NOT_EXISTS);
         assertEquals(0, countContentRows(REPORT_CODE));
-        // 调用：新设计器首次保存，版本号从 0 到 1，与旧设计器 A 手上的版本号相同
+        // 呼叫：新設計器首次儲存，版本號從 0 到 1，與舊設計器 A 手上的版本號相同
         String newJson = "{\"id\":\"new\"}";
         assertEquals(1, documentService.designDocument(saveReq(newJson, 0)));
-        // 调用，并断言：旧设计器 A 带旧报表编号、同样的版本号保存，拒绝（只靠版本号区分不了），新内容不被覆盖
+        // 呼叫，並斷言：舊設計器 A 帶舊報表編號、同樣的版本號儲存，拒絕（只靠版本號區分不了），新內容不被覆蓋
         assertEquals(1, stale.getVersion());
         assertServiceException(() -> documentService.designDocument(saveReq(stale.getContent(), stale.getVersion())
                 .setReportId(stale.getReportId())), AJ_REPORT_NOT_EXISTS);
         assertEquals(newJson, documentService.getDocumentDesign(REPORT_CODE).getContent());
-        // 调用，并断言：其它报表的编号、没带报表编号同样拒绝；新设计器带新报表编号继续保存，版本号照常递增
+        // 呼叫，並斷言：其它報表的編號、沒帶報表編號同樣拒絕；新設計器帶新報表編號繼續儲存，版本號照常遞增
         AjReportDO other = insertReport("word_other", WORD);
         assertServiceException(() -> documentService.designDocument(saveReq(newJson, 1).setReportId(other.getId())),
                 AJ_REPORT_NOT_EXISTS);
@@ -467,13 +467,13 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_nullFieldsOnUpdate_keepStoredValues() {
-        // mock 数据：已保存 sales 数据集和 setParam
+        // mock 資料：已儲存 sales 資料集和 setParam
         insertReport(REPORT_CODE, WORD);
         documentService.designDocument(saveReq(DOC_JSON, 0));
-        // 调用：更新时 setCodes、setParam 传 null，只改内容
-        documentService.designDocument(saveReq(REPORT_CODE, null, null, DOC_JSON.replace("销售", "改名"), 1));
+        // 呼叫：更新時 setCodes、setParam 傳 null，只改內容
+        documentService.designDocument(saveReq(REPORT_CODE, null, null, DOC_JSON.replace("銷售", "改名"), 1));
 
-        // 断言：保留库里原有的 setCodes、setParam，内容已更新
+        // 斷言：保留庫裡原有的 setCodes、setParam，內容已更新
         AjReportDO word = selectReport(REPORT_CODE);
         assertEquals(codes("sales"), word.getSetCodes());
         assertEquals(SET_PARAM, word.getSetParam());
@@ -482,30 +482,30 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_reportNotExists_rejected() {
-        // 调用，并断言异常：报表不存在，不落库
+        // 呼叫，並斷言異常：報表不存在，不落庫
         assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON, 0)), AJ_REPORT_NOT_EXISTS);
         assertEquals(0L, reportMapper.selectCount());
     }
 
     @Test
     public void testSaveWord_reportLogicalDeleted_rejected() {
-        // mock 数据：报表已被逻辑删除
+        // mock 資料：報表已被邏輯刪除
         insertReport(REPORT_CODE, WORD);
         AjDocumentDesignReqVO reqVO = saveReq(DOC_JSON, 0);
         reportMapper.delete(AjReportDO::getCode, REPORT_CODE);
 
-        // 调用，并断言异常：报表已删除，不落库
+        // 呼叫，並斷言異常：報表已刪除，不落庫
         assertServiceException(() -> documentService.designDocument(reqVO), AJ_REPORT_NOT_EXISTS);
         assertEquals(0, countContentRows(REPORT_CODE));
     }
 
     @Test
     public void testSaveWord_reportTypeNotWord_rejected() {
-        // mock 数据：类型为 excel、大屏的报表
+        // mock 資料：型別為 excel、大屏的報表
         insertReport("excel_1", "excel");
         insertReport("screen_1", "screen");
 
-        // 调用，并断言异常：保存按库里报表的类型校验内容，Word 文档存不进 Excel 报表；大屏不是数据报表，按不存在处理；都不落库
+        // 呼叫，並斷言異常：儲存按庫裡報表的型別驗證內容，Word 文件存不進 Excel 報表；大屏不是資料報表，按不存在處理；都不落庫
         assertServiceException(() -> documentService.designDocument(saveReq("excel_1", null, null, DOC_JSON, 0)),
                 AJ_EXCEL_JSON_INVALID);
         assertServiceException(() -> documentService.designDocument(saveReq("screen_1", null, null, DOC_JSON, 0)),
@@ -516,34 +516,34 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_outOfViewScope_rejected() {
-        // mock 数据：只指定用户 999 可见的 Word 报表；当前登录用户 101 不在范围内，也不是创建人、管理员
-        AjReportDO report = AjReportDO.builder().name("销售报告").code(REPORT_CODE).type(WORD)
+        // mock 資料：只指定使用者 999 可見的 Word 報表；目前登入使用者 101 不在範圍內，也不是建立人、管理員
+        AjReportDO report = AjReportDO.builder().name("銷售報告").code(REPORT_CODE).type(WORD)
                 .viewScope(AjReportViewScopeEnum.ASSIGN.getScope()).viewUserIds(Collections.singletonList(999L)).build();
         reportMapper.insert(report);
         mockLogin(101L);
 
-        // 调用，并断言异常：范围外拒绝，不落库
+        // 呼叫，並斷言異常：範圍外拒絕，不落庫
         assertServiceException(() -> documentService.designDocument(saveReq(DOC_JSON, 0)), AJ_REPORT_NO_ACCESS);
         assertEquals(0, countContentRows(REPORT_CODE));
-        // 调用：指定的用户可以保存
+        // 呼叫：指定的使用者可以儲存
         mockLogin(999L);
         assertEquals(1, documentService.designDocument(saveReq(DOC_JSON, 0)));
     }
 
     @Test
     public void testSaveWord_tooLong_rejectedNotTruncated() {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, WORD);
 
-        // 调用，并断言异常：内容为空
-        assertServiceException(() -> documentService.designDocument(saveReq(" ", null)), AJ_PARAM_REQUIRED, "报表内容");
-        // 断言：查询参数的长度只由保存设计的 VO 校验，等于 1024 通过、超过被拦截；处理类不重复校验
+        // 呼叫，並斷言異常：內容為空
+        assertServiceException(() -> documentService.designDocument(saveReq(" ", null)), AJ_PARAM_REQUIRED, "報表內容");
+        // 斷言：查詢引數的長度只由儲存設計的 VO 驗證，等於 1024 透過、超過被攔截；處理類不重複驗證
         String setParam1024 = "{\"a\":{\"k\":\"" + StrUtil.repeat('x', 1024 - 14) + "\"}}";
         assertEquals(1024, setParam1024.length());
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
         assertTrue(validator.validate(saveReq(REPORT_CODE, null, setParam1024, DOC_JSON, 0)).isEmpty());
         assertFalse(validator.validate(saveReq(REPORT_CODE, null, setParam1024 + " ", DOC_JSON, 0)).isEmpty());
-        // 调用，并断言异常：内容超过 mediumtext 容量（按 UTF-8 字节计）
+        // 呼叫，並斷言異常：內容超過 mediumtext 容量（按 UTF-8 位元組計）
         String hugeContent = "{\"t\":\"" + StrUtil.repeat('x', CONTENT_MAX_BYTES) + "\"}";
         assertServiceException(() -> documentService.designDocument(saveReq(hugeContent, null)), AJ_WORD_JSON_TOO_LARGE,
                 CONTENT_MAX_BYTES + 8, CONTENT_MAX_BYTES);
@@ -552,11 +552,11 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_invalidContent_rejected() {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, WORD);
 
-        // 调用，并断言异常：不是 JSON 对象（数组、字符串、null、残缺、尾部多余内容），
-        // 以及浏览器 JSON.parse 不接受的写法（单引号、无引号键、尾逗号、注释、NaN、前导零、正号、未转义换行、非法转义、多个顶层值、BOM）
+        // 呼叫，並斷言異常：不是 JSON 物件（陣列、字串、null、殘缺、尾部多餘內容），
+        // 以及瀏覽器 JSON.parse 不接受的寫法（單引號、無引號鍵、尾逗號、註解、NaN、前導零、正號、未轉義換行、非法轉義、多個頂層值、BOM）
         for (String content : Arrays.asList("[]", "\"doc\"", "null", "{\"body\":", "{} x", "not json",
                 "{'a':1}", "{\"a\":'x'}", "{a:1}", "{\"a\":1,}", "{\"a\":[1,]}", "{\"a\":1}/*c*/", "{/*c*/\"a\":1}",
                 "{\"a\":NaN}", "{\"a\":01}", "{\"a\":+1}", "{\"a\":\"x\ny\"}", "{\"a\":\"\\x\"}", "{} {}", "{}[]", "\uFEFF{}")) {
@@ -567,52 +567,52 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testSaveWord_strictJson_savedAsIs() {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, WORD);
-        // 准备参数：合法 JSON，带首尾空白、换行缩进、转义、Unicode 转义、各种数值、重复键（JSON.parse 同样接受）
+        // 準備引數：合法 JSON，帶首尾空白、換行縮排、轉義、Unicode 轉義、各種數值、重複鍵（JSON.parse 同樣接受）
         String content = " \n{\n  \"id\" : \"d\\\"1\\u4e2d\",\n  \"body\":{\"dataStream\":\"a\\r\\nb\\t\\/\",\"n\":[-0.5,1e10,0,true,false,null]},"
                 + "\"k\":1,\"k\":2,\"empty\":{},\"list\":[[]]\n}\n ";
 
-        // 调用
+        // 呼叫
         assertEquals(1, documentService.designDocument(saveReq(content, 0)));
-        // 断言：原串逐字节保存、读回，不做格式化
+        // 斷言：原串逐位元組儲存、讀回，不做格式化
         assertEquals(content, documentService.getDocumentDesign(REPORT_CODE).getContent());
     }
 
     @Test
     public void testSaveWord_setParam_lenientParseAndInvalidRejected() {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, WORD);
 
-        // 调用，并断言异常：查询参数不是 {数据集编码: {参数名: 值}}
+        // 呼叫，並斷言異常：查詢引數不是 {資料集編碼: {引數名: 值}}
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, null, "[1]", DOC_JSON, null)),
-                AJ_WORD_SET_PARAM_INVALID, "不是 JSON 对象");
+                AJ_WORD_SET_PARAM_INVALID, "不是 JSON 物件");
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, null, "{\"a\":1}", DOC_JSON, null)),
-                AJ_WORD_SET_PARAM_INVALID, "数据集 a 的参数不是 JSON 对象");
+                AJ_WORD_SET_PARAM_INVALID, "資料集 a 的引數不是 JSON 物件");
         assertServiceException(() -> documentService.designDocument(saveReq(REPORT_CODE, null, "{a:", DOC_JSON, null)),
                 AJ_WORD_SET_PARAM_INVALID, "不是合法的 JSON");
         assertEquals(0, countContentRows(REPORT_CODE));
 
-        // 调用：宽松写法同 Excel，键可以不带引号、可以用单引号；断言：保存成功，原样存储
+        // 呼叫：寬鬆寫法同 Excel，鍵可以不帶引號、可以用單引號；斷言：儲存成功，原樣儲存
         assertEquals(1, documentService.designDocument(saveReq(REPORT_CODE, null, "{a:{k:'v'}}", DOC_JSON, 0)));
         assertEquals("{a:{k:'v'}}", documentService.getDocumentDesign(REPORT_CODE).getSetParam());
     }
 
     @Test
     public void testSaveReqVO_validation() {
-        // mock 数据：登记报表
+        // mock 資料：登記報表
         insertReport(REPORT_CODE, WORD);
         Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
-        // 断言：合法请求通过；报表编号必填；报表编码必填、≤ 50
+        // 斷言：合法請求透過；報表編號必填；報表編碼必填、≤ 50
         assertTrue(validator.validate(saveReq(DOC_JSON, null)).isEmpty());
         assertFalse(validator.validate(saveReq(DOC_JSON, null).setReportId(null)).isEmpty());
         assertFalse(validator.validate(saveReq(DOC_JSON, null).setReportCode("")).isEmpty());
         assertFalse(validator.validate(saveReq(DOC_JSON, null).setReportCode(StrUtil.repeat('a', 51))).isEmpty());
-        // 断言：内容必填；查询参数 ≤ 1024
+        // 斷言：內容必填；查詢引數 ≤ 1024
         assertFalse(validator.validate(saveReq(null, null)).isEmpty());
         assertFalse(validator.validate(saveReq(DOC_JSON, null).setSetParam(StrUtil.repeat('a', 1025))).isEmpty());
-        // 断言：数据集编码不能为空白、带首尾空白或逗号，拼接后 ≤ 255
+        // 斷言：資料集編碼不能為空白、帶首尾空白或逗號，拼接後 ≤ 255
         assertFalse(validator.validate(saveReq(DOC_JSON, null).setSetCodes(codes(" a"))).isEmpty());
         assertFalse(validator.validate(saveReq(DOC_JSON, null).setSetCodes(codes("a,b"))).isEmpty());
         assertFalse(validator.validate(saveReq(DOC_JSON, null).setSetCodes(codes(StrUtil.repeat('a', 256)))).isEmpty());
@@ -621,7 +621,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     // ========== preview / export / import ==========
 
     /**
-     * 登记 Word 报表并保存验收模板，数据集为 summary、sales（模板另引用了未登记的 other）
+     * 登記 Word 報表並儲存驗收範本，資料集為 summary、sales（範本另引用了未登記的 other）
      */
     private void saveTemplate(String setParam) {
         insertReport(REPORT_CODE, WORD);
@@ -629,7 +629,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     }
 
     /**
-     * mock 数据集取数：summary 用夹具的汇总行，sales 用传入的明细行
+     * mock 資料集取數：summary 用夾具的彙總行，sales 用傳入的明細行
      */
     private void mockData(List<JSONObject> salesRows) {
         when(dataSetService.getDataSetDataPage(eq("summary"), any())).thenReturn(new PageResult<>(AjWordTestFixtures.summaryRows(), 0L));
@@ -653,38 +653,38 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewWord_manyRows_setParamMerged() {
-        // mock 数据：保存的查询参数；明细 3 行
-        saveTemplate("{\"sales\":{\"year\":\"2024\",\"region\":\"华东\"},\"summary\":{\"year\":\"2024\"}}");
+        // mock 資料：儲存的查詢引數；明細 3 行
+        saveTemplate("{\"sales\":{\"year\":\"2024\",\"region\":\"華東\"},\"summary\":{\"year\":\"2024\"}}");
         mockData(AjWordTestFixtures.salesRows());
 
-        // 调用：请求只改 sales 的 year
+        // 呼叫：請求只改 sales 的 year
         AjDocumentDesignRespVO preview = documentController.previewDocument(previewReq(REPORT_CODE, "{\"sales\":{\"year\":\"2025\"}}")).getData();
 
-        // 断言：填好数据的快照，正文同 yudao-univer 对同一模板、同一数据的结果
-        assertEquals(filledStream(new String[]{"1", "张三", "300"}, new String[]{"2", "李四", "200"},
+        // 斷言：填好資料的快照，正文同 yudao-univer 對同一範本、同一資料的結果
+        assertEquals(filledStream(new String[]{"1", "張三", "300"}, new String[]{"2", "李四", "200"},
                 new String[]{"3", "王五", "100"}), JSON.parseObject(preview.getContent()).getJSONObject("body").getString("dataStream"));
-        assertEquals("销售报告", preview.getReportName());
+        assertEquals("銷售報告", preview.getReportName());
         assertEquals(WORD, preview.getReportType());
-        // 断言：查询参数按数据集、参数覆盖保存的，用于取数并返回
-        assertEquals("{\"sales\":{\"year\":\"2025\",\"region\":\"华东\"},\"summary\":{\"year\":\"2024\"}}", preview.getSetParam());
-        verify(dataSetService).getDataSetDataPage("sales", params("year", "2025", "region", "华东"));
+        // 斷言：查詢引數按資料集、引數覆蓋儲存的，用於取數並返回
+        assertEquals("{\"sales\":{\"year\":\"2025\",\"region\":\"華東\"},\"summary\":{\"year\":\"2024\"}}", preview.getSetParam());
+        verify(dataSetService).getDataSetDataPage("sales", params("year", "2025", "region", "華東"));
         verify(dataSetService).getDataSetDataPage("summary", params("year", "2024"));
-        // 断言：未登记的数据集不取数；库里的模板不变
+        // 斷言：未登記的資料集不取數；庫裡的範本不變
         verify(dataSetService, never()).getDataSetDataPage(eq("other"), any());
         assertEquals(AjWordTestFixtures.templateJson(), documentService.getDocumentDesign(REPORT_CODE).getContent());
     }
 
     @Test
     public void testPreviewWord_emptyRows_noSetParam() {
-        // mock 数据：没有保存查询参数；明细没有数据
+        // mock 資料：沒有儲存查詢引數；明細沒有資料
         saveTemplate(null);
         mockData(Collections.emptyList());
 
-        // 调用
+        // 呼叫
         AjDocumentDesignRespVO preview = documentService.previewDocument(previewReq(REPORT_CODE, null));
 
-        // 断言：明细行按模板显示「暂无明细数据」；没有查询参数时按没有参数取数，同 Excel
-        assertEquals(filledStream(new String[]{"暂无明细数据", "", ""}),
+        // 斷言：明細行按範本顯示「暫無明細資料」；沒有查詢引數時按沒有引數取數，同 Excel
+        assertEquals(filledStream(new String[]{"暫無明細資料", "", ""}),
                 JSON.parseObject(preview.getContent()).getJSONObject("body").getString("dataStream"));
         assertEquals("{}", preview.getSetParam());
         verify(dataSetService).getDataSetDataPage("sales", null);
@@ -692,26 +692,26 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testExportWord_docxContainsData() throws Exception {
-        // mock 数据：明细 3 行
+        // mock 資料：明細 3 行
         saveTemplate(null);
         mockData(AjWordTestFixtures.salesRows());
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        // 调用：通过接口导出
+        // 呼叫：透過介面匯出
         documentController.exportDocument(previewReq(REPORT_CODE, null), response);
 
-        // 断言：文件名、类型
+        // 斷言：檔名、型別
         assertEquals("application/vnd.openxmlformats-officedocument.wordprocessingml.document", response.getContentType());
         assertTrue(response.getHeader("Content-Disposition").contains("word_sales.docx"));
         byte[] docx = response.getContentAsByteArray();
         AjWordTestFixtures.writeSample("export-word_sales.docx", docx);
-        // 断言：用 POI 打开，内容同预览
+        // 斷言：用 POI 開啟，內容同預覽
         try (XWPFDocument document = new XWPFDocument(new ByteArrayInputStream(docx))) {
-            assertEquals("销售报告 2024", document.getParagraphs().get(0).getText());
+            assertEquals("銷售報告 2024", document.getParagraphs().get(0).getText());
             XWPFTable table = document.getTables().get(0);
             assertEquals(5, table.getRows().size());
             assertTrue(table.getRow(0).isRepeatHeader());
-            assertEquals("张三", table.getRow(1).getCell(1).getText());
+            assertEquals("張三", table.getRow(1).getCell(1).getText());
             assertEquals("100", table.getRow(3).getCell(2).getText());
             assertEquals("600", table.getRow(4).getCell(2).getText());
         }
@@ -719,37 +719,37 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testPrintWord_pdfInlineSameDataAsExport() throws Exception {
-        // mock 数据：明细 3 行；系统中文字体
+        // mock 資料：明細 3 行；系統中文字型
         saveTemplate(null);
         mockData(AjWordTestFixtures.salesRows());
         wordHandler.setFontFinder(AjWordTestFixtures.requireSystemFont());
         MockHttpServletResponse response = new MockHttpServletResponse();
 
-        // 调用：通过接口打印
+        // 呼叫：透過介面列印
         documentController.printDocument(previewReq(REPORT_CODE, null), response);
 
-        // 断言：PDF，浏览器直接打开（inline），文件名为报表编码
+        // 斷言：PDF，瀏覽器直接開啟（inline），檔名為報表編碼
         assertEquals("application/pdf", response.getContentType());
         assertTrue(response.getHeader("Content-Disposition").startsWith("inline;"), response.getHeader("Content-Disposition"));
         assertTrue(response.getHeader("Content-Disposition").contains("word_sales.pdf"));
         byte[] pdf = response.getContentAsByteArray();
         AjWordTestFixtures.writeSample("print-word_sales.pdf", pdf);
-        // 断言：内容是同一份填好数据的快照（文字可提取）
+        // 斷言：內容是同一份填好資料的快照（文字可提取）
         try (PDDocument document = Loader.loadPDF(pdf)) {
             String text = new PDFTextStripper().getText(document);
-            assertTrue(text.contains("销售报告 2024"), text);
-            assertTrue(text.contains("页眉 华东 销售报告"), text);
-            assertTrue(text.contains("张三") && text.contains("李四") && text.contains("王五") && text.contains("600"), text);
+            assertTrue(text.contains("銷售報告 2024"), text);
+            assertTrue(text.contains("頁首 華東 銷售報告"), text);
+            assertTrue(text.contains("張三") && text.contains("李四") && text.contains("王五") && text.contains("600"), text);
         }
     }
 
     @Test
     public void testPrintWord_errors() {
-        // 调用，并断言异常：报表不存在、尚未保存内容，同预览
+        // 呼叫，並斷言異常：報表不存在、尚未儲存內容，同預覽
         assertServiceException(() -> documentService.printDocument(previewReq("no_such_code", null)), AJ_REPORT_NOT_EXISTS);
         insertReport(REPORT_CODE, WORD);
         assertServiceException(() -> documentService.printDocument(previewReq(REPORT_CODE, null)), AJ_WORD_CONTENT_NOT_EXISTS);
-        // 调用，并断言异常：找不到中文字体，同 Excel 导出 PDF
+        // 呼叫，並斷言異常：找不到中文字型，同 Excel 匯出 PDF
         documentService.designDocument(saveReq(REPORT_CODE, codes("summary", "sales"), null, AjWordTestFixtures.templateJson(), 0));
         mockData(AjWordTestFixtures.salesRows());
         wordHandler.setFontFinder(Collections::emptyList);
@@ -762,24 +762,24 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewWord_errors() {
-        // 调用，并断言异常：报表不存在、不是数据报表（大屏）
+        // 呼叫，並斷言異常：報表不存在、不是資料報表（大屏）
         assertServiceException(() -> documentService.previewDocument(previewReq("no_such_code", null)), AJ_REPORT_NOT_EXISTS);
         insertReport("screen_demo", "screen");
         assertServiceException(() -> documentService.exportDocument(previewReq("screen_demo", null)), AJ_REPORT_NOT_EXISTS);
-        // 调用，并断言异常：还没保存内容
+        // 呼叫，並斷言異常：還沒儲存內容
         insertReport(REPORT_CODE, WORD);
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_WORD_CONTENT_NOT_EXISTS);
-        // 调用，并断言异常：请求的查询参数不是对象
+        // 呼叫，並斷言異常：請求的查詢引數不是物件
         documentService.designDocument(saveReq(REPORT_CODE, codes("summary", "sales"), null, AjWordTestFixtures.templateJson(), 0));
-        assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, "[1]")), AJ_WORD_SET_PARAM_INVALID, "不是 JSON 对象");
-        // 断言：都没有取数
+        assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, "[1]")), AJ_WORD_SET_PARAM_INVALID, "不是 JSON 物件");
+        // 斷言：都沒有取數
         verifyNoInteractions(dataSetService);
     }
 
-    // ========== 登录入口的查看权限（validateReportViewable） ==========
+    // ========== 登入入口的檢視許可權（validateReportViewable） ==========
 
     /**
-     * 直接改报表行的状态、可见范围，不动版本号、内容（模拟别处已有的数据）
+     * 直接改報表行的狀態、可見範圍，不動版本號、內容（模擬別處已有的資料）
      */
     private void updateReportRow(AjReportDO updateObj) {
         reportMapper.update(updateObj, new LambdaUpdateWrapper<AjReportDO>().eq(AjReportDO::getCode, REPORT_CODE));
@@ -787,7 +787,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewExportPrint_noDesignPermission_declaredParamsOnly() {
-        // mock 数据：保存验收模板；记录每次取数是否处于「只接受声明的参数」
+        // mock 資料：儲存驗收範本；記錄每次取數是否處於「只接受宣告的引數」
         saveTemplate(null);
         List<Boolean> declaredOnly = new ArrayList<>();
         when(dataSetService.getDataSetDataPage(any(), any())).thenAnswer(invocation -> {
@@ -797,13 +797,13 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
         });
         wordHandler.setFontFinder(AjWordTestFixtures.requireSystemFont());
 
-        // 调用：有设计权限时，预览、导出、打印取数都不限制参数（summary、sales 各取一次）
+        // 呼叫：有設計許可權時，預覽、匯出、列印取數都不限制引數（summary、sales 各取一次）
         documentService.previewDocument(previewReq(REPORT_CODE, null));
         documentService.exportDocument(previewReq(REPORT_CODE, null));
         documentService.printDocument(previewReq(REPORT_CODE, null));
         assertEquals(Arrays.asList(false, false, false, false, false, false), declaredOnly);
 
-        // 调用：没有设计权限时，预览、导出、打印取数都只接受数据集声明的参数；未登记的 other 仍不取数
+        // 呼叫：沒有設計許可權時，預覽、匯出、列印取數都只接受資料集宣告的引數；未登記的 other 仍不取數
         declaredOnly.clear();
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(false);
         AjDocumentDesignRespVO preview = documentService.previewDocument(previewReq(REPORT_CODE, "{\"sales\":{\"year\":\"2025\"}}"));
@@ -811,37 +811,37 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
         documentService.printDocument(previewReq(REPORT_CODE, null));
         assertEquals(Arrays.asList(true, true, true, true, true, true), declaredOnly);
         verify(dataSetService, never()).getDataSetDataPage(eq("other"), any());
-        // 断言：预览内容照常展开
-        assertTrue(JSON.parseObject(preview.getContent()).getJSONObject("body").getString("dataStream").contains("张三"));
+        // 斷言：預覽內容照常展開
+        assertTrue(JSON.parseObject(preview.getContent()).getJSONObject("body").getString("dataStream").contains("張三"));
     }
 
     @Test
     public void testPreviewExportPrint_noDesignPermissionAndReportClosed_rejected() {
-        // mock 数据：已保存的 Word 报表被关闭
+        // mock 資料：已儲存的 Word 報表被關閉
         saveTemplate(null);
         updateReportRow(new AjReportDO().setStatus(CommonStatusEnum.DISABLE.getStatus()));
         mockData(AjWordTestFixtures.salesRows());
 
-        // 调用，并断言异常：没有设计权限的登录用户看不到关闭的报表，按报表不存在拒绝，不取数
+        // 呼叫，並斷言異常：沒有設計許可權的登入使用者看不到關閉的報表，按報表不存在拒絕，不取數
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(false);
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentService.exportDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentService.printDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         verifyNoInteractions(dataSetService);
 
-        // 调用：有设计权限的人仍能预览
+        // 呼叫：有設計許可權的人仍能預覽
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(true);
         assertNotNull(documentService.previewDocument(previewReq(REPORT_CODE, null)));
     }
 
     @Test
     public void testPreviewExportPrint_outOfViewScope_loginRejected_shareNotAffected() {
-        // mock 数据：已保存的 Word 报表，可见范围指定为只有用户 999
+        // mock 資料：已儲存的 Word 報表，可見範圍指定為只有使用者 999
         saveTemplate(null);
         updateReportRow(new AjReportDO().setViewScope(AjReportViewScopeEnum.ASSIGN.getScope()).setViewUserIds(Collections.singletonList(999L)));
         wordHandler.setFontFinder(AjWordTestFixtures.requireSystemFont());
 
-        // 调用，并断言异常：范围外的登录用户预览、导出、打印都被拒绝，不取数；没有登录用户同样不通过
+        // 呼叫，並斷言異常：範圍外的登入使用者預覽、匯出、列印都被拒絕，不取數；沒有登入使用者同樣不透過
         mockLogin(101L);
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NO_ACCESS);
         assertServiceException(() -> documentService.exportDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NO_ACCESS);
@@ -850,15 +850,15 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NO_ACCESS);
         verifyNoInteractions(dataSetService);
 
-        // 调用：匿名分享（ForShare）不看可见范围，不受影响
+        // 呼叫：匿名分享（ForShare）不看可見範圍，不受影響
         mockData(AjWordTestFixtures.salesRows());
         mockLogin(101L);
         assertTrue(JSON.parseObject(documentService.previewDocumentForShare(id(REPORT_CODE), WORD, null).getContent())
-                .getJSONObject("body").getString("dataStream").contains("张三"));
+                .getJSONObject("body").getString("dataStream").contains("張三"));
         assertEquals("word_sales.docx", documentService.exportDocumentForShare(id(REPORT_CODE), WORD, null, null).getFileName());
         assertEquals("word_sales.pdf", documentService.printDocumentForShare(id(REPORT_CODE), WORD, null).getFileName());
 
-        // 调用：指定的用户可以预览；管理员（租户管理员角色）也可以
+        // 呼叫：指定的使用者可以預覽；管理員（租戶管理員角色）也可以
         mockLogin(999L);
         assertNotNull(documentService.previewDocument(previewReq(REPORT_CODE, null)));
         mockLogin(101L);
@@ -868,30 +868,30 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testImportWord_convertedNotSaved() throws Exception {
-        // mock 数据：登记报表，还没有内容
+        // mock 資料：登記報表，還沒有內容
         insertReport(REPORT_CODE, WORD);
 
-        // 调用：通过接口导入 POI 生成的 docx
-        AjDocumentImportRespVO result = documentController.importDocument(WORD, new MockMultipartFile("file", "年度报告.docx",
+        // 呼叫：透過介面匯入 POI 生成的 docx
+        AjDocumentImportRespVO result = documentController.importDocument(WORD, new MockMultipartFile("file", "年度報告.docx",
                 "application/vnd.openxmlformats-officedocument.wordprocessingml.document", AjWordTestFixtures.buildDocx())).getData();
 
-        // 断言：返回快照（标题取文件名）与清单
+        // 斷言：返回快照（標題取檔名）與清單
         JSONObject snapshot = JSON.parseObject(result.getContent());
-        assertEquals("年度报告", snapshot.getString("title"));
-        assertTrue(snapshot.getJSONObject("body").getString("dataStream").startsWith("年度销售报告\r"));
+        assertEquals("年度報告", snapshot.getString("title"));
+        assertTrue(snapshot.getJSONObject("body").getString("dataStream").startsWith("年度銷售報告\r"));
         assertEquals(new HashSet<>(Arrays.asList("NESTED_TABLE_FLATTENED", "UNSUPPORTED_FIELD")),
                 new HashSet<>(Arrays.asList(result.getWarnings().get(0).getCode(), result.getWarnings().get(1).getCode())));
         assertEquals(2, result.getWarnings().size());
         assertEquals(1, result.getWarnings().get(0).getCount());
         assertTrue(StrUtil.isNotBlank(result.getWarnings().get(0).getMessage()));
-        // 断言：只转换，不保存
+        // 斷言：只轉換，不儲存
         assertNull(documentService.getDocumentDesign(REPORT_CODE).getContent());
         assertEquals(0, countContentRows(REPORT_CODE));
 
-        // 调用，并断言异常：空文件、不是 docx、压缩包里没有 Word 文档
-        assertServiceException(() -> documentService.importDocument(WORD, new byte[0], null), AJ_PARAM_REQUIRED, "Word 文件");
+        // 呼叫，並斷言異常：空檔案、不是 docx、壓縮包裡沒有 Word 文件
+        assertServiceException(() -> documentService.importDocument(WORD, new byte[0], null), AJ_PARAM_REQUIRED, "Word 檔案");
         assertServiceException(() -> documentService.importDocument(WORD, "abc".getBytes(StandardCharsets.UTF_8), "a.docx"),
-                AJ_WORD_IMPORT_FAILED, "文件不是 .docx 格式");
+                AJ_WORD_IMPORT_FAILED, "檔案不是 .docx 格式");
         ByteArrayOutputStream zip = new ByteArrayOutputStream();
         try (ZipOutputStream out = new ZipOutputStream(zip)) {
             out.putNextEntry(new ZipEntry("a.txt"));
@@ -899,19 +899,19 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
             out.closeEntry();
         }
         assertServiceException(() -> documentService.importDocument(WORD, zip.toByteArray(), "a.docx"),
-                AJ_WORD_IMPORT_FAILED, "不是有效的 docx 文件，或内容无法解析");
+                AJ_WORD_IMPORT_FAILED, "不是有效的 docx 檔案，或內容無法解析");
     }
 
-    // ========== 详情的状态与可见范围、按编号取内容、文件转换 ==========
+    // ========== 詳情的狀態與可見範圍、按編號取內容、檔案轉換 ==========
 
     @Test
     public void testGetWord_noDesignPermissionAndReportClosed_notExists() {
-        // mock 数据：已关闭的 Word 报表；当前用户没有设计权限
-        reportMapper.insert(AjReportDO.builder().name("销售报告").code(REPORT_CODE).type(WORD)
+        // mock 資料：已關閉的 Word 報表；目前使用者沒有設計許可權
+        reportMapper.insert(AjReportDO.builder().name("銷售報告").code(REPORT_CODE).type(WORD)
                 .status(CommonStatusEnum.DISABLE.getStatus()).build());
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(false);
 
-        // 调用，并断言：没有设计权限且报表已关闭，按报表不存在处理；有设计权限的人仍能读
+        // 呼叫，並斷言：沒有設計許可權且報表已關閉，按報表不存在處理；有設計許可權的人仍能讀
         assertServiceException(() -> documentService.getDocumentDesign(REPORT_CODE), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentController.getDocumentDesign(REPORT_CODE), AJ_REPORT_NOT_EXISTS);
         when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(true);
@@ -920,12 +920,12 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testGetWord_outOfViewScope_noAccess() {
-        // mock 数据：只指定用户 999 可见的 Word 报表；当前登录用户 101 不在范围内
-        reportMapper.insert(AjReportDO.builder().name("销售报告").code(REPORT_CODE).type(WORD)
+        // mock 資料：只指定使用者 999 可見的 Word 報表；目前登入使用者 101 不在範圍內
+        reportMapper.insert(AjReportDO.builder().name("銷售報告").code(REPORT_CODE).type(WORD)
                 .viewScope(AjReportViewScopeEnum.ASSIGN.getScope()).viewUserIds(Collections.singletonList(999L)).build());
         mockLogin(101L);
 
-        // 调用，并断言：指定范围外的登录用户得到无权限；指定的用户可以读
+        // 呼叫，並斷言：指定範圍外的登入使用者得到無許可權；指定的使用者可以讀
         assertServiceException(() -> documentService.getDocumentDesign(REPORT_CODE), AJ_REPORT_NO_ACCESS);
         mockLogin(999L);
         assertNotNull(documentService.getDocumentDesign(REPORT_CODE));
@@ -933,45 +933,45 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testShareWord_byReportId_recreatedReportContentNeverRead() throws Exception {
-        // mock 数据：旧报表保存了模板；校验令牌时拿到的是旧报表的编号
+        // mock 資料：舊報表儲存了範本；驗證權杖時拿到的是舊報表的編號
         insertReport(REPORT_CODE, WORD);
         documentService.designDocument(saveReq(DOC_JSON, 0));
         Long oldId = id(REPORT_CODE);
         assertNotNull(documentService.getDocumentForShare(oldId, WORD));
 
-        // 调用：旧报表被删除，同编码、同类型重建并保存了另一份内容
+        // 呼叫：舊報表被刪除，同編碼、同型別重建並儲存了另一份內容
         reportService.deleteReport(oldId, Collections.singletonList(WORD));
         Long newId = insertReport(REPORT_CODE, WORD).getId();
         assertNotEquals(oldId, newId);
-        String newJson = "{\"id\":\"doc-new\",\"body\":{\"dataStream\":\"新报表内容\\r\\n\"}}";
+        String newJson = "{\"id\":\"doc-new\",\"body\":{\"dataStream\":\"新報表內容\\r\\n\"}}";
         documentService.designDocument(saveReq(REPORT_CODE, codes(), "{}", newJson, 0));
 
-        // 断言：旧编号取不到内容，按链接失效处理，不会读到同编码新报表的内容，也不取数
+        // 斷言：舊編號取不到內容，按連結失效處理，不會讀到同編碼新報表的內容，也不取數
         assertServiceException(() -> documentService.previewDocumentForShare(oldId, WORD, null), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> documentService.exportDocumentForShare(oldId, WORD, null, null), AJ_SHARE_LINK_INVALID);
         assertServiceException(() -> documentService.printDocumentForShare(oldId, WORD, null), AJ_SHARE_LINK_INVALID);
         assertNull(documentService.getDocumentForShare(oldId, WORD));
         verifyNoInteractions(dataSetService);
-        // 新编号才读得到新报表；Word 的匿名详情只有报表名称、类型，不给模板原文；类型不符的取法同样取不到
-        assertEquals("{\"reportName\":\"销售报告\",\"reportType\":\"word\"}",
+        // 新編號才讀得到新報表；Word 的匿名詳情只有報表名稱、型別，不給範本原文；型別不符的取法同樣取不到
+        assertEquals("{\"reportName\":\"銷售報告\",\"reportType\":\"word\"}",
                 JsonUtils.toJsonString(documentService.getDocumentForShare(newId, WORD)));
-        assertTrue(documentService.previewDocumentForShare(newId, WORD, null).getContent().contains("新报表内容"));
+        assertTrue(documentService.previewDocumentForShare(newId, WORD, null).getContent().contains("新報表內容"));
         assertNull(documentService.getDocumentForShare(newId, "excel"));
     }
 
     @Test
     public void testPreviewWord_loginTypeMismatch_contentNotLoaded() {
-        // mock 数据：编码对应的报表是大屏，已有内容；另有一张还没保存内容的 Excel 报表
-        reportMapper.insert(AjReportDO.builder().name("销售大屏").code(REPORT_CODE).type("screen").content("{}").build());
+        // mock 資料：編碼對應的報表是大屏，已有內容；另有一張還沒儲存內容的 Excel 報表
+        reportMapper.insert(AjReportDO.builder().name("銷售大屏").code(REPORT_CODE).type("screen").content("{}").build());
         Long screenId = id(REPORT_CODE);
         Long excelId = insertReport("excel_demo", "excel").getId();
 
-        // 调用，并断言：大屏不是数据报表，元数据校验就按不存在拒绝，没有按该编号去读内容，也没有取数
+        // 呼叫，並斷言：大屏不是資料報表，後設資料驗證就按不存在拒絕，沒有按該編號去讀內容，也沒有取數
         assertServiceException(() -> documentService.previewDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentService.exportDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         assertServiceException(() -> documentService.printDocument(previewReq(REPORT_CODE, null)), AJ_REPORT_NOT_EXISTS);
         verify(reportService, never()).getReportWithContent(eq(screenId), anyString());
-        // 调用，并断言：请求不带类型，Excel 报表按库里的类型交给 Excel 的处理类，内容按该行的编号和类型读取；Excel 报表不支持打印
+        // 呼叫，並斷言：請求不帶型別，Excel 報表按庫裡的型別交給 Excel 的處理類，內容按該行的編號和型別讀取；Excel 報表不支援列印
         assertServiceException(() -> documentService.previewDocument(previewReq("excel_demo", null)), AJ_EXCEL_CONTENT_NOT_EXISTS);
         assertServiceException(() -> documentService.printDocument(previewReq("excel_demo", null)), AJ_DOCUMENT_PRINT_UNSUPPORTED);
         verify(reportService, times(2)).getReportWithContent(excelId, "excel");
@@ -981,16 +981,16 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testExportWord_exportTypeIndependentOfReportType() {
-        // mock 数据：保存模板
+        // mock 資料：儲存範本
         saveTemplate(null);
         mockData(AjWordTestFixtures.salesRows());
         Long id = id(REPORT_CODE);
 
-        // 调用，并断言：Word 报表只导出 docx，导出类型不传或传 word 都可以；登录、匿名分享相同
+        // 呼叫，並斷言：Word 報表只匯出 docx，匯出型別不傳或傳 word 都可以；登入、匿名分享相同
         assertEquals("word_sales.docx", documentService.exportDocument(previewReq(REPORT_CODE, null)).getFileName());
         assertEquals("word_sales.docx", documentService.exportDocument(previewReq(REPORT_CODE, null).setExportType("word")).getFileName());
         assertEquals("word_sales.docx", documentService.exportDocumentForShare(id, WORD, null, "word").getFileName());
-        // 调用，并断言异常：导出成 xlsx、PDF 不支持，在取数之前拒绝
+        // 呼叫，並斷言異常：匯出成 xlsx、PDF 不支援，在取數之前拒絕
         clearInvocations(dataSetService);
         for (String exportType : Arrays.asList("excel", "pdf")) {
             assertServiceException(() -> documentService.exportDocument(previewReq(REPORT_CODE, null).setExportType(exportType)),
@@ -1003,15 +1003,15 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewWordForShare_onlyPublicFields() {
-        // mock 数据：保存模板，带默认查询参数
+        // mock 資料：儲存範本，帶預設查詢引數
         saveTemplate(SET_PARAM);
         mockData(AjWordTestFixtures.salesRows());
 
-        // 调用：匿名预览；断言：只有报表名称、类型和填好数据的文档，不给编号、编码、版本号、查询参数、数据集编码
+        // 呼叫：匿名預覽；斷言：只有報表名稱、型別和填好資料的文件，不給編號、編碼、版本號、查詢引數、資料集編碼
         AjDocumentDesignRespVO shared = documentService.previewDocumentForShare(id(REPORT_CODE), WORD, null);
         assertEquals(new HashSet<>(Arrays.asList("reportName", "reportType", "content")),
                 JSON.parseObject(JsonUtils.toJsonString(shared)).keySet());
-        // 调用：登录预览；断言：照常带报表编号、编码、版本号、查询参数、数据集编码，填好的正文与匿名预览相同
+        // 呼叫：登入預覽；斷言：照常帶報表編號、編碼、版本號、查詢引數、資料集編碼，填好的正文與匿名預覽相同
         AjDocumentDesignRespVO admin = documentService.previewDocument(previewReq(REPORT_CODE, null));
         assertTrue(JSON.parseObject(JsonUtils.toJsonString(admin)).keySet().containsAll(
                 Arrays.asList("id", "reportId", "reportCode", "version", "setParam", "setCodes")));
@@ -1021,13 +1021,13 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testPreviewWord_login_contentReadByIdAfterMetaChecked() {
-        // mock 数据：保存模板
+        // mock 資料：儲存範本
         insertReport(REPORT_CODE, WORD);
         documentService.designDocument(saveReq(AjWordTestFixtures.templateJson(), 0));
         mockData(AjWordTestFixtures.salesRows());
         Long id = id(REPORT_CODE);
 
-        // 调用：登录预览；断言：元数据校验之后，内容按已校验那一行的编号和类型读取
+        // 呼叫：登入預覽；斷言：後設資料驗證之後，內容按已驗證那一行的編號和型別讀取
         AjDocumentDesignRespVO preview = documentService.previewDocument(previewReq(REPORT_CODE, null));
         assertEquals(id, preview.getReportId());
         verify(reportService).getReportWithContent(id, WORD);
@@ -1035,25 +1035,25 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
     @Test
     public void testImportWord_doesNotNeedAnyReport() throws IOException {
-        // mock 数据：库里没有任何报表，也没有登录用户
+        // mock 資料：庫裡沒有任何報表，也沒有登入使用者
         assertEquals(0L, reportMapper.selectCount());
 
-        // 调用，并断言：只把文件转成快照返回，不读、不校验、不写任何报表
+        // 呼叫，並斷言：只把檔案轉成快照返回，不讀、不驗證、不寫任何報表
         byte[] docx = AjWordTestFixtures.buildDocx();
-        AjDocumentImportRespVO result = documentService.importDocument(WORD, docx, "年度报告.docx");
-        assertEquals("年度报告", JSON.parseObject(result.getContent()).getString("title"));
+        AjDocumentImportRespVO result = documentService.importDocument(WORD, docx, "年度報告.docx");
+        assertEquals("年度報告", JSON.parseObject(result.getContent()).getString("title"));
         assertEquals(0L, reportMapper.selectCount());
-        // 调用，并断言异常：导入没有目标报表，要传转成哪种类型，只能是 Excel、Word、PDF
-        assertServiceException(() -> documentService.importDocument("screen", docx, "年度报告.docx"),
+        // 呼叫，並斷言異常：匯入沒有目標報表，要傳轉成哪種型別，只能是 Excel、Word、PDF
+        assertServiceException(() -> documentService.importDocument("screen", docx, "年度報告.docx"),
                 AJ_REPORT_TYPE_NOT_SUPPORTED, "screen");
         verifyNoInteractions(roleApi, permissionApi, adminUserApi);
         verify(securityFrameworkService, never()).hasPermission(anyString());
     }
 
-    // ========== 多租户 ==========
+    // ========== 多租戶 ==========
 
     /**
-     * 挂上宿主的租户插件（同宿主开启多租户），验证同编码的 Word 报表按租户隔离。外层用例没有租户插件，这一组按 OVERRIDE 独立装配
+     * 掛上宿主的租戶外掛（同宿主開啟多租戶），驗證同編碼的 Word 報表按租戶隔離。外層用例沒有租戶外掛，這一組按 OVERRIDE 獨立裝配
      */
     @Nested
     @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
@@ -1109,7 +1109,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
         private AjReportDO insertTenantReport(Long tenantId, String code, String type) {
             return TenantUtils.execute(tenantId, () -> {
-                AjReportDO report = AjReportDO.builder().name("销售报告").code(code).type(type).build();
+                AjReportDO report = AjReportDO.builder().name("銷售報告").code(code).type(type).build();
                 reportMapper.insert(report);
                 return report;
             });
@@ -1117,7 +1117,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
         @Test
         public void testSaveAndGet_sameCodeIsolatedByTenant() {
-            // mock 数据：两个租户各有一个同编码的 Word 报表，各自保存不同内容；本租户另有一个编码只在另一租户是 Word
+            // mock 資料：兩個租戶各有一個同編碼的 Word 報表，各自儲存不同內容；本租戶另有一個編碼只在另一租戶是 Word
             AjReportDO report = insertTenantReport(TENANT_ID, REPORT_CODE, WORD);
             AjReportDO otherReport = insertTenantReport(OTHER_TENANT_ID, REPORT_CODE, WORD);
             AjReportDO shared = insertTenantReport(TENANT_ID, "shared_code", "excel");
@@ -1128,22 +1128,22 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
             assertEquals(2, new JdbcTemplate(dataSource).queryForObject("select count(*) from \"report_aj_report\""
                     + " where \"code\" = ? and \"deleted\" = ? and \"content\" is not null", Integer.class, REPORT_CODE, false));
 
-            // 调用：本租户更新；断言：只改本租户的行，另一租户的内容、版本号不变
+            // 呼叫：本租戶更新；斷言：只改本租戶的行，另一租戶的內容、版本號不變
             TenantContextHolder.setTenantId(TENANT_ID);
             assertEquals(2, documentService.designDocument(saveReq(report, "{\"id\":\"A\"}", 1)));
             assertEquals("{\"id\":\"A\"}", documentController.getDocumentDesign(REPORT_CODE).getData().getContent());
             AjDocumentDesignRespVO other = TenantUtils.execute(OTHER_TENANT_ID, () -> documentController.getDocumentDesign(REPORT_CODE).getData());
             assertEquals(otherJson, other.getContent());
             assertEquals(1, other.getVersion());
-            // 调用，并断言：本租户用另一租户的报表保存，报表编号与本租户里同编码的 Excel 报表对不上，拒绝；
-            // 读取到的是本租户的 Excel 报表（按库里的类型返回），不是另一租户的 Word 报表
+            // 呼叫，並斷言：本租戶用另一租戶的報表儲存，報表編號與本租戶裡同編碼的 Excel 報表對不上，拒絕；
+            // 讀取到的是本租戶的 Excel 報表（按庫裡的型別返回），不是另一租戶的 Word 報表
             assertServiceException(() -> documentService.designDocument(saveReq(otherShared, DOC_JSON, null)),
                     AJ_REPORT_NOT_EXISTS);
             AjDocumentDesignRespVO sharedDesign = documentController.getDocumentDesign("shared_code").getData();
             assertEquals(shared.getId(), sharedDesign.getReportId());
             assertEquals("excel", sharedDesign.getReportType());
 
-            // 调用：另一租户删除自己的报表（内容同行）；断言：本租户的内容仍在
+            // 呼叫：另一租戶刪除自己的報表（內容同行）；斷言：本租戶的內容仍在
             TenantUtils.execute(OTHER_TENANT_ID, () -> reportService.deleteReport(otherReport.getId(), Collections.singletonList(WORD)));
             assertNull(TenantUtils.execute(OTHER_TENANT_ID, () -> documentService.getDocumentDesign(REPORT_CODE)));
             assertEquals(2, documentService.getDocumentDesign(REPORT_CODE).getVersion());
@@ -1154,7 +1154,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     // ========== 匿名分享 ==========
 
     /**
-     * {@link TenantTest} 的配置：绑定 AjReportProperties，并为 MyBatis Plus 增加宿主的租户插件
+     * {@link TenantTest} 的配置：繫結 AjReportProperties，併為 MyBatis Plus 增加宿主的租戶外掛
      */
     @TestConfiguration(proxyBeanMethods = false)
     @EnableConfigurationProperties(AjReportProperties.class)
@@ -1180,7 +1180,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     }
 
     /**
-     * 绑定 AjReportProperties：{@link ShareTest} 按 @TestPropertySource 设置分享令牌密钥；其余分组用默认值（打印的字体路径为空，探测系统字体）
+     * 繫結 AjReportProperties：{@link ShareTest} 按 @TestPropertySource 設定分享權杖金鑰；其餘分組用預設值（列印的字型路徑為空，探測系統字型）
      */
     @TestConfiguration
     @EnableConfigurationProperties(AjReportProperties.class)
@@ -1188,10 +1188,10 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
     }
 
     /**
-     * 匿名 Word 分享的跨层用例：{@link AjShareAccessController} → {@link AjShareAccessServiceImpl}（令牌）→ {@link AjDocumentServiceImpl}（填数、导出）。
-     * 分享按 {@link AjShareServiceImpl} 正常创建（要求 Word 的分享权限），访问者按分享码换令牌；数据集服务用 Mock，记录取数时是否处于匿名分享
-     * （匿名分享只接受数据集声明的参数，见 AjDataSetServiceImpl#filterShareContext，由 AjDocumentExcelTest.ShareChainIntegrationTest 覆盖真实取数）。
-     * 跨租户的拒绝见 AjShareAccessServiceImplTest.TenantTest#testValidateAccess_wordShare_otherTenantRejected
+     * 匿名 Word 分享的跨層用例：{@link AjShareAccessController} → {@link AjShareAccessServiceImpl}（權杖）→ {@link AjDocumentServiceImpl}（填數、匯出）。
+     * 分享按 {@link AjShareServiceImpl} 正常建立（要求 Word 的分享許可權），訪問者按分享碼換權杖；資料集服務用 Mock，記錄取數時是否處於匿名分享
+     * （匿名分享只接受資料集宣告的引數，見 AjDataSetServiceImpl#filterShareContext，由 AjDocumentExcelTest.ShareChainIntegrationTest 覆蓋真實取數）。
+     * 跨租戶的拒絕見 AjShareAccessServiceImplTest.TenantTest#testValidateAccess_wordShare_otherTenantRejected
      */
     @Nested
     @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
@@ -1234,7 +1234,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
         private PermissionApi permissionApi;
 
         /**
-         * 每次取数是否处于匿名分享
+         * 每次取數是否處於匿名分享
          */
         private final List<Boolean> shareExecutions = new ArrayList<>();
 
@@ -1243,14 +1243,14 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
         public void setUp() {
             lenient().when(stringRedisTemplate.opsForValue()).thenReturn(mock(ValueOperations.class));
             when(securityFrameworkService.hasPermission(AJ_DOCUMENT_SHARE)).thenReturn(true);
-            when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(true); // 后台预览有设计权限，与匿名分享对比
+            when(securityFrameworkService.hasPermission(AJ_DOCUMENT_DESIGN)).thenReturn(true); // 後台預覽有設計許可權，與匿名分享對比
             when(dataSetService.getDataSetDataPage(any(), any())).thenAnswer(invocation -> {
                 shareExecutions.add(AjShareSecurityUtils.isShareExecution());
                 String setCode = invocation.getArgument(0);
                 return new PageResult<>("sales".equals(setCode) ? AjWordTestFixtures.salesRows() : AjWordTestFixtures.summaryRows(), 0L);
             });
-            // 报表与模板：同外层用例
-            AjReportDO report = AjReportDO.builder().name("销售报告").code(REPORT_CODE).groupName("演示").type(WORD).build();
+            // 報表與範本：同外層用例
+            AjReportDO report = AjReportDO.builder().name("銷售報告").code(REPORT_CODE).groupName("演示").type(WORD).build();
             report.setStatus(0);
             reportMapper.insert(report);
             AjDocumentDesignReqVO saveReqVO = new AjDocumentDesignReqVO();
@@ -1281,21 +1281,21 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
         @Test
         public void testShare_sameDataAsAdmin() throws Exception {
-            // 准备参数：正常创建分享、换取访问令牌
+            // 準備引數：正常建立分享、換取訪問權杖
             String token = createShareAndVerify();
 
-            // 调用：匿名详情；断言：只有报表名称、类型，不返回模板原文、查询参数
+            // 呼叫：匿名詳情；斷言：只有報表名稱、型別，不返回範本原文、查詢引數
             AjShareDocumentRespVO detail = controller.getDocument(token).getData();
-            assertEquals("{\"reportName\":\"销售报告\",\"reportType\":\"word\"}", JsonUtils.toJsonString(detail));
+            assertEquals("{\"reportName\":\"銷售報告\",\"reportType\":\"word\"}", JsonUtils.toJsonString(detail));
 
-            // 调用：匿名预览与后台预览，同一查询参数
+            // 呼叫：匿名預覽與後台預覽，同一查詢引數
             String setParam = "{\"sales\":{\"year\":\"2025\"}}";
             AjShareDocumentRespVO shared = controller.previewDocument(token, shareReq(setParam)).getData();
             AjDocumentDesignRespVO admin = documentService.previewDocument(previewReq(REPORT_CODE, setParam));
-            // 断言：数据相同；匿名只返回名称、类型、填好数据的文档，取数处于匿名分享
+            // 斷言：資料相同；匿名只返回名稱、型別、填好資料的文件，取數處於匿名分享
             String stream = JSON.parseObject(shared.getContent()).getJSONObject("body").getString("dataStream");
             assertEquals(JSON.parseObject(admin.getContent()).getJSONObject("body").getString("dataStream"), stream);
-            assertEquals(filledStream(new String[]{"1", "张三", "300"}, new String[]{"2", "李四", "200"},
+            assertEquals(filledStream(new String[]{"1", "張三", "300"}, new String[]{"2", "李四", "200"},
                     new String[]{"3", "王五", "100"}), stream);
             assertEquals(new HashSet<>(Arrays.asList("reportName", "reportType", "content")),
                     JSON.parseObject(JsonUtils.toJsonString(shared)).keySet());
@@ -1304,7 +1304,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
             assertEquals(Arrays.asList(true, true, false, false), shareExecutions);
             verify(dataSetService, times(2)).getDataSetDataPage(eq("sales"), eq(params("year", "2025")));
 
-            // 调用：匿名导出；断言：docx 里是同样的数据
+            // 呼叫：匿名匯出；斷言：docx 裡是同樣的資料
             MockHttpServletResponse response = new MockHttpServletResponse();
             controller.exportDocument(token, null, response);
             assertTrue(response.getHeader("Content-Disposition").contains("word_sales.docx"));
@@ -1315,15 +1315,15 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
         @Test
         public void testShare_print_pdfInlineSameDataAsExport() throws Exception {
-            // 准备参数：正常创建分享、换取访问令牌；系统中文字体
+            // 準備引數：正常建立分享、換取訪問權杖；系統中文字型
             String token = createShareAndVerify();
             wordHandler.setFontFinder(AjWordTestFixtures.requireSystemFont());
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            // 调用：匿名打印
+            // 呼叫：匿名列印
             controller.printDocument(token, shareReq("{\"sales\":{\"year\":\"2025\"}}"), response);
 
-            // 断言：PDF inline；取数处于匿名分享，参数同匿名导出
+            // 斷言：PDF inline；取數處於匿名分享，引數同匿名匯出
             assertEquals("application/pdf", response.getContentType());
             assertTrue(response.getHeader("Content-Disposition").startsWith("inline;"));
             assertTrue(response.getHeader("Content-Disposition").contains("word_sales.pdf"));
@@ -1331,20 +1331,20 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
             verify(dataSetService).getDataSetDataPage(eq("sales"), eq(params("year", "2025")));
             try (PDDocument document = Loader.loadPDF(response.getContentAsByteArray())) {
                 String text = new PDFTextStripper().getText(document);
-                assertTrue(text.contains("李四") && text.contains("销售报告 2024"), text);
+                assertTrue(text.contains("李四") && text.contains("銷售報告 2024"), text);
             }
         }
 
         @Test
         public void testShare_exportTypeIndependentOfReportType() throws Exception {
-            // 准备参数：正常创建分享、换取访问令牌
+            // 準備引數：正常建立分享、換取訪問權杖
             String token = createShareAndVerify();
 
-            // 调用：匿名导出带导出类型 word；断言：照常导出 docx
+            // 呼叫：匿名匯出帶匯出型別 word；斷言：照常匯出 docx
             MockHttpServletResponse response = new MockHttpServletResponse();
             controller.exportDocument(token, shareReq(null).setExportType("word"), response);
             assertTrue(response.getHeader("Content-Disposition").contains("word_sales.docx"));
-            // 调用，并断言异常：Word 报表不能导出成 xlsx、PDF，不取数、不写文件
+            // 呼叫，並斷言異常：Word 報表不能匯出成 xlsx、PDF，不取數、不寫檔案
             clearInvocations(dataSetService);
             MockHttpServletResponse rejected = new MockHttpServletResponse();
             assertServiceException(() -> controller.exportDocument(token, shareReq(null).setExportType("excel"), rejected),
@@ -1357,7 +1357,7 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
 
         @Test
         public void testShare_closedExpiredCrossTypeRejected() {
-            // 准备参数：Word 分享的令牌；另有 Excel 报表（还没保存内容）、大屏的分享与令牌
+            // 準備引數：Word 分享的權杖；另有 Excel 報表（還沒儲存內容）、大屏的分享與權杖
             String token = createShareAndVerify();
             AjReportDO screen = AjReportDO.builder().name("大屏").code("screen").groupName("演示").type("screen").build();
             screen.setStatus(0);
@@ -1380,30 +1380,30 @@ public class AjDocumentWordTest extends BaseDbUnitTest {
             String excelToken = controller.verify(verifyReqVO).getData().getAccessToken();
             MockHttpServletResponse response = new MockHttpServletResponse();
 
-            // 调用，并断言异常：跨功能域，大屏令牌访问数据报表接口、Word 令牌访问大屏和打印模板接口
+            // 呼叫，並斷言異常：跨功能域，大屏權杖訪問資料報表介面、Word 權杖訪問大屏和列印範本介面
             assertServiceException(() -> controller.getDocument(screenToken), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.previewDocument(screenToken, null), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.exportDocument(screenToken, null, response), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.printDocument(screenToken, null, response), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.getDashboard(token), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.getPrint(token), AJ_SHARE_LINK_INVALID);
-            // 调用，并断言：数据报表的匿名接口不分类型，Excel 令牌按令牌自己那张报表的类型处理（还没保存内容），读不到 Word 报表；Excel 不支持打印
+            // 呼叫，並斷言：資料報表的匿名介面不分型別，Excel 權杖按權杖自己那張報表的型別處理（還沒儲存內容），讀不到 Word 報表；Excel 不支援列印
             assertNull(controller.getDocument(excelToken).getData());
             assertServiceException(() -> controller.previewDocument(excelToken, null), AJ_EXCEL_CONTENT_NOT_EXISTS);
             assertServiceException(() -> controller.printDocument(excelToken, null, response), AJ_DOCUMENT_PRINT_UNSUPPORTED);
             verifyNoInteractions(dataSetService);
-            // 调用，并断言异常：分享过期
+            // 呼叫，並斷言異常：分享過期
             AjShareDO share = shareMapper.selectList().stream().filter(o -> REPORT_CODE.equals(o.getReportCode())).findFirst().get();
             shareMapper.updateById(new AjShareDO().setId(share.getId()).setExpireTime(LocalDateTime.now().minusSeconds(1)));
             assertServiceException(() -> controller.previewDocument(token, null), AJ_SHARE_LINK_INVALID);
-            // 调用，并断言异常：恢复有效期后可以访问；关闭（删除）分享后拒绝
+            // 呼叫，並斷言異常：恢復有效期後可以訪問；關閉（刪除）分享後拒絕
             shareMapper.updateById(new AjShareDO().setId(share.getId()).setExpireTime(LocalDateTime.now().plusDays(1)));
             assertNotNull(controller.getDocument(token).getData());
             shareService.deleteShare(share.getId());
             assertServiceException(() -> controller.previewDocument(token, null), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.exportDocument(token, null, response), AJ_SHARE_LINK_INVALID);
             assertServiceException(() -> controller.printDocument(token, null, response), AJ_SHARE_LINK_INVALID);
-            // 断言：被拒绝的请求都没有取数、没有写文件
+            // 斷言：被拒絕的請求都沒有取數、沒有寫檔案
             verifyNoInteractions(dataSetService);
             assertEquals(0, response.getContentAsByteArray().length);
         }

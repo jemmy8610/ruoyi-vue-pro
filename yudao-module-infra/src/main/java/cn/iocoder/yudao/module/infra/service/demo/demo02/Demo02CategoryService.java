@@ -8,47 +8,47 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 示例分类 Service 接口
+ * 示例分類 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface Demo02CategoryService {
 
     /**
-     * 创建示例分类
+     * 建立示例分類
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createDemo02Category(@Valid Demo02CategorySaveReqVO createReqVO);
 
     /**
-     * 更新示例分类
+     * 更新示例分類
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateDemo02Category(@Valid Demo02CategorySaveReqVO updateReqVO);
 
     /**
-     * 删除示例分类
+     * 刪除示例分類
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteDemo02Category(Long id);
 
     /**
-     * 获得示例分类
+     * 獲得示例分類
      *
-     * @param id 编号
-     * @return 示例分类
+     * @param id 編號
+     * @return 示例分類
      */
     Demo02CategoryDO getDemo02Category(Long id);
 
     /**
-     * 获得示例分类列表
+     * 獲得示例分類列表
      *
-     * @param listReqVO 查询条件
-     * @return 示例分类列表
+     * @param listReqVO 查詢條件
+     * @return 示例分類列表
      */
     List<Demo02CategoryDO> getDemo02CategoryList(Demo02CategoryListReqVO listReqVO);
 

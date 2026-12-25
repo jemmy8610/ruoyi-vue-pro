@@ -1,7 +1,7 @@
 /**
- * 基于 Spring Security 框架
- * 实现安全认证功能
+ * 基於 Spring Security 框架
+ * 實現安全認證功能
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 package cn.iocoder.yudao.framework.security;

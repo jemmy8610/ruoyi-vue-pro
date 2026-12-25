@@ -6,23 +6,23 @@ import cn.iocoder.yudao.module.member.dal.dataobject.config.MemberConfigDO;
 import jakarta.validation.Valid;
 
 /**
- * 会员配置 Service 接口
+ * 會員設定 Service 介面
  *
  * @author QingX
  */
 public interface MemberConfigService {
 
     /**
-     * 保存会员配置
+     * 儲存會員設定
      *
-     * @param saveReqVO 更新信息
+     * @param saveReqVO 更新資訊
      */
     void saveConfig(@Valid MemberConfigSaveReqVO saveReqVO);
 
     /**
-     * 获得会员配置
+     * 獲得會員設定
      *
-     * @return 会员配置
+     * @return 會員設定
      */
     MemberConfigDO getConfig();
 

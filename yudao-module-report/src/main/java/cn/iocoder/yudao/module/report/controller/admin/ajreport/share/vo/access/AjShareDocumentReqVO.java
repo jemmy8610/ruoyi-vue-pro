@@ -7,18 +7,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "匿名访问 - AJ 数据报表预览、导出、打印 Request VO：只接受查询参数和导出类型，报表、数据范围以库里保存的为准")
+@Schema(description = "匿名訪問 - AJ 資料報表預覽、匯出、列印 Request VO：只接受查詢引數和匯出型別，報表、資料範圍以庫裡儲存的為準")
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AjShareDocumentReqVO {
 
-    @Schema(description = "查询参数 JSON 字符串，可为空", example = "{\"sales\":{\"region\":\"华东\"}}")
-    @Size(max = 8192, message = "查询参数长度不能超过 8192")
+    @Schema(description = "查詢引數 JSON 字串，可為空", example = "{\"sales\":{\"region\":\"華東\"}}")
+    @Size(max = 8192, message = "查詢引數長度不能超過 8192")
     private String setParam;
 
-    @Schema(description = "导出的文件格式，仅导出使用：Excel 报表必填，可以是 excel、pdf、word；Word、PDF 报表只导出本格式，可不传",
+    @Schema(description = "匯出的檔案格式，僅匯出使用：Excel 報表必填，可以是 excel、pdf、word；Word、PDF 報表只匯出本格式，可不傳",
             example = "excel")
-    @InEnum(value = AjExcelExportTypeEnum.class, message = "导出类型必须是 {value}")
+    @InEnum(value = AjExcelExportTypeEnum.class, message = "匯出型別必須是 {value}")
     private String exportType;
 
 }

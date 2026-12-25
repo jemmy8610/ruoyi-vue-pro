@@ -5,14 +5,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "匿名访问 - AJ 打印模板取数 Request VO：只接受查询参数，数据集以库里保存的关联为准")
+@Schema(description = "匿名訪問 - AJ 列印範本取數 Request VO：只接受查詢引數，資料集以庫裡儲存的關聯為準")
 @Data
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class AjSharePrintReqVO {
 
-    @Schema(description = "数据集查询参数 JSON，形如 {\"数据集编码\":{\"参数名\":\"值\"}}；只取模板关联的数据集声明过的参数",
+    @Schema(description = "資料集查詢引數 JSON，形如 {\"資料集編碼\":{\"引數名\":\"值\"}}；只取範本關聯的資料集宣告過的引數",
             example = "{\"order_list\":{\"orderNo\":\"SO001\"}}")
-    @Size(max = 8192, message = "查询参数长度不能超过 8192")
+    @Size(max = 8192, message = "查詢引數長度不能超過 8192")
     private String setParam;
 
 }

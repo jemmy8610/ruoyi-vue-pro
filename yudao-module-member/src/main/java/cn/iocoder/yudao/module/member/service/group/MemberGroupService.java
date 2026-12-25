@@ -12,70 +12,70 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 用户分组 Service 接口
+ * 使用者分組 Service 介面
  *
  * @author owen
  */
 public interface MemberGroupService {
 
     /**
-     * 创建用户分组
+     * 建立使用者分組
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createGroup(@Valid MemberGroupCreateReqVO createReqVO);
 
     /**
-     * 更新用户分组
+     * 更新使用者分組
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateGroup(@Valid MemberGroupUpdateReqVO updateReqVO);
 
     /**
-     * 删除用户分组
+     * 刪除使用者分組
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteGroup(Long id);
 
     /**
-     * 获得用户分组
+     * 獲得使用者分組
      *
-     * @param id 编号
-     * @return 用户分组
+     * @param id 編號
+     * @return 使用者分組
      */
     MemberGroupDO getGroup(Long id);
 
     /**
-     * 获得用户分组列表
+     * 獲得使用者分組列表
      *
-     * @param ids 编号
-     * @return 用户分组列表
+     * @param ids 編號
+     * @return 使用者分組列表
      */
     List<MemberGroupDO> getGroupList(Collection<Long> ids);
 
     /**
-     * 获得用户分组分页
+     * 獲得使用者分組分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 用户分组分页
+     * @param pageReqVO 分頁查詢
+     * @return 使用者分組分頁
      */
     PageResult<MemberGroupDO> getGroupPage(MemberGroupPageReqVO pageReqVO);
 
     /**
-     * 获得指定状态的用户分组列表
+     * 獲得指定狀態的使用者分組列表
      *
-     * @param status 状态
-     * @return 用户分组列表
+     * @param status 狀態
+     * @return 使用者分組列表
      */
     List<MemberGroupDO> getGroupListByStatus(Integer status);
 
     /**
-     * 获得开启状态的用户分组列表
+     * 獲得開啟狀態的使用者分組列表
      *
-     * @return 用户分组列表
+     * @return 使用者分組列表
      */
     default List<MemberGroupDO> getEnableGroupList() {
         return getGroupListByStatus(CommonStatusEnum.ENABLE.getStatus());

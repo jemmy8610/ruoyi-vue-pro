@@ -3,51 +3,51 @@ import type { PageParam, PageResult } from '@vben/request';
 import { requestClient } from '#/api/request';
 
 export namespace InfraStudentApi {
-  /** 学生联系人信息 */
+  /** 學生聯絡人資訊 */
   export interface StudentContact {
-            id: number; // 编号
-            studentId?: number; // 学生编号
+            id: number; // 編號
+            studentId?: number; // 學生編號
             name?: string; // 名字
-            description?: string; // 简介
+            description?: string; // 簡介
             birthday?: Date | string; // 出生日期
-            sex?: number; // 性别
+            sex?: number; // 性別
             enabled?: boolean; // 是否有效
-            avatar?: string; // 头像
+            avatar?: string; // 頭像
             video: string; // 附件
-            memo?: string; // 备注
+            memo?: string; // 備註
   }
 
-  /** 学生班主任信息 */
+  /** 學生班主任資訊 */
   export interface StudentTeacher {
-            id: number; // 编号
-            studentId?: number; // 学生编号
+            id: number; // 編號
+            studentId?: number; // 學生編號
             name?: string; // 名字
-            description?: string; // 简介
+            description?: string; // 簡介
             birthday?: Date | string; // 出生日期
-            sex?: number; // 性别
+            sex?: number; // 性別
             enabled?: boolean; // 是否有效
-            avatar?: string; // 头像
+            avatar?: string; // 頭像
             video: string; // 附件
-            memo?: string; // 备注
+            memo?: string; // 備註
   }
 
-  /** 学生信息 */
+  /** 學生資訊 */
   export interface Student {
-    id: number; // 编号
+    id: number; // 編號
     name?: string; // 名字
-    description?: string; // 简介
+    description?: string; // 簡介
     birthday?: Date | string; // 出生日期
-    sex?: number; // 性别
+    sex?: number; // 性別
     enabled?: boolean; // 是否有效
-    avatar?: string; // 头像
+    avatar?: string; // 頭像
     video?: string; // 附件
-    memo?: string; // 备注
-        studentContacts?: Partial<StudentContact>[] // 提交时：新增的学生联系人还没有编号
-        studentTeacher?: Partial<StudentTeacher> // 提交时：新增的学生班主任还没有编号
+    memo?: string; // 備註
+        studentContacts?: Partial<StudentContact>[] // 提交時：新增的學生聯絡人還沒有編號
+        studentTeacher?: Partial<StudentTeacher> // 提交時：新增的學生班主任還沒有編號
   }
 }
 
-/** 查询学生分页 */
+/** 查詢學生分頁 */
 export function getStudentPage(params: PageParam) {
   return requestClient.get<PageResult<InfraStudentApi.Student>>(
     '/infra/student/page',
@@ -55,53 +55,53 @@ export function getStudentPage(params: PageParam) {
   );
 }
 
-/** 查询学生详情 */
+/** 查詢學生詳情 */
 export function getStudent(id: number) {
   return requestClient.get<InfraStudentApi.Student>(
     `/infra/student/get?id=${id}`,
   );
 }
 
-/** 新增学生 */
+/** 新增學生 */
 export function createStudent(data: InfraStudentApi.Student) {
   return requestClient.post('/infra/student/create', data);
 }
 
-/** 修改学生 */
+/** 修改學生 */
 export function updateStudent(data: InfraStudentApi.Student) {
   return requestClient.put('/infra/student/update', data);
 }
 
-/** 删除学生 */
+/** 刪除學生 */
 export function deleteStudent(id: number) {
   return requestClient.delete(`/infra/student/delete?id=${id}`);
 }
 
-/** 批量删除学生 */
+/** 批次刪除學生 */
 export function deleteStudentList(ids: number[]) {
   return requestClient.delete(
     `/infra/student/delete-list?ids=${ids.join(',')}`,
   );
 }
 
-/** 导出学生 */
+/** 匯出學生 */
 export function exportStudent(params: any) {
   return requestClient.download('/infra/student/export-excel', { params });
 }
 
 
-// ==================== 子表（学生联系人） ====================
+// ==================== 子表（學生聯絡人） ====================
 
-/** 获得学生联系人列表 */
+/** 獲得學生聯絡人列表 */
 export function getStudentContactListByStudentId(studentId: number) {
   return requestClient.get<InfraStudentApi.StudentContact[]>(
     `/infra/student/student-contact/list-by-student-id?studentId=${studentId}`,
   );
 }
 
-// ==================== 子表（学生班主任） ====================
+// ==================== 子表（學生班主任） ====================
 
-/** 获得学生班主任 */
+/** 獲得學生班主任 */
 export function getStudentTeacherByStudentId(studentId: number) {
   return requestClient.get<InfraStudentApi.StudentTeacher>(
     `/infra/student/student-teacher/get-by-student-id?studentId=${studentId}`,

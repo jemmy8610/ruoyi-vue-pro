@@ -51,7 +51,7 @@ public class DeptDO extends TenantBaseDO {
      */
     private String phone;
     /**
-     * 郵箱
+     * 信箱
      */
     private String email;
     /**

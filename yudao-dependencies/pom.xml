@@ -10,18 +10,18 @@
     <packaging>pom</packaging>
 
     <name>${project.artifactId}</name>
-    <description>基础 bom 文件，管理整个项目的依赖版本</description>
+    <description>基礎 bom 檔案，管理整個專案的依賴版本</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <properties>
         <revision>2026.11-jdk25-SNAPSHOT</revision>
         <flatten-maven-plugin.version>1.7.2</flatten-maven-plugin.version>
-        <!-- 统一依赖管理 -->
+        <!-- 統一依賴管理 -->
         <spring.boot.version>4.1.2</spring.boot.version>
-        <!-- Web 相关 -->
+        <!-- Web 相關 -->
         <springdoc.version>3.2.0</springdoc.version>
         <knife4j.version>4.5.0</knife4j.version>
-        <!-- DB 相关 -->
+        <!-- DB 相關 -->
         <druid.version>1.2.28</druid.version>
         <mybatis.version>3.5.19</mybatis.version>
         <mybatis-plus.version>3.5.18.1</mybatis-plus.version>
@@ -38,22 +38,22 @@
         <opengauss.jdbc.version>7.0.0-og</opengauss.jdbc.version>
         <taos.version>3.10.0</taos.version>
         <sap.hana.jdbc.version>2.30.12</sap.hana.jdbc.version>
-        <iotdb.version>2.0.8</iotdb.version>  <!-- TODO 特殊：暂不升级 2.0.10/2.0.11，其 TablePreparedStatement.execute 不设置 ResultSet，导致 Mapper 的 SELECT 为空、COUNT 为 null -->
-        <!-- 消息队列 -->
+        <iotdb.version>2.0.8</iotdb.version>  <!-- TODO 特殊：暫不升級 2.0.10/2.0.11，其 TablePreparedStatement.execute 不設定 ResultSet，導致 Mapper 的 SELECT 為空、COUNT 為 null -->
+        <!-- 訊息佇列 -->
         <rocketmq-spring.version>2.3.6</rocketmq-spring.version>
-        <!-- 服务保障相关 -->
+        <!-- 服務保障相關 -->
         <lock4j.version>2.2.7</lock4j.version>
-        <!-- 监控相关 -->
+        <!-- 監控相關 -->
         <skywalking.version>9.8.0</skywalking.version>
         <spring-boot-admin.version>4.1.5</spring-boot-admin.version>
         <opentelemetry.version>1.68.0</opentelemetry.version>
-        <!-- Test 测试相关 -->
+        <!-- Test 測試相關 -->
         <podam.version>8.0.2.RELEASE</podam.version>
         <jedis-mock.version>1.1.21</jedis-mock.version>
         <mockito-inline.version>5.2.0</mockito-inline.version>
-        <!-- Bpm 工作流相关 -->
+        <!-- Bpm 工作流相關 -->
         <flowable.version>8.0.0</flowable.version>
-        <!-- 工具类相关 -->
+        <!-- 工具類相關 -->
         <anji-plus-captcha.version>2.0.0</anji-plus-captcha.version>
         <jsoup.version>1.24.1</jsoup.version>
         <sensitive-word.version>0.29.5</sensitive-word.version>
@@ -71,7 +71,7 @@
         <commons-net.version>3.13.0</commons-net.version>
         <commons-lang3.version>3.22.0</commons-lang3.version>
         <jsch.version>2.28.8</jsch.version>
-        <tika-core.version>4.0.0</tika-core.version> <!-- 与 yudao-spring-ai jdk25 线一致，其 TikaDocumentReader 基于 Tika 4.x -->
+        <tika-core.version>4.0.0</tika-core.version> <!-- 與 yudao-spring-ai jdk25 線一致，其 TikaDocumentReader 基於 Tika 4.x -->
         <pdfbox.version>3.0.8</pdfbox.version>
         <ip2region.version>2.7.0</ip2region.version>
         <bizlog-sdk.version>3.0.6</bizlog-sdk.version>
@@ -84,7 +84,7 @@
         <j2mod.version>3.4.0</j2mod.version>
         <rhino.version>1.9.2</rhino.version>
         <nashorn.version>15.6</nashorn.version>
-        <!-- 三方云服务相关 -->
+        <!-- 三方雲服務相關 -->
         <awssdk.version>2.59.4</awssdk.version>
         <justauth.version>1.16.7</justauth.version>
         <justauth-starter.version>1.4.0</justauth-starter.version>
@@ -94,25 +94,25 @@
         <weixin-java.version>4.8.6-20261108.214338</weixin-java.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <alipay-sdk-java.version>4.40.1067.ALL</alipay-sdk-java.version>
-        <!-- AI 相关 -->
+        <!-- AI 相關 -->
         <spring-ai.version>2.1.1-jdk25-preview-20261206</spring-ai.version>
         <spring-ai-alibaba.version>1.1.2.2-jdk25-20261119</spring-ai-alibaba.version>
         <yudao-spring-ai-agent-utils.version>0.14.0-20261123</yudao-spring-ai-agent-utils.version>
         <langgraph4j.version>1.9.10-jdk17-20261128</langgraph4j.version>
         <!-- https://mvnrepository.com/artifact/com.volcengine/volcengine-java-sdk-ark-runtime -->
-        <!-- 注意：使用 volcengine-java-sdk-ark-runtime 系列（2.0.0 起兼容 Jackson 2.20+ 的 PropertyNamingStrategies），
-             与 TinyFlow 间接依赖的同名构件统一为该版本；不使用 com.volcengine:ark-runtime（0.17.0 仍引用已移除的 SNAKE_CASE） -->
+        <!-- 注意：使用 volcengine-java-sdk-ark-runtime 系列（2.0.0 起相容 Jackson 2.20+ 的 PropertyNamingStrategies），
+             與 TinyFlow 間接依賴的同名構件統一為該版本；不使用 com.volcengine:ark-runtime（0.17.0 仍引用已移除的 SNAKE_CASE） -->
         <volcengine-ark-runtime.version>2.0.34</volcengine-ark-runtime.version>
         <tencentcloud-sdk.version>3.1.1373</tencentcloud-sdk.version>
         <volc-sdk.version>1.0.221</volc-sdk.version>
         <!-- https://mvnrepository.com/artifact/com.alibaba/dashscope-sdk-java -->
-        <!-- 注意：显式声明，覆盖 TinyFlow（agents-flex-image-qwen）间接引入的 2.18.2 -->
+        <!-- 注意：顯式宣告，覆蓋 TinyFlow（agents-flex-image-qwen）間接引入的 2.18.2 -->
         <dashscope-sdk.version>2.23.6</dashscope-sdk.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
-            <!-- 统一依赖管理 -->
+            <!-- 統一依賴管理 -->
             <dependency>
                 <groupId>io.netty</groupId>
                 <artifactId>netty-bom</artifactId>
@@ -149,13 +149,13 @@
                 <scope>import</scope>
             </dependency>
 
-            <!-- 业务组件 -->
+            <!-- 業務元件 -->
             <dependency>
                 <groupId>io.github.mouzt</groupId>
                 <artifactId>bizlog-sdk</artifactId>
                 <version>${bizlog-sdk.version}</version>
                 <exclusions>
-                    <exclusion> <!-- 排除掉springboot依赖使用项目的 -->
+                    <exclusion> <!-- 排除掉springboot依賴使用專案的 -->
                         <groupId>org.springframework.boot</groupId>
                         <artifactId>spring-boot-starter</artifactId>
                     </exclusion>
@@ -179,7 +179,7 @@
 
             <!-- Spring 核心 -->
             <dependency>
-                <!-- 用于生成自定义的 Spring @ConfigurationProperties 配置类的说明文件 -->
+                <!-- 用於生成自定義的 Spring @ConfigurationProperties 配置類的說明檔案 -->
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-configuration-processor</artifactId>
                 <version>${spring.boot.version}</version>
@@ -196,7 +196,7 @@
                 <version>${spring.boot.version}</version>
             </dependency>
 
-            <!-- Web 相关 -->
+            <!-- Web 相關 -->
             <dependency>
                 <groupId>cn.iocoder.boot</groupId>
                 <artifactId>yudao-spring-boot-starter-web</artifactId>
@@ -231,8 +231,14 @@
                 <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
                 <version>${springdoc.version}</version>
             </dependency>
+            <!-- 對齊 springdoc 3.2.0 內建 swagger-core-jakarta 2.2.55，避免被 spring-ai 降版為 2.2.38 導致 Schema.$dynamicRef() NoSuchMethodError -->
+            <dependency>
+                <groupId>io.swagger.core.v3</groupId>
+                <artifactId>swagger-annotations-jakarta</artifactId>
+                <version>2.2.55</version>
+            </dependency>
 
-            <!-- DB 相关 -->
+            <!-- DB 相關 -->
             <dependency>
                 <groupId>cn.iocoder.boot</groupId>
                 <artifactId>yudao-spring-boot-starter-mybatis</artifactId>
@@ -245,7 +251,7 @@
                 <version>${druid.version}</version>
             </dependency>
             <dependency>
-                <!-- 注意：必须声明，避免 flowable 和 mybatis-plus 引入的 mybatis 版本不一致！！！ -->
+                <!-- 注意：必須宣告，避免 flowable 和 mybatis-plus 引入的 mybatis 版本不一致！！！ -->
                 <groupId>org.mybatis</groupId>
                 <artifactId>mybatis</artifactId>
                 <version>${mybatis.version}</version>
@@ -261,29 +267,29 @@
                 <version>${mybatis-plus.version}</version>
             </dependency>
             <dependency>
-                <!-- 注意：必须声明，mybatis-plus-jsqlparser 默认引入的 jsqlparser 5.2 无法解析 Oracle JSON_VALUE RETURNING 等 SQL！！！ -->
+                <!-- 注意：必須宣告，mybatis-plus-jsqlparser 預設引入的 jsqlparser 5.2 無法解析 Oracle JSON_VALUE RETURNING 等 SQL！！！ -->
                 <groupId>com.github.jsqlparser</groupId>
                 <artifactId>jsqlparser</artifactId>
                 <version>${jsqlparser.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.baomidou</groupId>
-                <artifactId>mybatis-plus-generator</artifactId> <!-- 代码生成器，使用它解析表结构 -->
+                <artifactId>mybatis-plus-generator</artifactId> <!-- 程式碼產生器，使用它解析表結構 -->
                 <version>${mybatis-plus.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.baomidou</groupId>
-                <artifactId>dynamic-datasource-spring-boot4-starter</artifactId> <!-- 多数据源 -->
+                <artifactId>dynamic-datasource-spring-boot4-starter</artifactId> <!-- 多資料來源 -->
                 <version>${dynamic-datasource.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.yulichang</groupId>
-                <artifactId>mybatis-plus-join-boot-starter</artifactId> <!-- MyBatis 联表查询 -->
+                <artifactId>mybatis-plus-join-boot-starter</artifactId> <!-- MyBatis 聯表查詢 -->
                 <version>${mybatis-plus-join.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>org.dromara</groupId> <!-- VO 数据翻译 -->
+                <groupId>org.dromara</groupId> <!-- VO 資料翻譯 -->
                 <artifactId>easy-trans-spring-boot-starter</artifactId>
                 <version>${easy-trans.version}</version>
                 <exclusions>
@@ -394,14 +400,14 @@
                 <version>${jakarta-json.version}</version>
             </dependency>
 
-            <!-- Job 定时任务相关 -->
+            <!-- Job 排程任務相關 -->
             <dependency>
                 <groupId>cn.iocoder.boot</groupId>
                 <artifactId>yudao-spring-boot-starter-job</artifactId>
                 <version>${revision}</version>
             </dependency>
 
-            <!-- 消息队列相关 -->
+            <!-- 訊息佇列相關 -->
             <dependency>
                 <groupId>cn.iocoder.boot</groupId>
                 <artifactId>yudao-spring-boot-starter-mq</artifactId>
@@ -419,7 +425,7 @@
                 </exclusions>
             </dependency>
 
-            <!-- 服务保障相关 -->
+            <!-- 服務保障相關 -->
             <dependency>
                 <groupId>cn.iocoder.boot</groupId>
                 <artifactId>yudao-spring-boot-starter-protection</artifactId>
@@ -438,7 +444,7 @@
                 </exclusions>
             </dependency>
 
-            <!-- 监控相关 -->
+            <!-- 監控相關 -->
             <dependency>
                 <groupId>cn.iocoder.boot</groupId>
                 <artifactId>yudao-spring-boot-starter-monitor</artifactId>
@@ -468,7 +474,7 @@
 
             <dependency>
                 <groupId>de.codecentric</groupId>
-                <artifactId>spring-boot-admin-starter-server</artifactId> <!-- 实现 Spring Boot Admin Server 服务端 -->
+                <artifactId>spring-boot-admin-starter-server</artifactId> <!-- 實現 Spring Boot Admin Server 服務端 -->
                 <version>${spring-boot-admin.version}</version>
                 <exclusions>
                     <exclusion>
@@ -479,11 +485,11 @@
             </dependency>
             <dependency>
                 <groupId>de.codecentric</groupId>
-                <artifactId>spring-boot-admin-starter-client</artifactId> <!-- 实现 Spring Boot Admin Server 服务端 -->
+                <artifactId>spring-boot-admin-starter-client</artifactId> <!-- 實現 Spring Boot Admin Server 服務端 -->
                 <version>${spring-boot-admin.version}</version>
             </dependency>
 
-            <!-- Test 测试相关 -->
+            <!-- Test 測試相關 -->
             <dependency>
                 <groupId>cn.iocoder.boot</groupId>
                 <artifactId>yudao-spring-boot-starter-test</artifactId>
@@ -494,7 +500,7 @@
             <dependency>
                 <groupId>org.mockito</groupId>
                 <artifactId>mockito-inline</artifactId>
-                <version>${mockito-inline.version}</version> <!-- 支持 Mockito 的 final 类与 static 方法的 mock -->
+                <version>${mockito-inline.version}</version> <!-- 支援 Mockito 的 final 類與 static 方法的 mock -->
             </dependency>
 
             <dependency>
@@ -514,18 +520,18 @@
             </dependency>
 
             <dependency>
-                <groupId>com.github.fppt</groupId> <!-- 单元测试，我们采用内嵌的 Redis 数据库 -->
+                <groupId>com.github.fppt</groupId> <!-- 單元測試，我們採用內嵌的 Redis 資料庫 -->
                 <artifactId>jedis-mock</artifactId>
                 <version>${jedis-mock.version}</version>
             </dependency>
 
             <dependency>
-                <groupId>uk.co.jemos.podam</groupId> <!-- 单元测试，随机生成 POJO 类 -->
+                <groupId>uk.co.jemos.podam</groupId> <!-- 單元測試，隨機生成 POJO 類 -->
                 <artifactId>podam</artifactId>
                 <version>${podam.version}</version>
             </dependency>
 
-            <!-- 工作流相关 -->
+            <!-- 工作流相關 -->
             <dependency>
                 <groupId>org.flowable</groupId>
                 <artifactId>flowable-spring-boot-starter-process</artifactId>
@@ -536,9 +542,9 @@
                 <artifactId>flowable-spring-boot-starter-actuator</artifactId>
                 <version>${flowable.version}</version>
             </dependency>
-            <!-- 工作流相关结束 -->
+            <!-- 工作流相關結束 -->
 
-            <!-- 工具类相关 -->
+            <!-- 工具類相關 -->
             <dependency>
                 <groupId>cn.iocoder.boot</groupId>
                 <artifactId>yudao-common</artifactId>
@@ -598,7 +604,7 @@
 
             <dependency>
                 <groupId>org.apache.tika</groupId>
-                <artifactId>tika-core</artifactId> <!-- 文件类型的识别 -->
+                <artifactId>tika-core</artifactId> <!-- 檔案型別的識別 -->
                 <version>${tika-core.version}</version>
             </dependency>
             <dependency>
@@ -616,7 +622,7 @@
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>fastjson</artifactId>
-                <version>${fastjson2.version}</version> <!-- fastjson2 官方提供的 1.x API 兼容实现 -->
+                <version>${fastjson2.version}</version> <!-- fastjson2 官方提供的 1.x API 相容實現 -->
             </dependency>
             <dependency>
                 <groupId>com.alibaba.fastjson2</groupId>
@@ -632,30 +638,30 @@
 
             <dependency>
                 <groupId>com.alibaba</groupId>
-                <artifactId>transmittable-thread-local</artifactId> <!-- 解决 ThreadLocal 父子线程的传值问题 -->
+                <artifactId>transmittable-thread-local</artifactId> <!-- 解決 ThreadLocal 父子執行緒的傳值問題 -->
                 <version>${transmittable-thread-local.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>commons-net</groupId>
-                <artifactId>commons-net</artifactId> <!-- 解决 ftp 连接 -->
+                <artifactId>commons-net</artifactId> <!-- 解決 ftp 連線 -->
                 <version>${commons-net.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.github.mwiede</groupId>
-                <artifactId>jsch</artifactId> <!-- 解决 sftp 连接 -->
+                <artifactId>jsch</artifactId> <!-- 解決 sftp 連線 -->
                 <version>${jsch.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-lang3</artifactId>
-                <version>${commons-lang3.version}</version> <!-- 解决 CVE-2025-48924 漏洞 -->
+                <version>${commons-lang3.version}</version> <!-- 解決 CVE-2025-48924 漏洞 -->
             </dependency>
 
             <dependency>
                 <groupId>com.anji-plus</groupId>
-                <artifactId>captcha-spring-boot-starter</artifactId> <!-- 验证码，一般用于登录使用 -->
+                <artifactId>captcha-spring-boot-starter</artifactId> <!-- 驗證碼，一般用於登入使用 -->
                 <version>${anji-plus-captcha.version}</version>
             </dependency>
 
@@ -673,13 +679,13 @@
 
             <dependency>
                 <groupId>com.github.houbb</groupId>
-                <artifactId>sensitive-word</artifactId> <!-- 敏感词检测：trie 树高效匹配 -->
+                <artifactId>sensitive-word</artifactId> <!-- 敏感詞檢測：trie 樹高效匹配 -->
                 <version>${sensitive-word.version}</version>
             </dependency>
 
             <dependency>
                 <groupId>com.belerweb</groupId>
-                <artifactId>pinyin4j</artifactId> <!-- 汉字转拼音：作为 hutool PinyinUtil 的底层引擎 -->
+                <artifactId>pinyin4j</artifactId> <!-- 漢字轉拼音：作為 hutool PinyinUtil 的底層引擎 -->
                 <version>${pinyin4j.version}</version>
             </dependency>
 
@@ -714,14 +720,14 @@
                 <version>${californium.version}</version>
             </dependency>
 
-            <!-- Modbus 相关 -->
+            <!-- Modbus 相關 -->
             <dependency>
                 <groupId>com.ghgande</groupId>
                 <artifactId>j2mod</artifactId>
                 <version>${j2mod.version}</version>
             </dependency>
 
-            <!-- JS 脚本引擎 -->
+            <!-- JS 指令碼引擎 -->
             <dependency>
                 <groupId>org.mozilla</groupId>
                 <artifactId>rhino</artifactId>
@@ -729,11 +735,11 @@
             </dependency>
             <dependency>
                 <groupId>org.openjdk.nashorn</groupId>
-                <artifactId>nashorn-core</artifactId> <!-- AJ-Report 数据集的 JS 参数校验、JS 数据转换 -->
+                <artifactId>nashorn-core</artifactId> <!-- AJ-Report 資料集的 JS 引數驗證、JS 資料轉換 -->
                 <version>${nashorn.version}</version>
             </dependency>
 
-            <!-- 三方云服务相关 -->
+            <!-- 三方雲服務相關 -->
             <dependency>
                 <groupId>software.amazon.awssdk</groupId>
                 <artifactId>s3</artifactId>
@@ -742,7 +748,7 @@
 
             <dependency>
                 <groupId>me.zhyd.oauth</groupId>
-                <artifactId>JustAuth</artifactId> <!-- 社交登陆（例如说，个人微信、企业微信等等） -->
+                <artifactId>JustAuth</artifactId> <!-- 社交登陸（例如說，個人微信、企業微信等等） -->
                 <version>${justauth.version}</version>
                 <exclusions>
                     <exclusion>
@@ -756,7 +762,7 @@
                 <artifactId>justauth-spring-boot-starter</artifactId>
                 <version>${justauth-starter.version}</version>
                 <exclusions>
-                    <!-- 移除，避免和项目里的 hutool-all 冲突 -->
+                    <!-- 移除，避免和專案裡的 hutool-all 衝突 -->
                     <exclusion>
                         <groupId>cn.hutool</groupId>
                         <artifactId>hutool-core</artifactId>
@@ -780,8 +786,8 @@
                 </exclusions>
             </dependency>
 
-            <!-- 对齐 Tika 与 WxJava 的 BouncyCastle 依赖，避免 bcprov 与 bcpkix/bcutil 版本不一致。
-                 反馈：https://t.zsxq.com/pCVBo -->
+            <!-- 對齊 Tika 與 WxJava 的 BouncyCastle 依賴，避免 bcprov 與 bcpkix/bcutil 版本不一致。
+                 反饋：https://t.zsxq.com/pCVBo -->
             <dependency>
                 <groupId>org.bouncycastle</groupId>
                 <artifactId>bcprov-jdk18on</artifactId>
@@ -814,7 +820,7 @@
                 <version>${weixin-java.version}</version>
             </dependency>
 
-            <!-- 积木报表-->
+            <!-- 積木報表-->
             <dependency>
                 <groupId>org.jeecgframework.jimureport</groupId>
                 <artifactId>jimureport-spring-boot4-starter</artifactId>
@@ -836,6 +842,10 @@
                 <version>${jimubi.version}</version>
                 <exclusions>
                     <exclusion>
+                        <groupId>io.swagger.core.v3</groupId>
+                        <artifactId>swagger-annotations-jakarta</artifactId>
+                    </exclusion>
+                    <exclusion>
                         <groupId>com.github.jsqlparser</groupId>
                         <artifactId>jsqlparser</artifactId>
                     </exclusion>
@@ -850,14 +860,14 @@
                 </exclusions>
             </dependency>
 
-            <!-- UReport2 报表 -->
+            <!-- UReport2 報表 -->
             <dependency>
                 <groupId>cn.iocoder.ureport2</groupId>
                 <artifactId>ureport2-spring-boot-starter</artifactId>
                 <version>${ureport2.version}</version>
             </dependency>
 
-            <!-- AI 相关 -->
+            <!-- AI 相關 -->
             <dependency>
                 <groupId>cn.iocoder.spring-ai</groupId>
                 <artifactId>spring-ai-bom</artifactId>
@@ -881,12 +891,12 @@
             </dependency>
             <dependency>
                 <groupId>cn.iocoder.langgraph4j</groupId>
-                <artifactId>langgraph4j-core</artifactId> <!-- AI 工作流图引擎 -->
+                <artifactId>langgraph4j-core</artifactId> <!-- AI 工作流圖引擎 -->
                 <version>${langgraph4j.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.alibaba</groupId>
-                <artifactId>dashscope-sdk-java</artifactId> <!-- 阿里百炼 DashScope 官方 SDK -->
+                <artifactId>dashscope-sdk-java</artifactId> <!-- 阿里百鍊 DashScope 官方 SDK -->
                 <version>${dashscope-sdk.version}</version>
             </dependency>
             <dependency>
@@ -896,22 +906,22 @@
             </dependency>
             <dependency>
                 <groupId>com.volcengine</groupId>
-                <artifactId>volc-sdk-java</artifactId> <!-- 火山引擎视觉智能 -->
+                <artifactId>volc-sdk-java</artifactId> <!-- 火山引擎視覺智慧 -->
                 <version>${volc-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.tencentcloudapi</groupId>
-                <artifactId>tencentcloud-sdk-java-ocr</artifactId> <!-- 腾讯云 OCR -->
+                <artifactId>tencentcloud-sdk-java-ocr</artifactId> <!-- 騰訊雲 OCR -->
                 <version>${tencentcloud-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.tencentcloudapi</groupId>
-                <artifactId>tencentcloud-sdk-java-common</artifactId> <!-- 腾讯云 SDK 公共包 -->
+                <artifactId>tencentcloud-sdk-java-common</artifactId> <!-- 騰訊雲 SDK 公共包 -->
                 <version>${tencentcloud-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.tencentcloudapi</groupId>
-                <artifactId>tencentcloud-sdk-java-tts</artifactId> <!-- 腾讯云语音合成 -->
+                <artifactId>tencentcloud-sdk-java-tts</artifactId> <!-- 騰訊雲語音合成 -->
                 <version>${tencentcloud-sdk.version}</version>
             </dependency>
         </dependencies>
@@ -919,7 +929,7 @@
 
     <build>
         <plugins>
-            <!-- 统一 revision 版本 -->
+            <!-- 統一 revision 版本 -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>

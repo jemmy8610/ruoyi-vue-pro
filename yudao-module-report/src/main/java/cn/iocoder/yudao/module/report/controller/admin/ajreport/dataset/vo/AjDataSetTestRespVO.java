@@ -6,17 +6,17 @@ import lombok.Data;
 
 import java.util.List;
 
-@Schema(description = "管理后台 - AJ 数据集测试预览 Response VO")
+@Schema(description = "管理後台 - AJ 資料集測試預覽 Response VO")
 @Data
 public class AjDataSetTestRespVO {
 
-    @Schema(description = "数据行，已经过数据转换")
+    @Schema(description = "資料行，已經過資料轉換")
     private List<JSONObject> list;
 
-    @Schema(description = "总数；只有带分页参数取数时才有值", example = "0")
+    @Schema(description = "總數；只有帶分頁引數取數時才有值", example = "0")
     private Long total;
 
-    @Schema(description = "SQL 结果集的列名，按列的顺序；只有关系型数据源有。查询 0 行时也有，保存时据此生成只含字段名的结果样例",
+    @Schema(description = "SQL 結果集的列名，按列的順序；只有關係型資料來源有。查詢 0 行時也有，儲存時據此生成只含欄位名的結果樣例",
             example = "[\"id\", \"name\"]")
     private List<String> columns;
 

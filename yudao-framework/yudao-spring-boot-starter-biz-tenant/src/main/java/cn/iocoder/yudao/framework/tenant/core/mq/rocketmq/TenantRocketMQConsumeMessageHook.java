@@ -13,11 +13,11 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils.HEADER_TENANT_ID;
 
 /**
- * RocketMQ 消息队列的多租户 {@link ConsumeMessageHook} 实现类
+ * RocketMQ 訊息佇列的多租戶 {@link ConsumeMessageHook} 實現類
  *
- * Consumer 消费消息时，将消息的 Header 的租户编号，添加到 {@link TenantContextHolder} 中，通过 {@link InvocableHandlerMethod} 实现
+ * Consumer 消費訊息時，將訊息的 Header 的租戶編號，新增到 {@link TenantContextHolder} 中，透過 {@link InvocableHandlerMethod} 實現
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class TenantRocketMQConsumeMessageHook implements ConsumeMessageHook {
 
@@ -28,10 +28,10 @@ public class TenantRocketMQConsumeMessageHook implements ConsumeMessageHook {
 
     @Override
     public void consumeMessageBefore(ConsumeMessageContext context) {
-        // 校验，消息必须是单条，不然设置租户可能不正确
+        // 驗證，訊息必須是單條，不然設定租戶可能不正確
         List<MessageExt> messages = context.getMsgList();
-        Assert.isTrue(messages.size() == 1, "消息条数({})不正确", messages.size());
-        // 设置租户编号
+        Assert.isTrue(messages.size() == 1, "訊息條數({})不正確", messages.size());
+        // 設定租戶編號
         String tenantId = messages.get(0).getUserProperty(HEADER_TENANT_ID);
         if (StrUtil.isNotEmpty(tenantId)) {
             TenantContextHolder.setTenantId(Long.parseLong(tenantId));

@@ -21,13 +21,13 @@ public class NotifySendSingleToUserReqDTO {
     private Long userId;
 
     /**
-     * 站內信模板編號
+     * 站內信範本編號
      */
-    @NotEmpty(message = "站內信模板編號不能為空")
+    @NotEmpty(message = "站內信範本編號不能為空")
     private String templateCode;
 
     /**
-     * 站內信模板引數
+     * 站內信範本引數
      */
     private Map<String, Object> templateParams;
 }

@@ -5,25 +5,25 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 
 /**
- * 服务器异常 Exception
+ * 伺服器異常 Exception
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
 public final class ServerException extends RuntimeException {
 
     /**
-     * 全局错误码
+     * 全域性錯誤碼
      *
      * @see GlobalErrorCodeConstants
      */
     private Integer code;
     /**
-     * 错误提示
+     * 錯誤提示
      */
     private String message;
 
     /**
-     * 空构造方法，避免反序列化问题
+     * 空構造方法，避免反序列化問題
      */
     public ServerException() {
     }

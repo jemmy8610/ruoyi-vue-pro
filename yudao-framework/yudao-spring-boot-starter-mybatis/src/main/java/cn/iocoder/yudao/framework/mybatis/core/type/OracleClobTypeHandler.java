@@ -8,23 +8,23 @@ import java.sql.PreparedStatement;
 import java.sql.SQLException;
 
 /**
- * Oracle CLOB 参数的类型转换器实现类
+ * Oracle CLOB 引數的型別轉換器實現類
  *
- * 写入时通过 {@link PreparedStatement#setClob(int, java.io.Reader)} 按 CLOB 绑定，读取沿用 {@link ClobTypeHandler}。
- * 用于 Oracle JSON_TABLE 等需要传入超长 JSON 字符串的场景，避免 setString / setCharacterStream 绑定超长参数时报 ORA-01460。
+ * 寫入時透過 {@link PreparedStatement#setClob(int, java.io.Reader)} 按 CLOB 繫結，讀取沿用 {@link ClobTypeHandler}。
+ * 用於 Oracle JSON_TABLE 等需要傳入超長 JSON 字串的場景，避免 setString / setCharacterStream 繫結超長引數時報 ORA-01460。
  *
- * 使用时在 Oracle 的 SQL 参数上显式指定 {@code typeHandler=cn.iocoder.yudao.framework.mybatis.core.type.OracleClobTypeHandler}。
+ * 使用時在 Oracle 的 SQL 引數上顯式指定 {@code typeHandler=cn.iocoder.yudao.framework.mybatis.core.type.OracleClobTypeHandler}。
  *
- * 注意：仅按参数使用，
- * 不要注册为全局的 String 类型转换器，否则会影响其它数据库及普通字符串参数。
+ * 注意：僅按引數使用，
+ * 不要註冊為全域性的 String 型別轉換器，否則會影響其它資料庫及普通字串引數。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class OracleClobTypeHandler extends ClobTypeHandler {
 
     @Override
     public void setNonNullParameter(PreparedStatement ps, int i, String parameter, JdbcType jdbcType) throws SQLException {
-        // Reader 由驱动在语句执行时读取，此处不关闭
+        // Reader 由驅動在語句執行時讀取，此處不關閉
         ps.setClob(i, new StringReader(parameter));
     }
 

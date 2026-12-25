@@ -7,7 +7,7 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * 簡訊的模板型別列舉
+ * 簡訊的範本型別列舉
  *
  * @author 芋道原始碼
  */

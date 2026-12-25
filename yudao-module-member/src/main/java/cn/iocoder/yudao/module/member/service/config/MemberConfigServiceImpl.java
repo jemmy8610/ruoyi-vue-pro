@@ -12,7 +12,7 @@ import jakarta.annotation.Resource;
 import java.util.List;
 
 /**
- * 会员配置 Service 实现类
+ * 會員設定 Service 實現類
  *
  * @author QingX
  */
@@ -25,13 +25,13 @@ public class MemberConfigServiceImpl implements MemberConfigService {
 
     @Override
     public void saveConfig(MemberConfigSaveReqVO saveReqVO) {
-        // 存在，则进行更新
+        // 存在，則進行更新
         MemberConfigDO dbConfig = getConfig();
         if (dbConfig != null) {
             memberConfigMapper.updateById(MemberConfigConvert.INSTANCE.convert(saveReqVO).setId(dbConfig.getId()));
             return;
         }
-        // 不存在，则进行插入
+        // 不存在，則進行插入
         memberConfigMapper.insert(MemberConfigConvert.INSTANCE.convert(saveReqVO));
     }
 

@@ -57,12 +57,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link AjPrintServiceImpl} 的单元测试；跨租户的用例见 {@link TenantTest}
+ * {@link AjPrintServiceImpl} 的單元測試；跨租戶的用例見 {@link TenantTest}
  *
- * 打印模板是 report_aj_report 里类型为 print 的一行，删除、复制等经真实的 {@link AjReportServiceImpl}；分享 Service 是 Mock，
- * 用来验证删除模板时撤销分享
+ * 列印範本是 report_aj_report 裡型別為 print 的一行，刪除、複製等經真實的 {@link AjReportServiceImpl}；分享 Service 是 Mock，
+ * 用來驗證刪除範本時撤銷分享
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import({AjPrintServiceImpl.class, AjReportServiceImpl.class})
 public class AjPrintServiceImplTest extends BaseDbUnitTest {
@@ -82,7 +82,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
     @MockitoBean
     private AjDataSetService dataSetService;
-    @MockitoBean // 删除报表时撤销分享
+    @MockitoBean // 刪除報表時撤銷分享
     private AjShareService shareService;
     @MockitoBean
     private SecurityFrameworkService securityFrameworkService;
@@ -96,16 +96,16 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     static AjPrintSaveReqVO saveReq(String code, String content) {
         AjPrintSaveReqVO reqVO = new AjPrintSaveReqVO();
         reqVO.setCode(code);
-        reqVO.setName("发货单");
+        reqVO.setName("發貨單");
         reqVO.setContent(content);
         return reqVO;
     }
 
     /**
-     * 模拟按编码获得数据集（最少披露），带声明的查询参数
+     * 模擬按編碼獲得資料集（最少披露），帶宣告的查詢引數
      */
     private void mockDataSetByCode(String setCode, String... paramNames) {
-        AjDataSetCodeRespVO dataSet = new AjDataSetCodeRespVO().setCode(setCode).setName("订单")
+        AjDataSetCodeRespVO dataSet = new AjDataSetCodeRespVO().setCode(setCode).setName("訂單")
                 .setDataSetParams(new ArrayList<>());
         for (String name : paramNames) {
             dataSet.getDataSetParams().add(new AjDataSetCodeRespVO.Param().setName(name));
@@ -120,17 +120,17 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 读报表行（带内容，不限类型），绕过 Service 直接看库里存了什么
+     * 讀報表行（帶內容，不限型別），繞過 Service 直接看庫裡存了什麼
      */
     private AjReportDO row(Long id) {
         return reportMapper.selectWithContentById(id, ALL_TYPES);
     }
 
     /**
-     * 登记一张 Excel 报表，带内容和数据集登记：用来验证打印接口碰不到别的类型
+     * 登記一張 Excel 報表，帶內容和資料集登記：用來驗證列印介面碰不到別的型別
      */
     private AjReportDO insertExcel(String code) {
-        AjReportDO excel = new AjReportDO().setCode(code).setName("Excel 报表").setType(AjReportTypeEnum.EXCEL.getType())
+        AjReportDO excel = new AjReportDO().setCode(code).setName("Excel 報表").setType(AjReportTypeEnum.EXCEL.getType())
                 .setDescription("excel 描述").setContent("{\"excel\":1}").setSetCodes(new ArrayList<>(Arrays.asList("s1")));
         excel.setStatus(CommonStatusEnum.ENABLE.getStatus());
         reportMapper.insert(excel);
@@ -138,7 +138,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 断言报表行没有任何变化：未删除，名称、描述、内容、数据集登记、版本号都与登记时一致
+     * 斷言報表行沒有任何變化：未刪除，名稱、描述、內容、資料集登記、版本號都與登記時一致
      */
     private void assertExcelUnchanged(AjReportDO expected) {
         AjReportDO actual = row(expected.getId());
@@ -153,7 +153,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 取数请求：版本号取库里当前的（同预览、设计器打开时详情返回的），模板不存在（或不在当前租户）时为 0
+     * 取數請求：版本號取庫裡目前的（同預覽、設計器開啟時詳情返回的），範本不存在（或不在目前租戶）時為 0
      */
     private AjPrintDataReqVO dataReq(Long id, String setParam) {
         AjReportDO print = reportMapper.selectById(id);
@@ -179,37 +179,37 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testCreateAndGet() {
         AjPrintSaveReqVO reqVO = saveReq("tpl_a", CONTENT);
-        reqVO.setRemark("备注");
+        reqVO.setRemark("備註");
 
         Long id = printService.createPrint(reqVO);
 
         AjPrintRespVO template = printService.getPrint(id);
         assertEquals("tpl_a", template.getCode());
-        assertEquals("发货单", template.getName());
+        assertEquals("發貨單", template.getName());
         assertEquals(CONTENT, template.getContent());
-        assertEquals("备注", template.getRemark());
+        assertEquals("備註", template.getRemark());
         assertNull(template.getSetCode());
         assertEquals(0, template.getVersion());
         assertNull(printService.getPrint(id + 100));
         assertNull(printService.getPrint(null));
-        // 存储：报表表里类型为 print 的一行，备注在描述列
+        // 儲存：報表表裡型別為 print 的一行，備註在描述列
         AjReportDO row = row(id);
         assertEquals(AjReportTypeEnum.PRINT.getType(), row.getType());
-        assertEquals("备注", row.getDescription());
+        assertEquals("備註", row.getDescription());
         assertEquals(CONTENT, row.getContent());
     }
 
     @Test
     public void testCreate_ignoreIdAndVersion_remarkDefault() {
-        // 准备参数：请求夹带编号、版本号，不传备注
+        // 準備引數：請求夾帶編號、版本號，不傳備註
         AjPrintSaveReqVO reqVO = saveReq("tpl_a", CONTENT);
         reqVO.setId(9999L);
         reqVO.setVersion(5);
 
-        // 调用
+        // 呼叫
         Long id = printService.createPrint(reqVO);
 
-        // 断言：编号由新增生成、版本号取库列默认值 0；备注未传时取库列默认值空串
+        // 斷言：編號由新增生成、版本號取庫列預設值 0；備註未傳時取庫列預設值空串
         assertNotEquals(9999L, id);
         assertNull(row(9999L));
         AjReportDO row = row(id);
@@ -220,23 +220,23 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreate_codeUniqueIndexBackstop() {
-        // 准备：已有打印模板
+        // 準備：已有列印範本
         printService.createPrint(saveReq("tpl_a", CONTENT));
 
-        // 调用，并断言：并发时越过编码预检查的插入，由同租户未删除编码的唯一索引拒绝
-        AjReportDO duplicate = new AjReportDO().setCode("tpl_a").setName("并发").setType(AjReportTypeEnum.PRINT.getType());
+        // 呼叫，並斷言：併發時越過編碼預檢查的插入，由同租戶未刪除編碼的唯一索引拒絕
+        AjReportDO duplicate = new AjReportDO().setCode("tpl_a").setName("併發").setType(AjReportTypeEnum.PRINT.getType());
         assertThrows(DuplicateKeyException.class, () -> reportMapper.insert(duplicate));
     }
 
     @Test
     public void testCreate_normalizeContent() {
-        // 准备参数：外层带额外键
+        // 準備引數：外層帶額外來鍵
         String content = "{\"formatVersion\":1,\"engine\":\"hiprint\",\"x-extra\":[1],"
                 + CONTENT.substring(1);
 
-        // 调用
+        // 呼叫
         Long id = printService.createPrint(saveReq("tpl_a", content));
-        // 断言：只存 paper、template
+        // 斷言：只存 paper、template
         assertEquals(CONTENT, row(id).getContent());
     }
 
@@ -246,7 +246,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         assertServiceException(() -> printService.createPrint(saveReq("tpl_a", CONTENT)),
                 AJ_PRINT_CODE_DUPLICATE);
 
-        // 内容不合法：带位置
+        // 內容不合法：帶位置
         String html = CONTENT.replace("\"text\"", "\"html\"");
         ServiceException ex = assertThrows(ServiceException.class,
                 () -> printService.createPrint(saveReq("tpl_b", html)));
@@ -257,15 +257,15 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreate_codeDuplicateWithOtherTypes() {
-        // 准备：已有 Excel 报表，打印模板与报表共用一个编码空间
+        // 準備：已有 Excel 報表，列印範本與報表共用一個編碼空間
         AjReportDO excel = insertExcel("shared_code");
 
-        // 调用，并断言：新建同编码的打印模板被拒，没有多出一行
+        // 呼叫，並斷言：新建同編碼的列印範本被拒，沒有多出一行
         assertServiceException(() -> printService.createPrint(saveReq("shared_code", CONTENT)), AJ_PRINT_CODE_DUPLICATE);
         assertEquals(AjReportTypeEnum.EXCEL.getType(), reportMapper.selectMetaByCode("shared_code").getType());
         assertExcelUnchanged(excel);
 
-        // 复制成已有报表的编码同样被拒
+        // 複製成已有報表的編碼同樣被拒
         Long id = printService.createPrint(saveReq("tpl_a", CONTENT));
         AjPrintCopyReqVO copyReq = new AjPrintCopyReqVO();
         copyReq.setId(id);
@@ -278,29 +278,29 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testUpdate_basicInfoOnly_andOptimisticLock() {
         AjPrintSaveReqVO createReq = saveReq("tpl_a", CONTENT);
-        createReq.setRemark("旧备注");
+        createReq.setRemark("舊備註");
         createReq.setSetCode("order_list");
         Long id = printService.createPrint(createReq);
         String savedContent = row(id).getContent();
 
-        // 正常更新：只改名称（备注不传即不改）；编码、类型不变。请求里夹带的版式、数据集不写入，它们只在保存设计里改
+        // 正常更新：只改名稱（備註不傳即不改）；編碼、型別不變。請求裡夾帶的版式、資料集不寫入，它們只在儲存設計裡改
         AjPrintSaveReqVO updateReq = saveReq("ignored_code", CONTENT.replace("order.orderNo", "order.no"));
         updateReq.setId(id);
-        updateReq.setName("新名称");
+        updateReq.setName("新名稱");
         updateReq.setSetCode("other_set");
         updateReq.setVersion(0);
         printService.updatePrint(updateReq);
         AjReportDO updated = row(id);
         assertEquals("tpl_a", updated.getCode());
         assertEquals(AjReportTypeEnum.PRINT.getType(), updated.getType());
-        assertEquals("新名称", updated.getName());
-        assertEquals("旧备注", updated.getDescription()); // 备注不传：不改
+        assertEquals("新名稱", updated.getName());
+        assertEquals("舊備註", updated.getDescription()); // 備註不傳：不改
         assertEquals(savedContent, updated.getContent());
         assertEquals(Collections.singletonList("order_list"), updated.getSetCodes());
-        assertEquals(1, updated.getVersion()); // 版本号由条件更新加一，不取请求里的
-        assertEquals(1, printService.getPrint(id).getVersion()); // 对外的版本号就是报表的版本号
+        assertEquals(1, updated.getVersion()); // 版本號由條件更新加一，不取請求裡的
+        assertEquals(1, printService.getPrint(id).getVersion()); // 對外的版本號就是報表的版本號
 
-        // 不带版式也能改基本信息：不用把内容取回来再提交一遍；备注传空串即清空（表单清空输入框时提交空串）
+        // 不帶版式也能改基本資訊：不用把內容取回來再提交一遍；備註傳空串即清空（表單清空輸入框時提交空串）
         updateReq.setContent(null);
         updateReq.setSetCode(null);
         updateReq.setName("再改名");
@@ -312,9 +312,9 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         assertEquals(savedContent, row(id).getContent());
         assertEquals(2, row(id).getVersion());
 
-        // 旧版本号再提交：冲突
+        // 舊版本號再提交：衝突
         assertServiceException(() -> printService.updatePrint(updateReq), AJ_PRINT_VERSION_CONFLICT);
-        // 不带版本号：冲突
+        // 不帶版本號：衝突
         updateReq.setVersion(null);
         assertServiceException(() -> printService.updatePrint(updateReq), AJ_PRINT_VERSION_CONFLICT);
         // 不存在
@@ -327,32 +327,32 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testDesign_andOptimisticLock() {
         AjPrintSaveReqVO createReq = saveReq("tpl_a", CONTENT);
-        createReq.setRemark("备注");
+        createReq.setRemark("備註");
         Long id = printService.createPrint(createReq);
 
-        // 正常保存设计：只改版式，名称、备注、编码不动；返回保存后的版本号
+        // 正常儲存設計：只改版式，名稱、備註、編碼不動；返回儲存後的版本號
         AjPrintDesignReqVO designReq = designReq(id, CONTENT.replace("order.orderNo", "order.no"), 0);
         assertEquals(1, printService.designPrint(designReq));
         AjReportDO designed = row(id);
         assertTrue(designed.getContent().contains("order.no"));
         assertEquals("tpl_a", designed.getCode());
         assertEquals(createReq.getName(), designed.getName());
-        assertEquals("备注", designed.getDescription());
+        assertEquals("備註", designed.getDescription());
         assertEquals(1, designed.getVersion());
 
-        // 与修改基本信息共用一个版本号：基本信息改过之后，设计器手里的旧版本号冲突
+        // 與修改基本資訊共用一個版本號：基本資訊改過之後，設計器手裡的舊版本號衝突
         AjPrintSaveReqVO updateReq = saveReq("tpl_a", null);
         updateReq.setId(id);
         updateReq.setVersion(1);
         printService.updatePrint(updateReq);
         designReq.setVersion(1);
         assertServiceException(() -> printService.designPrint(designReq), AJ_PRINT_VERSION_CONFLICT);
-        // 不带版本号：冲突
+        // 不帶版本號：衝突
         designReq.setVersion(null);
         assertServiceException(() -> printService.designPrint(designReq), AJ_PRINT_VERSION_CONFLICT);
         // 不存在
         assertServiceException(() -> printService.designPrint(designReq(id + 100, CONTENT, 0)), AJ_PRINT_NOT_EXISTS);
-        // 内容不合法：不保存
+        // 內容不合法：不儲存
         assertThrows(ServiceException.class, () -> printService.designPrint(designReq(id,
                 CONTENT.replace("\"options\"", "\"options\":{\"formatter\":\"x\"},\"o\""), 2)));
         assertEquals(2, row(id).getVersion());
@@ -365,25 +365,25 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         printService.deletePrint(id);
         assertNull(printService.getPrint(id));
         assertServiceException(() -> printService.deletePrint(id), AJ_PRINT_NOT_EXISTS);
-        // 逻辑删除后同编码可重建
+        // 邏輯刪除後同編碼可重建
         assertNotNull(printService.createPrint(saveReq("tpl_a", CONTENT)));
     }
 
     @Test
     public void testDelete_revokesShares() {
-        // 准备：一个打印模板，一个不相干的模板
+        // 準備：一個列印範本，一個不相干的範本
         Long id = printService.createPrint(saveReq("tpl_a", CONTENT));
         Long other = printService.createPrint(saveReq("tpl_b", CONTENT));
 
-        // 调用
+        // 呼叫
         printService.deletePrint(id);
 
-        // 断言：删除模板即撤销它的分享（按编码），别的模板不受影响
+        // 斷言：刪除範本即撤銷它的分享（按編碼），別的範本不受影響
         verify(shareService).deleteShareListByReportCode("tpl_a");
         verify(shareService, never()).deleteShareListByReportCode("tpl_b");
         assertNotNull(printService.getPrint(other));
 
-        // 不存在时先拒绝，不碰分享
+        // 不存在時先拒絕，不碰分享
         reset(shareService);
         assertServiceException(() -> printService.deletePrint(id), AJ_PRINT_NOT_EXISTS);
         verifyNoInteractions(shareService);
@@ -392,9 +392,9 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testCopy() {
         AjPrintSaveReqVO reqVO = saveReq("tpl_a", CONTENT);
-        reqVO.setRemark("备注");
+        reqVO.setRemark("備註");
         Long id = printService.createPrint(reqVO);
-        // 源模板改过一次（版本号 1），审计字段是早先别人写的；状态、下载次数、可见名单、查询参数都不是默认值
+        // 源範本改過一次（版本號 1），審計欄位是早先別人寫的；狀態、下載次數、可見名單、查詢引數都不是預設值
         AjPrintSaveReqVO updateReq = saveReq("tpl_a", null);
         updateReq.setId(id);
         updateReq.setVersion(0);
@@ -419,25 +419,25 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         assertEquals("tpl_copy", copy.getCode());
         assertEquals("副本", copy.getName());
         assertEquals(AjReportTypeEnum.PRINT.getType(), copy.getType());
-        assertEquals("备注", copy.getDescription());
+        assertEquals("備註", copy.getDescription());
         assertEquals(CONTENT, copy.getContent());
-        assertEquals(0, copy.getVersion()); // 版本号取库列默认值，不沿用源模板的
-        // 审计字段由新增重新生成，不沿用源模板的
+        assertEquals(0, copy.getVersion()); // 版本號取庫列預設值，不沿用源範本的
+        // 審計欄位由新增重新生成，不沿用源範本的
         assertNotEquals("source_creator", copy.getCreator());
         assertNotEquals("source_updater", copy.getUpdater());
         assertTrue(copy.getCreateTime().isAfter(oldTime));
         assertTrue(copy.getUpdateTime().isAfter(oldTime));
-        // 状态、下载次数、可见范围及名单、查询参数取库列默认值，不沿用源模板的
+        // 狀態、下載次數、可見範圍及名單、查詢引數取庫列預設值，不沿用源範本的
         assertEquals(CommonStatusEnum.ENABLE.getStatus(), copy.getStatus());
         assertEquals(0L, copy.getDownloadCount());
         assertEquals(0, copy.getViewScope());
         assertTrue(copy.getViewUserIds() == null || copy.getViewUserIds().isEmpty());
         assertTrue(copy.getViewRoleIds() == null || copy.getViewRoleIds().isEmpty());
         assertNull(copy.getSetParam());
-        // 源模板不受影响
+        // 源範本不受影響
         assertEquals("tpl_a", row(id).getCode());
         assertEquals(1, row(id).getVersion());
-        verifyNoInteractions(shareService); // 分享不复制
+        verifyNoInteractions(shareService); // 分享不復制
 
         assertServiceException(() -> printService.copyPrint(copyReq), AJ_PRINT_CODE_DUPLICATE);
         copyReq.setId(id + 100);
@@ -445,7 +445,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         assertServiceException(() -> printService.copyPrint(copyReq), AJ_PRINT_NOT_EXISTS);
     }
 
-    // 分页用例在 TenantTest 里：MyBatis Plus 的 count 语句会跨测试上下文缓存，放在带租户插件的上下文里才稳定
+    // 分頁用例在 TenantTest 裡：MyBatis Plus 的 count 語句會跨測試上下文快取，放在帶租戶外掛的上下文裡才穩定
 
     @Test
     public void testGetPrintByCode() {
@@ -454,7 +454,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         AjPrintRespVO print = printService.getPrintByCode("tpl_a");
         assertEquals(id, print.getId());
         assertEquals(CONTENT, print.getContent());
-        // 编码精确匹配；不存在、为空、已删除都报不存在
+        // 編碼精確匹配；不存在、為空、已刪除都報不存在
         assertServiceException(() -> printService.getPrintByCode("tpl_"), AJ_PRINT_NOT_EXISTS);
         assertServiceException(() -> printService.getPrintByCode(null), AJ_PRINT_NOT_EXISTS);
         printService.deletePrint(id);
@@ -466,29 +466,29 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         Long id = printService.createPrint(saveReq("tpl_a", CONTENT));
         insertExcel("xls_a");
 
-        // 关闭的模板按不存在；重新开启后可取；管理端按编号仍然读得到
+        // 關閉的範本按不存在；重新開啟後可取；管理端按編號仍然讀得到
         reportMapper.updateById(new AjReportDO().setId(id).setStatus(CommonStatusEnum.DISABLE.getStatus()));
         assertServiceException(() -> printService.getPrintByCode("tpl_a"), AJ_PRINT_NOT_EXISTS);
         assertNotNull(printService.getPrint(id));
         reportMapper.updateById(new AjReportDO().setId(id).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         assertEquals(id, printService.getPrintByCode("tpl_a").getId());
 
-        // 其它类型的报表编码按不存在
+        // 其它型別的報表編碼按不存在
         assertServiceException(() -> printService.getPrintByCode("xls_a"), AJ_PRINT_NOT_EXISTS);
     }
 
-    // ========== 关联数据集 ==========
+    // ========== 關聯資料集 ==========
 
     @Test
     public void testCreate_dataSetBinding() {
-        // 不关联：空串按不关联，登记为空数组
+        // 不關聯：空串按不關聯，登記為空陣列
         AjPrintSaveReqVO blank = saveReq("tpl_blank", CONTENT);
         blank.setSetCode("");
         Long blankId = printService.createPrint(blank);
         assertEquals(Collections.emptyList(), row(blankId).getSetCodes());
         assertNull(printService.getPrint(blankId).getSetCode());
 
-        // 关联：按提交的编码保存，不校验数据集的存在、状态
+        // 關聯：按提交的編碼儲存，不驗證資料集的存在、狀態
         AjPrintSaveReqVO bound = saveReq("tpl_bound", CONTENT);
         bound.setSetCode("missing_set");
         Long boundId = printService.createPrint(bound);
@@ -502,24 +502,24 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         Long id = createBound("tpl_a", "order_list");
         AjPrintDesignReqVO designReq = designReq(id, CONTENT, 0);
 
-        // 不传：沿用原关联
+        // 不傳：沿用原關聯
         designReq.setSetCode(null);
         assertEquals(1, printService.designPrint(designReq));
         assertEquals(Collections.singletonList("order_list"), row(id).getSetCodes());
-        // 传同一编码
+        // 傳同一編碼
         designReq.setVersion(1);
         designReq.setSetCode("order_list");
         assertEquals(2, printService.designPrint(designReq));
         assertEquals(Collections.singletonList("order_list"), row(id).getSetCodes());
 
-        // 改关联：按提交的编码保存，不校验数据集的存在、状态
+        // 改關聯：按提交的編碼儲存，不驗證資料集的存在、狀態
         designReq.setVersion(2);
         designReq.setSetCode("other_set");
         assertEquals(3, printService.designPrint(designReq));
         assertEquals(Collections.singletonList("other_set"), row(id).getSetCodes());
         verifyNoInteractions(dataSetService);
 
-        // 旧版本号解除关联：冲突，不会清掉有效的关联
+        // 舊版本號解除關聯：衝突，不會清掉有效的關聯
         designReq.setVersion(2);
         designReq.setSetCode("");
         assertServiceException(() -> printService.designPrint(designReq), AJ_PRINT_VERSION_CONFLICT);
@@ -527,7 +527,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         assertEquals(Collections.singletonList("other_set"), stale.getSetCodes());
         assertEquals(3, stale.getVersion());
 
-        // 空串解除关联：库里写空数组，版式照常更新
+        // 空串解除關聯：庫裡寫空陣列，版式照常更新
         designReq.setVersion(3);
         designReq.setContent(CONTENT.replace("order.orderNo", "order.no"));
         assertEquals(4, printService.designPrint(designReq));
@@ -540,36 +540,36 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDataSetBinding_codeWithComma() {
-        // 数据集编码可以含逗号：登记是 JSON 数组，不能被逗号拆开或拼接
+        // 資料集編碼可以含逗號：登記是 JSON 陣列，不能被逗號拆開或拼接
         Long id = createBound("tpl_a", "set,with,comma");
         assertEquals(Collections.singletonList("set,with,comma"), row(id).getSetCodes());
         assertEquals("set,with,comma", printService.getPrint(id).getSetCode());
         assertEquals("set,with,comma", printService.getPrintByCode("tpl_a").getSetCode());
 
         AjPrintDesignReqVO designReq = designReq(id, CONTENT, 0);
-        // 沿用（null）：原样保留
+        // 沿用（null）：原樣保留
         designReq.setSetCode(null);
         assertEquals(1, printService.designPrint(designReq));
         assertEquals(Collections.singletonList("set,with,comma"), row(id).getSetCodes());
-        // 改绑：另一个含逗号的编码
+        // 改綁：另一個含逗號的編碼
         designReq.setVersion(1);
         designReq.setSetCode("a,b");
         assertEquals(2, printService.designPrint(designReq));
         assertEquals(Collections.singletonList("a,b"), row(id).getSetCodes());
         assertEquals("a,b", printService.getPrint(id).getSetCode());
-        // 取数按完整编码，不被拆开
+        // 取數按完整編碼，不被拆開
         mockDataSetByCode("a,b", "orderNo");
         when(dataSetService.getDataSetDataPage(eq("a,b"), any())).thenReturn(PageResult.empty());
         printService.getPrintData(dataReq(id, "{\"a,b\":{\"orderNo\":\"SO001\"}}"));
         verify(dataSetService).getDataSetDataPage("a,b", Collections.<String, Object>singletonMap("orderNo", "SO001"));
-        // 解绑（空串）：登记清空
+        // 解綁（空串）：登記清空
         designReq.setVersion(2);
         designReq.setSetCode("");
         assertEquals(3, printService.designPrint(designReq));
         assertEquals(Collections.emptyList(), row(id).getSetCodes());
         assertNull(printService.getPrint(id).getSetCode());
         assertNull(printService.getPrintDataSet(id));
-        // 复制带上含逗号的关联
+        // 複製帶上含逗號的關聯
         Long boundId = createBound("tpl_b", "x,y");
         AjPrintCopyReqVO copyReq = new AjPrintCopyReqVO();
         copyReq.setId(boundId);
@@ -581,7 +581,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testCopy_keepDataSetBinding() {
         Long id = createBound("tpl_a", "order_list");
-        // 复制：关联原样带上
+        // 複製：關聯原樣帶上
         AjPrintCopyReqVO copyReq = new AjPrintCopyReqVO();
         copyReq.setId(id);
         copyReq.setCode("tpl_copy");
@@ -600,18 +600,18 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
                 new JSONObject().fluentPut("orderNo", "SO002"));
         when(dataSetService.getDataSetDataPage(eq("order_list"), any())).thenReturn(new PageResult<>(rows, 0L));
 
-        // 调用：请求里带了其它数据集、未声明的参数、分页参数
+        // 呼叫：請求裡帶了其它資料集、未宣告的引數、分頁引數
         List<JSONObject> result = printService.getPrintData(dataReq(id,
                 "{\"order_list\":{\"orderNo\":\"SO001\",\"pageSize\":1,\"loginUserId\":9},\"other_set\":{\"a\":1}}"));
 
-        // 断言：只按模板关联的数据集取数，只带声明过的参数
+        // 斷言：只按範本關聯的資料集取數，只帶宣告過的引數
         assertEquals(rows, result);
         Map<String, Object> expected = new LinkedHashMap<>();
         expected.put("orderNo", "SO001");
         verify(dataSetService).getDataSetDataPage("order_list", expected);
         verify(dataSetService, never()).getDataSetDataPage(eq("other_set"), any());
 
-        // 不带参数：按空参数取数；数据集没有数据时返回空列表
+        // 不帶引數：按空引數取數；資料集沒有資料時返回空列表
         when(dataSetService.getDataSetDataPage(eq("order_list"), any())).thenReturn(PageResult.empty());
         assertEquals(Collections.emptyList(), printService.getPrintData(dataReq(id, null)));
         verify(dataSetService).getDataSetDataPage("order_list", Collections.emptyMap());
@@ -619,26 +619,26 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetPrintData_templateChangedAfterOpen_rejected() {
-        // 准备：预览页 A 打开了关联 order_list 的模板（版本 0），按订单号筛选
+        // 準備：預覽頁 A 開啟了關聯 order_list 的範本（版本 0），按訂單號篩選
         Long id = createBound("tpl_a", "order_list");
         mockDataSetByCode("order_list", "orderNo");
         mockDataSetByCode("customer_list", "orderNo");
         AjPrintDataReqVO stale = dataReq(id, "{\"order_list\":{\"orderNo\":\"SO001\"}}");
         assertEquals(0, stale.getVersion());
-        // 另一个标签页把模板改绑到 customer_list 并保存（版本 1）
+        // 另一個頁籤把範本改綁到 customer_list 並儲存（版本 1）
         AjPrintDesignReqVO designReq = designReq(id, CONTENT, 0);
         designReq.setSetCode("customer_list");
         assertEquals(1, printService.designPrint(designReq));
 
-        // 调用，并断言：A 带旧版本号取数，拒绝，不用旧版式、丢掉筛选去取新数据集
+        // 呼叫，並斷言：A 帶舊版本號取數，拒絕，不用舊版式、丟掉篩選去取新資料集
         assertServiceException(() -> printService.getPrintData(stale), AJ_PRINT_DATA_VERSION_CHANGED);
-        // 调用，并断言：比库里新的版本号同样拒绝
+        // 呼叫，並斷言：比庫裡新的版本號同樣拒絕
         AjPrintDataReqVO ahead = dataReq(id, null);
         ahead.setVersion(9);
         assertServiceException(() -> printService.getPrintData(ahead), AJ_PRINT_DATA_VERSION_CHANGED);
         verify(dataSetService, never()).getDataSetDataPage(anyString(), any());
 
-        // 调用：重新打开（带新版本号）按新关联取数；同一版本反复取数照常
+        // 呼叫：重新開啟（帶新版本號）按新關聯取數；同一版本反覆取數照常
         when(dataSetService.getDataSetDataPage(eq("customer_list"), any())).thenReturn(PageResult.empty());
         AjPrintDataReqVO reopened = dataReq(id, "{\"customer_list\":{\"orderNo\":\"SO002\"}}");
         assertEquals(1, reopened.getVersion());
@@ -650,34 +650,34 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetPrintData_invalid() {
-        // 模板不存在、未关联数据集
+        // 範本不存在、未關聯資料集
         assertServiceException(() -> printService.getPrintData(dataReq(100L, null)), AJ_PRINT_NOT_EXISTS);
         Long unbound = printService.createPrint(saveReq("tpl_unbound", CONTENT));
         assertServiceException(() -> printService.getPrintData(dataReq(unbound, null)), AJ_PRINT_DATA_SET_NOT_BOUND);
         assertNull(printService.getPrintDataSet(unbound));
 
-        // 关联的数据集已删除
+        // 關聯的資料集已刪除
         Long id = createBound("tpl_a", "order_list");
         when(dataSetService.getDataSetByCode("order_list")).thenReturn(null);
         assertServiceException(() -> printService.getPrintData(dataReq(id, null)), AJ_DATA_SET_NOT_EXISTS);
         assertNull(printService.getPrintDataSet(id));
 
-        // 查询参数不合法
+        // 查詢引數不合法
         mockDataSetByCode("order_list", "orderNo");
-        assertServiceException(() -> printService.getPrintData(dataReq(id, "[1]")), AJ_PRINT_SET_PARAM_INVALID, "不是 JSON 对象");
+        assertServiceException(() -> printService.getPrintData(dataReq(id, "[1]")), AJ_PRINT_SET_PARAM_INVALID, "不是 JSON 物件");
         assertServiceException(() -> printService.getPrintData(dataReq(id, "{")), AJ_PRINT_SET_PARAM_INVALID, "不是合法的 JSON");
         assertServiceException(() -> printService.getPrintData(dataReq(id, "{\"order_list\":1}")),
-                AJ_PRINT_SET_PARAM_INVALID, "数据集 order_list 的参数不是 JSON 对象");
+                AJ_PRINT_SET_PARAM_INVALID, "資料集 order_list 的引數不是 JSON 物件");
         verify(dataSetService, never()).getDataSetDataPage(anyString(), any());
-        // 关联的数据集：返回最少披露的字段、参数
+        // 關聯的資料集：返回最少披露的欄位、引數
         assertEquals("order_list", printService.getPrintDataSet(id).getCode());
     }
 
-    // ========== 其它类型的报表：打印接口按不存在处理 ==========
+    // ========== 其它型別的報表：列印介面按不存在處理 ==========
 
     @Test
     public void testOtherTypeReport_treatedAsNotExists() {
-        // 准备：一张 Excel 报表（带内容、数据集登记），拿它的编号、编码调用全部打印接口
+        // 準備：一張 Excel 報表（帶內容、資料集登記），拿它的編號、編碼呼叫全部列印介面
         AjReportDO excel = insertExcel("xls_a");
         Long id = excel.getId();
         AjPrintSaveReqVO updateReq = saveReq("xls_a", CONTENT);
@@ -690,7 +690,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         copyReq.setName("副本");
         mockDataSetByCode("s1", "p");
 
-        // 调用，并断言：按编号的接口都按不存在
+        // 呼叫，並斷言：按編號的介面都按不存在
         assertNull(printService.getPrint(id));
         assertServiceException(() -> printService.updatePrint(updateReq), AJ_PRINT_NOT_EXISTS);
         AjPrintDesignReqVO designReq = designReq(id, CONTENT, 0);
@@ -700,17 +700,17 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         assertServiceException(() -> printService.copyPrint(copyReq), AJ_PRINT_NOT_EXISTS);
         assertServiceException(() -> printService.getPrintDataSet(id), AJ_PRINT_NOT_EXISTS);
         assertServiceException(() -> printService.getPrintData(dataReq(id, 0, null)), AJ_PRINT_NOT_EXISTS);
-        // 按编码的接口、匿名分享的两个入口（按编号）同样按不存在
+        // 按編碼的介面、匿名分享的兩個入口（按編號）同樣按不存在
         assertServiceException(() -> printService.getPrintByCode("xls_a"), AJ_PRINT_NOT_EXISTS);
         assertNull(printService.getPrintForShare(id));
         assertServiceException(() -> printService.getPrintDataForShare(id, null), AJ_PRINT_NOT_EXISTS);
 
-        // 断言：报表没有变化（没被改、没被删、没被复制），没有取数、没有撤销分享
+        // 斷言：報表沒有變化（沒被改、沒被刪、沒被複制），沒有取數、沒有撤銷分享
         assertExcelUnchanged(excel);
         assertNull(reportMapper.selectMetaByCode("xls_copy"));
         verify(dataSetService, never()).getDataSetDataPage(anyString(), any());
         verifyNoInteractions(shareService);
-        // 打印分页只看得到打印模板：分页用例在 TenantTest 里，见 testGetPage_onlyPrintTemplates
+        // 列印分頁只看得到列印範本：分頁用例在 TenantTest 裡，見 testGetPage_onlyPrintTemplates
     }
 
     // ========== 匿名分享 ==========
@@ -718,19 +718,19 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     @Test
     public void testGetPrintForShare() {
         AjPrintSaveReqVO reqVO = saveReq("tpl_a", CONTENT);
-        reqVO.setRemark("备注");
+        reqVO.setRemark("備註");
         reqVO.setSetCode("order_list");
         Long id = printService.createPrint(reqVO);
 
-        // 调用，并断言：按编号取到完整的模板（版式、关联的数据集、版本号）
+        // 呼叫，並斷言：按編號取到完整的範本（版式、關聯的資料集、版本號）
         AjPrintRespVO result = printService.getPrintForShare(id);
         assertEquals(id, result.getId());
         assertEquals("tpl_a", result.getCode());
         assertEquals(CONTENT, result.getContent());
         assertEquals("order_list", result.getSetCode());
-        assertEquals("备注", result.getRemark());
+        assertEquals("備註", result.getRemark());
         assertEquals(0, result.getVersion());
-        // 不存在、为空、已删除：返回 null，由调用方按分享不存在处理
+        // 不存在、為空、已刪除：返回 null，由呼叫方按分享不存在處理
         assertNull(printService.getPrintForShare(id + 100));
         assertNull(printService.getPrintForShare(null));
         printService.deletePrint(id);
@@ -739,28 +739,28 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testShareByOldId_afterDeleteAndRecreate_readsNothing() {
-        // mock 数据：模板被删除后用同编码、同类型重建
+        // mock 資料：範本被刪除後用同編碼、同型別重建
         Long oldId = createBound("tpl_a", "order_list");
         printService.deletePrint(oldId);
         Long newId = createBound("tpl_a", "order_list");
         assertNotEquals(oldId, newId);
 
-        // 调用，并断言：令牌里确认的旧编号读不到新模板，也不会用它关联的数据集取数
+        // 呼叫，並斷言：權杖裡確認的舊編號讀不到新範本，也不會用它關聯的資料集取數
         assertNull(printService.getPrintForShare(oldId));
         assertServiceException(() -> printService.getPrintDataForShare(oldId, null), AJ_PRINT_NOT_EXISTS);
         verifyNoInteractions(dataSetService);
-        // 新编号才读得到
+        // 新編號才讀得到
         assertEquals(newId, printService.getPrintForShare(newId).getId());
     }
 
     @Test
     public void testShareById_templateDeleted_dataNotExists() {
-        // mock 数据：关联了数据集的模板，校验令牌之后被删除
+        // mock 資料：關聯了資料集的範本，驗證權杖之後被刪除
         Long id = createBound("tpl_a", "order_list");
         mockDataSetByCode("order_list", "orderNo");
         printService.deletePrint(id);
 
-        // 调用，并断言：按编号的匿名读取返回 null，取数得到打印模板不存在，且不取数
+        // 呼叫，並斷言：按編號的匿名讀取返回 null，取數得到列印範本不存在，且不取數
         assertNull(printService.getPrintForShare(id));
         assertServiceException(() -> printService.getPrintDataForShare(id, null), AJ_PRINT_NOT_EXISTS);
         verify(dataSetService, never()).getDataSetDataPage(anyString(), any());
@@ -768,12 +768,12 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetPrintDataForShare() {
-        // 没绑定数据集：返回空列表，不取数
+        // 沒繫結資料集：返回空列表，不取數
         Long unboundId = printService.createPrint(saveReq("tpl_unbound", CONTENT));
         assertEquals(Collections.emptyList(), printService.getPrintDataForShare(unboundId, "{\"order_list\":{\"orderNo\":\"SO001\"}}"));
         verifyNoInteractions(dataSetService);
 
-        // 绑定：只取声明过的参数、只取关联的数据集；按匿名分享执行
+        // 繫結：只取宣告過的引數、只取關聯的資料集；按匿名分享執行
         Long id = createBound("tpl_a", "order_list");
         mockDataSetByCode("order_list", "orderNo");
         List<Boolean> shareFlags = new ArrayList<>();
@@ -790,21 +790,21 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         verify(dataSetService).getDataSetDataPage("order_list", Collections.<String, Object>singletonMap("orderNo", "SO001"));
         verify(dataSetService, never()).getDataSetDataPage(eq("other_set"), any());
         assertEquals(Collections.singletonList(true), shareFlags);
-        assertFalse(AjShareSecurityUtils.isShareExecution()); // 结束后恢复
-        // 不带参数：按空参数取数
+        assertFalse(AjShareSecurityUtils.isShareExecution()); // 結束後恢復
+        // 不帶引數：按空引數取數
         assertEquals(rows, printService.getPrintDataForShare(id, null));
         verify(dataSetService).getDataSetDataPage("order_list", Collections.emptyMap());
 
-        // 不存在、为空：打印模板不存在；参数不合法照常拒绝
+        // 不存在、為空：列印範本不存在；引數不合法照常拒絕
         assertServiceException(() -> printService.getPrintDataForShare(id + 100, null), AJ_PRINT_NOT_EXISTS);
         assertServiceException(() -> printService.getPrintDataForShare(null, null), AJ_PRINT_NOT_EXISTS);
         assertServiceException(() -> printService.getPrintDataForShare(id, "["), AJ_PRINT_SET_PARAM_INVALID, "不是合法的 JSON");
     }
 
-    // ========== 多租户 ==========
+    // ========== 多租戶 ==========
 
     /**
-     * 挂上宿主的租户插件的测试配置：同一个 MybatisPlusInterceptor 上加租户行过滤
+     * 掛上宿主的租戶外掛的測試配置：同一個 MybatisPlusInterceptor 上加租戶行過濾
      */
     @TestConfiguration(proxyBeanMethods = false)
     static class TenantPluginConfig {
@@ -829,7 +829,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
     }
 
     /**
-     * 挂上宿主的租户插件，验证同编码的模板按租户隔离
+     * 掛上宿主的租戶外掛，驗證同編碼的範本按租戶隔離
      */
     @Nested
     @NestedTestConfiguration(NestedTestConfiguration.EnclosingConfiguration.OVERRIDE)
@@ -862,15 +862,15 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
         @Test
         public void testSameCodeIsolatedByTenant() {
             Long id = TenantUtils.execute(TENANT_ID, () -> printService.createPrint(saveReq("tpl_a", CONTENT)));
-            // 另一租户同编码可以创建
+            // 另一租戶同編碼可以建立
             Long otherId = TenantUtils.execute(OTHER_TENANT_ID,
                     () -> printService.createPrint(saveReq("tpl_a", CONTENT.replace("order.orderNo", "x.y"))));
             assertNotEquals(id, otherId);
-            // 同租户同编码冲突
+            // 同租戶同編碼衝突
             assertServiceException(() -> TenantUtils.execute(TENANT_ID,
                     () -> printService.createPrint(saveReq("tpl_a", CONTENT))), AJ_PRINT_CODE_DUPLICATE);
 
-            // 各租户只看得到自己的
+            // 各租戶只看得到自己的
             TenantUtils.execute(TENANT_ID, () -> {
                 assertNotNull(printService.getPrint(id));
                 assertNull(printService.getPrint(otherId));
@@ -883,12 +883,12 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
             TenantUtils.execute(TENANT_ID, () -> {
                 printService.createPrint(saveReq("order_a", CONTENT));
                 AjPrintSaveReqVO second = saveReq("order_b", CONTENT);
-                second.setName("退货单");
-                second.setRemark("备注");
+                second.setName("退貨單");
+                second.setRemark("備註");
                 second.setSetCode("order_list");
                 Long secondId = printService.createPrint(second);
                 printService.createPrint(saveReq("other", CONTENT));
-                // 库里带默认参数、可见名单：列表不读这些列（AjReportRespVO 有名单字段，不能因共用而返回）
+                // 庫裡帶預設引數、可見名單：列表不讀這些列（AjReportRespVO 有名單欄位，不能因共用而返回）
                 reportMapper.updateById(new AjReportDO().setId(secondId).setSetParam("{\"order_list\":{}}")
                         .setViewScope(1).setViewUserIds(Collections.singletonList(1L))
                         .setViewRoleIds(Collections.singletonList(2L)));
@@ -897,39 +897,39 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
                 pageReq.setCode("order");
                 PageResult<AjReportRespVO> page = printService.getPrintPage(pageReq);
                 assertEquals(2, page.getTotal());
-                // 排序同大屏、文档：更新时间、编号倒序
+                // 排序同大屏、文件：更新時間、編號倒序
                 assertEquals("order_b", page.getList().get(0).getCode());
 
-                pageReq.setName("退货");
+                pageReq.setName("退貨");
                 page = printService.getPrintPage(pageReq);
                 assertEquals(1, page.getTotal());
                 AjReportRespVO row = page.getList().get(0);
                 assertEquals("order_b", row.getCode());
-                assertEquals("备注", row.getDescription());
+                assertEquals("備註", row.getDescription());
                 assertEquals(Collections.singletonList("order_list"), row.getSetCodes());
                 assertNull(row.getViewScope());
                 assertNull(row.getViewUserIds());
                 assertNull(row.getViewRoleIds());
                 AjReportDO pageRow = reportMapper.selectPage(pageReq, AjReportTypeEnum.PRINT_TYPES).getList().get(0);
-                assertNull(pageRow.getContent()); // 列表不读模板内容；按编号、按编码取才带
+                assertNull(pageRow.getContent()); // 列表不讀範本內容；按編號、按編碼取才帶
                 assertNull(pageRow.getSetParam());
                 assertEquals(CONTENT, printService.getPrint(row.getId()).getContent());
             });
-            // 其他租户看不到
+            // 其他租戶看不到
             TenantUtils.execute(OTHER_TENANT_ID, () -> assertTrue(printService
                     .getPrintPage(new AjReportPageReqVO()).getList().isEmpty()));
         }
 
         @Test
         public void testGetPage_onlyPrintTemplates() {
-            // mock 数据：同租户下一张 Excel 报表和一个打印模板
+            // mock 資料：同租戶下一張 Excel 報表和一個列印範本
             TenantUtils.execute(TENANT_ID, () -> {
-                AjReportDO excel = new AjReportDO().setCode("xls_a").setName("Excel 报表").setType("excel");
+                AjReportDO excel = new AjReportDO().setCode("xls_a").setName("Excel 報表").setType("excel");
                 excel.setStatus(CommonStatusEnum.ENABLE.getStatus());
                 reportMapper.insert(excel);
                 Long printId = printService.createPrint(saveReq("tpl_a", CONTENT));
 
-                // 调用，并断言：打印分页只看得到打印模板
+                // 呼叫，並斷言：列印分頁只看得到列印範本
                 PageResult<AjReportRespVO> page = printService.getPrintPage(new AjReportPageReqVO());
                 assertEquals(1, page.getTotal());
                 assertEquals(printId, page.getList().get(0).getId());
@@ -938,7 +938,7 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
 
         @Test
         public void testCrossTenantNotVisible() {
-            // 准备：原租户的模板关联了数据集
+            // 準備：原租戶的範本關聯了資料集
             AjPrintSaveReqVO createReq = saveReq("tpl_a", CONTENT);
             createReq.setSetCode("order_list");
             Long id = TenantUtils.execute(TENANT_ID, () -> printService.createPrint(createReq));
@@ -956,16 +956,16 @@ public class AjPrintServiceImplTest extends BaseDbUnitTest {
                 copy.setCode("c");
                 copy.setName("c");
                 assertServiceException(() -> printService.copyPrint(copy), AJ_PRINT_NOT_EXISTS);
-                // 取数：按编号读不到别的租户的模板，不会用它关联的数据集取数
+                // 取數：按編號讀不到別的租戶的範本，不會用它關聯的資料集取數
                 assertServiceException(() -> printService.getPrintData(dataReq(id, 0, null)), AJ_PRINT_NOT_EXISTS);
                 assertServiceException(() -> printService.getPrintDataSet(id), AJ_PRINT_NOT_EXISTS);
-                // 匿名分享的两个入口同样按编号在当前租户里找
+                // 匿名分享的兩個入口同樣按編號在目前租戶裡找
                 assertNull(printService.getPrintForShare(id));
                 assertServiceException(() -> printService.getPrintDataForShare(id, null), AJ_PRINT_NOT_EXISTS);
             });
             verify(dataSetService, never()).getDataSetDataPage(anyString(), any());
             verifyNoInteractions(shareService);
-            // 原租户不受影响
+            // 原租戶不受影響
             TenantUtils.execute(TENANT_ID, () -> assertNotNull(printService.getPrint(id)));
         }
 

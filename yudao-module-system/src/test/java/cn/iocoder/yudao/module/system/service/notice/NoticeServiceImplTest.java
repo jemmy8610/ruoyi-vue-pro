@@ -34,24 +34,24 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetNoticePage_success() {
-        // 插入前置数据
+        // 插入前置資料
         NoticeDO dbNotice = randomPojo(NoticeDO.class, o -> {
-            o.setTitle("尼古拉斯赵四来啦！");
+            o.setTitle("尼古拉斯趙四來啦！");
             o.setStatus(CommonStatusEnum.ENABLE.getStatus());
         });
         noticeMapper.insert(dbNotice);
-        // 测试 title 不匹配
-        noticeMapper.insert(cloneIgnoreId(dbNotice, o -> o.setTitle("尼古拉斯凯奇也来啦！")));
-        // 测试 status 不匹配
+        // 測試 title 不匹配
+        noticeMapper.insert(cloneIgnoreId(dbNotice, o -> o.setTitle("尼古拉斯凱奇也來啦！")));
+        // 測試 status 不匹配
         noticeMapper.insert(cloneIgnoreId(dbNotice, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus())));
-        // 准备参数
+        // 準備引數
         NoticePageReqVO reqVO = new NoticePageReqVO();
-        reqVO.setTitle("尼古拉斯赵四来啦！");
+        reqVO.setTitle("尼古拉斯趙四來啦！");
         reqVO.setStatus(CommonStatusEnum.ENABLE.getStatus());
 
-        // 调用
+        // 呼叫
         PageResult<NoticeDO> pageResult = noticeService.getNoticePage(reqVO);
-        // 验证查询结果经过筛选
+        // 驗證查詢結果經過篩選
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbNotice, pageResult.getList().get(0));
@@ -59,29 +59,29 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetNotice_success() {
-        // 插入前置数据
+        // 插入前置資料
         NoticeDO dbNotice = randomPojo(NoticeDO.class);
         noticeMapper.insert(dbNotice);
 
-        // 查询
+        // 查詢
         NoticeDO notice = noticeService.getNotice(dbNotice.getId());
 
-        // 验证插入与读取对象是否一致
+        // 驗證插入與讀取物件是否一致
         assertNotNull(notice);
         assertPojoEquals(dbNotice, notice);
     }
 
     @Test
     public void testCreateNotice_success() {
-        // 准备参数
+        // 準備引數
         NoticeSaveReqVO reqVO = randomPojo(NoticeSaveReqVO.class, o -> {
             o.setType(randomEle(NoticeTypeEnum.values()).getType());
             o.setStatus(randomCommonStatus());
-        }).setId(null); // 避免 id 被赋值
+        }).setId(null); // 避免 id 被賦值
 
-        // 调用
+        // 呼叫
         Long noticeId = noticeService.createNotice(reqVO);
-        // 断言：校验插入属性是否正确
+        // 斷言：驗證插入屬性是否正確
         assertNotNull(noticeId);
         NoticeDO notice = noticeMapper.selectById(noticeId);
         assertPojoEquals(reqVO, notice, "id");
@@ -89,43 +89,43 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateNotice_success() {
-        // 准备参数
+        // 準備引數
         Long id = randomLongId();
         NoticeSaveReqVO reqVO = randomPojo(NoticeSaveReqVO.class, o -> {
             o.setId(id);
             o.setType(randomEle(NoticeTypeEnum.values()).getType());
             o.setStatus(randomCommonStatus());
         });
-        // mock 数据：插入前置数据
+        // mock 資料：插入前置資料
         noticeMapper.insert(randomPojo(NoticeDO.class, o -> o.setId(id)));
 
-        // 调用
+        // 呼叫
         noticeService.updateNotice(reqVO);
-        // 断言：检验是否更新成功
+        // 斷言：檢驗是否更新成功
         NoticeDO notice = noticeMapper.selectById(id);
         assertPojoEquals(reqVO, notice);
     }
 
     @Test
     public void testDeleteNotice_success() {
-        // 插入前置数据
+        // 插入前置資料
         NoticeDO dbNotice = randomPojo(NoticeDO.class);
         noticeMapper.insert(dbNotice);
 
-        // 删除
+        // 刪除
         noticeService.deleteNotice(dbNotice.getId());
 
-        // 检查是否删除成功
+        // 檢查是否刪除成功
         assertNull(noticeMapper.selectById(dbNotice.getId()));
     }
 
     @Test
     public void testValidateNoticeExists_success() {
-        // 插入前置数据
+        // 插入前置資料
         NoticeDO dbNotice = randomPojo(NoticeDO.class);
         noticeMapper.insert(dbNotice);
 
-        // 成功调用
+        // 成功呼叫
         noticeService.validateNoticeExists(dbNotice.getId());
     }
 

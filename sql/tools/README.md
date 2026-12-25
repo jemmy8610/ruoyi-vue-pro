@@ -1,14 +1,14 @@
 ## 0. 友情提示
 
-在 `sql/tools` 目录下，我们提供一些数据库相关的工具，包括测试数据库的快速启动、MySQL 转换其它数据库等等。
+在 `sql/tools` 目錄下，我們提供一些資料庫相關的工具，包括測試資料庫的快速啟動、MySQL 轉換其它資料庫等等。
 
-注意！所有的操作，必须在 `sql/tools` 目录下执行。
+注意！所有的操作，必須在 `sql/tools` 目錄下執行。
 
-## 1. 测试数据库的快速启动
+## 1. 測試資料庫的快速啟動
 
-基于 Docker Compose，快速启动 MySQL、Oracle、PostgreSQL、SQL Server、OceanBase、TiDB、MogDB 等数据库。
+基於 Docker Compose，快速啟動 MySQL、Oracle、PostgreSQL、SQL Server、OceanBase、TiDB、MogDB 等資料庫。
 
-注意！使用 Docker Compose 启动完测试数据后，因为会自动导入项目的 SQL 脚本，所以可能需要等待 1-2 分钟。
+注意！使用 Docker Compose 啟動完測試資料後，因為會自動匯入專案的 SQL 指令碼，所以可能需要等待 1-2 分鐘。
 
 ### 1.1 MySQL
 
@@ -28,7 +28,7 @@ docker compose up -d oracle_m1
 
 > 注意：如果使用 MacBook Apple Silicon 版本，它的 ORACLE_SID 不是 XE，而是 FREE！！！
 
-> 注意：项目 Oracle 脚本使用 `varchar2(n char)` 保持和 MySQL `varchar(n)` 一致的字符长度语义，索引、约束、序列名不超过 30 字节（Oracle 12.2 以下或 `COMPATIBLE` < 12.2 时的标识符长度上限）。使用 `sqlplus` 手动导入时，需要先执行 `SET DEFINE OFF`，避免数据里的 `&` 被当作变量替换；建议同时执行 `WHENEVER SQLERROR EXIT SQL.SQLCODE`，遇到错误立即停止。
+> 注意：專案 Oracle 指令碼使用 `varchar2(n char)` 保持和 MySQL `varchar(n)` 一致的字元長度語義，索引、約束、序列名不超過 30 位元組（Oracle 12.2 以下或 `COMPATIBLE` < 12.2 時的識別符號長度上限）。使用 `sqlplus` 手動匯入時，需要先執行 `SET DEFINE OFF`，避免資料裡的 `&` 被當作變數替換；建議同時執行 `WHENEVER SQLERROR EXIT SQL.SQLCODE`，遇到錯誤立即停止。
 
 ### 1.3 PostgreSQL
 
@@ -40,104 +40,104 @@ docker compose up -d postgres
 
 ```Bash
 docker compose up -d sqlserver
-# 注意：启动完 sqlserver 后，需要手动再执行如下命令，因为 SQL Server 不支持初始化脚本
+# 注意：啟動完 sqlserver 後，需要手動再執行如下命令，因為 SQL Server 不支援初始化指令碼
 docker compose exec sqlserver bash /tmp/create_schema.sh
 ```
 
-### 1.5 DM 达梦
+### 1.5 DM 達夢
 
-① 下载达梦 Docker 镜像：<https://eco.dameng.com/download/> 地址，点击“Docker 镜像”选项，进行下载。
+① 下載達夢 Docker 映象：<https://eco.dameng.com/download/> 地址，點選“Docker 映象”選項，進行下載。
 
-② 加载镜像文件，在镜像 tar 文件所在目录运行：
+② 載入映象檔案，在映象 tar 檔案所在目錄執行：
 
 ```Bash
 docker load -i dm8_20240715_x86_rh6_rq_single.tar
 ```
 
-③ 在项目 `sql/tools` 目录下运行：
+③ 在專案 `sql/tools` 目錄下執行：
 
 ```Bash
 docker compose up -d dm8
-# 注意：启动完 dm 后，需要手动再执行如下命令，因为 dm 不支持初始化脚本
+# 注意：啟動完 dm 後，需要手動再執行如下命令，因為 dm 不支援初始化指令碼
 docker compose exec dm8 bash -c 'printf "SET DEFINE OFF;\n" > /tmp/schema-with-define-off.sql && cat /tmp/schema.sql >> /tmp/schema-with-define-off.sql && /opt/dmdbms/bin/disql SYSDBA/SYSDBA001 \`/tmp/schema-with-define-off.sql'
 exit
 ```
 
-> 注意：项目 DM8 脚本使用 `varchar(n char)` 保持和 MySQL `varchar(n)` 一致的字符长度语义，建议初始化 DM8 时使用 `PAGE_SIZE=16`、`UNICODE_FLAG=1`。`sql/tools/docker-compose.yaml` 已按该配置提供示例。使用 `disql` 导入时需要先执行 `SET DEFINE OFF;`，避免数据里的 `&` 被当作变量替换。
+> 注意：專案 DM8 指令碼使用 `varchar(n char)` 保持和 MySQL `varchar(n)` 一致的字元長度語義，建議初始化 DM8 時使用 `PAGE_SIZE=16`、`UNICODE_FLAG=1`。`sql/tools/docker-compose.yaml` 已按該配置提供示例。使用 `disql` 匯入時需要先執行 `SET DEFINE OFF;`，避免資料裡的 `&` 被當作變數替換。
 
-### 1.6 KingbaseES 人大金仓
+### 1.6 KingbaseES 人大金倉
 
-① 下载人大金仓 Docker 镜像：
+① 下載人大金倉 Docker 映象：
 
-* [x86_64 版本](https://kingbase.oss-cn-beijing.aliyuncs.com/KESV8R3/V009R001C001B0025-安装包-docker/x86_64/kdb_x86_64_V009R001C001B0025.tar) 【Windows 选择这个】
-* [aarch64 版本](https://kingbase.oss-cn-beijing.aliyuncs.com/KESV8R3/V009R001C001B0025-安装包-docker/aarch64/kdb_aarch64_V009R001C001B0025.tar) 【MacBook Apple Silicon 选择这个】
+* [x86_64 版本](https://kingbase.oss-cn-beijing.aliyuncs.com/KESV8R3/V009R001C001B0025-安裝包-docker/x86_64/kdb_x86_64_V009R001C001B0025.tar) 【Windows 選擇這個】
+* [aarch64 版本](https://kingbase.oss-cn-beijing.aliyuncs.com/KESV8R3/V009R001C001B0025-安裝包-docker/aarch64/kdb_aarch64_V009R001C001B0025.tar) 【MacBook Apple Silicon 選擇這個】
 
-② 加载镜像文件，在镜像 tar 文件所在目录运行：
+② 載入映象檔案，在映象 tar 檔案所在目錄執行：
 
 ```Bash
 docker load -i kdb_x86_64_V009R001C001B0025.tar
 ```
 
-③ 在项目 `sql/tools` 目录下运行：
+③ 在專案 `sql/tools` 目錄下執行：
 
 ```Bash
 docker compose up -d kingbase
-# 注意：启动完 kingbase 后，需要手动再执行如下命令
+# 注意：啟動完 kingbase 後，需要手動再執行如下命令
 docker compose exec kingbase bash -c 'ksql -U $DB_USER -d test -f /tmp/schema.sql'
 ```
 
-### 1.7 华为 OpenGauss
+### 1.7 華為 OpenGauss
 
 ```Bash
 docker compose up -d opengauss
-# 注意：启动完 opengauss 后，需要手动再执行如下命令
+# 注意：啟動完 opengauss 後，需要手動再執行如下命令
 docker compose exec opengauss bash -c '/usr/local/opengauss/bin/gsql -U $GS_USERNAME -W $GS_PASSWORD -d postgres -f /tmp/schema.sql'
 ```
 
-### 1.8 HighGo 瀚高数据库
+### 1.8 HighGo 瀚高資料庫
 
-① 下载瀚高官方 Docker 镜像，并加载镜像文件。加载后，将镜像打成本地标签：
+① 下載瀚高官方 Docker 映象，並載入映象檔案。載入後，將映象打成本地標籤：
 
 ```Bash
 docker load -i <highgo-image>.tar
 docker tag <image>:<tag> highgo:local
 ```
 
-② 在项目 `sql/tools` 目录下运行：
+② 在專案 `sql/tools` 目錄下執行：
 
 ```Bash
 docker compose up -d highgo
 ```
 
-> 注意：`highgo` 服务属于 `highgo` profile，执行 `docker compose up -d` 时不会启动，需要像上面一样指定服务名。不同瀚高镜像的数据目录可能不同，如果容器无法启动，请按镜像实际 `PGDATA` 修改 `docker-compose.yaml` 中的 `highgo` 数据卷挂载目录。
+> 注意：`highgo` 服務屬於 `highgo` profile，執行 `docker compose up -d` 時不會啟動，需要像上面一樣指定服務名。不同瀚高映象的資料目錄可能不同，如果容器無法啟動，請按映象實際 `PGDATA` 修改 `docker-compose.yaml` 中的 `highgo` 資料卷掛載目錄。
 
-③ 初始化数据库：使用 `postgres:14.2` 镜像中的 `psql` 客户端，创建 `ruoyi-vue-pro` 数据库，并依次导入 `sql/highgo/quartz.sql`、`sql/highgo/ruoyi-vue-pro.sql`：
+③ 初始化資料庫：使用 `postgres:14.2` 映象中的 `psql` 客戶端，建立 `ruoyi-vue-pro` 資料庫，並依次匯入 `sql/highgo/quartz.sql`、`sql/highgo/ruoyi-vue-pro.sql`：
 
 ```Bash
-HIGHGO_PASSWORD='数据库密码' docker compose run --rm highgo-init
+HIGHGO_PASSWORD='資料庫密碼' docker compose run --rm highgo-init
 ```
 
-> 注意：默认使用瀚高的 `highgo` 账号连接 `highgo` 数据库执行建库，可以通过 `HIGHGO_USER`、`HIGHGO_MAINTENANCE_DB` 环境变量修改；密码以镜像或安装时的实际设置为准，脚本不会修改数据库的认证配置。初始化只允许创建全新的数据库：数据库已存在（包括空库）或重复执行时，脚本拒绝导入并返回非零状态；导入失败时保留数据库便于排查。该入口只适用于 PostgreSQL 客户端支持的认证方式（例如 md5、scram-sha-256），数据库开启 SM3 等专有认证时，请使用瀚高客户端手动执行上述两个 SQL 文件。
+> 注意：預設使用瀚高的 `highgo` 帳號連線 `highgo` 資料庫執行建庫，可以透過 `HIGHGO_USER`、`HIGHGO_MAINTENANCE_DB` 環境變數修改；密碼以映象或安裝時的實際設定為準，指令碼不會修改資料庫的認證配置。初始化只允許建立全新的資料庫：資料庫已存在（包括空庫）或重複執行時，指令碼拒絕匯入並返回非零狀態；匯入失敗時保留資料庫便於排查。該入口只適用於 PostgreSQL 客戶端支援的認證方式（例如 md5、scram-sha-256），資料庫開啟 SM3 等專有認證時，請使用瀚高客戶端手動執行上述兩個 SQL 檔案。
 
-④ 项目可以使用 PostgreSQL JDBC 驱动（`jdbc:postgresql://127.0.0.1:5866/ruoyi-vue-pro`），也可以使用瀚高 JDBC 驱动（`jdbc:highgo://127.0.0.1:5866/ruoyi-vue-pro`），两者都按 PostgreSQL 处理序列主键、Quartz 等差异，`url` 需要与 `driver-class-name` 配对。驱动需要引入到 `yudao-server/pom.xml` 的 `<dependencies>` 中：`yudao-spring-boot-starter-mybatis` 中的 `org.postgresql:postgresql` 是 `optional` 依赖，只在 `yudao-dependencies` 中声明版本也不会引入 jar 包。详见 [《国产信创数据库》](https://doc.iocoder.cn/xinchuang-db/#_4-highgo-瀚高数据库) 文档。
+④ 專案可以使用 PostgreSQL JDBC 驅動（`jdbc:postgresql://127.0.0.1:5866/ruoyi-vue-pro`），也可以使用瀚高 JDBC 驅動（`jdbc:highgo://127.0.0.1:5866/ruoyi-vue-pro`），兩者都按 PostgreSQL 處理序列主鍵、Quartz 等差異，`url` 需要與 `driver-class-name` 配對。驅動需要引入到 `yudao-server/pom.xml` 的 `<dependencies>` 中：`yudao-spring-boot-starter-mybatis` 中的 `org.postgresql:postgresql` 是 `optional` 依賴，只在 `yudao-dependencies` 中宣告版本也不會引入 jar 包。詳見 [《國產信創資料庫》](https://doc.iocoder.cn/xinchuang-db/#_4-highgo-瀚高資料庫) 文件。
 
 ### 1.9 OceanBase
 
-使用 OceanBase 社区版的 MySQL 模式，支持 x86_64 和 MacBook Apple Silicon。Docker 建议至少分配 8 GB 内存；同时运行 MySQL、Elasticsearch 等服务时，建议分配 12 GB 或更多，确保 OceanBase 启动检查所需的 6 GB 可用内存。首次启动需要等待几分钟。
+使用 OceanBase 社群版的 MySQL 模式，支援 x86_64 和 MacBook Apple Silicon。Docker 建議至少分配 8 GB 記憶體；同時執行 MySQL、Elasticsearch 等服務時，建議分配 12 GB 或更多，確保 OceanBase 啟動檢查所需的 6 GB 可用記憶體。首次啟動需要等待幾分鐘。
 
-① 启动数据库，等待租户连接健康检查通过：
+① 啟動資料庫，等待租戶連線健康檢查透過：
 
 ```Bash
 docker compose up -d --wait --wait-timeout 300 oceanbase
 ```
 
-② 手动导入项目和 Quartz SQL（脚本会重建同名表，仅用于初始化测试数据库）：
+② 手動匯入專案和 Quartz SQL（指令碼會重建同名表，僅用於初始化測試資料庫）：
 
 ```Bash
 docker compose exec oceanbase bash /tmp/create_schema.sh
 ```
 
-③ 项目继续使用 MySQL JDBC 驱动，将数据源配置中的地址、账号和密码修改为：
+③ 專案繼續使用 MySQL JDBC 驅動，將資料來源設定中的地址、帳號和密碼修改為：
 
 ```yaml
 url: jdbc:mysql://127.0.0.1:2881/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
@@ -145,27 +145,27 @@ username: root@test
 password: 123456
 ```
 
-> 注意：`root@test` 连接的是 MySQL 模式的 `test` 租户。配置了多个数据源时，需要同步修改对应配置。数据和部署配置分别保存在 `oceanbase`、`oceanbase_config` 数据卷中，重启不需要重新导入 SQL。镜像说明见 [OceanBase 官方文档](https://github.com/oceanbase/docker-images/blob/main/oceanbase-ce/README_CN.md)。
+> 注意：`root@test` 連線的是 MySQL 模式的 `test` 租戶。配置了多個資料來源時，需要同步修改對應配置。資料和部署配置分別儲存在 `oceanbase`、`oceanbase_config` 資料卷中，重啟不需要重新匯入 SQL。映象說明見 [OceanBase 官方文件](https://github.com/oceanbase/docker-images/blob/main/oceanbase-ce/README_CN.md)。
 
 ### 1.10 TiDB
 
-使用 TiDB v8.5.8 官方镜像，启动 PD、TiKV、TiDB 各 1 个节点的测试集群，支持 x86_64 和 MacBook Apple Silicon。相关服务属于 `tidb` profile，执行 `docker compose up -d` 时不会启动。
+使用 TiDB v8.5.8 官方映象，啟動 PD、TiKV、TiDB 各 1 個節點的測試叢集，支援 x86_64 和 MacBook Apple Silicon。相關服務屬於 `tidb` profile，執行 `docker compose up -d` 時不會啟動。
 
-① 启动数据库，等待 TiDB 健康检查通过：
+① 啟動資料庫，等待 TiDB 健康檢查透過：
 
 ```Bash
 docker compose up -d --wait --wait-timeout 300 tidb
 ```
 
-② 初始化数据库：设置 `root` 密码为 `123456`，创建 `ruoyi-vue-pro` 数据库，并依次导入 `sql/mysql/ruoyi-vue-pro.sql`、`sql/mysql/quartz.sql`：
+② 初始化資料庫：設定 `root` 密碼為 `123456`，建立 `ruoyi-vue-pro` 資料庫，並依次匯入 `sql/mysql/ruoyi-vue-pro.sql`、`sql/mysql/quartz.sql`：
 
 ```Bash
 docker compose run --rm tidb-init
 ```
 
-> 注意：TiDB 直接复用 MySQL 脚本，不需要单独的 TiDB 脚本。初始化只允许创建全新的数据库：数据库已存在（包括空库）或重复执行时，脚本拒绝导入并返回非零状态，避免重建已有的同名表；导入失败时保留数据库便于排查，重新初始化需要删除数据卷。`TIDB_PASSWORD` 只允许字母、数字和 `_ . @ # % + = -` 字符。
+> 注意：TiDB 直接複用 MySQL 指令碼，不需要單獨的 TiDB 指令碼。初始化只允許建立全新的資料庫：資料庫已存在（包括空庫）或重複執行時，指令碼拒絕匯入並返回非零狀態，避免重建已有的同名表；匯入失敗時保留資料庫便於排查，重新初始化需要刪除資料卷。`TIDB_PASSWORD` 只允許字母、數字和 `_ . @ # % + = -` 字元。
 
-③ 项目继续使用 MySQL JDBC 驱动，将数据源配置中的地址、账号和密码修改为：
+③ 專案繼續使用 MySQL JDBC 驅動，將資料來源設定中的地址、帳號和密碼修改為：
 
 ```yaml
 url: jdbc:mysql://127.0.0.1:4000/ruoyi-vue-pro?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
@@ -173,43 +173,43 @@ username: root
 password: 123456
 ```
 
-> 注意：端口只绑定本机 `127.0.0.1:4000`。数据保存在 `tidb_pd`、`tidb_tikv` 数据卷中，重启不需要重新导入 SQL。如需重建，执行 `docker compose down tidb tidb-tikv tidb-pd` 后，删除 `ruoyi-vue-pro_tidb_pd`、`ruoyi-vue-pro_tidb_tikv` 数据卷。该环境仅用于开发测试，生产部署见 [TiDB 官方文档](https://docs.pingcap.com/zh/tidb/v8.5/production-deployment-using-tiup/)。
+> 注意：埠只繫結本機 `127.0.0.1:4000`。資料儲存在 `tidb_pd`、`tidb_tikv` 資料卷中，重啟不需要重新匯入 SQL。如需重建，執行 `docker compose down tidb tidb-tikv tidb-pd` 後，刪除 `ruoyi-vue-pro_tidb_pd`、`ruoyi-vue-pro_tidb_tikv` 資料卷。該環境僅用於開發測試，生產部署見 [TiDB 官方文件](https://docs.pingcap.com/zh/tidb/v8.5/production-deployment-using-tiup/)。
 
-### 1.11 华为 GaussDB
+### 1.11 華為 GaussDB
 
-GaussDB 没有官方 Docker 镜像，需要自行安装，例如华为云官网的 [GaussDB 混合云开发者版](https://www.huaweicloud.com/intl/zh-cn/product/gaussdb/download.html)（官方声明仅供个人学习、适配验证或测试，不得用于商业用途）。项目复用 `sql/opengauss` 脚本，导入到 PG 兼容模式的数据库中。
+GaussDB 沒有官方 Docker 映象，需要自行安裝，例如華為雲官網的 [GaussDB 混合雲開發者版](https://www.huaweicloud.com/intl/zh-cn/product/gaussdb/download.html)（官方宣告僅供個人學習、適配驗證或測試，不得用於商業用途）。專案複用 `sql/opengauss` 指令碼，匯入到 PG 相容模式的資料庫中。
 
-① 初始化数据库：在安装了 GaussDB `gsql` 客户端的机器上（例如以数据库安装用户登录 GaussDB 服务器，并复制项目的 `sql` 目录），使用具有 CREATEDB 权限的账号执行：
+① 初始化資料庫：在安裝了 GaussDB `gsql` 客戶端的機器上（例如以資料庫安裝使用者登入 GaussDB 伺服器，並複製專案的 `sql` 目錄），使用具有 CREATEDB 許可權的帳號執行：
 
 ```Bash
-GAUSSDB_PORT='数据库端口' GAUSSDB_USER='数据库账号' GAUSSDB_PASSWORD='数据库密码' bash gaussdb/create_schema.sh
+GAUSSDB_PORT='資料庫埠' GAUSSDB_USER='資料庫帳號' GAUSSDB_PASSWORD='資料庫密碼' bash gaussdb/create_schema.sh
 ```
 
-> 注意：脚本创建 PG 兼容模式（`DBCOMPATIBILITY = 'PG'`）、UTF8 编码的 `ruoyi-vue-pro` 数据库，依次导入 `sql/opengauss/quartz.sql`、`sql/opengauss/ruoyi-vue-pro.sql`。GaussDB 默认创建的是 A（Oracle）兼容模式的数据库，项目脚本需要使用 PG 兼容模式。GaussDB 已内置 `dual` 视图，原脚本开头的 `DROP TABLE IF EXISTS dual` 会报 `"dual" is not a table` 错误，所以脚本只跳过创建 `dual` 表的一段，不修改内置视图，其余 SQL 保持不变；该段格式与预期不一致，或者未检测到内置 `dual` 视图时，拒绝导入。初始化只允许创建全新的数据库：数据库已存在（包括空库）或重复执行时，脚本拒绝导入并返回非零状态；导入失败时保留数据库便于排查。
+> 注意：指令碼建立 PG 相容模式（`DBCOMPATIBILITY = 'PG'`）、UTF8 編碼的 `ruoyi-vue-pro` 資料庫，依次匯入 `sql/opengauss/quartz.sql`、`sql/opengauss/ruoyi-vue-pro.sql`。GaussDB 預設建立的是 A（Oracle）相容模式的資料庫，專案指令碼需要使用 PG 相容模式。GaussDB 已內建 `dual` 檢視，原指令碼開頭的 `DROP TABLE IF EXISTS dual` 會報 `"dual" is not a table` 錯誤，所以指令碼只跳過建立 `dual` 表的一段，不修改內建檢視，其餘 SQL 保持不變；該段格式與預期不一致，或者未檢測到內建 `dual` 檢視時，拒絕匯入。初始化只允許建立全新的資料庫：資料庫已存在（包括空庫）或重複執行時，指令碼拒絕匯入並返回非零狀態；匯入失敗時保留資料庫便於排查。
 
-> 注意：`GAUSSDB_HOST` 为空时，使用本机 Unix Socket 连接；远程连接时，需要在 `gs_hba.conf`（不是 `pg_hba.conf`）中为该账号、客户端地址配置密码认证（例如 sha256），不要使用 trust。GaussDB 的初始用户不允许远程连接，项目请使用单独创建的账号。
+> 注意：`GAUSSDB_HOST` 為空時，使用本機 Unix Socket 連線；遠端連線時，需要在 `gs_hba.conf`（不是 `pg_hba.conf`）中為該帳號、客戶端地址配置密碼認證（例如 sha256），不要使用 trust。GaussDB 的初始使用者不允許遠端連線，專案請使用單獨建立的帳號。
 
-② 项目使用 GaussDB 原生 JDBC 驱动（`com.huawei.gaussdb.jdbc.Driver`，`jdbc:gaussdb://127.0.0.1:端口/ruoyi-vue-pro`），按 PostgreSQL 处理序列主键、Quartz、工作流等差异，驱动需要引入到 `yudao-server/pom.xml` 的 `<dependencies>` 中。详见 [《国产信创数据库》](https://doc.iocoder.cn/xinchuang-db/#_7-华为-gaussdb-数据库) 文档。
+② 專案使用 GaussDB 原生 JDBC 驅動（`com.huawei.gaussdb.jdbc.Driver`，`jdbc:gaussdb://127.0.0.1:埠/ruoyi-vue-pro`），按 PostgreSQL 處理序列主鍵、Quartz、工作流等差異，驅動需要引入到 `yudao-server/pom.xml` 的 `<dependencies>` 中。詳見 [《國產信創資料庫》](https://doc.iocoder.cn/xinchuang-db/#_7-華為-gaussdb-資料庫) 文件。
 
 ### 1.12 MogDB
 
-使用云和恩墨官方 MogDB 5.0.0 容器镜像（官方说明仅用于测试），支持 x86_64 和 MacBook Apple Silicon。`mogdb` 服务属于 `mogdb` profile，执行 `docker compose up -d` 时不会启动。
+使用雲和恩墨官方 MogDB 5.0.0 容器映象（官方說明僅用於測試），支援 x86_64 和 MacBook Apple Silicon。`mogdb` 服務屬於 `mogdb` profile，執行 `docker compose up -d` 時不會啟動。
 
-① 启动数据库：
+① 啟動資料庫：
 
 ```Bash
 docker compose up -d mogdb
 ```
 
-② 初始化数据库：创建 PG 兼容模式（`DBCOMPATIBILITY = 'PG'`）、UTF8 编码的 `ruoyi-vue-pro` 数据库，所有者为 `mogdb` 用户，并依次导入 `sql/opengauss/quartz.sql`、`sql/opengauss/ruoyi-vue-pro.sql`：
+② 初始化資料庫：建立 PG 相容模式（`DBCOMPATIBILITY = 'PG'`）、UTF8 編碼的 `ruoyi-vue-pro` 資料庫，所有者為 `mogdb` 使用者，並依次匯入 `sql/opengauss/quartz.sql`、`sql/opengauss/ruoyi-vue-pro.sql`：
 
 ```Bash
 docker compose exec -u omm mogdb bash /tmp/create_schema.sh
 ```
 
-> 注意：MogDB 默认创建的是 A（Oracle）兼容模式的数据库，`varchar(n)` 按字节计算长度，导入项目脚本时会在中文数据处报 `value too long for type character varying(32)` 错误，所以需要使用 PG 兼容模式。初始化只允许创建全新的数据库：数据库已存在（包括空库）或重复执行时，脚本拒绝导入并返回非零状态；导入失败时保留数据库便于排查，重新初始化需要执行 `docker compose down mogdb` 后，删除 `ruoyi-vue-pro_mogdb` 数据卷。
+> 注意：MogDB 預設建立的是 A（Oracle）相容模式的資料庫，`varchar(n)` 按位元組計算長度，匯入專案指令碼時會在中文資料處報 `value too long for type character varying(32)` 錯誤，所以需要使用 PG 相容模式。初始化只允許建立全新的資料庫：資料庫已存在（包括空庫）或重複執行時，指令碼拒絕匯入並返回非零狀態；匯入失敗時保留資料庫便於排查，重新初始化需要執行 `docker compose down mogdb` 後，刪除 `ruoyi-vue-pro_mogdb` 資料卷。
 
-③ 项目使用 openGauss JDBC 驱动（`org.opengauss.Driver`），将数据源配置中的地址、账号和密码修改为：
+③ 專案使用 openGauss JDBC 驅動（`org.opengauss.Driver`），將資料來源設定中的地址、帳號和密碼修改為：
 
 ```yaml
 url: jdbc:opengauss://127.0.0.1:15432/ruoyi-vue-pro
@@ -217,41 +217,41 @@ username: mogdb
 password: Yudao@2024
 ```
 
-> 注意：端口只绑定本机 `127.0.0.1:15432`；`omm` 初始用户不允许远程连接，项目使用 `mogdb` 用户。`jdbc:opengauss:` 按 PostgreSQL 处理序列主键、Quartz 等差异，驱动需要引入到 `yudao-server/pom.xml` 的 `<dependencies>` 中。详见 [《国产信创数据库》](https://doc.iocoder.cn/xinchuang-db/#_11-云和恩墨-mogdb-数据库) 文档。
+> 注意：埠只繫結本機 `127.0.0.1:15432`；`omm` 初始使用者不允許遠端連線，專案使用 `mogdb` 使用者。`jdbc:opengauss:` 按 PostgreSQL 處理序列主鍵、Quartz 等差異，驅動需要引入到 `yudao-server/pom.xml` 的 `<dependencies>` 中。詳見 [《國產信創資料庫》](https://doc.iocoder.cn/xinchuang-db/#_11-雲和恩墨-mogdb-資料庫) 文件。
 
-### 1.13 神通数据库
+### 1.13 神通資料庫
 
-神通数据库需要自行安装，安装介质和授权请通过 [神通官方下载中心](http://shentongdata.com/index.php/download/list-27) 获取。项目复用 `sql/opengauss` 脚本，默认仍然使用 MySQL。
+神通資料庫需要自行安裝，安裝介質和授權請透過 [神通官方下載中心](http://shentongdata.com/index.php/download/list-27) 取得。專案複用 `sql/opengauss` 指令碼，預設仍然使用 MySQL。
 
-① 初始化数据库：创建神通账号时，会自动创建同名的模式，项目的表创建在该模式中（`url` 中的 `currentSchema` 参数不生效）。神通已内置 `dual`，且 `varchar` 最大长度为 8000，所以先在 `sql/tools` 目录下生成临时脚本：只跳过创建 `dual` 表的一段，并将 `varchar(10240)` 改为 `text`，其余 SQL 保持不变：
+① 初始化資料庫：建立神通帳號時，會自動建立同名的模式，專案的表建立在該模式中（`url` 中的 `currentSchema` 引數不生效）。神通已內建 `dual`，且 `varchar` 最大長度為 8000，所以先在 `sql/tools` 目錄下生成臨時指令碼：只跳過建立 `dual` 表的一段，並將 `varchar(10240)` 改為 `text`，其餘 SQL 保持不變：
 
 ```Bash
 sed -e '/^-- Table structure for dual$/,/^-- @formatter:on$/d' -e 's/varchar(10240)/text/' ../opengauss/ruoyi-vue-pro.sql > /tmp/ruoyi-vue-pro-shentong.sql
 ```
 
-使用神通的客户端或其它 JDBC 工具，以该账号执行 `/tmp/ruoyi-vue-pro-shentong.sql`。导入完成后，再执行如下 SQL，让 `system_menu` 的主键默认使用 `system_menu_seq` 序列（代码生成的菜单 SQL 与 Oracle、达梦相同，插入菜单时不指定主键）：
+使用神通的客戶端或其它 JDBC 工具，以該帳號執行 `/tmp/ruoyi-vue-pro-shentong.sql`。匯入完成後，再執行如下 SQL，讓 `system_menu` 的主鍵預設使用 `system_menu_seq` 序列（程式碼產生的選單 SQL 與 Oracle、達夢相同，插入選單時不指定主鍵）：
 
 ```sql
 ALTER TABLE system_menu ALTER COLUMN id SET DEFAULT nextval('system_menu_seq');
 ```
 
-如需使用 Quartz 定时任务，再以该账号执行 Quartz 的临时脚本：只将 `bytea` 字段改为神通的 `BLOB`（`bytea` 字段在神通上无法读取任务数据），其余 SQL 保持不变：
+如需使用 Quartz 排程任務，再以該帳號執行 Quartz 的臨時指令碼：只將 `bytea` 欄位改為神通的 `BLOB`（`bytea` 欄位在神通上無法讀取任務資料），其餘 SQL 保持不變：
 
 ```Bash
 sed 's/ bytea / BLOB /' ../opengauss/quartz.sql > /tmp/quartz-shentong.sql
 ```
 
-> 注意：该 Quartz 脚本用于全新初始化，不支持把已有数据的 `bytea` 字段转换为 `BLOB`。Quartz 使用默认的 `StdJDBCDelegate`，不需要设置 `driverDelegateClass`，也不要开启 `useProperties`（任务参数包含 `Long` 等非字符串类型）。`application-local.yaml` 默认排除了 Quartz 的自动配置，需要使用时，从 `spring.autoconfigure.exclude` 列表中删除 `QuartzAutoConfiguration` 这一行即可；不要通过启动参数单独设置 `spring.autoconfigure.exclude`，否则会覆盖整个排除列表。
+> 注意：該 Quartz 指令碼用於全新初始化，不支援把已有資料的 `bytea` 欄位轉換為 `BLOB`。Quartz 使用預設的 `StdJDBCDelegate`，不需要設定 `driverDelegateClass`，也不要開啟 `useProperties`（任務引數包含 `Long` 等非字串型別）。`application-local.yaml` 預設排除了 Quartz 的自動配置，需要使用時，從 `spring.autoconfigure.exclude` 列表中刪除 `QuartzAutoConfiguration` 這一行即可；不要透過啟動引數單獨設定 `spring.autoconfigure.exclude`，否則會覆蓋整個排除列表。
 
-② 项目使用神通 JDBC 驱动（`com.oscar.Driver`），使用序列主键（复用 MyBatis Plus 的 `PostgreKeyGenerator`），分页使用 MyBatis Plus 内置的神通方言。将数据源配置中的地址、账号和密码修改为：
+② 專案使用神通 JDBC 驅動（`com.oscar.Driver`），使用序列主鍵（複用 MyBatis Plus 的 `PostgreKeyGenerator`），分頁使用 MyBatis Plus 內建的神通方言。將資料來源設定中的地址、帳號和密碼修改為：
 
 ```yaml
 url: jdbc:oscar://127.0.0.1:2003/OSRDB
-username: 神通账号
-password: 神通密码
+username: 神通帳號
+password: 神通密碼
 ```
 
-驱动需要引入到 `yudao-server/pom.xml` 的 `<dependencies>` 中（`yudao-dependencies`、`yudao-spring-boot-starter-mybatis` 不包含该驱动）：
+驅動需要引入到 `yudao-server/pom.xml` 的 `<dependencies>` 中（`yudao-dependencies`、`yudao-spring-boot-starter-mybatis` 不包含該驅動）：
 
 ```xml
 <dependency>
@@ -261,39 +261,39 @@ password: 神通密码
 </dependency>
 ```
 
-> 注意：该驱动是 Maven 中央仓库上 `com.shentongdata` 发布的版本，不是神通官方下载中心的配套认证版本。项目适配时使用的是神通 7.0.14，其它版本请自行验证。
+> 注意：該驅動是 Maven 中央倉庫上 `com.shentongdata` 釋出的版本，不是神通官方下載中心的配套認證版本。專案適配時使用的是神通 7.0.14，其它版本請自行驗證。
 
-③ 工作流：神通驱动返回的数据库产品名为 `OSCAR`，Flowable 无法自动识别，项目会在未设置 `flowable.database-type` 时，将其按 `oracle` 处理（使用 Flowable 内置的 Oracle 建表脚本，`BLOB`、`CLOB` 字段及大写的表名）。启用 BPM 模块后，Flowable 按默认的 `flowable.database-schema-update: true` 自动创建 Flowable 引擎的 `ACT_`、`FLW_` 表；BPM 模块的 `bpm_` 业务表不会自动创建，需要先按 [《工作流 · 功能开启》](https://doc.iocoder.cn/bpm/) 获取 BPM 的 SQL，转换为神通可以执行的 SQL（包括 `bpm_` 表对应的序列）后导入。如果显式设置了 `flowable.database-type`，以显式设置为准，神通需要设置为 `oracle`，不要设置为 `postgres`。
+③ 工作流：神通驅動返回的資料庫產品名為 `OSCAR`，Flowable 無法自動識別，專案會在未設定 `flowable.database-type` 時，將其按 `oracle` 處理（使用 Flowable 內建的 Oracle 建表指令碼，`BLOB`、`CLOB` 欄位及大寫的表名）。啟用 BPM 模組後，Flowable 按預設的 `flowable.database-schema-update: true` 自動建立 Flowable 引擎的 `ACT_`、`FLW_` 表；BPM 模組的 `bpm_` 業務表不會自動建立，需要先按 [《工作流 · 功能開啟》](https://doc.iocoder.cn/bpm/) 取得 BPM 的 SQL，轉換為神通可以執行的 SQL（包括 `bpm_` 表對應的序列）後匯入。如果顯式設定了 `flowable.database-type`，以顯式設定為準，神通需要設定為 `oracle`，不要設定為 `postgres`。
 
-## 1.X 容器的销毁重建
+## 1.X 容器的銷燬重建
 
-开发测试过程中，有时候需要创建全新干净的数据库。由于测试数据 Docker 容器采用数据卷 Volume 挂载数据库实例的数据目录，因此销毁数据需要停止容器后，删除数据卷，然后再重新创建容器。
+開發測試過程中，有時候需要建立全新幹淨的資料庫。由於測試資料 Docker 容器採用資料卷 Volume 掛載資料庫例項的資料目錄，因此銷燬資料需要停止容器後，刪除資料卷，然後再重新建立容器。
 
-以 postgres 为例，操作如下：
+以 postgres 為例，操作如下：
 
 ```Bash
 docker compose down postgres
 docker volume rm ruoyi-vue-pro_postgres
 ```
 
-## 2. MySQL 转换其它数据库
+## 2. MySQL 轉換其它資料庫
 
-项目提供了 `sql/tools/convertor.py` 脚本，支持将 MySQL 转换为 Oracle、PostgreSQL、SQL Server、达梦、人大金仓、OpenGauss、瀚高、OceanBase 等数据库的脚本。
+專案提供了 `sql/tools/convertor.py` 指令碼，支援將 MySQL 轉換為 Oracle、PostgreSQL、SQL Server、達夢、人大金倉、OpenGauss、瀚高、OceanBase 等資料庫的指令碼。
 
-### 2.1 实现原理
+### 2.1 實現原理
 
-通过读取 MySQL 的 `sql/mysql/ruoyi-vue-pro.sql` 数据库文件，转换成对应的数据库脚本。
+透過讀取 MySQL 的 `sql/mysql/ruoyi-vue-pro.sql` 資料庫檔案，轉換成對應的資料庫指令碼。
 
 ### 2.2 使用方法
 
-① 安装依赖库 `simple-ddl-parser`
+① 安裝依賴庫 `simple-ddl-parser`
 
 ```bash
 pip install simple-ddl-parser
 # pip3 install simple-ddl-parser
 ```
 
-② 在 `sql/tools/` 目录下，执行如下命令打印生成 postgres 的脚本内容，其他可选参数有：`oracle`、`sqlserver`、`dm8`、`kingbase`、`opengauss`、`highgo`、`oceanbase`：
+② 在 `sql/tools/` 目錄下，執行如下命令列印生成 postgres 的指令碼內容，其他可選引數有：`oracle`、`sqlserver`、`dm8`、`kingbase`、`opengauss`、`highgo`、`oceanbase`：
 
 ```Bash
 python3 convertor.py postgres
@@ -301,11 +301,11 @@ python3 convertor.py postgres
 # python3 convertor.py highgo ../mysql/ruoyi-vue-pro.sql > ../highgo/ruoyi-vue-pro.sql
 ```
 
-程序将 SQL 脚本打印到终端，可以重定向到临时文件 `tmp.sql`。
+程式將 SQL 指令碼列印到終端，可以重定向到臨時檔案 `tmp.sql`。
 
-确认无误后，可以利用 IDEA 进行格式化。当然，也可以直接导入到数据库中。
+確認無誤後，可以利用 IDEA 進行格式化。當然，也可以直接匯入到資料庫中。
 
-PostgreSQL、人大金仓、OpenGauss 和瀚高的转换脚本将 MySQL 的 `JSON` 列映射为 `text`，以兼容 MyBatis 用字符串读写 JSON。如果旧脚本已经生成了 `jsonb` 列，请备份后按实际表结构迁移。以 FMS 会计科目为例：
+PostgreSQL、人大金倉、OpenGauss 和瀚高的轉換指令碼將 MySQL 的 `JSON` 列對映為 `text`，以相容 MyBatis 用字串讀寫 JSON。如果舊指令碼已經生成了 `jsonb` 列，請備份後按實際表結構遷移。以 FMS 會計科目為例：
 
 ```sql
 ALTER TABLE fms_subject
@@ -313,11 +313,11 @@ ALTER TABLE fms_subject
     ALTER COLUMN currency_ids TYPE text USING currency_ids::text;
 ```
 
-自定义的 JSONB 索引、约束和默认值应在迁移前单独核对。
+自定義的 JSONB 索引、約束和預設值應在遷移前單獨核對。
 
 ### 2.3 OceanBase MySQL 模式
 
-OceanBase MySQL 模式保留原始 MySQL SQL，不经过其它数据库的字段类型和索引转换。更新 MySQL 脚本后，可通过以下命令同步生成：
+OceanBase MySQL 模式保留原始 MySQL SQL，不經過其它資料庫的欄位型別和索引轉換。更新 MySQL 指令碼後，可透過以下命令同步生成：
 
 ```Bash
 python3 convertor.py oceanbase ../mysql/ruoyi-vue-pro.sql > ../oceanbase/ruoyi-vue-pro.sql

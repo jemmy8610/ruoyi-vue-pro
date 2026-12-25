@@ -1,4 +1,4 @@
 /**
- * Web 框架，全局异常、API 日志等
+ * Web 框架，全域性異常、API 日誌等
  */
 package cn.iocoder.yudao.framework;

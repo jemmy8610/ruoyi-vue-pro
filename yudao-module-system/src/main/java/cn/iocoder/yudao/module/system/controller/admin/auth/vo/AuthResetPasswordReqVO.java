@@ -9,7 +9,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Length;
 
-@Schema(description = "管理後臺 - 簡訊重置帳號密碼 Request VO")
+@Schema(description = "管理後台 - 簡訊重設帳號密碼 Request VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,8 +21,8 @@ public class AuthResetPasswordReqVO {
     @Length(min = 4, max = 16, message = "密碼長度為 4-16 位")
     private String password;
 
-    @Schema(description = "手機號", requiredMode = Schema.RequiredMode.REQUIRED, example = "13312341234")
-    @NotEmpty(message = "手機號不能為空")
+    @Schema(description = "手機號碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "13312341234")
+    @NotEmpty(message = "手機號碼不能為空")
     @Mobile
     private String mobile;
 

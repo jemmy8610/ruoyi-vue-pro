@@ -64,7 +64,7 @@ public class TenantDO extends BaseDO {
      * 繫結域名列表
      *
      * 1. 考慮到對微信小程式的相容，也允許傳遞 appid
-     * 2. 為什麼是陣列，考慮到管理後臺、會員前臺都有獨立的域名，又或者多個管理後臺
+     * 2. 為什麼是陣列，考慮到管理後台、會員前台都有獨立的域名，又或者多個管理後台
      */
     @TableField(typeHandler = StringListTypeHandler.class)
     private List<String> websites;

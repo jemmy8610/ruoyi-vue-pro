@@ -26,9 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 /**
- * {@link DataPermissionContextHolder} 的单元测试
+ * {@link DataPermissionContextHolder} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 class DataPermissionContextHolderTest {
 
@@ -50,20 +50,20 @@ class DataPermissionContextHolderTest {
         DataPermission dataPermission02 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission02);
 
-        // 调用
+        // 呼叫
         DataPermission result = DataPermissionContextHolder.get();
-        // 断言
+        // 斷言
         assertSame(result, dataPermission02);
     }
 
     @Test
     public void testPush() {
-        // 调用
+        // 呼叫
         DataPermission dataPermission01 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission01);
         DataPermission dataPermission02 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission02);
-        // 断言
+        // 斷言
         DataPermission first = DataPermissionContextHolder.getAll().get(0);
         DataPermission second = DataPermissionContextHolder.getAll().get(1);
         assertSame(dataPermission01, first);
@@ -78,9 +78,9 @@ class DataPermissionContextHolderTest {
         DataPermission dataPermission02 = mock(DataPermission.class);
         DataPermissionContextHolder.add(dataPermission02);
 
-        // 调用
+        // 呼叫
         DataPermission result = DataPermissionContextHolder.remove();
-        // 断言
+        // 斷言
         assertSame(result, dataPermission02);
         assertEquals(1, DataPermissionContextHolder.getAll().size());
     }
@@ -91,12 +91,12 @@ class DataPermissionContextHolderTest {
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         try {
-            // 准备参数：预启动线程池的线程，此时父线程还没有 DataPermission，不会通过 InheritableThreadLocal 继承
+            // 準備引數：預啟動執行緒池的執行緒，此時父執行緒還沒有 DataPermission，不會透過 InheritableThreadLocal 繼承
             executor.submit(() -> {}).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
             DataPermissionContextHolder.add(ENABLE);
             AtomicReference<List<DataPermission>> childStack = new AtomicReference<>();
 
-            // 调用：子任务入栈 enable = false 后暂停
+            // 呼叫：子任務入棧 enable = false 後暫停
             Future<?> future = executor.submit(TtlRunnable.get(() -> {
                 DataPermissionContextHolder.add(DISABLE);
                 childStack.set(DataPermissionContextHolder.getAll());
@@ -108,18 +108,18 @@ class DataPermissionContextHolderTest {
                 }
             }));
             await(entered);
-            // 断言：子任务继承父线程的 DataPermission，但父线程不受子任务入栈影响
+            // 斷言：子任務繼承父執行緒的 DataPermission，但父執行緒不受子任務入棧影響
             assertNotSame(DataPermissionContextHolder.getAll(), childStack.get());
             assertEquals(Arrays.asList(ENABLE, DISABLE), childStack.get());
             assertEquals(singletonList(ENABLE), DataPermissionContextHolder.getAll());
             assertTrue(DataPermissionContextHolder.get().enable());
 
-            // 调用：子任务出栈并结束
+            // 呼叫：子任務出棧並結束
             release.countDown();
             future.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            // 断言：父线程不受子任务出栈影响
+            // 斷言：父執行緒不受子任務出棧影響
             assertEquals(singletonList(ENABLE), DataPermissionContextHolder.getAll());
-            // 断言：线程池的线程，执行完后恢复为原上下文
+            // 斷言：執行緒池的執行緒，執行完後恢復為原上下文
             assertNull(executor.submit((Callable<DataPermission>) DataPermissionContextHolder::get)
                     .get(TIMEOUT_SECONDS, TimeUnit.SECONDS));
         } finally {
@@ -132,19 +132,19 @@ class DataPermissionContextHolderTest {
     public void testTtlRunnable_captureSnapshot() throws Exception {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
-            // 准备参数：预启动线程池的线程
+            // 準備引數：預啟動執行緒池的執行緒
             executor.submit(() -> {}).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
             DataPermissionContextHolder.add(ENABLE);
             AtomicReference<List<DataPermission>> childValues = new AtomicReference<>();
             Runnable task = TtlRunnable.get(() -> childValues.set(new ArrayList<>(DataPermissionContextHolder.getAll())));
 
-            // 调用：捕获后，父线程嵌套入栈，再执行子任务
+            // 呼叫：捕獲後，父執行緒巢狀入棧，再執行子任務
             DataPermissionContextHolder.add(DISABLE);
             executor.submit(task).get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-            // 断言：子任务使用捕获时的 DataPermission，不受父线程后续入栈影响
+            // 斷言：子任務使用捕獲時的 DataPermission，不受父執行緒後續入棧影響
             assertEquals(singletonList(ENABLE), childValues.get());
 
-            // 调用 + 断言：父线程嵌套出栈，出栈至空后清理上下文
+            // 呼叫 + 斷言：父執行緒巢狀出棧，出棧至空後清理上下文
             assertSame(DISABLE, DataPermissionContextHolder.remove());
             assertSame(ENABLE, DataPermissionContextHolder.remove());
             assertTrue(DataPermissionContextHolder.getAll().isEmpty());
@@ -155,29 +155,29 @@ class DataPermissionContextHolderTest {
 
     @Test
     public void testChildThread() throws Exception {
-        // 准备参数
+        // 準備引數
         DataPermissionContextHolder.add(ENABLE);
         CountDownLatch entered = new CountDownLatch(1);
         CountDownLatch release = new CountDownLatch(1);
         AtomicReference<List<DataPermission>> childStack = new AtomicReference<>();
         FutureTask<Void> task = new FutureTask<>(() -> {
-            // 断言：直接创建的子线程，不继承父线程的 DataPermission，即默认开启数据权限
+            // 斷言：直接建立的子執行緒，不繼承父執行緒的 DataPermission，即預設開啟資料許可權
             assertNull(DataPermissionContextHolder.get());
             DataPermissionContextHolder.add(DISABLE);
             childStack.set(DataPermissionContextHolder.getAll());
             entered.countDown();
             await(release);
-            // 出栈至空，清理子线程的上下文
+            // 出棧至空，清理子執行緒的上下文
             assertSame(DISABLE, DataPermissionContextHolder.remove());
             assertNull(DataPermissionContextHolder.get());
             return null;
         });
 
-        // 调用：直接创建子线程，子线程入栈 enable = false 后暂停
+        // 呼叫：直接建立子執行緒，子執行緒入棧 enable = false 後暫停
         new Thread(task).start();
         try {
             await(entered);
-            // 断言：父线程不受子线程入栈影响
+            // 斷言：父執行緒不受子執行緒入棧影響
             assertNotSame(DataPermissionContextHolder.getAll(), childStack.get());
             assertEquals(singletonList(ENABLE), DataPermissionContextHolder.getAll());
             assertTrue(DataPermissionContextHolder.get().enable());
@@ -185,7 +185,7 @@ class DataPermissionContextHolderTest {
             release.countDown();
         }
         task.get(TIMEOUT_SECONDS, TimeUnit.SECONDS);
-        // 断言：父线程不受子线程出栈、清理影响
+        // 斷言：父執行緒不受子執行緒出棧、清理影響
         assertEquals(singletonList(ENABLE), DataPermissionContextHolder.getAll());
         assertTrue(DataPermissionContextHolder.get().enable());
     }
@@ -194,14 +194,14 @@ class DataPermissionContextHolderTest {
     public void testUnmanagedWorker_notRetainParent() throws Exception {
         ExecutorService executor = Executors.newSingleThreadExecutor();
         try {
-            // 准备参数：在 enable = false 的作用域内，懒创建线程池的线程，且任务没有使用 TtlRunnable 包装
+            // 準備引數：在 enable = false 的作用域內，懶建立執行緒池的執行緒，且任務沒有使用 TtlRunnable 包裝
             DataPermissionContextHolder.add(DISABLE);
             assertNull(executor.submit((Callable<DataPermission>) DataPermissionContextHolder::get)
                     .get(TIMEOUT_SECONDS, TimeUnit.SECONDS));
-            // 调用：父线程退出作用域
+            // 呼叫：父執行緒退出作用域
             assertSame(DISABLE, DataPermissionContextHolder.remove());
 
-            // 断言：线程池的线程，没有永久保留创建时的 enable = false，仍为默认开启数据权限
+            // 斷言：執行緒池的執行緒，沒有永久保留建立時的 enable = false，仍為預設開啟資料許可權
             assertNull(executor.submit((Callable<DataPermission>) DataPermissionContextHolder::get)
                     .get(TIMEOUT_SECONDS, TimeUnit.SECONDS));
         } finally {

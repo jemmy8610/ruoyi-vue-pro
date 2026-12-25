@@ -11,12 +11,12 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理後臺 - 社交使用者分頁 Request VO")
+@Schema(description = "管理後台 - 社交使用者分頁 Request VO")
 @Data
 public class SocialUserPageReqVO extends PageParam {
 
-    @Schema(description = "社交平臺的型別，參見 SocialTypeEnum 列舉", example = "30")
-    @InEnum(value = SocialTypeEnum.class, message = "社交平臺的型別必須是 {value}")
+    @Schema(description = "社交平台的型別，參見 SocialTypeEnum 列舉", example = "30")
+    @InEnum(value = SocialTypeEnum.class, message = "社交平台的型別必須是 {value}")
     private Integer type;
 
     @Schema(description = "使用者暱稱", example = "李四")

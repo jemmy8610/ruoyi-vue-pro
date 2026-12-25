@@ -9,12 +9,12 @@ import com.fasterxml.jackson.annotation.JsonSubTypes;
 import com.fasterxml.jackson.annotation.JsonTypeInfo;
 
 /**
- * 文件客户端的配置
- * 不同实现的客户端，需要不同的配置，通过子类来定义
+ * 檔案客戶端的配置
+ * 不同實現的客戶端，需要不同的配置，透過子類來定義
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-// 类型名沿用完整类名，兼容已有数据库配置；仅允许显式注册的配置类型，不按输入加载任意类。
+// 型別名沿用完整類名，相容已有資料庫配置；僅允許顯式註冊的配置型別，不按輸入載入任意類。
 @JsonTypeInfo(use = JsonTypeInfo.Id.NAME, property = "@class")
 @JsonSubTypes({
         @JsonSubTypes.Type(value = DBFileClientConfig.class, name = "cn.iocoder.yudao.module.infra.framework.file.core.client.db.DBFileClientConfig"),

@@ -12,21 +12,21 @@ import org.apache.fesod.sheet.metadata.data.WriteCellData;
 import org.apache.fesod.sheet.metadata.property.ExcelContentProperty;
 
 /**
- * Excel 数据字典转换器
+ * Excel 資料字典轉換器
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class DictConvert implements Converter<Object> {
 
     @Override
     public Class<?> supportJavaTypeKey() {
-        throw new UnsupportedOperationException("暂不支持，也不需要");
+        throw new UnsupportedOperationException("暫不支援，也不需要");
     }
 
     @Override
     public CellDataTypeEnum supportExcelTypeKey() {
-        throw new UnsupportedOperationException("暂不支持，也不需要");
+        throw new UnsupportedOperationException("暫不支援，也不需要");
     }
 
     @Override
@@ -40,7 +40,7 @@ public class DictConvert implements Converter<Object> {
             log.error("[convertToJavaData][type({}) 解析不掉 label({})]", type, label);
             return null;
         }
-        // 将 String 的 value 转换成对应的属性
+        // 將 String 的 value 轉換成對應的屬性
         Class<?> fieldClazz = contentProperty.getField().getType();
         return Convert.convert(fieldClazz, value);
     }
@@ -48,7 +48,7 @@ public class DictConvert implements Converter<Object> {
     @Override
     public WriteCellData<String> convertToExcelData(Object object, ExcelContentProperty contentProperty,
                                                     GlobalConfiguration globalConfiguration) {
-        // 空时，返回空
+        // 空時，返回空
         if (object == null) {
             return new WriteCellData<>("");
         }
@@ -58,7 +58,7 @@ public class DictConvert implements Converter<Object> {
         String value = String.valueOf(object);
         String label = DictFrameworkUtils.parseDictDataLabel(type, value);
         if (label == null) {
-            log.error("[convertToExcelData][type({}) 转换不了 label({})]", type, value);
+            log.error("[convertToExcelData][type({}) 轉換不了 label({})]", type, value);
             return new WriteCellData<>("");
         }
         // 生成 Excel 小表格

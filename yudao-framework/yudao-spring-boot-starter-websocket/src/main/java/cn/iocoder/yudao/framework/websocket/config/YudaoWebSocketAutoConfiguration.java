@@ -37,13 +37,13 @@ import org.springframework.web.socket.server.HandshakeInterceptor;
 import java.util.List;
 
 /**
- * WebSocket 自动配置
+ * WebSocket 自動配置
  *
  * @author xingyu4j
  */
-@AutoConfiguration(before = YudaoRedisMQConsumerAutoConfiguration.class) // before YudaoRedisMQConsumerAutoConfiguration 的原因是，需要保证 RedisWebSocketMessageConsumer 先创建，才能创建 RedisMessageListenerContainer
-@EnableWebSocket // 开启 websocket
-@ConditionalOnProperty(prefix = "yudao.websocket", value = "enable", matchIfMissing = true) // 允许使用 yudao.websocket.enable=false 禁用 websocket
+@AutoConfiguration(before = YudaoRedisMQConsumerAutoConfiguration.class) // before YudaoRedisMQConsumerAutoConfiguration 的原因是，需要保證 RedisWebSocketMessageConsumer 先建立，才能建立 RedisMessageListenerContainer
+@EnableWebSocket // 開啟 websocket
+@ConditionalOnProperty(prefix = "yudao.websocket", value = "enable", matchIfMissing = true) // 允許使用 yudao.websocket.enable=false 禁用 websocket
 @EnableConfigurationProperties(WebSocketProperties.class)
 public class YudaoWebSocketAutoConfiguration {
 
@@ -52,10 +52,10 @@ public class YudaoWebSocketAutoConfiguration {
                                                    WebSocketHandler webSocketHandler,
                                                    WebSocketProperties webSocketProperties) {
         return registry -> registry
-                // 添加 WebSocketHandler
+                // 新增 WebSocketHandler
                 .addHandler(webSocketHandler, webSocketProperties.getPath())
                 .addInterceptors(handshakeInterceptors)
-                // 允许跨域，否则前端连接会直接断开
+                // 允許跨域，否則前端連線會直接斷開
                 .setAllowedOriginPatterns("*");
     }
 
@@ -67,9 +67,9 @@ public class YudaoWebSocketAutoConfiguration {
     @Bean
     public WebSocketHandler webSocketHandler(WebSocketSessionManager sessionManager,
                                              List<? extends WebSocketMessageListener<?>> messageListeners) {
-        // 1. 创建 JsonWebSocketMessageHandler 对象，处理消息
+        // 1. 建立 JsonWebSocketMessageHandler 物件，處理訊息
         JsonWebSocketMessageHandler messageHandler = new JsonWebSocketMessageHandler(messageListeners);
-        // 2. 创建 WebSocketSessionHandlerDecorator 对象，处理连接
+        // 2. 建立 WebSocketSessionHandlerDecorator 物件，處理連線
         return new WebSocketSessionHandlerDecorator(messageHandler, sessionManager);
     }
 
@@ -83,7 +83,7 @@ public class YudaoWebSocketAutoConfiguration {
         return new WebSocketAuthorizeRequestsCustomizer(webSocketProperties);
     }
 
-    // ==================== Sender 相关 ====================
+    // ==================== Sender 相關 ====================
 
     @Configuration(proxyBeanMethods = false)
     @ConditionalOnProperty(prefix = "yudao.websocket", name = "sender-type", havingValue = "local", matchIfMissing = true)
@@ -123,7 +123,7 @@ public class YudaoWebSocketAutoConfiguration {
                 WebSocketSessionManager sessionManager, RocketMQTemplate rocketMQTemplate,
                 WebSocketProperties webSocketProperties) {
             String topic = webSocketProperties.getSenderRocketmq().getTopic();
-            Assert.hasText(topic, "yudao.websocket.sender-rocketmq.topic 不能为空");
+            Assert.hasText(topic, "yudao.websocket.sender-rocketmq.topic 不能為空");
             return new RocketMQWebSocketMessageSender(sessionManager, rocketMQTemplate, topic);
         }
 
@@ -153,12 +153,12 @@ public class YudaoWebSocketAutoConfiguration {
         }
 
         /**
-         * 创建 Topic Exchange
+         * 建立 Topic Exchange
          */
         @Bean
         public TopicExchange websocketTopicExchange(WebSocketProperties webSocketProperties) {
             String exchange = webSocketProperties.getSenderRabbitmq().getExchange();
-            Assert.hasText(exchange, "yudao.websocket.sender-rabbitmq.exchange 不能为空");
+            Assert.hasText(exchange, "yudao.websocket.sender-rabbitmq.exchange 不能為空");
             return new TopicExchange(exchange,
                     true,  // durable: 是否持久化
                     false);  // exclusive: 是否排它
@@ -175,7 +175,7 @@ public class YudaoWebSocketAutoConfiguration {
                 WebSocketSessionManager sessionManager, KafkaTemplate<Object, Object> kafkaTemplate,
                 WebSocketProperties webSocketProperties) {
             String topic = webSocketProperties.getSenderKafka().getTopic();
-            Assert.hasText(topic, "yudao.websocket.sender-kafka.topic 不能为空");
+            Assert.hasText(topic, "yudao.websocket.sender-kafka.topic 不能為空");
             return new KafkaWebSocketMessageSender(sessionManager, kafkaTemplate, topic);
         }
 

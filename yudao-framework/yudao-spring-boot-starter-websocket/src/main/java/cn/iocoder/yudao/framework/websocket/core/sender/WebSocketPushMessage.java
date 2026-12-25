@@ -3,51 +3,51 @@ package cn.iocoder.yudao.framework.websocket.core.sender;
 import lombok.Data;
 
 /**
- * WebSocket 本节点投递的消息
+ * WebSocket 本節點投遞的訊息
  *
- * 字段与 Redis、RocketMQ、Kafka、RabbitMQ 广播消息保持一致，便于相互转换
+ * 欄位與 Redis、RocketMQ、Kafka、RabbitMQ 廣播訊息保持一致，便於相互轉換
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class WebSocketPushMessage {
 
     /**
-     * Session 编号
+     * Session 編號
      */
     private String sessionId;
     /**
-     * 用户类型
+     * 使用者型別
      */
     private Integer userType;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
 
     /**
-     * 消息类型
+     * 訊息型別
      */
     private String messageType;
     /**
-     * 消息内容
+     * 訊息內容
      */
     private String messageContent;
 
     /**
-     * 事件编号，发送端生成一次，集群各节点共用，用于日志排查、前端识别
+     * 事件編號，傳送端生成一次，叢集各節點共用，用於日誌排查、前端識別
      *
-     * 为空时（旧版本消息），消费端补一个本地编号
+     * 為空時（舊版本訊息），消費端補一個本地編號
      */
     private String eventId;
     /**
-     * 租户编号
+     * 租戶編號
      *
-     * 为空表示系统级消息，不按租户过滤
+     * 為空表示系統級訊息，不按租戶過濾
      */
     private Long tenantId;
     /**
-     * 发送时间，单位：毫秒
+     * 傳送時間，單位：毫秒
      */
     private Long timestamp;
 

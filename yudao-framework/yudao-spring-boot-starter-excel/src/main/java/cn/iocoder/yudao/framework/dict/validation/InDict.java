@@ -25,11 +25,11 @@ import java.lang.annotation.Target;
 public @interface InDict {
 
     /**
-     * 数据字典 type
+     * 資料字典 type
      */
     String type();
 
-    String message() default "必须在指定范围 {value}";
+    String message() default "必須在指定範圍 {value}";
 
     Class<?>[] groups() default {};
 

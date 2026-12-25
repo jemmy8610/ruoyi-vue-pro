@@ -17,30 +17,30 @@ import jakarta.servlet.http.HttpServletRequest;
 import java.util.Collections;
 
 /**
- * 安全服务工具类
+ * 安全服務工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SecurityFrameworkUtils {
 
     /**
-     * HEADER 认证头 value 的前缀
+     * HEADER 認證頭 value 的字首
      */
     public static final String AUTHORIZATION_BEARER = "Bearer";
 
     private SecurityFrameworkUtils() {}
 
     /**
-     * 从请求中，获得认证 Token
+     * 從請求中，獲得認證 Token
      *
-     * @param request 请求
-     * @param headerName 认证 Token 对应的 Header 名字
-     * @param parameterName 认证 Token 对应的 Parameter 名字
-     * @return 认证 Token
+     * @param request 請求
+     * @param headerName 認證 Token 對應的 Header 名字
+     * @param parameterName 認證 Token 對應的 Parameter 名字
+     * @return 認證 Token
      */
     public static String obtainAuthorization(HttpServletRequest request,
                                              String headerName, String parameterName) {
-        // 1. 获得 Token。优先级：Header > Parameter
+        // 1. 獲得 Token。優先順序：Header > Parameter
         String token = request.getHeader(headerName);
         if (StrUtil.isEmpty(token)) {
             token = request.getParameter(parameterName);
@@ -48,15 +48,15 @@ public class SecurityFrameworkUtils {
         if (!StringUtils.hasText(token)) {
             return null;
         }
-        // 2. 去除 Token 中带的 Bearer
+        // 2. 去除 Token 中帶的 Bearer
         int index = token.indexOf(AUTHORIZATION_BEARER + " ");
         return index >= 0 ? token.substring(index + 7).trim() : token;
     }
 
     /**
-     * 获得当前认证信息
+     * 獲得目前認證資訊
      *
-     * @return 认证信息
+     * @return 認證資訊
      */
     public static Authentication getAuthentication() {
         SecurityContext context = SecurityContextHolder.getContext();
@@ -67,9 +67,9 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获取当前用户
+     * 取得目前使用者
      *
-     * @return 当前用户
+     * @return 目前使用者
      */
     @Nullable
     public static LoginUser getLoginUser() {
@@ -81,9 +81,9 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的编号，从上下文中
+     * 獲得目前使用者的編號，從上下文中
      *
-     * @return 用户编号
+     * @return 使用者編號
      */
     @Nullable
     public static Long getLoginUserId() {
@@ -92,9 +92,9 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的昵称，从上下文中
+     * 獲得目前使用者的暱稱，從上下文中
      *
-     * @return 昵称
+     * @return 暱稱
      */
     @Nullable
     public static String getLoginUserNickname() {
@@ -103,9 +103,9 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的部门编号，从上下文中
+     * 獲得目前使用者的部門編號，從上下文中
      *
-     * @return 部门编号
+     * @return 部門編號
      */
     @Nullable
     public static Long getLoginUserDeptId() {
@@ -114,18 +114,18 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 设置当前用户
+     * 設定目前使用者
      *
-     * @param loginUser 登录用户
-     * @param request 请求
+     * @param loginUser 登入使用者
+     * @param request 請求
      */
     public static void setLoginUser(LoginUser loginUser, HttpServletRequest request) {
-        // 创建 Authentication，并设置到上下文
+        // 建立 Authentication，並設定到上下文
         Authentication authentication = buildAuthentication(loginUser, request);
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
-        // 额外设置到 request 中，用于 ApiAccessLogFilter 可以获取到用户编号；
-        // 原因是，Spring Security 的 Filter 在 ApiAccessLogFilter 后面，在它记录访问日志时，线上上下文已经没有用户编号等信息
+        // 額外設定到 request 中，用於 ApiAccessLogFilter 可以取得到使用者編號；
+        // 原因是，Spring Security 的 Filter 在 ApiAccessLogFilter 後面，在它記錄存取日誌時，線上上下文已經沒有使用者編號等資訊
         if (request != null) {
             WebFrameworkUtils.setLoginUserId(request, loginUser.getId());
             WebFrameworkUtils.setLoginUserType(request, loginUser.getUserType());
@@ -133,7 +133,7 @@ public class SecurityFrameworkUtils {
     }
 
     private static Authentication buildAuthentication(LoginUser loginUser, HttpServletRequest request) {
-        // 创建 UsernamePasswordAuthenticationToken 对象
+        // 建立 UsernamePasswordAuthenticationToken 物件
         UsernamePasswordAuthenticationToken authenticationToken = new UsernamePasswordAuthenticationToken(
                 loginUser, null, Collections.emptyList());
         authenticationToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
@@ -141,9 +141,9 @@ public class SecurityFrameworkUtils {
     }
 
     /**
-     * 是否条件跳过权限校验，包括数据权限、功能权限
+     * 是否條件跳過許可權驗證，包括資料許可權、功能許可權
      *
-     * @return 是否跳过
+     * @return 是否跳過
      */
     public static boolean skipPermissionCheck() {
         LoginUser loginUser = getLoginUser();
@@ -153,7 +153,7 @@ public class SecurityFrameworkUtils {
         if (loginUser.getVisitTenantId() == null) {
             return false;
         }
-        // 重点：跨租户访问时，无法进行权限校验
+        // 重點：跨租戶訪問時，無法進行許可權驗證
         return ObjUtil.notEqual(loginUser.getVisitTenantId(), loginUser.getTenantId());
     }
 

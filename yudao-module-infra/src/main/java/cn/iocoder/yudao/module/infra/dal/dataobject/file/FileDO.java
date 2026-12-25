@@ -7,13 +7,13 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 文件表
- * 每次文件上传，都会记录一条记录到该表中
+ * 檔案表
+ * 每次檔案上傳，都會記錄一條記錄到該表中
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("infra_file")
-@KeySequence("infra_file_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_file_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -22,33 +22,33 @@ import lombok.*;
 public class FileDO extends BaseDO {
 
     /**
-     * 编号，数据库自增
+     * 編號，資料庫自增
      */
     private Long id;
     /**
-     * 配置编号
+     * 配置編號
      *
-     * 关联 {@link FileConfigDO#getId()}
+     * 關聯 {@link FileConfigDO#getId()}
      */
     private Long configId;
     /**
-     * 原文件名
+     * 原檔名
      */
     private String name;
     /**
-     * 路径，即文件名
+     * 路徑，即檔名
      */
     private String path;
     /**
-     * 访问地址
+     * 訪問地址
      */
     private String url;
     /**
-     * 文件的 MIME 类型，例如 "application/octet-stream"
+     * 檔案的 MIME 型別，例如 "application/octet-stream"
      */
     private String type;
     /**
-     * 文件大小
+     * 檔案大小
      */
     private Long size;
 

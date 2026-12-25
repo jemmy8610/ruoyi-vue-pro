@@ -41,9 +41,9 @@ import static cn.iocoder.yudao.framework.common.util.servlet.ServletUtils.getCli
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
 /**
- * 会员 User Service 实现类
+ * 會員 User Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Valid
@@ -79,12 +79,12 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public MemberUserDO createUserIfAbsent(String mobile, String registerIp, Integer terminal) {
-        // 用户已经存在
+        // 使用者已經存在
         MemberUserDO user = memberUserMapper.selectByMobile(mobile);
         if (user != null) {
             return user;
         }
-        // 用户不存在，则进行创建
+        // 使用者不存在，則進行建立
         return createUser(mobile, null, null, registerIp, terminal);
     }
 
@@ -95,28 +95,28 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     /**
-     * 创建用户，事务提交后发送用户创建消息
+     * 建立使用者，事務提交後傳送使用者建立訊息
      *
-     * 手机验证码登录只有手机号，社交登录只有昵称和头像，所以三者都允许为空。密码使用随机值，昵称为空时随机生成
+     * 手機驗證碼登入只有手機號碼，社交登入只有暱稱和頭像，所以三者都允許為空。密碼使用隨機值，暱稱為空時隨機生成
      */
     private MemberUserDO createUser(String mobile, String nickname, String avtar,
                                     String registerIp, Integer terminal) {
-        // 生成密码
+        // 生成密碼
         String password = IdUtil.fastSimpleUUID();
-        // 插入用户
+        // 插入使用者
         MemberUserDO user = new MemberUserDO();
         user.setMobile(mobile);
-        user.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 默认开启
-        user.setPassword(encodePassword(password)); // 加密密码
+        user.setStatus(CommonStatusEnum.ENABLE.getStatus()); // 預設開啟
+        user.setPassword(encodePassword(password)); // 加密密碼
         user.setRegisterIp(registerIp).setRegisterTerminal(terminal);
-        user.setNickname(nickname).setAvatar(avtar); // 基础信息
+        user.setNickname(nickname).setAvatar(avtar); // 基礎資訊
         if (StrUtil.isEmpty(nickname)) {
-            // 昵称为空时，随机一个名字，避免一些依赖 nickname 的逻辑报错，或者有点丑。例如说，短信发送有昵称时~
-            user.setNickname("用户" + RandomUtil.randomNumbers(6));
+            // 暱稱為空時，隨機一個名字，避免一些依賴 nickname 的邏輯報錯，或者有點醜。例如說，簡訊傳送有暱稱時~
+            user.setNickname("使用者" + RandomUtil.randomNumbers(6));
         }
         memberUserMapper.insert(user);
 
-        // 发送 MQ 消息：用户创建
+        // 傳送 MQ 訊息：使用者建立
         sendUserCreateMessageAfterCommit(user.getId());
         return user;
     }
@@ -134,7 +134,7 @@ public class MemberUserServiceImpl implements MemberUserService {
         user.setRegisterIp(registerIp).setRegisterTerminal(terminal);
         user.setNickname(nickname);
         if (StrUtil.isEmpty(nickname)) {
-            user.setNickname("用户" + RandomUtil.randomNumbers(6));
+            user.setNickname("使用者" + RandomUtil.randomNumbers(6));
         }
         memberUserMapper.insert(user);
 
@@ -143,9 +143,9 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     /**
-     * 事务提交后再发送用户创建消息，避免消费方读不到还没提交的用户
+     * 事務提交後再傳送使用者建立訊息，避免消費方讀不到還沒提交的使用者
      *
-     * 依赖调用方已经开启事务
+     * 依賴呼叫方已經開啟事務
      */
     private void sendUserCreateMessageAfterCommit(Long userId) {
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
@@ -179,12 +179,12 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Override
     public void updateUser(Long userId, AppMemberUserUpdateReqVO reqVO) {
-        // 1.1 检测用户是否存在
+        // 1.1 檢測使用者是否存在
         validateUserExists(userId);
-        // 1.2 校验邮箱是否已经被使用
+        // 1.2 驗證信箱是否已經被使用
         validateEmailUnique(userId, reqVO.getEmail());
 
-        // 2. 更新用户
+        // 2. 更新使用者
         MemberUserDO updateObj = BeanUtils.toBean(reqVO, MemberUserDO.class).setId(userId);
         memberUserMapper.updateById(updateObj);
     }
@@ -192,67 +192,67 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUserMobile(Long userId, AppMemberUserUpdateMobileReqVO reqVO) {
-        // 1.1 检测用户是否存在
+        // 1.1 檢測使用者是否存在
         MemberUserDO user = validateUserExists(userId);
-        // 1.2 校验新手机是否已经被绑定
+        // 1.2 驗證新手機是否已經被繫結
         validateMobileUnique(null, reqVO.getMobile());
 
-        // 2.1 校验旧手机和旧验证码
-        // 补充说明：从安全性来说，老手机也校验 oldCode 验证码会更安全。但是由于 uni-app 商城界面暂时没做，所以这里不强制校验
+        // 2.1 驗證舊手機和舊驗證碼
+        // 補充說明：從安全性來說，老手機也驗證 oldCode 驗證碼會更安全。但是由於 uni-app 商城介面暫時沒做，所以這裡不強制驗證
         if (StrUtil.isNotEmpty(reqVO.getOldCode())) {
             smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(user.getMobile()).setCode(reqVO.getOldCode())
                     .setScene(SmsSceneEnum.MEMBER_UPDATE_MOBILE.getScene()).setUsedIp(getClientIP()));
         }
-        // 2.2 使用新验证码
+        // 2.2 使用新驗證碼
         smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(reqVO.getMobile()).setCode(reqVO.getCode())
                 .setScene(SmsSceneEnum.MEMBER_UPDATE_MOBILE.getScene()).setUsedIp(getClientIP()));
 
-        // 3. 更新用户手机
+        // 3. 更新使用者手機
         memberUserMapper.updateById(new MemberUserDO().setId(userId).setMobile(reqVO.getMobile()));
     }
 
     @Override
     public void updateUserMobileByWeixin(Long userId, AppMemberUserUpdateMobileByWeixinReqVO reqVO) {
-        // 1.1 获得对应的手机号信息
+        // 1.1 獲得對應的手機號碼資訊
         SocialWxPhoneNumberInfoRespDTO phoneNumberInfo = socialClientApi.getWxMaPhoneNumberInfo(
                 UserTypeEnum.MEMBER.getValue(), reqVO.getCode());
-        Assert.notNull(phoneNumberInfo, "获得手机信息失败，结果为空");
-        // 1.2 校验新手机是否已经被绑定
+        Assert.notNull(phoneNumberInfo, "獲得手機資訊失敗，結果為空");
+        // 1.2 驗證新手機是否已經被繫結
         validateMobileUnique(userId, phoneNumberInfo.getPhoneNumber());
 
-        // 2. 更新用户手机
+        // 2. 更新使用者手機
         memberUserMapper.updateById(new MemberUserDO().setId(userId).setMobile(phoneNumberInfo.getPhoneNumber()));
     }
 
     @Override
     public void updateUserPassword(Long userId, AppMemberUserUpdatePasswordReqVO reqVO) {
-        // 检测用户是否存在
+        // 檢測使用者是否存在
         MemberUserDO user = validateUserExists(userId);
-        // 校验验证码
+        // 驗證驗證碼
         smsCodeApi.useSmsCode(new SmsCodeUseReqDTO().setMobile(user.getMobile()).setCode(reqVO.getCode())
                 .setScene(SmsSceneEnum.MEMBER_UPDATE_PASSWORD.getScene()).setUsedIp(getClientIP()));
 
-        // 更新用户密码
+        // 更新使用者密碼
         memberUserMapper.updateById(new MemberUserDO().setId(userId)
                 .setPassword(passwordEncoder.encode(reqVO.getPassword())));
     }
 
     @Override
     public void resetUserPassword(AppMemberUserResetPasswordReqVO reqVO) {
-        // 检验用户是否存在
+        // 檢驗使用者是否存在
         MemberUserDO user = validateUserExists(reqVO.getMobile());
 
-        // 使用验证码
+        // 使用驗證碼
         smsCodeApi.useSmsCode(AuthConvert.INSTANCE.convert(reqVO, SmsSceneEnum.MEMBER_RESET_PASSWORD,
                 getClientIP()));
 
-        // 更新密码
+        // 更新密碼
         memberUserMapper.updateById(new MemberUserDO().setId(user.getId())
                 .setPassword(passwordEncoder.encode(reqVO.getPassword())));
     }
 
     /**
-     * 校验手机号对应的用户存在，并返回该用户
+     * 驗證手機號碼對應的使用者存在，並返回該使用者
      */
     private MemberUserDO validateUserExists(String mobile) {
         MemberUserDO user = memberUserMapper.selectByMobile(mobile);
@@ -268,10 +268,10 @@ public class MemberUserServiceImpl implements MemberUserService {
     }
 
     /**
-     * 对密码进行加密
+     * 對密碼進行加密
      *
-     * @param password 密码
-     * @return 加密后的密码
+     * @param password 密碼
+     * @return 加密後的密碼
      */
     private String encodePassword(String password) {
         return passwordEncoder.encode(password);
@@ -280,18 +280,18 @@ public class MemberUserServiceImpl implements MemberUserService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(MemberUserUpdateReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateUserExists(updateReqVO.getId());
-        // 校验手机唯一
+        // 驗證手機唯一
         validateMobileUnique(updateReqVO.getId(), updateReqVO.getMobile());
-        // 校验邮箱唯一
+        // 驗證信箱唯一
         validateEmailUnique(updateReqVO.getId(), updateReqVO.getEmail());
 
         // 更新
         MemberUserDO updateObj = MemberUserConvert.INSTANCE.convert(updateReqVO);
         memberUserMapper.updateById(updateObj);
 
-        // 如果是禁用用户，则删除其 Token 信息
+        // 如果是禁用使用者，則刪除其 Token 資訊
         if (CommonStatusEnum.isDisable(updateObj.getStatus())) {
             oauth2TokenApi.removeAccessToken(updateObj.getId(), UserTypeEnum.MEMBER.getValue());
         }
@@ -318,7 +318,7 @@ public class MemberUserServiceImpl implements MemberUserService {
         if (user == null) {
             return;
         }
-        // id 为空表示不排除任何用户；id 非空时，手机号属于其它用户才算被使用
+        // id 為空表示不排除任何使用者；id 非空時，手機號碼屬於其它使用者才算被使用
         if (ObjUtil.notEqual(user.getId(), id)) {
             throw exception(USER_MOBILE_USED, mobile);
         }
@@ -333,7 +333,7 @@ public class MemberUserServiceImpl implements MemberUserService {
         if (user == null) {
             return;
         }
-        // id 为空表示不排除任何用户；id 非空时，邮箱属于其它用户才算被使用
+        // id 為空表示不排除任何使用者；id 非空時，信箱屬於其它使用者才算被使用
         if (ObjUtil.notEqual(user.getId(), id)) {
             throw exception(USER_EMAIL_USED, email);
         }
@@ -346,7 +346,7 @@ public class MemberUserServiceImpl implements MemberUserService {
 
     @Override
     public void updateUserLevel(Long id, Long levelId, Integer experience) {
-        // 0 代表无等级：防止UpdateById时，会被过滤掉的问题
+        // 0 代表無等級：防止UpdateById時，會被過濾掉的問題
         levelId = ObjectUtil.defaultIfNull(levelId, 0L);
         memberUserMapper.updateById(new MemberUserDO()
                 .setId(id)

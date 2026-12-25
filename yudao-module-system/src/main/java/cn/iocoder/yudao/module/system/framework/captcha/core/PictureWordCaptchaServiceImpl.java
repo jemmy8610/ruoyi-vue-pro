@@ -56,7 +56,7 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
     public ResponseModel get(CaptchaVO captchaVO) {
         String text = generateRandomText(LENGTH);
         CaptchaVO imageData = getImageData(text);
-        // pointJson 不傳到前端，只做後端校驗，測試時放開
+        // pointJson 不傳到前端，只做後端驗證，測試時放開
 //        imageData.setPointJson(text);
         return ResponseModel.successData(imageData);
     }
@@ -87,7 +87,7 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
             return ResponseModel.errorMsg(RepCodeEnum.API_CAPTCHA_COORDINATE_ERROR);
         }
 
-        // 校驗成功，將資訊存入快取
+        // 驗證成功，將資訊存入快取
         String value;
         try {
             value = AESUtil.aesEncrypt(captchaVO.getToken().concat("---").concat(userCode), secretKey);
@@ -114,7 +114,7 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
             if (!CaptchaServiceFactory.getCache(cacheType).exists(codeKey)) {
                 return ResponseModel.errorMsg(RepCodeEnum.API_CAPTCHA_INVALID);
             }
-            // 二次校驗取值後，即刻失效
+            // 二次驗證取值後，即刻失效
             CaptchaServiceFactory.getCache(cacheType).delete(codeKey);
         } catch (Exception e) {
             logger.error("驗證碼解析失敗", e);
@@ -125,7 +125,7 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
 
 
     /**
-     * 繪製文字驗證碼圖片，並以新生成的 token 為 key 把校驗資料寫入快取
+     * 繪製文字驗證碼圖片，並以新生成的 token 為 key 把驗證資料寫入快取
      *
      * 快取值格式為「文字,金鑰」；只有開啟 captchaAesStatus 時才生成 AES 金鑰並返回給前端，否則金鑰部分為 null
      */
@@ -137,7 +137,7 @@ public class PictureWordCaptchaServiceImpl extends AbstractCaptchaService {
         // 設定背景色
         g.setColor(getRandomColor(200, 250));
         g.fillRect(0, 0, WIDTH, HEIGHT);
-        // 繪製干擾線
+        // 繪製幹擾線
         for (int i = 0; i < LINES; i++) {
             g.setColor(getRandomColor(100, 200));
             int x1 = RandomUtil.randomInt(WIDTH);

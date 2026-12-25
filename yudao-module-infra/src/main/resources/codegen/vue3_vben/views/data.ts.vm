@@ -9,7 +9,7 @@ export const columns: BasicColumn[] = [
   #set ($javaField = $column.javaField)
   #set ($AttrName=$column.javaField.substring(0,1).toUpperCase() + ${column.javaField.substring(1)})
   #set ($comment=$column.columnComment)
-#if ($column.javaType == "LocalDateTime")## 时间类型
+#if ($column.javaType == "LocalDateTime")## 時間型別
   {
     title: '${comment}',
     dataIndex: '${javaField}',
@@ -18,7 +18,7 @@ export const columns: BasicColumn[] = [
       return useRender.renderDate(text)
     },
   },
-#elseif("" != $column.dictType)## 数据字典
+#elseif("" != $column.dictType)## 資料字典
   {
     title: '${comment}',
     dataIndex: '${javaField}',
@@ -61,18 +61,18 @@ export const searchFormSchema: FormSchema[] = [
   #elseif ($column.htmlType == "select")
     component: 'Select',
     componentProps: {
-      #if ("" != $dictType)## 设置了 dictType 数据字典的情况
+      #if ("" != $dictType)## 設定了 dictType 資料字典的情況
         options: getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod'),
-      #else## 未设置 dictType 数据字典的情况
+      #else## 未設定 dictType 資料字典的情況
         options: [],
       #end
     },
   #elseif ($column.htmlType == "radio")
     component: 'RadioButtonGroup',
     componentProps: {
-      #if ("" != $dictType)## 设置了 dictType 数据字典的情况
+      #if ("" != $dictType)## 設定了 dictType 資料字典的情況
         options: getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod'),
-      #else## 未设置 dictType 数据字典的情况
+      #else## 未設定 dictType 資料字典的情況
         options: [],
       #end
     },
@@ -93,7 +93,7 @@ export const searchFormSchema: FormSchema[] = [
 
 export const createFormSchema: FormSchema[] = [
   {
-    label: '编号',
+    label: '編號',
     field: 'id',
     show: false,
     component: 'Input',
@@ -112,64 +112,64 @@ export const createFormSchema: FormSchema[] = [
   #elseif ($javaType == "Boolean")
     #set ($dictMethod = "boolean")
   #end
-#if (!$column.primaryKey)## 忽略主键，不用在表单里
+#if (!$column.primaryKey)## 忽略主鍵，不用在表單裡
   {
     label: '${comment}',
     field: '${javaField}',
-  #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 创建或者更新操作 && 要求非空 && 非主键
+  #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 建立或者更新操作 && 要求非空 && 非主鍵
     required: true,
     #end
   #if ($column.htmlType == "input")
     component: 'Input',
-  #elseif($column.htmlType == "imageUpload")## 图片上传
+  #elseif($column.htmlType == "imageUpload")## 圖片上傳
     component: 'FileUpload',
     componentProps: {
       fileType: 'image',
       maxCount: 1,
     },
-  #elseif($column.htmlType == "fileUpload")## 文件上传
+  #elseif($column.htmlType == "fileUpload")## 檔案上傳
     component: 'FileUpload',
     componentProps: {
       fileType: 'file',
       maxCount: 1,
     },
-  #elseif($column.htmlType == "editor")## 文本编辑器
+  #elseif($column.htmlType == "editor")## 文字編輯器
     component: 'Editor',
   #elseif($column.htmlType == "select")## 下拉框
     component: 'Select',
     componentProps: {
-      #if ("" != $dictType)## 有数据字典
+      #if ("" != $dictType)## 有資料字典
         options: getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod'),
-      #else##没数据字典
+      #else##沒資料字典
         options:[],
       #end
     },
-  #elseif($column.htmlType == "checkbox")## 多选框
+  #elseif($column.htmlType == "checkbox")## 多選框
     component: 'Checkbox',
     componentProps: {
-      #if ("" != $dictType)## 有数据字典
+      #if ("" != $dictType)## 有資料字典
         options: getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod'),
-      #else##没数据字典
+      #else##沒資料字典
         options:[],
       #end
     },
-  #elseif($column.htmlType == "radio")## 单选框
+  #elseif($column.htmlType == "radio")## 單選框
     component: 'RadioButtonGroup',
     componentProps: {
-      #if ("" != $dictType)## 有数据字典
+      #if ("" != $dictType)## 有資料字典
         options: getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod'),
-      #else##没数据字典
+      #else##沒資料字典
         options:[],
       #end
     },
-  #elseif($column.htmlType == "datetime")## 时间框
+  #elseif($column.htmlType == "datetime")## 時間框
     component: 'DatePicker',
     componentProps: {
       showTime: true,
       format: 'YYYY-MM-DD HH:mm:ss',
       valueFormat: 'x',
     },
-  #elseif($column.htmlType == "textarea")## 文本域
+  #elseif($column.htmlType == "textarea")## 文字域
     component: 'InputTextArea',
   #end
   },
@@ -180,7 +180,7 @@ export const createFormSchema: FormSchema[] = [
 
 export const updateFormSchema: FormSchema[] = [
   {
-    label: '编号',
+    label: '編號',
     field: 'id',
     show: false,
     component: 'Input',
@@ -199,64 +199,64 @@ export const updateFormSchema: FormSchema[] = [
 #elseif ($javaType == "Boolean")
   #set ($dictMethod = "boolean")
 #end
-  #if (!$column.primaryKey)## 忽略主键，不用在表单里
+  #if (!$column.primaryKey)## 忽略主鍵，不用在表單裡
   {
     label: '${comment}',
     field: '${javaField}',
-    #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 创建或者更新操作 && 要求非空 && 非主键
+    #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 建立或者更新操作 && 要求非空 && 非主鍵
     required: true,
     #end
     #if ($column.htmlType == "input")
     component: 'Input',
-    #elseif($column.htmlType == "imageUpload")## 图片上传
+    #elseif($column.htmlType == "imageUpload")## 圖片上傳
     component: 'FileUpload',
     componentProps: {
       fileType: 'image',
       maxCount: 1,
     },
-    #elseif($column.htmlType == "fileUpload")## 文件上传
+    #elseif($column.htmlType == "fileUpload")## 檔案上傳
     component: 'FileUpload',
     componentProps: {
       fileType: 'file',
       maxCount: 1,
     },
-    #elseif($column.htmlType == "editor")## 文本编辑器
+    #elseif($column.htmlType == "editor")## 文字編輯器
     component: 'Editor',
     #elseif($column.htmlType == "select")## 下拉框
     component: 'Select',
     componentProps: {
-      #if ("" != $dictType)## 有数据字典
+      #if ("" != $dictType)## 有資料字典
       options: getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod'),
-      #else##没数据字典
+      #else##沒資料字典
       options:[],
       #end
     },
-    #elseif($column.htmlType == "checkbox")## 多选框
+    #elseif($column.htmlType == "checkbox")## 多選框
     component: 'Checkbox',
     componentProps: {
-      #if ("" != $dictType)## 有数据字典
+      #if ("" != $dictType)## 有資料字典
       options: getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod'),
-      #else##没数据字典
+      #else##沒資料字典
       options:[],
       #end
     },
-    #elseif($column.htmlType == "radio")## 单选框
+    #elseif($column.htmlType == "radio")## 單選框
     component: 'RadioButtonGroup',
     componentProps: {
-      #if ("" != $dictType)## 有数据字典
+      #if ("" != $dictType)## 有資料字典
       options: getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod'),
-      #else##没数据字典
+      #else##沒資料字典
       options:[],
       #end
     },
-    #elseif($column.htmlType == "datetime")## 时间框
+    #elseif($column.htmlType == "datetime")## 時間框
     component: 'DatePicker',
     componentProps: {
       showTime: true,
       format: 'YYYY-MM-DD HH:mm:ss',
       valueFormat: 'x',
     },
-    #elseif($column.htmlType == "textarea")## 文本域
+    #elseif($column.htmlType == "textarea")## 文字域
     component: 'InputTextArea',
     #end
   },

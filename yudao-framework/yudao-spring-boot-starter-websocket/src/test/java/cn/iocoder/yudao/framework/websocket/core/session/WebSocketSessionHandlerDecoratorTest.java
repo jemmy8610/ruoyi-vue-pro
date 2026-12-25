@@ -15,9 +15,9 @@ import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link WebSocketSessionHandlerDecorator} 的单元测试
+ * {@link WebSocketSessionHandlerDecorator} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class WebSocketSessionHandlerDecoratorTest {
 
@@ -47,26 +47,26 @@ public class WebSocketSessionHandlerDecoratorTest {
 
     @Test
     public void testAfterConnectionEstablished_success() {
-        // 准备参数
+        // 準備引數
         WebSocketSession session = mockSession("s1", 100L, null);
 
-        // 调用
+        // 呼叫
         decorator.afterConnectionEstablished(session);
-        // 断言
+        // 斷言
         assertNotNull(sessionManager.getSession("s1"));
         assertEquals(1, sessionManager.getSessionList(1, 100L).size());
     }
 
     @Test
     public void testAfterConnectionEstablished_sameClientId() throws Exception {
-        // 准备参数
+        // 準備引數
         WebSocketSession old = mockSession("s1", 100L, "tab-1");
         WebSocketSession newer = mockSession("s2", 100L, "tab-1");
 
-        // 调用
+        // 呼叫
         decorator.afterConnectionEstablished(old);
         decorator.afterConnectionEstablished(newer);
-        // 断言：旧连接以 REPLACED 关闭
+        // 斷言：舊連線以 REPLACED 關閉
         verify(old).close(argThat((CloseStatus status) -> status.getCode() == 4001 && "REPLACED".equals(status.getReason())));
         assertNull(sessionManager.getSession("s1"));
         assertNotNull(sessionManager.getSession("s2"));
@@ -75,18 +75,18 @@ public class WebSocketSessionHandlerDecoratorTest {
 
     @Test
     public void testAfterConnectionEstablished_differentClientId() throws Exception {
-        // 准备参数
+        // 準備引數
         WebSocketSession tab1 = mockSession("s1", 100L, "tab-1");
         WebSocketSession tab2 = mockSession("s2", 100L, "tab-2");
         WebSocketSession otherTenant = mockSession("s3", 2L, 100L, "tab-1");
         WebSocketSession noClientId = mockSession("s4", 100L, null);
 
-        // 调用
+        // 呼叫
         decorator.afterConnectionEstablished(tab1);
         decorator.afterConnectionEstablished(tab2);
         decorator.afterConnectionEstablished(otherTenant);
         decorator.afterConnectionEstablished(noClientId);
-        // 断言：只替换同租户、同用户、同 clientId 的连接
+        // 斷言：只替換同租戶、同使用者、同 clientId 的連線
         verify(tab1, never()).close(any());
         verify(tab2, never()).close(any());
         assertEquals(4, sessionManager.getSessionList(1, 100L).size());
@@ -94,14 +94,14 @@ public class WebSocketSessionHandlerDecoratorTest {
 
     @Test
     public void testAfterConnectionClosed_idempotent() {
-        // 准备参数
+        // 準備引數
         WebSocketSession session = mockSession("s1", 100L, null);
         decorator.afterConnectionEstablished(session);
 
-        // 调用
+        // 呼叫
         decorator.afterConnectionClosed(session, CloseStatus.NORMAL);
         assertDoesNotThrow(() -> decorator.afterConnectionClosed(session, CloseStatus.NORMAL));
-        // 断言
+        // 斷言
         assertNull(sessionManager.getSession("s1"));
         assertTrue(sessionManager.getSessionList(1, 100L).isEmpty());
     }

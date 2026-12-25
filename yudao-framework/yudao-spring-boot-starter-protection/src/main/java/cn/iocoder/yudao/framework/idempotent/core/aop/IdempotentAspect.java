@@ -16,9 +16,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 拦截声明了 {@link Idempotent} 注解的方法，实现幂等操作
+ * 攔截宣告瞭 {@link Idempotent} 註解的方法，實現冪等操作
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Aspect
 @Slf4j
@@ -38,26 +38,26 @@ public class IdempotentAspect {
 
     @Around(value = "@annotation(idempotent)")
     public Object aroundPointCut(ProceedingJoinPoint joinPoint, Idempotent idempotent) throws Throwable {
-        // 获得 IdempotentKeyResolver
+        // 獲得 IdempotentKeyResolver
         IdempotentKeyResolver keyResolver = keyResolvers.get(idempotent.keyResolver());
-        Assert.notNull(keyResolver, "找不到对应的 IdempotentKeyResolver");
+        Assert.notNull(keyResolver, "找不到對應的 IdempotentKeyResolver");
         // 解析 Key
         String key = keyResolver.resolver(joinPoint, idempotent);
 
-        // 1. 锁定 Key
+        // 1. 鎖定 Key
         boolean success = idempotentRedisDAO.setIfAbsent(key, idempotent.timeout(), idempotent.timeUnit());
-        // 锁定失败，抛出异常
+        // 鎖定失敗，丟擲異常
         if (!success) {
-            log.info("[aroundPointCut][方法({}) 参数({}) 存在重复请求]", joinPoint.getSignature().toString(), joinPoint.getArgs());
+            log.info("[aroundPointCut][方法({}) 引數({}) 存在重複請求]", joinPoint.getSignature().toString(), joinPoint.getArgs());
             throw new ServiceException(GlobalErrorCodeConstants.REPEATED_REQUESTS.getCode(), idempotent.message());
         }
 
-        // 2. 执行逻辑
+        // 2. 執行邏輯
         try {
             return joinPoint.proceed();
         } catch (Throwable throwable) {
-            // 3. 异常时，删除 Key
-            // 参考美团 GTIS 思路：https://tech.meituan.com/2016/09/29/distributed-system-mutually-exclusive-idempotence-cerberus-gtis.html
+            // 3. 異常時，刪除 Key
+            // 參考美團 GTIS 思路：https://tech.meituan.com/2016/09/29/distributed-system-mutually-exclusive-idempotence-cerberus-gtis.html
             if (idempotent.deleteKeyWhenException()) {
                 idempotentRedisDAO.delete(key);
             }

@@ -3,14 +3,14 @@ package ${basePackage}.module.${table.moduleName}.controller.${sceneEnum.basePac
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.*;
 import java.util.*;
-## 处理 BigDecimal 字段的引入
+## 處理 BigDecimal 欄位的引入
 #foreach ($column in $columns)
 #if (${column.javaType} == "BigDecimal")
 import java.math.BigDecimal;
 #break
 #end
 #end
-## 处理 LocalDateTime 字段的引入
+## 處理 LocalDateTime 欄位的引入
 #foreach ($column in $columns)
 #if (${column.listOperationResult} && ${column.javaType} == "LocalDateTime")
 import org.springframework.format.annotation.DateTimeFormat;
@@ -18,16 +18,16 @@ import java.time.LocalDateTime;
 #break
 #end
 #end
-## 处理 Excel 导出
+## 處理 Excel 匯出
 import org.apache.fesod.sheet.annotation.*;
 #foreach ($column in $columns)
-#if ("$!column.dictType" != "")## 有设置数据字典
+#if ("$!column.dictType" != "")## 有設定資料字典
 import ${DictFormatClassName};
 import ${DictConvertClassName};
 #break
 #end
 #end
-#foreach ($converterClassName in $codegenHelper.getExcelConverterClassNames($columns, "resp"))## 集合字段的 Excel 转换器
+#foreach ($converterClassName in $codegenHelper.getExcelConverterClassNames($columns, "resp"))## 集合欄位的 Excel 轉換器
 import ${converterClassName};
 #end
 
@@ -36,24 +36,24 @@ import ${converterClassName};
 @ExcelIgnoreUnannotated
 public class ${sceneEnum.prefixClass}${table.className}RespVO {
 
-## 逐个处理字段
+## 逐個處理欄位
 #foreach ($column in $columns)
 #if (${column.listOperationResult})
-## 1. 处理 Swagger 注解
+## 1. 處理 Swagger 註解
     @Schema(description = "${column.columnComment}"#if (!${column.nullable}), requiredMode = Schema.RequiredMode.REQUIRED#end#if ("$!column.example" != ""), example = "${column.example}"#end)
-## 2. 处理 Excel 导出
-#if ($codegenHelper.isCollection($column))## 集合字段
+## 2. 處理 Excel 匯出
+#if ($codegenHelper.isCollection($column))## 集合欄位
     @ExcelProperty(value = "${column.columnComment}", converter = ${codegenHelper.getExcelConverter($column)}.class)
 #if ("$!column.dictType" != "")
-    @DictFormat("${column.dictType}") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("${column.dictType}") // TODO 程式碼最佳化：建議設定到對應的 DictTypeConstants 列舉類中
 #end
-#elseif ("$!column.dictType" != "")##处理枚举值
+#elseif ("$!column.dictType" != "")##處理列舉值
     @ExcelProperty(value = "${column.columnComment}", converter = DictConvert.class)
-    @DictFormat("${column.dictType}") // TODO 代码优化：建议设置到对应的 DictTypeConstants 枚举类中
+    @DictFormat("${column.dictType}") // TODO 程式碼最佳化：建議設定到對應的 DictTypeConstants 列舉類中
 #else
     @ExcelProperty("${column.columnComment}")
 #end
-## 3. 处理字段定义
+## 3. 處理欄位定義
     private ${codegenHelper.getJavaType($column)} ${column.javaField};
 
 #end

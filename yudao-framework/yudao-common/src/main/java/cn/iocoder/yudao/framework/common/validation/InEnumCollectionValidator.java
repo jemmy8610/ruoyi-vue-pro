@@ -11,9 +11,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * {@link InEnum} 集合校验器，适用于 Collection 字段，要求每个元素都在枚举的 {@link ArrayValuable#array()} 候选值中
+ * {@link InEnum} 集合驗證器，適用於 Collection 欄位，要求每個元素都在列舉的 {@link ArrayValuable#array()} 候選值中
  *
- * 集合为 null 或空集合时放行；集合中的每个元素须出现在枚举候选值中。校验失败时，提示语中的 {value} 替换为合法候选值
+ * 集合為 null 或空集合時放行；集合中的每個元素須出現在列舉候選值中。驗證失敗時，提示語中的 {value} 替換為合法候選值
  */
 public class InEnumCollectionValidator implements ConstraintValidator<InEnum, Collection<?>> {
 
@@ -34,14 +34,14 @@ public class InEnumCollectionValidator implements ConstraintValidator<InEnum, Co
         if (list == null) {
             return true;
         }
-        // 校验通过
+        // 驗證透過
         if (CollUtil.containsAll(values, list)) {
             return true;
         }
-        // 校验不通过，自定义提示语句
-        context.disableDefaultConstraintViolation(); // 禁用默认的 message 的值
+        // 驗證不透過，自定義提示語句
+        context.disableDefaultConstraintViolation(); // 禁用預設的 message 的值
         context.buildConstraintViolationWithTemplate(context.getDefaultConstraintMessageTemplate()
-                .replace("{value}", values.toString())).addConstraintViolation(); // 重新添加错误提示语句
+                .replace("{value}", values.toString())).addConstraintViolation(); // 重新新增錯誤提示語句
         return false;
     }
 

@@ -14,7 +14,7 @@ import java.lang.annotation.Target;
 /**
  * 地址
  *
- * 用于 {@link DesensitizeTest} 测试使用
+ * 用於 {@link DesensitizeTest} 測試使用
  *
  * @author gaibu
  */

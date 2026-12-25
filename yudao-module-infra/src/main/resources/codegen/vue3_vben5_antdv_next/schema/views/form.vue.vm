@@ -11,7 +11,7 @@ import { message#if ($table.templateType == 10 || $table.templateType == 12), Ta
 import { useVbenForm } from '#/adapter/form';
 import { create${simpleClassName}, get${simpleClassName}, update${simpleClassName} } from '#/api/${table.moduleName}/${table.businessName}';
 import { $t } from '#/locales';
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 10 || $table.templateType == 12 )
   #foreach ($subSimpleClassName in $subSimpleClassNames)
   #set ($index = $foreach.count - 1)
@@ -29,11 +29,11 @@ const getTitle = computed(() => {
     ? $t('ui.actionTitle.edit', ['${table.classComment}'])
     : $t('ui.actionTitle.create', ['${table.classComment}']);
 });
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 10 || $table.templateType == 12 )
   #if ( $subTables && $subTables.size() > 0 )
 
-  /** 子表的表单 */
+  /** 子表的表單 */
   const subTabsName = ref('$subClassNameVars.get(0)')
     #foreach ($subClassNameVar in $subClassNameVars)
       #set ($index = $foreach.count - 1)
@@ -62,10 +62,10 @@ const [Modal, modalApi] = useVbenModal({
     if (!valid) {
       return;
     }
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 10 || $table.templateType == 12 )
       #if ( $subTables && $subTables.size() > 0 )
-        // 校验子表单
+        // 驗證子表單
         #foreach ($subTable in $subTables)
           #set ($index = $foreach.count - 1)
           #set ($subClassNameVar = $subClassNameVars.get($index))
@@ -78,12 +78,12 @@ const [Modal, modalApi] = useVbenModal({
       #end
 #end
     modalApi.lock();
-    // 提交表单
+    // 提交表單
     const data = (await formApi.getValues()) as ${apiName}.${simpleClassName};
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 10 || $table.templateType == 12 )
       #if ( $subTables && $subTables.size() > 0 )
-        // 拼接子表的数据
+        // 拼接子表的資料
         #foreach ($subTable in $subTables)
           #set ($index = $foreach.count - 1)
           #set ($subClassNameVar = $subClassNameVars.get($index))
@@ -97,7 +97,7 @@ const [Modal, modalApi] = useVbenModal({
 #end
     try {
       await (formData.value?.id ? update${simpleClassName}(data) : create${simpleClassName}(data));
-      // 关闭并提示
+      // 關閉並提示
       await modalApi.close();
       emit('success');
       message.success($t('ui.actionMessage.operationSuccess'));
@@ -110,11 +110,11 @@ const [Modal, modalApi] = useVbenModal({
       formData.value = undefined;
       return;
     }
-    // 加载数据
+    // 載入資料
     const data = modalApi.getData() as ${apiName}.${simpleClassName};
     if (!data || !data.id) {
-#if (${table.templateType} == 2)## 树表特有
-      // 设置上级
+#if (${table.templateType} == 2)## 樹表特有
+      // 設定上級
       await formApi.setValues(data);
 #end
       return;
@@ -123,13 +123,13 @@ const [Modal, modalApi] = useVbenModal({
     try {
       formData.value = await get${simpleClassName}(data.id);
 #foreach ($column in $codegenHelper.getCollectionFormColumns($columns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-      formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String); // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+      formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String); // 多選欄位：歷史資料可能為 null
 #else
-      formData.value.${column.javaField} ??= []; // 多选字段：历史数据可能为 null
+      formData.value.${column.javaField} ??= []; // 多選欄位：歷史資料可能為 null
 #end
 #end
-      // 设置到 values
+      // 設定到 values
       await formApi.setValues(formData.value);
     } finally {
       modalApi.unlock();
@@ -141,9 +141,9 @@ const [Modal, modalApi] = useVbenModal({
 <template>
   <Modal :title="getTitle">
     <Form class="mx-4" />
-## 特殊：主子表专属逻辑
+## 特殊：主子表專屬邏輯
 #if ( $table.templateType == 10 || $table.templateType == 12 )
-      <!-- 子表的表单 -->
+      <!-- 子表的表單 -->
       <Tabs v-model:active-key="subTabsName">
         #foreach ($subTable in $subTables)
           #set ($index = $foreach.count - 1)

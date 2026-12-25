@@ -6,23 +6,23 @@ import jakarta.validation.Valid;
 import org.springframework.scheduling.annotation.Async;
 
 /**
- * API 错误日志的 API 接口
+ * API 錯誤日誌的 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface ApiErrorLogCommonApi {
 
     /**
-     * 创建 API 错误日志
+     * 建立 API 錯誤日誌
      *
-     * @param createDTO 创建信息
+     * @param createDTO 建立資訊
      */
     void createApiErrorLog(@Valid ApiErrorLogCreateReqDTO createDTO);
 
     /**
-     * 【异步】创建 API 异常日志
+     * 【非同步】建立 API 異常日誌
      *
-     * @param createDTO 异常日志 DTO
+     * @param createDTO 異常日誌 DTO
      */
     @Async
     default void createApiErrorLogAsync(ApiErrorLogCreateReqDTO createDTO) {

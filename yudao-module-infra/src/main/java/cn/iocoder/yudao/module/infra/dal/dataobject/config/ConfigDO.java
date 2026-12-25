@@ -9,53 +9,53 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 参数配置表
+ * 參數設定表
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("infra_config")
-@KeySequence("infra_config_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("infra_config_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @TenantIgnore
 public class ConfigDO extends BaseDO {
 
     /**
-     * 参数主键
+     * 引數主鍵
      */
     @TableId
     private Long id;
     /**
-     * 参数分类
+     * 引數分類
      */
     private String category;
     /**
-     * 参数名称
+     * 引數名稱
      */
     private String name;
     /**
-     * 参数键名
+     * 參數鍵名
      *
-     * 支持多 DB 类型时，无法直接使用 key + @TableField("config_key") 来实现转换，原因是 "config_key" AS key 而存在报错
+     * 支援多 DB 型別時，無法直接使用 key + @TableField("config_key") 來實現轉換，原因是 "config_key" AS key 而存在報錯
      */
     private String configKey;
     /**
-     * 参数键值
+     * 參數鍵值
      */
     private String value;
     /**
-     * 参数类型
+     * 引數型別
      *
-     * 枚举 {@link ConfigTypeEnum}
+     * 列舉 {@link ConfigTypeEnum}
      */
     private Integer type;
     /**
-     * 是否可见
+     * 是否可見
      *
-     * 不可见的参数，一般是敏感参数，前端不可获取
+     * 不可見的引數，一般是敏感引數，前端不可取得
      */
     private Boolean visible;
     /**
-     * 备注
+     * 備註
      */
     private String remark;
 

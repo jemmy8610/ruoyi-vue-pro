@@ -8,7 +8,7 @@ import cn.iocoder.yudao.module.system.framework.sms.core.client.dto.SmsTemplateR
 import java.util.List;
 
 /**
- * 簡訊客戶端，用於對接各簡訊平臺的 SDK，實現簡訊傳送等功能
+ * 簡訊客戶端，用於對接各簡訊平台的 SDK，實現簡訊傳送等功能
  *
  * @author zzf
  * @since 2021/1/25 14:14
@@ -26,9 +26,9 @@ public interface SmsClient {
      * 傳送訊息
      *
      * @param logId 日誌編號
-     * @param mobile 手機號
-     * @param apiTemplateId 簡訊 API 的模板編號
-     * @param templateParams 簡訊模板引數。透過 List 陣列，保證引數的順序
+     * @param mobile 手機號碼
+     * @param apiTemplateId 簡訊 API 的範本編號
+     * @param templateParams 簡訊範本引數。透過 List 陣列，保證引數的順序
      * @return 簡訊傳送結果
      */
     SmsSendRespDTO sendSms(Long logId, String mobile, String apiTemplateId,
@@ -44,12 +44,12 @@ public interface SmsClient {
     List<SmsReceiveRespDTO> parseSmsReceiveStatus(String text) throws Throwable;
 
     /**
-     * 查詢指定的簡訊模板
+     * 查詢指定的簡訊範本
      *
      * 如果查詢失敗，則返回 null 空
      *
-     * @param apiTemplateId 簡訊 API 的模板編號
-     * @return 簡訊模板
+     * @param apiTemplateId 簡訊 API 的範本編號
+     * @return 簡訊範本
      */
     SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable;
 

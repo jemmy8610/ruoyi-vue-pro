@@ -8,44 +8,44 @@ import lombok.Getter;
 import java.util.Arrays;
 
 /**
- * AJ-Report 数据集的数据转换阶段
+ * AJ-Report 資料集的資料轉換階段
  *
- * AJ 原版只有查询后的结果转换；前置处理参考 AJ-Report Pro 的 execute_type（before、after），取值相同
+ * AJ 原版只有查詢後的結果轉換；前置處理參考 AJ-Report Pro 的 execute_type（before、after），取值相同
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public enum AjDataSetTransformStageEnum implements ArrayValuable<String> {
 
     /**
-     * 前置处理：查询前执行，输入、输出都是查询参数；只支持 js、javaBean 脚本
+     * 前置處理：查詢前執行，輸入、輸出都是查詢引數；只支援 js、javaBean 指令碼
      */
-    BEFORE("before", "前置处理"),
+    BEFORE("before", "前置處理"),
     /**
-     * 后置转换：查询后转换数据行，即 AJ 原版的数据转换
+     * 後置轉換：查詢後轉換資料行，即 AJ 原版的資料轉換
      */
-    AFTER("after", "后置转换");
+    AFTER("after", "後置轉換");
 
     /**
-     * 全部阶段值
+     * 全部階段值
      */
     public static final String[] ARRAYS = Arrays.stream(values()).map(AjDataSetTransformStageEnum::getStage).toArray(String[]::new);
 
     /**
-     * 阶段
+     * 階段
      */
     private final String stage;
     /**
-     * 名称
+     * 名稱
      */
     private final String name;
 
     /**
-     * 规范化阶段：空白（旧数据、原版导入的定义）按后置
+     * 規範化階段：空白（舊資料、原版匯入的定義）按後置
      *
-     * @param stage 阶段，可为空
-     * @return 阶段；不是已知取值时为 null
+     * @param stage 階段，可為空
+     * @return 階段；不是已知取值時為 null
      */
     public static AjDataSetTransformStageEnum of(String stage) {
         if (StrUtil.isBlank(stage)) {

@@ -1,13 +1,13 @@
 <template>
   <view class="yd-page-container">
-    <!-- 顶部导航栏 -->
+    <!-- 頂部導航欄 -->
     <wd-navbar
       :title="getTitle"
       left-arrow placeholder safe-area-inset-top fixed
       @click-left="handleBack"
     />
 
-    <!-- 表单区域 -->
+    <!-- 表單區域 -->
     <view>
       <wd-form ref="formRef" :model="formData" :schema="formSchema">
         <wd-cell-group border>
@@ -18,7 +18,7 @@
 #set ($javaType = $column.javaType)
 #set ($comment = $column.columnComment)
 #set ($dictMethod = "getDictOptions")
-#if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+#if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
 #set ($dictMethod = "getStrDictOptions")
 #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
 #set ($dictMethod = "getIntDictOptions")
@@ -27,7 +27,7 @@
 #elseif ($javaType == "Boolean")
 #set ($dictMethod = "getBoolDictOptions")
 #end
-## 树表的父级选择
+## 樹表的父級選擇
 #if ($table.templateType == 2 && $column.id == $treeParentColumn.id)
           <yd-tree-select
             v-model="formData.${javaField}"
@@ -35,9 +35,9 @@
             label="${comment}"
             prop="${javaField}"
             :props="{ label: '${treeNameColumn.javaField}', value: '${primaryColumn.javaField}' }"
-            placeholder="请选择${comment}"
+            placeholder="請選擇${comment}"
           />
-## 下拉选择（字典）→ yd-form-picker，内部按 dictType 解析选项，适合选项较多
+## 下拉選擇（字典）→ yd-form-picker，內部按 dictType 解析選項，適合選項較多
 #elseif ($column.htmlType == "select" && $dictType && "" != $dictType)
           <yd-form-picker
             v-model="formData.${javaField}"
@@ -52,9 +52,9 @@
             dict-kind="str"
 #end
 #end
-            placeholder="请选择${comment}"
+            placeholder="請選擇${comment}"
           />
-## 单选（字典）→ radio-group，适合选项较少
+## 單選（字典）→ radio-group，適合選項較少
 #elseif ($column.htmlType == "radio" && $dictType && "" != $dictType)
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}" center>
             <wd-radio-group v-model="formData.${javaField}" type="button">
@@ -67,7 +67,7 @@
               </wd-radio>
             </wd-radio-group>
           </wd-form-item>
-## 多选（集合字段）→ checkbox-group，JSON 数组存储
+## 多選（集合欄位）→ checkbox-group，JSON 陣列儲存
 #elseif ($codegenHelper.isCollection($column))
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}">
             <wd-checkbox-group v-model="formData.${javaField}">
@@ -82,7 +82,7 @@
 #end
             </wd-checkbox-group>
           </wd-form-item>
-## 数字类型（无字典）
+## 數字型別（無字典）
 #elseif (${javaType.toLowerCase()} == "long" || ${javaType.toLowerCase()} == "integer" || ${javaType.toLowerCase()} == "short" || ${javaType.toLowerCase()} == "float" || ${javaType.toLowerCase()} == "double" || ${javaType.toLowerCase()} == "bigdecimal" || ${javaType.toLowerCase()} == "byte")
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}">
             <wd-input-number
@@ -97,12 +97,12 @@
               :min="0"
             />
           </wd-form-item>
-## 布尔类型
+## 布林型別
 #elseif (${javaType.toLowerCase()} == "boolean")
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}" center>
             <wd-switch v-model="formData.${javaField}" />
           </wd-form-item>
-## 日期时间类型
+## 日期時間型別
 #elseif (${javaType.toLowerCase()} == "date" || ${javaType.toLowerCase()} == "localdate" || ${javaType.toLowerCase()} == "localdatetime")
 #set ($pickerType = "date")
 #if (${javaType.toLowerCase()} == "localdatetime")
@@ -118,7 +118,7 @@
 #else
             :value="formData.${javaField} ? formatDate(formData.${javaField}) : ''"
 #end
-            placeholder="请选择${comment}"
+            placeholder="請選擇${comment}"
             @click="${javaField}Visible = true"
           />
           <wd-datetime-picker
@@ -127,13 +127,13 @@
             type="${pickerType}"
             @update:model-value="value => formData.${javaField} = value"
           />
-## 文本域
+## 文字域
 #elseif ($column.htmlType == "textarea" || $column.htmlType == "editor")
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}">
             <wd-textarea
               v-model="formData.${javaField}"
               clearable
-              placeholder="请输入${comment}"
+              placeholder="請輸入${comment}"
 #if ($column.htmlType == "editor")
               :maxlength="2000"
 #else
@@ -142,23 +142,23 @@
               show-word-limit
             />
           </wd-form-item>
-## 图片上传 → yd-upload-img（包 wd-form-item 才能注册到 wd-form 做校验/错误展示）
+## 圖片上傳 → yd-upload-img（包 wd-form-item 才能註冊到 wd-form 做驗證/錯誤展示）
 #elseif ($column.htmlType == "imageUpload")
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}">
             <yd-upload-img v-model="formData.${javaField}" directory="${table.moduleName}/${table.businessName}" />
           </wd-form-item>
-## 文件上传 → yd-upload-file
+## 檔案上傳 → yd-upload-file
 #elseif ($column.htmlType == "fileUpload")
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}">
             <yd-upload-file v-model="formData.${javaField}" :limit="1" directory="${table.moduleName}/${table.businessName}" />
           </wd-form-item>
-## 默认：文本输入
+## 預設：文字輸入
 #else
           <wd-form-item title="${comment}" title-width="180rpx" prop="${javaField}">
             <wd-input
               v-model="formData.${javaField}"
               clearable
-              placeholder="请输入${comment}"
+              placeholder="請輸入${comment}"
             />
           </wd-form-item>
 #end
@@ -178,7 +178,7 @@
         <text class="text-28rpx text-[#333] font-semibold">${subTable.classComment}</text>
 #if ($subTable.subJoinMany)
         <wd-button size="small" type="primary" variant="plain" @click="add${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.substring(1)}">
-          添加
+          新增
         </wd-button>
 #else
         <wd-button
@@ -188,14 +188,14 @@
           variant="plain"
           @click="add${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.substring(1)}()"
         >
-          添加
+          新增
         </wd-button>
 #end
       </view>
       <view class="px-24rpx">
 #if ($subTable.subJoinMany)
         <view v-if="!${subClassNameVar}s.length" class="rounded-12rpx bg-white py-40rpx text-center text-26rpx text-[#999]">
-          暂无${subTable.classComment}
+          暫無${subTable.classComment}
         </view>
         <view
           v-for="(item, index) in ${subClassNameVar}s"
@@ -204,14 +204,14 @@
         >
           <view class="mb-16rpx flex justify-end">
             <wd-button size="small" type="danger" variant="plain" @click="remove${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.substring(1)}(index)">
-              删除
+              刪除
             </wd-button>
           </view>
 #foreach ($column in $subColumns)
 #if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
 #set ($javaType = $column.javaType.toLowerCase())
 #set ($dictMethod = "getDictOptions")
-#if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+#if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
 #set ($dictMethod = "getStrDictOptions")
 #elseif ($column.javaType == "Integer" || $column.javaType == "Long" || $column.javaType == "Byte" || $column.javaType == "Short")
 #set ($dictMethod = "getIntDictOptions")
@@ -233,7 +233,7 @@
             dict-kind="str"
 #end
 #end
-            placeholder="请选择${column.columnComment}"
+            placeholder="請選擇${column.columnComment}"
           />
 #elseif ($column.htmlType == "radio" && $column.dictType && "" != $column.dictType)
           <wd-form-item title="${column.columnComment}" title-width="180rpx" center>
@@ -247,7 +247,7 @@
               </wd-radio>
             </wd-radio-group>
           </wd-form-item>
-## 多选（集合字段）→ checkbox-group，JSON 数组存储
+## 多選（集合欄位）→ checkbox-group，JSON 陣列儲存
 #elseif ($codegenHelper.isCollection($column))
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
             <wd-checkbox-group v-model="item.${column.javaField}">
@@ -294,7 +294,7 @@
 #else
             :value="item.${column.javaField} ? formatDate(item.${column.javaField}) : ''"
 #end
-            placeholder="请选择${column.columnComment}"
+            placeholder="請選擇${column.columnComment}"
             @click="subDateVisible[`${subClassNameVar}s.#[[${]]#index#[[}]]#.${column.javaField}`] = true"
           />
           <wd-datetime-picker
@@ -308,7 +308,7 @@
             <wd-textarea
               v-model="item.${column.javaField}"
               clearable
-              placeholder="请输入${column.columnComment}"
+              placeholder="請輸入${column.columnComment}"
 #if ($column.htmlType == "editor")
               :maxlength="2000"
 #else
@@ -326,7 +326,7 @@
           </wd-form-item>
 #else
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
-            <wd-input v-model="item.${column.javaField}" clearable placeholder="请输入${column.columnComment}" />
+            <wd-input v-model="item.${column.javaField}" clearable placeholder="請輸入${column.columnComment}" />
           </wd-form-item>
 #end
 #end
@@ -334,14 +334,14 @@
         </view>
 #else
         <view v-if="!${subClassNameVar}" class="rounded-12rpx bg-white py-40rpx text-center text-26rpx text-[#999]">
-          暂无${subTable.classComment}
+          暫無${subTable.classComment}
         </view>
         <view v-else class="rounded-12rpx bg-white p-24rpx shadow-sm">
 #foreach ($column in $subColumns)
 #if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && $column.id != $subJoinColumn.id)
 #set ($javaType = $column.javaType.toLowerCase())
 #set ($dictMethod = "getDictOptions")
-#if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+#if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
 #set ($dictMethod = "getStrDictOptions")
 #elseif ($column.javaType == "Integer" || $column.javaType == "Long" || $column.javaType == "Byte" || $column.javaType == "Short")
 #set ($dictMethod = "getIntDictOptions")
@@ -363,7 +363,7 @@
             dict-kind="str"
 #end
 #end
-            placeholder="请选择${column.columnComment}"
+            placeholder="請選擇${column.columnComment}"
           />
 #elseif ($column.htmlType == "radio" && $column.dictType && "" != $column.dictType)
           <wd-form-item title="${column.columnComment}" title-width="180rpx" center>
@@ -377,7 +377,7 @@
               </wd-radio>
             </wd-radio-group>
           </wd-form-item>
-## 多选（集合字段）→ checkbox-group，JSON 数组存储
+## 多選（集合欄位）→ checkbox-group，JSON 陣列儲存
 #elseif ($codegenHelper.isCollection($column))
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
             <wd-checkbox-group v-model="${subClassNameVar}.${column.javaField}">
@@ -424,7 +424,7 @@
 #else
             :value="${subClassNameVar}.${column.javaField} ? formatDate(${subClassNameVar}.${column.javaField}) : ''"
 #end
-            placeholder="请选择${column.columnComment}"
+            placeholder="請選擇${column.columnComment}"
             @click="subDateVisible['${subClassNameVar}.${column.javaField}'] = true"
           />
           <wd-datetime-picker
@@ -438,7 +438,7 @@
             <wd-textarea
               v-model="${subClassNameVar}.${column.javaField}"
               clearable
-              placeholder="请输入${column.columnComment}"
+              placeholder="請輸入${column.columnComment}"
 #if ($column.htmlType == "editor")
               :maxlength="2000"
 #else
@@ -456,7 +456,7 @@
           </wd-form-item>
 #else
           <wd-form-item title="${column.columnComment}" title-width="180rpx">
-            <wd-input v-model="${subClassNameVar}.${column.javaField}" clearable placeholder="请输入${column.columnComment}" />
+            <wd-input v-model="${subClassNameVar}.${column.javaField}" clearable placeholder="請輸入${column.columnComment}" />
           </wd-form-item>
 #end
 #end
@@ -468,7 +468,7 @@
 #end
     </view>
 
-    <!-- 底部保存按钮 -->
+    <!-- 底部儲存按鈕 -->
     <view class="yd-detail-footer">
       <wd-button
         type="primary"
@@ -476,7 +476,7 @@
         :loading="formLoading"
         @click="handleSubmit"
       >
-        保存
+        儲存
       </wd-button>
     </view>
   </view>
@@ -516,7 +516,7 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 #if (($column.createOperation || $column.updateOperation) && !$column.primaryKey
       && $codegenHelper.isCollection($column) && $column.dictType && "" != $column.dictType)
 #set ($hasDict = 1)
-#if ($column.javaType == "String" || $column.javaType == "Long")## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+#if ($column.javaType == "String" || $column.javaType == "Long")## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
 #set ($hasGetStrDictOptions = 1)
 #else
 #set ($hasGetIntDictOptions = 1)
@@ -551,7 +551,7 @@ import type { FormInstance } from '@wot-ui/ui/components/wd-form/types'
 #if (($column.createOperation || $column.updateOperation) && !$column.primaryKey
       && $codegenHelper.isCollection($column) && $column.dictType && "" != $column.dictType)
 #set ($hasDict = 1)
-#if ($column.javaType == "String" || $column.javaType == "Long")## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+#if ($column.javaType == "String" || $column.javaType == "Long")## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
 #set ($hasGetStrDictOptions = 1)
 #else
 #set ($hasGetIntDictOptions = 1)
@@ -656,8 +656,8 @@ definePage({
 })
 
 const toast = useToast()
-const getTitle = computed(() => props.id ? '编辑${table.classComment}' : '新增${table.classComment}')
-const formLoading = ref(false) // 表单提交状态
+const getTitle = computed(() => props.id ? '編輯${table.classComment}' : '新增${table.classComment}')
+const formLoading = ref(false) // 表單提交狀態
 const formData = ref<Partial<${simpleClassName}>>({
 #foreach($column in $columns)
 #if (($column.createOperation || $column.updateOperation) || $column.primaryKey)
@@ -687,7 +687,7 @@ const formData = ref<Partial<${simpleClassName}>>({
 #end
 #end
 #end
-}) // 表单数据
+}) // 表單資料
 #if ($table.templateType == 10 || $table.templateType == 12)
 #foreach ($subTable in $subTables)
 #set ($index = $foreach.count - 1)
@@ -696,32 +696,32 @@ const formData = ref<Partial<${simpleClassName}>>({
 #set ($subColumns = $subColumnsList.get($index))
 #set ($subJoinColumn = $subJoinColumns.get($index))
 #if ($subTable.subJoinMany)
-const ${subClassNameVar}s = ref<Partial<${subSimpleClassName}>[]>([]) // ${subTable.classComment}数据
+const ${subClassNameVar}s = ref<Partial<${subSimpleClassName}>[]>([]) // ${subTable.classComment}資料
 #else
-const ${subClassNameVar} = ref<Partial<${subSimpleClassName}> | null>(null) // ${subTable.classComment}数据
+const ${subClassNameVar} = ref<Partial<${subSimpleClassName}> | null>(null) // ${subTable.classComment}資料
 #end
 #end
 #end
 #foreach($column in $columns)
 #if (($column.createOperation || $column.updateOperation) && !$column.primaryKey && (${column.javaType.toLowerCase()} == "date" || ${column.javaType.toLowerCase()} == "localdate" || ${column.javaType.toLowerCase()} == "localdatetime"))
-const ${column.javaField}Visible = ref(false) // ${column.columnComment}选择器状态
+const ${column.javaField}Visible = ref(false) // ${column.columnComment}選擇器狀態
 #end
 #end
 #if ($hasSubDate == 1)
-const subDateVisible = ref<Record<string, boolean>>({}) // 子表日期选择器状态
+const subDateVisible = ref<Record<string, boolean>>({}) // 子表日期選擇器狀態
 #end
 const formSchema = createFormSchema({
 #foreach($column in $columns)
 #set ($javaFieldLower = $column.javaField.toLowerCase())
 #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !$column.primaryKey
         && $javaFieldLower != "createtime" && $javaFieldLower != "updatetime")
-  ${column.javaField}: [{ required: true, message: '${column.columnComment}不能为空' }],
+  ${column.javaField}: [{ required: true, message: '${column.columnComment}不能為空' }],
 #end
 #end
-}) // 表单校验规则
-const formRef = ref<FormInstance>() // 表单组件引用
+}) // 表單驗證規則
+const formRef = ref<FormInstance>() // 表單元件引用
 #if ($table.templateType == 2)
-const treeData = ref<${simpleClassName}[]>([]) // 父级树形选项
+const treeData = ref<${simpleClassName}[]>([]) // 父級樹形選項
 #end
 
 #if ($table.templateType == 10 || $table.templateType == 12)
@@ -735,7 +735,7 @@ const treeData = ref<${simpleClassName}[]>([]) // 父级树形选项
 #set ($subClassNameVar = $subClassNameVars.get($index))
 #set ($subColumns = $subColumnsList.get($index))
 #set ($subJoinColumn = $subJoinColumns.get($index))
-/** 添加${subTable.classComment} */
+/** 新增${subTable.classComment} */
 function add${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.substring(1)}() {
   ${subClassNameVar}s.value.push({
 #foreach ($column in $subColumns)
@@ -753,13 +753,13 @@ function add${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.sub
   })
 }
 
-/** 删除${subTable.classComment} */
+/** 刪除${subTable.classComment} */
 function remove${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.substring(1)}(index: number) {
   ${subClassNameVar}s.value.splice(index, 1)
 }
 
 #else
-/** 添加${subTable.classComment} */
+/** 新增${subTable.classComment} */
 function add${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.substring(1)}() {
   ${subClassNameVar}.value = {
 #foreach ($column in $subColumns)
@@ -779,9 +779,9 @@ function add${subClassNameVar.substring(0,1).toUpperCase()}${subClassNameVar.sub
 
 #end
 #end
-/** 校验主子表数据 */
+/** 驗證主子表資料 */
 function isEmptySubValue(value: unknown) {
-#if ($codegenHelper.hasSubCollectionFormColumn($subColumnsList))## 集合字段：空数组视为未填写
+#if ($codegenHelper.hasSubCollectionFormColumn($subColumnsList))## 集合欄位：空陣列視為未填寫
   return value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)
 #else
   return value === undefined || value === null || value === ''
@@ -802,7 +802,7 @@ function validateSubTables() {
 #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !$column.primaryKey
           && $column.id != $subJoinColumn.id && $javaFieldLower != "createtime" && $javaFieldLower != "updatetime")
     if (isEmptySubValue(item.${column.javaField})) {
-      toast.warning(`${subTable.classComment}第#[[${]]#index + 1#[[}]]#项的${column.columnComment}不能为空`)
+      toast.warning(`${subTable.classComment}第#[[${]]#index + 1#[[}]]#項的${column.columnComment}不能為空`)
       return false
     }
 #end
@@ -815,7 +815,7 @@ function validateSubTables() {
 #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !$column.primaryKey
           && $column.id != $subJoinColumn.id && $javaFieldLower != "createtime" && $javaFieldLower != "updatetime")
     if (isEmptySubValue(${subClassNameVar}.value.${column.javaField})) {
-      toast.warning('${subTable.classComment}的${column.columnComment}不能为空')
+      toast.warning('${subTable.classComment}的${column.columnComment}不能為空')
       return false
     }
 #end
@@ -827,12 +827,12 @@ function validateSubTables() {
 }
 
 #end
-/** 返回上一页 */
+/** 返回上一頁 */
 function handleBack() {
   navigateBackPlus('/pages-${table.moduleName}/${table.businessName}/index')
 }
 
-/** 加载${table.classComment}详情 */
+/** 載入${table.classComment}詳情 */
 async function getDetail() {
   if (!props.id) {
     return
@@ -854,10 +854,10 @@ async function getDetail() {
   ])
   formData.value = data
 #foreach ($column in $codegenHelper.getCollectionFormColumns($columns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-  formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+  formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多選欄位：歷史資料可能為 null
 #else
-  formData.value.${column.javaField} ??= [] // 多选字段：历史数据可能为 null
+  formData.value.${column.javaField} ??= [] // 多選欄位：歷史資料可能為 null
 #end
 #end
 #foreach ($subTable in $subTables)
@@ -869,10 +869,10 @@ async function getDetail() {
 #if ($codegenHelper.hasCollectionFormColumn($subColumns))
   ${subClassNameVar}s.value.forEach((item) => {
 #foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-    item.${column.javaField} = (item.${column.javaField} ?? []).map(String) // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+    item.${column.javaField} = (item.${column.javaField} ?? []).map(String) // 多選欄位：歷史資料可能為 null
 #else
-    item.${column.javaField} ??= [] // 多选字段：历史数据可能为 null
+    item.${column.javaField} ??= [] // 多選欄位：歷史資料可能為 null
 #end
 #end
   })
@@ -882,10 +882,10 @@ async function getDetail() {
 #if ($codegenHelper.hasCollectionFormColumn($subColumns))
   if (${subClassNameVar}.value) {
 #foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-    ${subClassNameVar}.value.${column.javaField} = (${subClassNameVar}.value.${column.javaField} ?? []).map(String) // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+    ${subClassNameVar}.value.${column.javaField} = (${subClassNameVar}.value.${column.javaField} ?? []).map(String) // 多選欄位：歷史資料可能為 null
 #else
-    ${subClassNameVar}.value.${column.javaField} ??= [] // 多选字段：历史数据可能为 null
+    ${subClassNameVar}.value.${column.javaField} ??= [] // 多選欄位：歷史資料可能為 null
 #end
 #end
   }
@@ -895,16 +895,16 @@ async function getDetail() {
 #else
   formData.value = await get${simpleClassName}(props.id)
 #foreach ($column in $codegenHelper.getCollectionFormColumns($columns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-  formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+  formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String) // 多選欄位：歷史資料可能為 null
 #else
-  formData.value.${column.javaField} ??= [] // 多选字段：历史数据可能为 null
+  formData.value.${column.javaField} ??= [] // 多選欄位：歷史資料可能為 null
 #end
 #end
 #end
 }
 
-/** 提交表单 */
+/** 提交表單 */
 async function handleSubmit() {
   const { valid } = await formRef.value.validate()
   if (!valid) {
@@ -950,7 +950,7 @@ onMounted(async () => {
   const data = await get${simpleClassName}List()
   treeData.value = [{
     ${primaryColumn.javaField}: 0,
-    ${treeNameColumn.javaField}: '顶级${table.classComment}',
+    ${treeNameColumn.javaField}: '頂級${table.classComment}',
     ${treeParentColumn.javaField}: 0,
     children: handleTree(data, '${primaryColumn.javaField}', '${treeParentColumn.javaField}'),
   } as ${simpleClassName}]

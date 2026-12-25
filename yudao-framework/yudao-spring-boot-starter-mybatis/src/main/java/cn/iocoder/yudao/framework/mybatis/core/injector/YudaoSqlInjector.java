@@ -12,13 +12,13 @@ import org.apache.ibatis.session.Configuration;
 import java.util.List;
 
 /**
- * 自定义 SQL 注入器
+ * 自定義 SQL 注入器
  *
- * 在 MyBatis Plus Join 的 {@link MPJSqlInjector} 基础上，将 selectMaps 的结果行替换为 {@link CaseInsensitiveResultMap}，
- * 解决 PostgreSQL、Oracle 等数据库列标签大小写折叠，导致按固定 key 取不到值的问题；
- * 并增加锁定读使用的内置查询 {@link SelectForUpdateMethod}
+ * 在 MyBatis Plus Join 的 {@link MPJSqlInjector} 基礎上，將 selectMaps 的結果行替換為 {@link CaseInsensitiveResultMap}，
+ * 解決 PostgreSQL、Oracle 等資料庫列標籤大小寫摺疊，導致按固定 key 取不到值的問題；
+ * 並增加鎖定讀使用的內建查詢 {@link SelectForUpdateMethod}
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class YudaoSqlInjector extends MPJSqlInjector {
 
@@ -33,9 +33,9 @@ public class YudaoSqlInjector extends MPJSqlInjector {
     }
 
     /**
-     * 结果行为 {@link CaseInsensitiveResultMap} 的 selectMaps
+     * 結果行為 {@link CaseInsensitiveResultMap} 的 selectMaps
      *
-     * 仅修改结果类型，SQL 仍由 MyBatis Plus Join 的 {@link SelectMaps} 生成，兼容 MPJ 的 Wrapper
+     * 僅修改結果型別，SQL 仍由 MyBatis Plus Join 的 {@link SelectMaps} 生成，相容 MPJ 的 Wrapper
      */
     private static class CaseInsensitiveSelectMaps extends SelectMaps {
 

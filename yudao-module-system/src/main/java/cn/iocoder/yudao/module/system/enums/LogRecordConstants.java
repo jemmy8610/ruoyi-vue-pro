@@ -17,8 +17,8 @@ public interface LogRecordConstants {
     String SYSTEM_USER_UPDATE_SUCCESS = "更新了使用者【{{#user.nickname}}】: {_DIFF{#updateReqVO}}";
     String SYSTEM_USER_DELETE_SUB_TYPE = "刪除使用者";
     String SYSTEM_USER_DELETE_SUCCESS = "刪除了使用者【{{#user.nickname}}】";
-    String SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE = "重置使用者密碼";
-    String SYSTEM_USER_UPDATE_PASSWORD_SUCCESS = "重置了使用者【{{#nickname}}】的密碼";
+    String SYSTEM_USER_UPDATE_PASSWORD_SUB_TYPE = "重設使用者密碼";
+    String SYSTEM_USER_UPDATE_PASSWORD_SUCCESS = "重設了使用者【{{#nickname}}】的密碼";
 
     // ======================= SYSTEM_ROLE 角色 =======================
 

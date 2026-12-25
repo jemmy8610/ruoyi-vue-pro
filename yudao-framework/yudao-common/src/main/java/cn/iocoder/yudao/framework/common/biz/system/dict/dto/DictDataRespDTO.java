@@ -4,15 +4,15 @@ import cn.iocoder.yudao.framework.common.enums.CommonStatusEnum;
 import lombok.Data;
 
 /**
- * 字典数据 Response DTO
+ * 字典資料 Response DTO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Data
 public class DictDataRespDTO {
 
     /**
-     * 字典标签
+     * 字典標籤
      */
     private String label;
     /**
@@ -20,13 +20,13 @@ public class DictDataRespDTO {
      */
     private String value;
     /**
-     * 字典类型
+     * 字典型別
      */
     private String dictType;
     /**
-     * 状态
+     * 狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
 

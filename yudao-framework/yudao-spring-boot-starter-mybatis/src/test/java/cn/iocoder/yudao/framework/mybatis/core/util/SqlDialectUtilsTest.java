@@ -58,16 +58,16 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
 
 /**
- * {@link SqlDialectUtils} 的单元测试
+ * {@link SqlDialectUtils} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SqlDialectUtilsTest {
 
     private static final String P = "${@cn.iocoder.yudao.framework.mybatis.core.util.SqlDialectUtils@";
 
     /**
-     * 输出日期运算片段的数据库类型
+     * 輸出日期運算片段的資料庫型別
      */
     private static final List<DbType> DATE_DB_TYPES = List.of(DbType.MYSQL, DbType.MARIADB, DbType.OCEAN_BASE,
             DbType.H2, DbType.DM, DbType.POSTGRE_SQL, DbType.KINGBASE_ES, DbType.OPENGAUSS, DbType.GAUSS_DB,
@@ -98,7 +98,7 @@ public class SqlDialectUtilsTest {
         assertEquals("TO_CHAR(t.create_time, 'YYYY-MM-DD')", SqlDialectUtils.formatDate(Dialect.POSTGRESQL, "t.create_time"));
         assertEquals("TO_CHAR(create_time, 'YYYY-MM-DD')", SqlDialectUtils.formatDate(Dialect.ORACLE, "create_time"));
         assertEquals("CONVERT(varchar(10), create_time, 23)", SqlDialectUtils.formatDate(Dialect.SQLSERVER, "create_time"));
-        // 达梦：原有片段；神通：没有 DATE_FORMAT
+        // 達夢：原有片段；神通：沒有 DATE_FORMAT
         assertEquals("DATE_FORMAT(create_time, '%Y-%m-%d')", SqlDialectUtils.formatDate(Dialect.DM, "create_time"));
         assertEquals("TO_CHAR(create_time, 'YYYY-MM-DD')", SqlDialectUtils.formatDate(Dialect.OSCAR, "create_time"));
     }
@@ -115,7 +115,7 @@ public class SqlDialectUtilsTest {
 
     @Test
     public void testFormatYearDashMonth() {
-        // 原有片段：与 formatDate、formatYearMonth 同族的 DATE_FORMAT；%m 为补零的两位月份（%c 不补零），不再使用达梦无法解析的单参数 CONCAT
+        // 原有片段：與 formatDate、formatYearMonth 同族的 DATE_FORMAT；%m 為補零的兩位月份（%c 不補零），不再使用達夢無法解析的單引數 CONCAT
         assertEquals("DATE_FORMAT(pay_time, '%Y-%m')", SqlDialectUtils.formatYearDashMonth(Dialect.ORIGINAL, "pay_time"));
         assertEquals("DATE_FORMAT(pay_time, '%Y-%m')", SqlDialectUtils.formatYearDashMonth(Dialect.H2, "pay_time"));
         assertEquals("TO_CHAR(pay_time, 'YYYY-MM')", SqlDialectUtils.formatYearDashMonth(Dialect.POSTGRESQL, "pay_time"));
@@ -130,12 +130,12 @@ public class SqlDialectUtilsTest {
 
     @Test
     public void testDate() {
-        // 原有片段：标准 CAST AS DATE，不再使用达梦不支持的 DATE 函数
+        // 原有片段：標準 CAST AS DATE，不再使用達夢不支援的 DATE 函式
         assertEquals("CAST(send_time AS DATE)", SqlDialectUtils.date(Dialect.ORIGINAL, "send_time"));
         assertEquals("TO_CHAR(send_time, 'YYYY-MM-DD')", SqlDialectUtils.date(Dialect.POSTGRESQL, "send_time"));
         assertEquals("TO_CHAR(send_time, 'YYYY-MM-DD')", SqlDialectUtils.date(Dialect.ORACLE, "send_time"));
         assertEquals("CONVERT(varchar(10), send_time, 23)", SqlDialectUtils.date(Dialect.SQLSERVER, "send_time"));
-        // 与 castDateText 的契约一致：原路径返回日期值，新方言返回 yyyy-MM-dd 文本
+        // 與 castDateText 的契約一致：原路徑返回日期值，新方言返回 yyyy-MM-dd 文字
         for (Dialect dialect : Dialect.values()) {
             assertEquals(SqlDialectUtils.castDateText(dialect, "t.send_time"), SqlDialectUtils.date(dialect, "t.send_time"));
         }
@@ -148,7 +148,7 @@ public class SqlDialectUtilsTest {
         assertEquals("TO_CHAR(create_time, 'YYYY-MM-DD')", SqlDialectUtils.castDateText(Dialect.ORACLE, "create_time"));
         assertEquals("CONVERT(varchar(10), create_time, 23)", SqlDialectUtils.castDateText(Dialect.SQLSERVER, "create_time"));
         assertEquals("CAST(create_time AS DATE)", SqlDialectUtils.castDateText(Dialect.DM, "create_time"));
-        // 神通：CAST AS DATE 保留时分秒，不能按天分组
+        // 神通：CAST AS DATE 保留時分秒，不能按天分組
         assertEquals("TO_CHAR(create_time, 'YYYY-MM-DD')", SqlDialectUtils.castDateText(Dialect.OSCAR, "create_time"));
     }
 
@@ -200,7 +200,7 @@ public class SqlDialectUtilsTest {
         assertEquals("EXTRACT(DAY FROM birthday)", SqlDialectUtils.dayOfMonth(Dialect.ORACLE, "birthday"));
         assertEquals("DAY(birthday)", SqlDialectUtils.dayOfMonth(Dialect.SQLSERVER, "birthday"));
         assertEquals("DAYOFMONTH(birthday)", SqlDialectUtils.dayOfMonth(Dialect.DM, "birthday"));
-        // 神通：没有 DAY 函数
+        // 神通：沒有 DAY 函式
         assertEquals("EXTRACT(DAY FROM birthday)", SqlDialectUtils.dayOfMonth(Dialect.OSCAR, "birthday"));
     }
 
@@ -208,7 +208,7 @@ public class SqlDialectUtilsTest {
     public void testHour() {
         assertEquals("HOUR(t.create_time)", SqlDialectUtils.hour(Dialect.ORIGINAL, "t.create_time"));
         assertEquals("CAST(EXTRACT(HOUR FROM t.create_time) AS INTEGER)", SqlDialectUtils.hour(Dialect.POSTGRESQL, "t.create_time"));
-        // Oracle：DATE 不支持 EXTRACT(HOUR)，先转为 TIMESTAMP(9)，避免默认精度 6 将小数秒进位到下一小时
+        // Oracle：DATE 不支援 EXTRACT(HOUR)，先轉為 TIMESTAMP(9)，避免預設精度 6 將小數秒進位到下一小時
         assertEquals("EXTRACT(HOUR FROM CAST(t.create_time AS TIMESTAMP(9)))", SqlDialectUtils.hour(Dialect.ORACLE, "t.create_time"));
         assertEquals("DATEPART(HOUR, t.create_time)", SqlDialectUtils.hour(Dialect.SQLSERVER, "t.create_time"));
         assertEquals("HOUR(t.create_time)", SqlDialectUtils.hour(Dialect.H2, "t.create_time"));
@@ -220,15 +220,15 @@ public class SqlDialectUtilsTest {
     public void testCustomerDealCycle() {
         String original = "COALESCE(TRUNCATE(AVG(TIMESTAMPDIFF(DAY, customer.create_time, contract.order_date)), 1), 0)";
         assertEquals(original, SqlDialectUtils.customerDealCycle(Dialect.ORIGINAL, "customer.create_time", "contract.order_date"));
-        // PostgreSQL：两个 TIMESTAMP 相减为 interval，EXTRACT(DAY) 即完整天数（向零截断、保留负号），TRUNC 截断保留 1 位
+        // PostgreSQL：兩個 TIMESTAMP 相減為 interval，EXTRACT(DAY) 即完整天數（向零截斷、保留負號），TRUNC 截斷保留 1 位
         assertEquals("COALESCE(TRUNC(AVG(CAST(EXTRACT(DAY FROM (CAST(contract.order_date AS TIMESTAMP) - "
                         + "CAST(customer.create_time AS TIMESTAMP))) AS NUMERIC)), 1), 0)",
                 SqlDialectUtils.customerDealCycle(Dialect.POSTGRESQL, "customer.create_time", "contract.order_date"));
-        // Oracle：升格为 TIMESTAMP(9)，DATE 与 TIMESTAMP(9) 均不丢失精度，INTERVAL 的 DAY 部分即完整天数
+        // Oracle：升格為 TIMESTAMP(9)，DATE 與 TIMESTAMP(9) 均不丟失精度，INTERVAL 的 DAY 部分即完整天數
         assertEquals("COALESCE(TRUNC(AVG(EXTRACT(DAY FROM (CAST(contract.order_date AS TIMESTAMP(9)) - "
                         + "CAST(customer.create_time AS TIMESTAMP(9))))), 1), 0)",
                 SqlDialectUtils.customerDealCycle(Dialect.ORACLE, "customer.create_time", "contract.order_date"));
-        // SQL Server：DATEDIFF(DAY) 按时刻向零修正，DECIMAL 平均，ROUND(..., 1, 1) 截断
+        // SQL Server：DATEDIFF(DAY) 按時刻向零修正，DECIMAL 平均，ROUND(..., 1, 1) 截斷
         String beginTime = "CAST(CAST(customer.create_time AS datetime2(7)) AS time(7))";
         String endTime = "CAST(CAST(contract.order_date AS datetime2(7)) AS time(7))";
         String days = "DATEDIFF(DAY, customer.create_time, contract.order_date)";
@@ -238,7 +238,7 @@ public class SqlDialectUtilsTest {
                         + " AS DECIMAL(19, 4))), 1, 1), 0)",
                 SqlDialectUtils.customerDealCycle(Dialect.SQLSERVER, "customer.create_time", "contract.order_date"));
         assertEquals(original, SqlDialectUtils.customerDealCycle(Dialect.DM, "customer.create_time", "contract.order_date"));
-        // 神通：没有 TIMESTAMPDIFF，两个零点之间的 DATEDIFF('DAY') 按 time(6) 的时刻向零修正，NUMBER 平均，TRUNC 截断
+        // 神通：沒有 TIMESTAMPDIFF，兩個零點之間的 DATEDIFF('DAY') 按 time(6) 的時刻向零修正，NUMBER 平均，TRUNC 截斷
         String oscarBeginTime = "CAST(customer.create_time AS TIME(6))";
         String oscarEndTime = "CAST(contract.order_date AS TIME(6))";
         String oscarDays = "DATEDIFF('DAY', TRUNC(customer.create_time), TRUNC(contract.order_date))";
@@ -260,18 +260,18 @@ public class SqlDialectUtilsTest {
 
     @Test
     public void testAuditUserId() {
-        // 原有片段：MySQL、H2 共用，DECIMAL(20, 0) 可容纳 Long 最大值
+        // 原有片段：MySQL、H2 共用，DECIMAL(20, 0) 可容納 Long 最大值
         assertEquals("CAST(CASE WHEN t.creator NOT REGEXP '[^0-9]' THEN NULLIF(t.creator, '') END AS DECIMAL(20, 0))",
                 SqlDialectUtils.auditUserId(Dialect.ORIGINAL, "t.creator"));
-        // PostgreSQL：转为 BIGINT，与 BIGINT 主键同类型比较
+        // PostgreSQL：轉為 BIGINT，與 BIGINT 主鍵同型別比較
         assertEquals("CAST(CASE WHEN t.creator ~ '^[0-9]+$' THEN t.creator END AS BIGINT)",
                 SqlDialectUtils.auditUserId(Dialect.POSTGRESQL, "t.creator"));
         assertEquals("CAST(CASE WHEN NOT REGEXP_LIKE(t.creator, '[^0-9]') THEN t.creator END AS NUMBER(20))",
                 SqlDialectUtils.auditUserId(Dialect.ORACLE, "t.creator"));
-        // SQL Server：TRY_CAST 的空串为 0，先转为 NULL
+        // SQL Server：TRY_CAST 的空串為 0，先轉為 NULL
         assertEquals("TRY_CAST(NULLIF(t.updater, '') AS BIGINT)",
                 SqlDialectUtils.auditUserId(Dialect.SQLSERVER, "t.updater"));
-        // 达梦、神通：CAST 写在 CASE 之外
+        // 達夢、神通：CAST 寫在 CASE 之外
         for (Dialect dialect : List.of(Dialect.DM, Dialect.OSCAR)) {
             assertEquals("CAST(CASE WHEN NOT REGEXP_LIKE(t.creator, '[^0-9]') THEN NULLIF(t.creator, '') END AS BIGINT)",
                     SqlDialectUtils.auditUserId(dialect, "t.creator"));
@@ -289,7 +289,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 与 CMS 标签、表单提交记录按名称排序相同的查询列，租户插件会解析查询列中的子查询，所有方言均需可被 JSqlParser 解析
+     * 與 CMS 標籤、表單提交記錄按名稱排序相同的查詢列，租戶外掛會解析查詢列中的子查詢，所有方言均需可被 JSqlParser 解析
      */
     @Test
     public void testAuditUserId_parsedByJSqlParser() throws Exception {
@@ -308,7 +308,7 @@ public class SqlDialectUtilsTest {
         FakeDataSource sqlServer = new FakeDataSource("Microsoft SQL Server", "jdbc:sqlserver://127.0.0.1:1433", 16);
         mockDynamicRoutingDataSource(Map.of("master", postgresql, "mysql", mysql, "sqlserver", sqlServer));
 
-        // 同一线程依次切换数据源，每次调用按当前数据源生成
+        // 同一執行緒依次切換資料來源，每次呼叫按目前資料來源生成
         assertEquals(SqlDialectUtils.auditUserId(Dialect.POSTGRESQL, "t.creator"), SqlDialectUtils.auditUserId("t.creator"));
         DynamicDataSourceContextHolder.push("mysql");
         assertEquals(SqlDialectUtils.auditUserId(Dialect.ORIGINAL, "t.creator"), SqlDialectUtils.auditUserId("t.creator"));
@@ -344,7 +344,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * MyBatis Plus 租户等插件会使用 JSqlParser 解析最终 SQL，所有方言的片段均需可被解析
+     * MyBatis Plus 租戶等外掛會使用 JSqlParser 解析最終 SQL，所有方言的片段均需可被解析
      */
     @Test
     public void testFragments_parsedByJSqlParser() throws Exception {
@@ -377,11 +377,11 @@ public class SqlDialectUtilsTest {
         }
     }
 
-    // ========== 逗号分隔列表 ==========
+    // ========== 逗號分隔列表 ==========
 
     @Test
     public void testFindInSetColumn() {
-        // 原有片段保持不变，不追加 <> 0
+        // 原有片段保持不變，不追加 <> 0
         assertEquals("FIND_IN_SET(cc.id, cfur.contact_ids)",
                 SqlDialectUtils.findInSetColumn(Dialect.ORIGINAL, "cc.id", "cfur.contact_ids"));
         assertEquals("POSITION(',' || CAST(cc.id AS VARCHAR) || ',' IN ',' || cfur.contact_ids || ',') > 0",
@@ -390,13 +390,13 @@ public class SqlDialectUtilsTest {
                 SqlDialectUtils.findInSetColumn(Dialect.ORACLE, "cc.id", "cfur.contact_ids"));
         assertEquals("(cc.id IS NOT NULL AND CHARINDEX(',' + CAST(cc.id AS varchar(20)) + ',', ',' + cfur.contact_ids + ',') > 0)",
                 SqlDialectUtils.findInSetColumn(Dialect.SQLSERVER, "cc.id", "cfur.contact_ids"));
-        // 达梦：数值不能直接作为布尔条件，与 DbTypeEnum#DM 的模板一致比较 <> 0
+        // 達夢：數值不能直接作為布林條件，與 DbTypeEnum#DM 的範本一致比較 <> 0
         assertEquals("FIND_IN_SET(cc.id, cfur.contact_ids) <> 0",
                 SqlDialectUtils.findInSetColumn(Dialect.DM, "cc.id", "cfur.contact_ids"));
-        // 神通：没有 FIND_IN_SET；ID 转为 TEXT（不指定长度的 VARCHAR 为 VARCHAR(1)），显式排除 NULL ID
+        // 神通：沒有 FIND_IN_SET；ID 轉為 TEXT（不指定長度的 VARCHAR 為 VARCHAR(1)），顯式排除 NULL ID
         assertEquals("(cc.id IS NOT NULL AND POSITION(',' || CAST(cc.id AS TEXT) || ',' IN ',' || cfur.contact_ids || ',') > 0)",
                 SqlDialectUtils.findInSetColumn(Dialect.OSCAR, "cc.id", "cfur.contact_ids"));
-        // 不带表别名、以 _id 结尾的 ID 列
+        // 不帶表別名、以 _id 結尾的 ID 列
         assertEquals("FIND_IN_SET(contact_id, contact_ids)",
                 SqlDialectUtils.findInSetColumn(Dialect.ORIGINAL, "contact_id", "contact_ids"));
         assertEquals("(t.CONTACT_ID IS NOT NULL AND CHARINDEX(',' + CAST(t.CONTACT_ID AS varchar(20)) + ',', ',' + t.contact_ids + ',') > 0)",
@@ -406,7 +406,7 @@ public class SqlDialectUtilsTest {
     @Test
     public void testFindInSetColumn_invalidColumn() {
         for (Dialect dialect : Dialect.values()) {
-            // 值列：只能是 ID 列名，不能是表达式、字面量或业务字符串列
+            // 值列：只能是 ID 列名，不能是表示式、字面量或業務字串列
             assertThrows(IllegalArgumentException.class,
                     () -> SqlDialectUtils.findInSetColumn(dialect, "cc.id) OR (1=1", "cfur.contact_ids"));
             assertThrows(IllegalArgumentException.class,
@@ -438,7 +438,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 与 CRM 跟进次数排行相同的 LEFT JOIN 条件，所有方言均需可被 JSqlParser 解析
+     * 與 CRM 跟進次數排行相同的 LEFT JOIN 條件，所有方言均需可被 JSqlParser 解析
      */
     @Test
     public void testFindInSetColumn_parsedByJSqlParser() throws Exception {
@@ -458,7 +458,7 @@ public class SqlDialectUtilsTest {
         FakeDataSource sqlServer = new FakeDataSource("Microsoft SQL Server", "jdbc:sqlserver://127.0.0.1:1433", 16);
         FakeDataSource mysql = new FakeDataSource("MySQL", "jdbc:mysql://127.0.0.1:3306/a", 8);
         mockDynamicRoutingDataSource(Map.of("master", postgresql, "oracle", oracle, "sqlserver", sqlServer, "mysql", mysql));
-        // 与 CrmStatisticsRankMapper.xml 的 selectFollowCustomerCountRank 相同
+        // 與 CrmStatisticsRankMapper.xml 的 selectFollowCustomerCountRank 相同
         SqlSource sqlSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
                 "<script>SELECT COUNT(DISTINCT cc.id) AS count, cc.owner_user_id FROM crm_follow_up_record cfur"
                         + " LEFT JOIN crm_contact cc ON " + P + "findInSetColumn('cc.id', 'cfur.contact_ids')}"
@@ -471,7 +471,7 @@ public class SqlDialectUtilsTest {
         params.put("userIds", List.of(1L, 2L));
         params.put("times", new LocalDateTime[]{LocalDateTime.of(2026, 1, 1, 0, 0),
                 LocalDateTime.of(2026, 1, 31, 23, 59, 59)});
-        // 依次切换：主库 PostgreSQL、Oracle、SQL Server、MySQL
+        // 依次切換：主庫 PostgreSQL、Oracle、SQL Server、MySQL
         Map<String, Dialect> routes = new LinkedHashMap<>();
         routes.put("master", Dialect.POSTGRESQL);
         routes.put("oracle", Dialect.ORACLE);
@@ -486,7 +486,7 @@ public class SqlDialectUtilsTest {
             assertTrue(sql.startsWith("SELECT COUNT(DISTINCT cc.id) AS count, cc.owner_user_id FROM crm_follow_up_record cfur"
                     + " LEFT JOIN crm_contact cc ON " + fragment + " WHERE cfur.deleted = 0 AND cc.deleted = 0"), sql);
             assertTrue(sql.endsWith("AND cfur.create_time between ? and ? GROUP BY cc.owner_user_id"), sql);
-            // 列对列的片段不引入参数：只有 2 个用户编号与 2 个时间
+            // 列對列的片段不引入引數：只有 2 個使用者編號與 2 個時間
             List<ParameterMapping> parameterMappings = boundSql.getParameterMappings();
             assertEquals(4, parameterMappings.size(), sql);
             assertEquals("times[0]", parameterMappings.get(2).getProperty());
@@ -495,7 +495,7 @@ public class SqlDialectUtilsTest {
         }
     }
 
-    // ========== JSON 数组 ==========
+    // ========== JSON 陣列 ==========
 
     @Test
     public void testJsonArrayContains() {
@@ -504,20 +504,20 @@ public class SqlDialectUtilsTest {
                 SqlDialectUtils.jsonArrayContains(Dialect.ORIGINAL, "booking_user_ids", false));
         assertEquals("JSON_CONTAINS(t.label_ids, JSON_ARRAY({0}))",
                 SqlDialectUtils.jsonArrayContains(Dialect.ORIGINAL, "t.label_ids", true));
-        // PostgreSQL：两种原有片段统一为 jsonb 包含，参数按 BIGINT 匹配数字元素
+        // PostgreSQL：兩種原有片段統一為 jsonb 包含，引數按 BIGINT 匹配數字元素
         assertEquals(postgreSQLJsonArrayContains("booking_user_ids"),
                 SqlDialectUtils.jsonArrayContains(Dialect.POSTGRESQL, "booking_user_ids", false));
         assertEquals(postgreSQLJsonArrayContains("t.label_ids"),
                 SqlDialectUtils.jsonArrayContains(Dialect.POSTGRESQL, "t.label_ids", true));
-        // PostgreSQL：{0} 只出现一次；openGauss、GaussDB 没有 jsonb_build_array，
-        // openGauss 的 A、B 兼容模式下 || 会忽略 NULL 或作为逻辑或，所以不使用；null 参数由 COALESCE 拼成 [null]
+        // PostgreSQL：{0} 只出現一次；openGauss、GaussDB 沒有 jsonb_build_array，
+        // openGauss 的 A、B 相容模式下 || 會忽略 NULL 或作為邏輯或，所以不使用；null 引數由 COALESCE 拼成 [null]
         String postgreSQL = SqlDialectUtils.jsonArrayContains(Dialect.POSTGRESQL, "t.label_ids", true);
         assertEquals(1, postgreSQL.split("\\{0}", -1).length - 1, postgreSQL);
         assertTrue(postgreSQL.contains("CAST({0} AS BIGINT)"), postgreSQL);
         assertTrue(postgreSQL.contains("COALESCE(CAST(CAST({0} AS BIGINT) AS TEXT), 'null')"), postgreSQL);
         assertFalse(postgreSQL.contains("jsonb_build_array"), postgreSQL);
         assertFalse(postgreSQL.contains("||"), postgreSQL);
-        // Oracle、SQL Server、H2：两种原有片段相同，{0} 只出现一次，不使用 JSON 函数
+        // Oracle、SQL Server、H2：兩種原有片段相同，{0} 只出現一次，不使用 JSON 函式
         for (Dialect dialect : List.of(Dialect.ORACLE, Dialect.SQLSERVER, Dialect.H2)) {
             String condition = SqlDialectUtils.jsonArrayContains(dialect, "t.label_ids", true);
             assertEquals(condition, SqlDialectUtils.jsonArrayContains(dialect, "t.label_ids", false), dialect.name());
@@ -525,7 +525,7 @@ public class SqlDialectUtilsTest {
             assertFalse(condition.toUpperCase().contains("JSON"), condition);
         }
         String oracle = SqlDialectUtils.jsonArrayContains(Dialect.ORACLE, "t.label_ids", true);
-        // CLOB 超过 4000 字节时 TRANSLATE 报 ORA-22835，空白只能用 REPLACE 替换
+        // CLOB 超過 4000 位元組時 TRANSLATE 報 ORA-22835，空白只能用 REPLACE 替換
         assertTrue(oracle.contains("REGEXP_LIKE(REPLACE(REPLACE(REPLACE(t.label_ids, CHR(9), ' '), CHR(10), ' '), CHR(13), ' '), "),
                 oracle);
         assertFalse(oracle.toUpperCase().contains("TRANSLATE"), oracle);
@@ -534,7 +534,7 @@ public class SqlDialectUtilsTest {
         assertTrue(oracle.contains("NOT REGEXP_LIKE(t.label_ids, '" + SqlDialectUtils.LONG_OVERFLOW_PATTERN + "')"), oracle);
         assertTrue(oracle.contains("COALESCE(TO_CHAR(CAST({0} AS NUMBER(19, 0)), 'TM9', "
                 + "'NLS_NUMERIC_CHARACTERS = ''.,'''), 'null')"), oracle);
-        // SQL Server：与原生验收的 SQL 一致；XML 用 .query('.') 物化后整体 exist 校验，再按逗号边界 CHARINDEX 匹配
+        // SQL Server：與原生驗收的 SQL 一致；XML 用 .query('.') 物化後整體 exist 驗證，再按逗號邊界 CHARINDEX 匹配
         String sqlServer = SqlDialectUtils.jsonArrayContains(Dialect.SQLSERVER, "t.label_ids", true);
         assertEquals("EXISTS (SELECT 1"
                 + " FROM (SELECT LTRIM(RTRIM(REPLACE(REPLACE(REPLACE(CAST(t.label_ids AS nvarchar(max)),CHAR(9),N' '),CHAR(10),N' '),CHAR(13),N' '))) AS doc) yd_jd"
@@ -551,11 +551,11 @@ public class SqlDialectUtilsTest {
                 + " and string(xs:token(string(.))) != string((string(xs:token(string(.))) cast as xs:long?)))])]') = 1"
                 + " AND CHARINDEX(N','+COALESCE(CONVERT(nvarchar(20),CAST({0} AS BIGINT)),N'null')+N',',N','+REPLACE(yd_jb.body,N' ',N'')+N',')>0)",
                 sqlServer);
-        // SQL Server 2012~2016 不支持 OPENJSON，任何分支都不能出现；不逐个遍历节点，XQuery 中不嵌入业务列
+        // SQL Server 2012~2016 不支援 OPENJSON，任何分支都不能出現；不逐個遍歷節點，XQuery 中不嵌入業務列
         assertFalse(sqlServer.toUpperCase().contains("OPENJSON"), sqlServer);
         assertFalse(sqlServer.contains(".nodes("), sqlServer);
         assertFalse(sqlServer.contains("sql:column"), sqlServer);
-        // H2：与 Oracle 共用拼装，使用 H2 专用的正则（Java 正则的占有量词），不使用 Oracle 的正则；INSTR 为 H2 的兼容函数
+        // H2：與 Oracle 共用拼裝，使用 H2 專用的正則（Java 正則的佔有量詞），不使用 Oracle 的正則；INSTR 為 H2 的相容函式
         String h2 = SqlDialectUtils.jsonArrayContains(Dialect.H2, "t.label_ids", true);
         assertEquals("^ *+\\[ *+(?:(?:0|-?[1-9][0-9]{0,18}|null) *+(?:, *+(?:0|-?[1-9][0-9]{0,18}|null) *+)*+)?\\] *+$",
                 SqlDialectUtils.H2_LONG_ARRAY_PATTERN);
@@ -570,11 +570,11 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * Oracle 片段的匹配语义：按 REGEXP_LIKE、REPLACE、INSTR 的组合在 Java 中复现，校验严格的平面 Long / null 数组契约
+     * Oracle 片段的匹配語義：按 REGEXP_LIKE、REPLACE、INSTR 的組合在 Java 中復現，驗證嚴格的平面 Long / null 陣列契約
      */
     @Test
     public void testJsonArrayContains_oracleLongArraySemantics() {
-        // 普通匹配：相邻 ID、负数、大 ID、Long 边界、空白
+        // 普通匹配：相鄰 ID、負數、大 ID、Long 邊界、空白
         assertTrue(oracleJsonContains("[1,11]", 1L));
         assertTrue(oracleJsonContains("[1,11]", 11L));
         assertFalse(oracleJsonContains("[11,21]", 1L));
@@ -586,20 +586,20 @@ public class SqlDialectUtilsTest {
         assertTrue(oracleJsonContains("[" + Long.MIN_VALUE + "," + Long.MAX_VALUE + "]", Long.MAX_VALUE));
         assertTrue(oracleJsonContains(" [ 1 ,\t2 ,\r\n 3 ] ", 2L));
         assertTrue(oracleJsonContains("[0]", 0L));
-        // null 元素：参数为 null 时匹配 null 元素
+        // null 元素：引數為 null 時匹配 null 元素
         assertTrue(oracleJsonContains("[null]", null));
         assertTrue(oracleJsonContains("[1, null]", null));
         assertTrue(oracleJsonContains("[1, null]", 1L));
         assertFalse(oracleJsonContains("[1]", null));
         assertFalse(oracleJsonContains("[NULL]", null));
-        // 非数组、空数组、列为 NULL
+        // 非陣列、空陣列、列為 NULL
         assertFalse(oracleJsonContains(null, 1L));
         assertFalse(oracleJsonContains(null, null));
         assertFalse(oracleJsonContains("null", null));
         assertFalse(oracleJsonContains("[]", 1L));
         assertFalse(oracleJsonContains("[ ]", null));
         assertFalse(oracleJsonContains("1", 1L));
-        // 字符串、嵌套、对象、小数、指数、前导零、空元素、缺分隔符：整体不匹配
+        // 字串、巢狀、物件、小數、指數、前導零、空元素、缺分隔符：整體不匹配
         assertFalse(oracleJsonContains("[\"1\"]", 1L));
         assertFalse(oracleJsonContains("[\"x,1,y\"]", 1L));
         assertFalse(oracleJsonContains("[1,\"x\"]", 1L));
@@ -616,7 +616,7 @@ public class SqlDialectUtilsTest {
         assertFalse(oracleJsonContains("[1 2]", 12L));
         assertFalse(oracleJsonContains("[1 2]", 1L));
         assertFalse(oracleJsonContains("[1]]", 1L));
-        // 超出 Long 范围：整个数组不匹配
+        // 超出 Long 範圍：整個陣列不匹配
         assertFalse(oracleJsonContains("[9223372036854775808,1]", 1L));
         assertFalse(oracleJsonContains("[-9223372036854775809,1]", 1L));
         assertFalse(oracleJsonContains("[9999999999999999999,1]", 1L));
@@ -624,14 +624,14 @@ public class SqlDialectUtilsTest {
         assertTrue(oracleJsonContains("[-9223372036854775808,1]", 1L));
         assertTrue(oracleJsonContains("[9223372036854775807,1]", 1L));
         assertTrue(oracleJsonContains("[1000000000000000000,1]", 1L));
-        // 长 CLOB 数组由 Oracle 实库验证；Java Pattern 的递归栈不代表 Oracle 的正则执行能力。
-        // H2 使用 Java 正则，其长数组边界由 testJsonArrayContains_h2LongArraySemantics 验证。
+        // 長 CLOB 陣列由 Oracle 實庫驗證；Java Pattern 的遞迴棧不代表 Oracle 的正則執行能力。
+        // H2 使用 Java 正則，其長陣列邊界由 testJsonArrayContains_h2LongArraySemantics 驗證。
     }
 
     /**
-     * H2 片段的匹配语义：H2 的 REGEXP_LIKE 使用 Java 正则，H2 专用的正则在长数组上不能栈溢出
+     * H2 片段的匹配語義：H2 的 REGEXP_LIKE 使用 Java 正則，H2 專用的正則在長陣列上不能棧溢位
      *
-     * 注意：仅校验正则与匹配规则，不代替 H2 实库验收
+     * 注意：僅驗證正則與匹配規則，不代替 H2 實庫驗收
      */
     @Test
     public void testJsonArrayContains_h2LongArraySemantics() {
@@ -643,7 +643,7 @@ public class SqlDialectUtilsTest {
         assertTrue(h2JsonContains(" [ 1 ,\t2 ,\r\n 3 ] ", 2L));
         assertTrue(h2JsonContains("[1, null]", null));
         assertFalse(h2JsonContains("[1]", null));
-        // 非数组、字符串、嵌套、小数、前导零、空元素、缺分隔符、超出 Long 范围：整体不匹配
+        // 非陣列、字串、巢狀、小數、前導零、空元素、缺分隔符、超出 Long 範圍：整體不匹配
         assertFalse(h2JsonContains(null, 1L));
         assertFalse(h2JsonContains("null", null));
         assertFalse(h2JsonContains("[]", 1L));
@@ -656,7 +656,7 @@ public class SqlDialectUtilsTest {
         assertFalse(h2JsonContains("[1 2]", 1L));
         assertFalse(h2JsonContains("[9223372036854775808,1]", 1L));
         assertFalse(h2JsonContains("[-9223372036854775809,1]", 1L));
-        // 1400 个元素的长数组：占有量词不回溯、不递归，不能栈溢出；末尾非法元素整体不匹配
+        // 1400 個元素的長陣列：佔有量詞不回溯、不遞迴，不能棧溢位；末尾非法元素整體不匹配
         StringBuilder longArray = new StringBuilder("[0");
         for (int i = 1; i < 1400; i++) {
             longArray.append(i % 2 == 0 ? ",\n" : " , ").append(2115311103682412546L + i);
@@ -668,16 +668,16 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * H2 片段在 H2 内存库中实际执行：INSTR 的参数顺序、null 元素、大 Long、非法数组整体不匹配
+     * H2 片段在 H2 記憶體庫中實際執行：INSTR 的引數順序、null 元素、大 Long、非法陣列整體不匹配
      *
-     * 列值为内联的 CLOB，编号按 JDBC 参数绑定，不建表；分别在默认模式与单元测试使用的 MySQL 模式下执行
+     * 列值為內聯的 CLOB，編號按 JDBC 引數繫結，不建表；分別在預設模式與單元測試使用的 MySQL 模式下執行
      */
     @Test
     public void testJsonArrayContains_h2Executed() throws SQLException {
         String condition = SqlDialectUtils.jsonArrayContains(Dialect.H2, "j.label_ids", true).replace("{0}", "?");
         for (String url : List.of("jdbc:h2:mem:", "jdbc:h2:mem:;MODE=MYSQL;DATABASE_TO_UPPER=false;NON_KEYWORDS=value,day")) {
             try (Connection connection = DriverManager.getConnection(url)) {
-                // 匹配：INSTR 在列表中查找 ,元素,，相邻 ID 不误中；空白、Long 边界、大 ID 的前缀不误中
+                // 匹配：INSTR 在列表中查詢 ,元素,，相鄰 ID 不誤中；空白、Long 邊界、大 ID 的字首不誤中
                 assertTrue(h2Execute(connection, condition, "[1,11]", 11L), url);
                 assertTrue(h2Execute(connection, condition, "[1,11]", 1L), url);
                 assertFalse(h2Execute(connection, condition, "[11,21]", 1L), url);
@@ -686,10 +686,10 @@ public class SqlDialectUtilsTest {
                 assertTrue(h2Execute(connection, condition, "[" + Long.MIN_VALUE + "," + Long.MAX_VALUE + "]", Long.MIN_VALUE), url);
                 assertTrue(h2Execute(connection, condition, "[2115311103682412546,2115311103682412547]", 2115311103682412547L), url);
                 assertFalse(h2Execute(connection, condition, "[2115311103682412546]", 211531110368241254L), url);
-                // null 元素：参数为 null 时只匹配 null 元素
+                // null 元素：引數為 null 時只匹配 null 元素
                 assertTrue(h2Execute(connection, condition, "[1, null]", null), url);
                 assertFalse(h2Execute(connection, condition, "[1]", null), url);
-                // 非法数组整体不匹配：嵌套、字符串、前导零、超出 Long 范围；列为 NULL 时不匹配
+                // 非法陣列整體不匹配：巢狀、字串、前導零、超出 Long 範圍；列為 NULL 時不匹配
                 assertFalse(h2Execute(connection, condition, "[[1]]", 1L), url);
                 assertFalse(h2Execute(connection, condition, "[1,[2]]", 1L), url);
                 assertFalse(h2Execute(connection, condition, "[\"1\"]", 1L), url);
@@ -697,7 +697,7 @@ public class SqlDialectUtilsTest {
                 assertFalse(h2Execute(connection, condition, "[9223372036854775808,1]", 1L), url);
                 assertFalse(h2Execute(connection, condition, "[-9223372036854775809,1]", 1L), url);
                 assertFalse(h2Execute(connection, condition, null, 1L), url);
-                // 1400 个元素的长数组：H2 的 Java 正则不能栈溢出
+                // 1400 個元素的長陣列：H2 的 Java 正則不能棧溢位
                 StringBuilder longArray = new StringBuilder("[0");
                 for (int i = 1; i < 1400; i++) {
                     longArray.append(i % 2 == 0 ? ",\n" : " , ").append(2115311103682412546L + i);
@@ -721,7 +721,7 @@ public class SqlDialectUtilsTest {
         assertFalse(pattern.matcher("9223372036854775807").matches());
         assertFalse(pattern.matcher("8999999999999999999").matches());
         assertFalse(pattern.matcher("1000000000000000000").matches());
-        // Oracle 正则最长 512 字节；也不能包含会被 Wrapper 当作占位符的 {0}
+        // Oracle 正則最長 512 位元組；也不能包含會被 Wrapper 當作佔位符的 {0}
         assertTrue(SqlDialectUtils.LONG_OVERFLOW_PATTERN.length() < 512);
         assertTrue(SqlDialectUtils.ORACLE_LONG_ARRAY_PATTERN.length() < 512);
         assertFalse(SqlDialectUtils.LONG_OVERFLOW_PATTERN.contains("{0}"));
@@ -730,20 +730,20 @@ public class SqlDialectUtilsTest {
 
     @Test
     public void testResolveJsonDialect() throws SQLException {
-        // 瀚高原生驱动：JSON 片段与其它片段均使用 PostgreSQL 写法
+        // 瀚高原生驅動：JSON 片段與其它片段均使用 PostgreSQL 寫法
         assertEquals(Dialect.POSTGRESQL, resolveJson("HighGo", "jdbc:highgo://127.0.0.1:5866/highgo", 6));
         assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL", "jdbc:highgo://127.0.0.1:5866/highgo", 6));
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", "jdbc:highgo://127.0.0.1:5866/highgo", 6));
-        // 人大金仓（产品名 KingbaseES）：JSON 片段与其它片段均使用 PostgreSQL 写法
+        // 人大金倉（產品名 KingbaseES）：JSON 片段與其它片段均使用 PostgreSQL 寫法
         assertEquals(Dialect.POSTGRESQL, resolveJson("KingbaseES", "jdbc:kingbase8://127.0.0.1:54321/test", 8));
         assertEquals(Dialect.POSTGRESQL, resolve("KingbaseES", "jdbc:kingbase8://127.0.0.1:54321/test", 8));
-        // H2：仅 JSON 片段使用严格的平面 Long 数组写法，其它片段仍保持原有
+        // H2：僅 JSON 片段使用嚴格的平面 Long 陣列寫法，其它片段仍保持原有
         assertEquals(Dialect.H2, resolveJson("H2", "jdbc:h2:mem:testdb;MODE=MYSQL", 2));
         assertEquals(Dialect.ORIGINAL, resolve("H2", "jdbc:h2:mem:testdb;MODE=MYSQL", 2));
-        // openGauss、GaussDB：JSON 片段使用 PostgreSQL 写法，见 testResolveJsonDialect_openGauss
+        // openGauss、GaussDB：JSON 片段使用 PostgreSQL 寫法，見 testResolveJsonDialect_openGauss
         assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL", "jdbc:opengauss://127.0.0.1:5432/test", 9));
         assertEquals(Dialect.POSTGRESQL, resolveJson("openGauss", "jdbc:opengauss://127.0.0.1:5432/test", 5));
-        // 其它 PostgreSQL 变种（含产品名为 PostgreSQL 的金仓 URL）、达梦、神通、MySQL：保持原有 JSON_CONTAINS
+        // 其它 PostgreSQL 變種（含產品名為 PostgreSQL 的金倉 URL）、達夢、神通、MySQL：保持原有 JSON_CONTAINS
         assertEquals(Dialect.ORIGINAL, resolveJson("PostgreSQL", "jdbc:kingbase8://127.0.0.1:54321/test", 12));
         assertEquals(Dialect.ORIGINAL, resolveJson("DM DBMS", "jdbc:dm://127.0.0.1:5236", 8));
         assertEquals(Dialect.ORIGINAL, resolveJson("OSCAR", "jdbc:oscar://127.0.0.1:2003/osrdb", 7));
@@ -752,7 +752,7 @@ public class SqlDialectUtilsTest {
         assertEquals(Dialect.ORIGINAL, resolveJson("MariaDB", "jdbc:p6spy:mariadb://127.0.0.1:3306/a", 11));
         assertEquals(Dialect.ORIGINAL, resolveJson("MariaDB", "jdbc:mysql://127.0.0.1:3306/a", 11));
         assertEquals(Dialect.ORIGINAL, resolveJson("Microsoft SQL Server 2005", "jdbc:jtds:sqlserver://127.0.0.1:1433", 9));
-        // 其它与 resolveDialect 一致
+        // 其它與 resolveDialect 一致
         assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL", "jdbc:postgresql://127.0.0.1:5432/a", 17));
         assertEquals(Dialect.ORACLE, resolveJson("Oracle", "jdbc:oracle:thin:@127.0.0.1:1521:xe", 21));
         assertEquals(Dialect.SQLSERVER, resolveJson("Microsoft SQL Server", "jdbc:sqlserver://127.0.0.1:1433", 11));
@@ -760,66 +760,66 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 兼容 PostgreSQL 的数据库：普通片段均按 PostgreSQL 处理；JSON 片段只有已验收 jsonb 写法的瀚高原生驱动、人大金仓，
-     * 以及 openGauss、GaussDB（含 MogDB，见 {@link #testResolveJsonDialect_openGauss()}）使用 jsonb 写法，其它保持原有片段
+     * 相容 PostgreSQL 的資料庫：普通片段均按 PostgreSQL 處理；JSON 片段只有已驗收 jsonb 寫法的瀚高原生驅動、人大金倉，
+     * 以及 openGauss、GaussDB（含 MogDB，見 {@link #testResolveJsonDialect_openGauss()}）使用 jsonb 寫法，其它保持原有片段
      */
     @Test
     public void testResolveJsonDialect_postgreSQLVariant() throws SQLException {
-        // 已验收 jsonb 写法：瀚高原生驱动（产品名未登记或为 PostgreSQL）、人大金仓（产品名 KingbaseES，任意 URL）
+        // 已驗收 jsonb 寫法：瀚高原生驅動（產品名未登記或為 PostgreSQL）、人大金倉（產品名 KingbaseES，任意 URL）
         assertEquals(Dialect.POSTGRESQL, resolveJson("HighGo", "jdbc:highgo://127.0.0.1:5866/highgo", 6));
         assertEquals(Dialect.POSTGRESQL, resolveJson("KingbaseES", "jdbc:postgresql://127.0.0.1:54321/test", 8));
-        // 产品名为 PostgreSQL 的 openGauss、GaussDB、MogDB 原生驱动：使用 jsonb 写法；人大金仓原生驱动见下方产品名未登记的用例
+        // 產品名為 PostgreSQL 的 openGauss、GaussDB、MogDB 原生驅動：使用 jsonb 寫法；人大金倉原生驅動見下方產品名未登記的用例
         assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL", "jdbc:gaussdb://127.0.0.1:8000/test", 9));
         assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL", "jdbc:mogdb://127.0.0.1:5432/test", 9));
-        // 瀚高仅识别 jdbc:highgo: 前缀，经 p6spy 等包装的 URL 保持原有 JSON_CONTAINS
+        // 瀚高僅識別 jdbc:highgo: 字首，經 p6spy 等包裝的 URL 保持原有 JSON_CONTAINS
         assertEquals(Dialect.ORIGINAL, resolveJson("PostgreSQL", "jdbc:p6spy:highgo://127.0.0.1:5866/highgo", 6));
-        // 产品名为 openGauss、GaussDB：无论原生驱动还是 PostgreSQL 驱动，使用 jsonb 写法
+        // 產品名為 openGauss、GaussDB：無論原生驅動還是 PostgreSQL 驅動，使用 jsonb 寫法
         assertEquals(Dialect.POSTGRESQL, resolveJson("openGauss", "jdbc:postgresql://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolveJson("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolveJson("GaussDB", "jdbc:postgresql://127.0.0.1:8000/test", 5));
-        // 产品名未登记：瀚高、openGauss、GaussDB、MogDB 原生驱动使用 jsonb 写法；
-        // 人大金仓原生驱动、经 p6spy 等包装的 URL 保持原有 JSON_CONTAINS
+        // 產品名未登記：瀚高、openGauss、GaussDB、MogDB 原生驅動使用 jsonb 寫法；
+        // 人大金倉原生驅動、經 p6spy 等包裝的 URL 保持原有 JSON_CONTAINS
         assertEquals(Dialect.POSTGRESQL, resolveJson("Highgo Database", "jdbc:highgo://127.0.0.1:5866/highgo", 6));
         assertEquals(Dialect.POSTGRESQL, resolveJson("MogDB", "jdbc:mogdb://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolveJson("MogDB", "jdbc:opengauss://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.ORIGINAL, resolveJson("Kingbase", "jdbc:kingbase8://127.0.0.1:54321/test", 8));
         assertEquals(Dialect.POSTGRESQL, resolveJson("Vastbase", "jdbc:gaussdb://127.0.0.1:8000/test", 5));
         assertEquals(Dialect.ORIGINAL, resolveJson("MogDB", "jdbc:p6spy:mogdb://127.0.0.1:5432/test", 5));
-        // PostgreSQL 官方驱动：只按 JDBC 协议识别，参数中的 :opengauss:、:highgo: 不再使其误判为变种
+        // PostgreSQL 官方驅動：只按 JDBC 協議識別，引數中的 :opengauss:、:highgo: 不再使其誤判為變種
         assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL",
                 "jdbc:postgresql://127.0.0.1:5432/a?ApplicationName=:opengauss:", 17));
         assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL",
                 "jdbc:p6spy:postgresql://127.0.0.1:5432/a?ApplicationName=:highgo:", 17));
-        // 上述 JSON 片段按各自规则识别，普通片段均已按 PostgreSQL 处理
+        // 上述 JSON 片段按各自規則識別，普通片段均已按 PostgreSQL 處理
         assertEquals(Dialect.POSTGRESQL, resolve("openGauss", "jdbc:postgresql://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolve("MogDB", "jdbc:mogdb://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolve("Kingbase", "jdbc:kingbase8://127.0.0.1:54321/test", 8));
-        // 未识别的产品与 URL 仍抛出异常
+        // 未識別的產品與 URL 仍丟擲異常
         assertThrows(IllegalStateException.class, () -> resolveJson("Vastbase", "jdbc:vastbase://127.0.0.1:5432/test", 9));
         assertThrows(IllegalStateException.class, () -> resolveJson("PostgreSQL", "jdbc:vastbase://127.0.0.1:5432/test", 9));
     }
 
     /**
-     * openGauss、GaussDB（含 MogDB）：JSON 片段与普通片段均按 PostgreSQL 处理
+     * openGauss、GaussDB（含 MogDB）：JSON 片段與普通片段均按 PostgreSQL 處理
      *
-     * 项目要求使用 PG 兼容模式，原有 JSON_CONTAINS 不存在或匹配不精确，所以 JSON 片段按 PostgreSQL 处理；
-     * 普通片段按兼容 PostgreSQL 的数据库处理，见 {@link #testResolveJsonDialect_postgreSQLVariant()}
+     * 專案要求使用 PG 相容模式，原有 JSON_CONTAINS 不存在或匹配不精確，所以 JSON 片段按 PostgreSQL 處理；
+     * 普通片段按相容 PostgreSQL 的資料庫處理，見 {@link #testResolveJsonDialect_postgreSQLVariant()}
      */
     @Test
     public void testResolveJsonDialect_openGauss() throws SQLException {
-        // 原生产品名：openGauss（含 openGauss 原生驱动连接的 MogDB）、GaussDB
+        // 原生產品名：openGauss（含 openGauss 原生驅動連線的 MogDB）、GaussDB
         assertEquals(Dialect.POSTGRESQL, resolveJson("openGauss", "jdbc:opengauss://127.0.0.1:15434/postgres", 9));
         assertEquals(Dialect.POSTGRESQL, resolve("openGauss", "jdbc:opengauss://127.0.0.1:15434/postgres", 9));
         assertEquals(Dialect.POSTGRESQL, resolveJson("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/postgres", 9));
         assertEquals(Dialect.POSTGRESQL, resolve("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/postgres", 9));
-        // 产品名为 PostgreSQL 或未登记时，按原生驱动 URL 识别，不区分大小写
+        // 產品名為 PostgreSQL 或未登記時，按原生驅動 URL 識別，不區分大小寫
         for (String url : List.of("jdbc:opengauss://127.0.0.1:5432/test", "jdbc:gaussdb://127.0.0.1:8000/test",
                 "jdbc:mogdb://127.0.0.1:5432/test", "JDBC:OPENGAUSS://127.0.0.1:5432/test")) {
             assertEquals(Dialect.POSTGRESQL, resolveJson("PostgreSQL", url, 9), url);
             assertEquals(Dialect.POSTGRESQL, resolveJson("MogDB", url, 5), url);
             assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", url, 9), url);
         }
-        // URL 只按开头的协议识别：库名中出现 opengauss 的 MySQL 仍保持原有片段
+        // URL 只按開頭的協議識別：庫名中出現 opengauss 的 MySQL 仍保持原有片段
         assertEquals(Dialect.ORIGINAL, resolveJson("MySQL", "jdbc:mysql://127.0.0.1:3306/opengauss", 8));
         assertEquals(Dialect.ORIGINAL, resolveJson("DM DBMS", "jdbc:dm://127.0.0.1:5236?schema=gaussdb", 8));
     }
@@ -843,7 +843,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 与 PMS 工作项任一标签筛选相同的 OR 条件，所有方言均需可被 JSqlParser 解析
+     * 與 PMS 工作項任一標籤篩選相同的 OR 條件，所有方言均需可被 JSqlParser 解析
      */
     @Test
     public void testJsonArrayContains_parsedByJSqlParser() throws Exception {
@@ -857,7 +857,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 与 Mapper 相同：通过 MyBatis Plus Wrapper 的 apply 绑定参数，再由 MyBatis 生成 BoundSql
+     * 與 Mapper 相同：透過 MyBatis Plus Wrapper 的 apply 繫結引數，再由 MyBatis 生成 BoundSql
      */
     @Test
     public void testBoundSql_jsonArrayContains() throws Exception {
@@ -871,7 +871,7 @@ public class SqlDialectUtilsTest {
                 "mysql", mysql, "h2", h2, "kingbase", kingbase));
         SqlSource sqlSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
                 "<script>SELECT id FROM pms_work_item ${ew.customSqlSegment}</script>", Map.class);
-        // 依次切换：主库 PostgreSQL、Oracle、SQL Server、MySQL、H2、人大金仓
+        // 依次切換：主庫 PostgreSQL、Oracle、SQL Server、MySQL、H2、人大金倉
         Map<String, Dialect> routes = new LinkedHashMap<>();
         routes.put("master", Dialect.POSTGRESQL);
         routes.put("oracle", Dialect.ORACLE);
@@ -882,7 +882,7 @@ public class SqlDialectUtilsTest {
 
         for (Map.Entry<String, Dialect> route : routes.entrySet()) {
             DynamicDataSourceContextHolder.push(route.getKey());
-            // PMS：多个标签按 OR 匹配任一标签，参数为 Long
+            // PMS：多個標籤按 OR 匹配任一標籤，引數為 Long
             String labelCondition = SqlDialectUtils.jsonArrayContains("label_ids", true);
             QueryWrapper<Object> labelWrapper = new QueryWrapper<>();
             labelWrapper.eq("project_id", 100L).and(w -> w.or().apply(labelCondition, 1L).or().apply(labelCondition, 11L));
@@ -891,11 +891,11 @@ public class SqlDialectUtilsTest {
             String expected = SqlDialectUtils.jsonArrayContains(route.getValue(), "label_ids", true).replace("{0}", "?");
             assertTrue(sql.startsWith("SELECT id FROM pms_work_item WHERE"), sql);
             assertTrue(sql.contains(expected + " OR " + expected), sql);
-            assertFalse(sql.replace(expected, "").contains("11"), sql); // 值只通过参数绑定，不拼接到 SQL 中
+            assertFalse(sql.replace(expected, "").contains("11"), sql); // 值只透過引數繫結，不拼接到 SQL 中
             assertEquals(List.of(100L, 1L, 11L), getParameterValues(boundSql, labelWrapper));
             assertNotNull(CCJSqlParserUtil.parse(sql), route.getValue() + " " + sql);
 
-            // OA：参数仍为 ID 的数字文本
+            // OA：引數仍為 ID 的數字文字
             String bookingCondition = SqlDialectUtils.jsonArrayContains("booking_user_ids", false);
             QueryWrapper<Object> bookingWrapper = new QueryWrapper<>();
             bookingWrapper.eq("booking_scope", 1).apply(bookingCondition, "1024");
@@ -910,8 +910,8 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * openGauss、GaussDB 路由到 PostgreSQL 的 JSON 片段：超出 2^53 的相邻编号仍各自作为参数绑定，按 BIGINT 比较。
-     * 这里只验证片段与参数结构，数据库中的实际匹配结果需在实库验收
+     * openGauss、GaussDB 路由到 PostgreSQL 的 JSON 片段：超出 2^53 的相鄰編號仍各自作為引數繫結，按 BIGINT 比較。
+     * 這裡只驗證片段與引數結構，資料庫中的實際匹配結果需在實庫驗收
      */
     @Test
     public void testBoundSql_jsonArrayContains_openGauss() throws Exception {
@@ -920,11 +920,11 @@ public class SqlDialectUtilsTest {
         mockDynamicRoutingDataSource(Map.of("master", openGauss, "gaussdb", gaussDB));
         SqlSource sqlSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
                 "<script>SELECT id FROM pms_work_item ${ew.customSqlSegment}</script>", Map.class);
-        long id = 9007199254740992L; // 2^53，与相邻编号转为 double 后相同
+        long id = 9007199254740992L; // 2^53，與相鄰編號轉為 double 後相同
 
         for (String route : List.of("master", "gaussdb")) {
             DynamicDataSourceContextHolder.push(route);
-            // PMS：参数为 Long
+            // PMS：引數為 Long
             String labelCondition = SqlDialectUtils.jsonArrayContains("label_ids", true);
             assertEquals(postgreSQLJsonArrayContains("label_ids"), labelCondition, route);
             QueryWrapper<Object> labelWrapper = new QueryWrapper<>();
@@ -934,11 +934,11 @@ public class SqlDialectUtilsTest {
             String expected = labelCondition.replace("{0}", "?");
             assertTrue(sql.contains(expected + " OR " + expected), sql);
             assertFalse(sql.toUpperCase().contains("JSON_CONTAINS"), sql);
-            assertFalse(sql.contains(String.valueOf(id)), sql); // 值只通过参数绑定，不拼接到 SQL 中
+            assertFalse(sql.contains(String.valueOf(id)), sql); // 值只透過引數繫結，不拼接到 SQL 中
             assertEquals(List.of(id, id + 1), getParameterValues(boundSql, labelWrapper));
             assertNotNull(CCJSqlParserUtil.parse(sql), route + " " + sql);
 
-            // OA：参数仍为 ID 的数字文本，由 CAST(? AS BIGINT) 转为整数
+            // OA：引數仍為 ID 的數字文字，由 CAST(? AS BIGINT) 轉為整數
             String bookingCondition = SqlDialectUtils.jsonArrayContains("booking_user_ids", false);
             assertEquals(postgreSQLJsonArrayContains("booking_user_ids"), bookingCondition, route);
             QueryWrapper<Object> bookingWrapper = new QueryWrapper<>();
@@ -949,20 +949,20 @@ public class SqlDialectUtilsTest {
             assertEquals(List.of("9007199254740993"), getParameterValues(boundSql, bookingWrapper));
             assertNotNull(CCJSqlParserUtil.parse(sql), route + " " + sql);
 
-            // null 参数仍只绑定一次，由片段中的 COALESCE 拼成 [null]，不拼接到 SQL 中
+            // null 引數仍只繫結一次，由片段中的 COALESCE 拼成 [null]，不拼接到 SQL 中
             QueryWrapper<Object> nullWrapper = new QueryWrapper<>();
             nullWrapper.apply(bookingCondition, (Object) null);
             boundSql = sqlSource.getBoundSql(Map.of("ew", nullWrapper));
             assertEquals(Collections.singletonList(null), getParameterValues(boundSql, nullWrapper));
             DynamicDataSourceContextHolder.poll();
         }
-        // 普通片段按兼容 PostgreSQL 的数据库处理
+        // 普通片段按相容 PostgreSQL 的資料庫處理
         DynamicDataSourceContextHolder.push("gaussdb");
         assertEquals(Dialect.POSTGRESQL, SqlDialectUtils.getDialect());
         assertEquals(Dialect.POSTGRESQL, SqlDialectUtils.getJsonDialect());
     }
 
-    // ========== 行数限制 ==========
+    // ========== 行數限制 ==========
 
     @Test
     public void testLimitRows() {
@@ -970,11 +970,11 @@ public class SqlDialectUtilsTest {
         assertEquals("LIMIT 10", SqlDialectUtils.limitRows(Dialect.POSTGRESQL, 10, true));
         assertEquals("FETCH FIRST 1 ROWS ONLY", SqlDialectUtils.limitRows(Dialect.ORACLE, 1, false));
         assertEquals("FETCH FIRST 10 ROWS ONLY", SqlDialectUtils.limitRows(Dialect.ORACLE, 10, true));
-        // SQL Server：OFFSET 必须跟在 ORDER BY 之后，无排序时补充常量排序
+        // SQL Server：OFFSET 必須跟在 ORDER BY 之後，無排序時補充常量排序
         assertEquals("OFFSET 0 ROWS FETCH NEXT 10 ROWS ONLY", SqlDialectUtils.limitRows(Dialect.SQLSERVER, 10, true));
         assertEquals("ORDER BY (SELECT NULL) OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY",
                 SqlDialectUtils.limitRows(Dialect.SQLSERVER, 1, false));
-        // 达梦、神通：原有 LIMIT（神通 SELECT 的 LIMIT 1、LIMIT 0、LIMIT ? 均可执行）
+        // 達夢、神通：原有 LIMIT（神通 SELECT 的 LIMIT 1、LIMIT 0、LIMIT ? 均可執行）
         assertEquals("LIMIT 10", SqlDialectUtils.limitRows(Dialect.DM, 10, true));
         assertEquals("LIMIT 10", SqlDialectUtils.limitRows(Dialect.OSCAR, 10, false));
     }
@@ -985,7 +985,7 @@ public class SqlDialectUtilsTest {
         assertEquals("LIMIT 0", SqlDialectUtils.limitRows(Dialect.POSTGRESQL, 0, true));
         assertEquals("FETCH FIRST 0 ROWS ONLY", SqlDialectUtils.limitRows(Dialect.ORACLE, 0, true));
         assertEquals("LIMIT 0", SqlDialectUtils.limitRows(Dialect.OSCAR, 0, true));
-        // SQL Server 的 FETCH 不支持 0 行
+        // SQL Server 的 FETCH 不支援 0 行
         assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.limitRows(Dialect.SQLSERVER, 0, true));
         for (Dialect dialect : Dialect.values()) {
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.limitRows(dialect, -1, true));
@@ -1002,7 +1002,7 @@ public class SqlDialectUtilsTest {
                 SqlDialectUtils.limitParam(Dialect.SQLSERVER, "limit", false));
         assertEquals("LIMIT #{limit}", SqlDialectUtils.limitParam(Dialect.DM, "limit", false));
         assertEquals("LIMIT #{limit}", SqlDialectUtils.limitParam(Dialect.OSCAR, "limit", false));
-        // 参数名只能是标识符或属性路径
+        // 引數名只能是識別符號或屬性路徑
         for (Dialect dialect : Dialect.values()) {
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.limitParam(dialect, "limit} OR 1=1 #{a", true));
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.limitParam(dialect, "1", true));
@@ -1011,11 +1011,11 @@ public class SqlDialectUtilsTest {
         }
     }
 
-    // ========== 分批删除 ==========
+    // ========== 分批刪除 ==========
 
     @Test
     public void testDeleteBatchByLessThan() {
-        // 原有语句保持不变
+        // 原有語句保持不變
         assertEquals("DELETE FROM infra_job_log WHERE create_time < #{createTime} LIMIT #{limit}",
                 SqlDialectUtils.deleteBatchByLessThan(Dialect.ORIGINAL, "infra_job_log", "create_time", "createTime", "limit"));
         assertEquals("DELETE FROM infra_job_log WHERE id IN (SELECT id FROM infra_job_log"
@@ -1026,10 +1026,10 @@ public class SqlDialectUtilsTest {
         assertEquals("DELETE FROM system_oauth2_access_token WHERE id IN (SELECT TOP (#{limit}) id FROM system_oauth2_access_token"
                         + " WHERE expires_time < #{expiresTime})",
                 SqlDialectUtils.deleteBatchByLessThan(Dialect.SQLSERVER, "system_oauth2_access_token", "expires_time", "expiresTime", "limit"));
-        // 达梦：原有语句
+        // 達夢：原有語句
         assertEquals("DELETE FROM infra_job_log WHERE create_time < #{createTime} LIMIT #{limit}",
                 SqlDialectUtils.deleteBatchByLessThan(Dialect.DM, "infra_job_log", "create_time", "createTime", "limit"));
-        // 神通：DELETE ... LIMIT 报语法错误，与 PostgreSQL 一致按主键 id 的子查询选出一批
+        // 神通：DELETE ... LIMIT 報語法錯誤，與 PostgreSQL 一致按主鍵 id 的子查詢選出一批
         assertEquals("DELETE FROM infra_job_log WHERE id IN (SELECT id FROM infra_job_log"
                         + " WHERE create_time < #{createTime} LIMIT #{limit})",
                 SqlDialectUtils.deleteBatchByLessThan(Dialect.OSCAR, "infra_job_log", "create_time", "createTime", "limit"));
@@ -1050,9 +1050,9 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * MyBatis Plus 租户、数据权限插件会使用 JSqlParser 解析最终 SQL，所有方言的语句均需可被解析
+     * MyBatis Plus 租戶、資料許可權外掛會使用 JSqlParser 解析最終 SQL，所有方言的語句均需可被解析
      *
-     * 注意：JSqlParser 5.2 不支持 DELETE TOP (?)，因此 SQL Server 使用主键子查询
+     * 注意：JSqlParser 5.2 不支援 DELETE TOP (?)，因此 SQL Server 使用主鍵子查詢
      */
     @Test
     public void testLimitAndDelete_parsedByJSqlParser() throws Exception {
@@ -1070,25 +1070,25 @@ public class SqlDialectUtilsTest {
         }
     }
 
-    // ========== HTML 标签 ==========
+    // ========== HTML 標籤 ==========
 
     @Test
     public void testStripHtmlTags() {
-        // 原有片段（含 H2、达梦）与 Oracle 保持原有写法，PostgreSQL 系传 'g' 全局替换
+        // 原有片段（含 H2、達夢）與 Oracle 保持原有寫法，PostgreSQL 系傳 'g' 全域性替換
         assertEquals("REGEXP_REPLACE(extension.html, '<[^>]*>', '')",
                 SqlDialectUtils.stripHtmlTags(Dialect.ORIGINAL, "extension.html"));
         assertEquals("REGEXP_REPLACE(extension.html, '<[^>]*>', '')",
                 SqlDialectUtils.stripHtmlTags(Dialect.H2, "extension.html"));
         assertEquals("REGEXP_REPLACE(extension.html, '<[^>]*>', '')",
                 SqlDialectUtils.stripHtmlTags(Dialect.DM, "extension.html"));
-        // 神通：三参数默认全局替换，不接受第 4 个参数 'g'
+        // 神通：三引數預設全域性替換，不接受第 4 個引數 'g'
         assertEquals("REGEXP_REPLACE(extension.html, '<[^>]*>', '')",
                 SqlDialectUtils.stripHtmlTags(Dialect.OSCAR, "extension.html"));
         assertEquals("REGEXP_REPLACE(extension.html, '<[^>]*>', '')",
                 SqlDialectUtils.stripHtmlTags(Dialect.ORACLE, "extension.html"));
         assertEquals("REGEXP_REPLACE(extension.html, '<[^>]*>', '', 'g')",
                 SqlDialectUtils.stripHtmlTags(Dialect.POSTGRESQL, "extension.html"));
-        // SQL Server：按 > 拆分为 JSON 数组，CHARINDEX 与 LEFT 使用同一个二进制排序规则，按段序拼接后恢复数据库默认排序规则
+        // SQL Server：按 > 拆分為 JSON 陣列，CHARINDEX 與 LEFT 使用同一個二進位制排序規則，按段序拼接後恢復資料庫預設排序規則
         String value = "yd_h.value COLLATE Latin1_General_100_BIN2";
         assertEquals("CAST((SELECT STRING_AGG(CAST(CASE WHEN yd_h.idx = yd_h.cnt - 1 THEN yd_h.value"
                         + " WHEN CHARINDEX(N'<', " + value + ") > 0 THEN LEFT(" + value + ", CHARINDEX(N'<', " + value + ") - 1)"
@@ -1097,7 +1097,7 @@ public class SqlDialectUtilsTest {
                         + " FROM OPENJSON(N'[\"' + REPLACE(STRING_ESCAPE(extension.html, 'json') COLLATE Latin1_General_100_BIN2,"
                         + " N'>', N'\",\"') + N'\"]')) yd_h) AS nvarchar(max)) COLLATE DATABASE_DEFAULT",
                 SqlDialectUtils.stripHtmlTags(Dialect.SQLSERVER, "extension.html"));
-        // 片段不含 {、%，可直接用于 Wrapper 的 apply 与 selectFunc（会经过 String.format）模板
+        // 片段不含 {、%，可直接用於 Wrapper 的 apply 與 selectFunc（會經過 String.format）範本
         for (Dialect dialect : Dialect.values()) {
             String sql = SqlDialectUtils.stripHtmlTags(dialect, "extension.html");
             assertFalse(sql.contains("{") || sql.contains("%"), dialect + " " + sql);
@@ -1105,7 +1105,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * CMS 搜索正文的用法：WHERE 中的 LIKE 条件、SELECT 中的得分 CASE WHEN，以及分页计数，所有方言均需可被 JSqlParser 解析
+     * CMS 搜尋正文的用法：WHERE 中的 LIKE 條件、SELECT 中的得分 CASE WHEN，以及分頁計數，所有方言均需可被 JSqlParser 解析
      */
     @Test
     public void testStripHtmlTags_parsedByJSqlParser() throws Exception {
@@ -1128,8 +1128,8 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 按当前路由到的数据源生成：SQL Server 2012+ 使用 OPENJSON 片段，兼容 PostgreSQL 的数据库传 'g'；
-     * 关键词只通过参数绑定，不拼接到 SQL 中
+     * 按目前路由到的資料來源生成：SQL Server 2012+ 使用 OPENJSON 片段，相容 PostgreSQL 的資料庫傳 'g'；
+     * 關鍵詞只透過引數繫結，不拼接到 SQL 中
      */
     @Test
     public void testBoundSql_stripHtmlTags() throws Exception {
@@ -1177,25 +1177,25 @@ public class SqlDialectUtilsTest {
         }
     }
 
-    // ========== LIKE 转义 ==========
+    // ========== LIKE 轉義 ==========
 
     @Test
     public void testEscapeLike_wildcardsWithEscapeCharFirst() {
-        // 先转义转义符本身，原文中的 ! 不会与后续生成的 !% 混淆
+        // 先轉義轉義符本身，原文中的 ! 不會與後續生成的 !% 混淆
         assertEquals("100!% !_off !!!%", SqlDialectUtils.escapeLike("100% _off !%"));
-        assertEquals("普通文本", SqlDialectUtils.escapeLike("普通文本"));
+        assertEquals("普通文字", SqlDialectUtils.escapeLike("普通文字"));
     }
 
     @Test
     public void testEscapeLike_bracketOnlyForSqlServer() {
         try (MockedStatic<JdbcUtils> jdbcUtils = mockStatic(JdbcUtils.class)) {
             jdbcUtils.when(() -> JdbcUtils.isSQLServer(any(DbType.class))).thenCallRealMethod();
-            // 不含 [ 时不识别数据库类型，单独的 ] 在各数据库均为字面量
+            // 不含 [ 時不識別資料庫型別，單獨的 ] 在各資料庫均為字面量
             assertEquals("100!% !_off !!!%", SqlDialectUtils.escapeLike("100% _off !%"));
             assertEquals("a]b", SqlDialectUtils.escapeLike("a]b"));
             jdbcUtils.verify(JdbcUtils::getDbType, never());
 
-            // SQL Server：先转义 !、%、_，再将每个 [ 转义一次为 ![，包括重复、不成对、范围、取反的字符类
+            // SQL Server：先轉義 !、%、_，再將每個 [ 轉義一次為 ![，包括重複、不成對、範圍、取反的字元類
             Map<String, String> sqlServerCases = Map.of(
                     "![a]%_", "!!![a]!%!_",
                     "[[a", "![![a",
@@ -1209,7 +1209,7 @@ public class SqlDialectUtilsTest {
                         assertEquals(expected, SqlDialectUtils.escapeLike(value), dbType + " " + value));
             }
 
-            // 其它数据库的 [ 本身就是字面量，保持不转义（Oracle 的转义符后不能跟 [）
+            // 其它資料庫的 [ 本身就是字面量，保持不轉義（Oracle 的轉義符後不能跟 [）
             for (DbType dbType : List.of(DbType.MYSQL, DbType.POSTGRE_SQL, DbType.ORACLE, DbType.DM)) {
                 jdbcUtils.when(JdbcUtils::getDbType).thenReturn(dbType);
                 assertEquals("!![a]!%!_", SqlDialectUtils.escapeLike("![a]%_"), dbType.name());
@@ -1222,7 +1222,7 @@ public class SqlDialectUtilsTest {
     public void testEscapeLike_resolveDbTypeForEachCall() {
         try (MockedStatic<JdbcUtils> jdbcUtils = mockStatic(JdbcUtils.class)) {
             jdbcUtils.when(() -> JdbcUtils.isSQLServer(any(DbType.class))).thenCallRealMethod();
-            // 每次调用按当前路由到的数据源识别，切换数据源后不沿用 SQL Server 的转义
+            // 每次呼叫按目前路由到的資料來源識別，切換資料來源後不沿用 SQL Server 的轉義
             jdbcUtils.when(JdbcUtils::getDbType).thenReturn(DbType.SQL_SERVER, DbType.ORACLE, DbType.SQL_SERVER);
             assertEquals("![a]", SqlDialectUtils.escapeLike("[a]"));
             assertEquals("[a]", SqlDialectUtils.escapeLike("[a]"));
@@ -1231,18 +1231,18 @@ public class SqlDialectUtilsTest {
         }
     }
 
-    // ========== 布尔 ==========
+    // ========== 布林 ==========
 
     @Test
     public void testIsTrue() {
-        // 标准 DDL 中 Boolean 字段为 bool 的数据库
+        // 標準 DDL 中 Boolean 欄位為 bool 的資料庫
         assertEquals("t.new_visitor = TRUE", SqlDialectUtils.isTrue(DbType.POSTGRE_SQL, "t.new_visitor"));
         assertEquals("t.new_visitor = TRUE", SqlDialectUtils.isTrue(DbType.KINGBASE_ES, "t.new_visitor"));
         assertEquals("t.new_visitor = TRUE", SqlDialectUtils.isTrue(DbType.OPENGAUSS, "t.new_visitor"));
         assertEquals("t.new_visitor = TRUE", SqlDialectUtils.isTrue(DbType.GAUSS_DB, "t.new_visitor"));
         assertEquals("t.new_visitor = TRUE", SqlDialectUtils.isTrue(DbType.OSCAR, "t.new_visitor"));
         assertEquals("t.new_visitor = TRUE", SqlDialectUtils.isTrue(DbType.H2, "t.new_visitor"));
-        // 标准 DDL 中 Boolean 字段为 bit、NUMBER(1, 0) 的数据库
+        // 標準 DDL 中 Boolean 欄位為 bit、NUMBER(1, 0) 的資料庫
         assertEquals("extended = 1", SqlDialectUtils.isTrue(DbType.MYSQL, "extended"));
         assertEquals("extended = 1", SqlDialectUtils.isTrue(DbType.MARIADB, "extended"));
         assertEquals("extended = 1", SqlDialectUtils.isTrue(DbType.OCEAN_BASE, "extended"));
@@ -1254,7 +1254,7 @@ public class SqlDialectUtilsTest {
 
     @Test
     public void testIsTrue_unsupportedDbType() {
-        // 未识别的数据库不按 MySQL 处理
+        // 未識別的資料庫不按 MySQL 處理
         assertThrows(IllegalStateException.class, () -> SqlDialectUtils.isTrue(null, "extended"));
         for (DbType dbType : List.of(DbType.SQLITE, DbType.DB2, DbType.VASTBASE, DbType.OTHER)) {
             assertThrows(IllegalStateException.class, () -> SqlDialectUtils.isTrue(dbType, "extended"), dbType.name());
@@ -1281,7 +1281,7 @@ public class SqlDialectUtilsTest {
         assertEquals("extended = TRUE", isTrue("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/test"));
         assertEquals("extended = TRUE", isTrue("OSCAR", "jdbc:oscar://127.0.0.1:2003/osrdb"));
         assertEquals("extended = TRUE", isTrue("H2", "jdbc:h2:mem:testdb;MODE=MYSQL"));
-        // 瀚高原生驱动的产品名未登记，按 URL 归为 PostgreSQL；MogDB 通过 PostgreSQL 驱动连接时产品名为 PostgreSQL
+        // 瀚高原生驅動的產品名未登記，按 URL 歸為 PostgreSQL；MogDB 透過 PostgreSQL 驅動連線時產品名為 PostgreSQL
         assertEquals("extended = TRUE", isTrue("HighGo", "jdbc:highgo://127.0.0.1:5866/highgo"));
         assertEquals("extended = TRUE", isTrue("PostgreSQL", "jdbc:mogdb://127.0.0.1:5432/test"));
         assertEquals("extended = 1", isTrue("MySQL", "jdbc:mysql://127.0.0.1:3306/a"));
@@ -1290,7 +1290,7 @@ public class SqlDialectUtilsTest {
         assertEquals("extended = 1", isTrue("Oracle", "jdbc:oracle:thin:@127.0.0.1:1521:xe"));
         assertEquals("extended = 1", isTrue("Microsoft SQL Server", "jdbc:sqlserver://127.0.0.1:1433"));
         assertEquals("extended = 1", isTrue("DM DBMS", "jdbc:dm://127.0.0.1:5236"));
-        // 未识别的产品、产品名为空
+        // 未識別的產品、產品名為空
         assertThrows(IllegalArgumentException.class, () -> isTrue("SQLite", "jdbc:sqlite:/tmp/test.db"));
         assertThrows(IllegalStateException.class, () -> isTrue(null, "jdbc:unknown://127.0.0.1/test"));
     }
@@ -1303,7 +1303,7 @@ public class SqlDialectUtilsTest {
         mockDynamicRoutingDataSource(Map.of("master", postgresql, "mysql", mysql, "h2", h2));
 
         for (int i = 0; i < 3; i++) {
-            // 未切换时为主库
+            // 未切換時為主庫
             assertEquals("t.new_visitor = TRUE", SqlDialectUtils.isTrue("t.new_visitor"));
             DynamicDataSourceContextHolder.push("mysql");
             assertEquals("t.new_visitor = 1", SqlDialectUtils.isTrue("t.new_visitor"));
@@ -1328,7 +1328,7 @@ public class SqlDialectUtilsTest {
         TransactionSynchronizationManager.bindResource(routing, new ConnectionHolder(held));
         DynamicDataSourceContextHolder.push("mysql");
         try {
-            // Spring 事务的执行连接仍为 PG，切换线程路由键不会改变它
+            // Spring 事務的執行連線仍為 PG，切換執行緒路由鍵不會改變它
             assertEquals("extended = TRUE", SqlDialectUtils.isTrue("extended"));
             assertEquals(1, postgresql.getConnectionCount());
             assertEquals(0, mysql.getConnectionCount());
@@ -1337,13 +1337,13 @@ public class SqlDialectUtilsTest {
             TransactionSynchronizationManager.unbindResource(routing);
             held.close();
         }
-        // 事务结束后该路由真正使用 MySQL
+        // 事務結束後該路由真正使用 MySQL
         assertEquals("extended = 1", SqlDialectUtils.isTrue("extended"));
         assertEquals(1, mysql.getConnectionCount());
     }
 
     /**
-     * MyBatis Plus 租户等插件会使用 JSqlParser 解析最终 SQL，所有数据库类型的片段均需可被解析
+     * MyBatis Plus 租戶等外掛會使用 JSqlParser 解析最終 SQL，所有資料庫型別的片段均需可被解析
      */
     @Test
     public void testIsTrue_parsedByJSqlParser() throws Exception {
@@ -1369,13 +1369,13 @@ public class SqlDialectUtilsTest {
                         + " FROM cms_mailbox WHERE deleted = 0 AND site_id = #{siteId} GROUP BY type_id</script>", Map.class);
         Map<String, Object> params = Map.of("siteId", 1L);
 
-        // 主库：PostgreSQL
+        // 主庫：PostgreSQL
         BoundSql boundSql = sqlSource.getBoundSql(params);
         assertEquals("SELECT type_id AS typeId, SUM(CASE WHEN extended = TRUE THEN 1 ELSE 0 END) AS extendedCount"
                 + " FROM cms_mailbox WHERE deleted = 0 AND site_id = ? GROUP BY type_id", normalize(boundSql.getSql()));
         assertParameters(boundSql, "siteId");
 
-        // 同一个 SqlSource 在下一次执行时，跟随路由切换到 Oracle
+        // 同一個 SqlSource 在下一次執行時，跟隨路由切換到 Oracle
         DynamicDataSourceContextHolder.push("oracle");
         boundSql = sqlSource.getBoundSql(params);
         assertEquals("SELECT type_id AS typeId, SUM(CASE WHEN extended = 1 THEN 1 ELSE 0 END) AS extendedCount"
@@ -1383,11 +1383,11 @@ public class SqlDialectUtilsTest {
         assertParameters(boundSql, "siteId");
     }
 
-    // ========== 日期运算 ==========
+    // ========== 日期運算 ==========
 
-    // DONE @AI：是不是融合到一个 SqlDialectUtilsTest 单测里；（已合并：原 SqlDialectUtilsDateTest 的 9 个用例迁入本分段，
-    // 同名的 JSqlParser 用例改名为 testDateFragments_parsedByJSqlParser，编号参数替换使用 bindIndexParams，原独立测试类已删除）
-    // 各数据库的执行结果需在真实数据库上验证，这里只校验片段的分支、参数占位与可解析性
+    // DONE @AI：是不是融合到一個 SqlDialectUtilsTest 單測裡；（已合併：原 SqlDialectUtilsDateTest 的 9 個用例遷入本分段，
+    // 同名的 JSqlParser 用例改名為 testDateFragments_parsedByJSqlParser，編號引數替換使用 bindIndexParams，原獨立測試類已刪除）
+    // 各資料庫的執行結果需在真實資料庫上驗證，這裡只驗證片段的分支、引數佔位與可解析性
 
     @Test
     public void testDateDecayScore() {
@@ -1396,10 +1396,10 @@ public class SqlDialectUtilsTest {
         for (DbType dbType : List.of(DbType.MYSQL, DbType.MARIADB, DbType.OCEAN_BASE, DbType.H2)) {
             assertEquals(mysql, SqlDialectUtils.dateDecayScore(dbType, "t.publish_time"), dbType.name());
         }
-        // 达梦：显式转为 DOUBLE，避免整数除法
+        // 達夢：顯式轉為 DOUBLE，避免整數除法
         assertEquals("{0} * POWER(CAST({1} AS DOUBLE), GREATEST(CAST(ABS(TIMESTAMPDIFF(SECOND, t.publish_time, {2}))"
                 + " AS DOUBLE) / 86400 - {3}, 0) / {4})", SqlDialectUtils.dateDecayScore(DbType.DM, "t.publish_time"));
-        // PostgreSQL 系：显式保留 NULL；权重、衰减系数、天数均按 NUMERIC 计算，避免 FLOAT8 下溢报错，也不按阈值截断指数
+        // PostgreSQL 系：顯式保留 NULL；權重、衰減係數、天數均按 NUMERIC 計算，避免 FLOAT8 下溢報錯，也不按閾值截斷指數
         String postgresql = "CASE WHEN t.publish_time IS NOT NULL THEN CAST({0} AS NUMERIC) * POWER(CAST({1} AS NUMERIC),"
                 + " GREATEST(CAST(ABS(TRUNC(EXTRACT(EPOCH FROM (CAST({2} AS TIMESTAMP) - CAST(t.publish_time AS TIMESTAMP)))))"
                 + " AS NUMERIC) / 86400 - {3}, 0) / {4}) END";
@@ -1409,7 +1409,7 @@ public class SqlDialectUtilsTest {
             assertFalse(sql.contains("DOUBLE PRECISION"), dbType.name());
             assertFalse(sql.contains("LEAST"), dbType.name());
         }
-        // Oracle：TIMESTAMP(9) 相减，按 INTERVAL 各部分求秒
+        // Oracle：TIMESTAMP(9) 相減，按 INTERVAL 各部分求秒
         String interval = "(CAST({2} AS TIMESTAMP(9)) - CAST(t.publish_time AS TIMESTAMP(9)))";
         assertEquals("{0} * POWER(CAST({1} AS BINARY_DOUBLE), GREATEST(CAST(ABS(TRUNC("
                 + "EXTRACT(DAY FROM " + interval + ") * 86400 + EXTRACT(HOUR FROM " + interval + ") * 3600"
@@ -1418,10 +1418,10 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 神通：没有 TIMESTAMPDIFF，INTERVAL 不支持 EXTRACT，TIMESTAMP 最大精度为 6；按日期差、日内整秒差求整秒，再按六位微秒文本向零修正。
-     * 显式保留 NULL。指数按 FLOAT8 计算（宽 NUMERIC 的除法只保留约 9 位小数，1 秒的得分与 MySQL 相差约 5E-11）；
-     * 权重、衰减系数、乘积按 NUMERIC(1000, 500) 计算（FLOAT8 的 POWER 下溢报错，NUMBER 丢失 1E-300）；
-     * 衰减部分按 MySQL DOUBLE 舍入为 0（不大于 2^-1075）时为 0；同 MySQL 先将衰减部分舍入为 Double，再乘以权重
+     * 神通：沒有 TIMESTAMPDIFF，INTERVAL 不支援 EXTRACT，TIMESTAMP 最大精度為 6；按日期差、日內整秒差求整秒，再按六位微秒文字向零修正。
+     * 顯式保留 NULL。指數按 FLOAT8 計算（寬 NUMERIC 的除法只保留約 9 位小數，1 秒的得分與 MySQL 相差約 5E-11）；
+     * 權重、衰減係數、乘積按 NUMERIC(1000, 500) 計算（FLOAT8 的 POWER 下溢報錯，NUMBER 丟失 1E-300）；
+     * 衰減部分按 MySQL DOUBLE 舍入為 0（不大於 2^-1075）時為 0；同 MySQL 先將衰減部分舍入為 Double，再乘以權重
      */
     @Test
     public void testDateDecayScore_oscar() {
@@ -1441,14 +1441,14 @@ public class SqlDialectUtilsTest {
                 + " END AS FLOAT8) / 86400 - CAST({3} AS FLOAT8), 0) / CAST({4} AS FLOAT8)";
         String sql = SqlDialectUtils.dateDecayScore(DbType.OSCAR, "t.publish_time");
 
-        // 衰减系数的对数：次正规数不能转为 FLOAT8，按宽 NUMERIC 乘以 1E300 归一化；正规数仍按 LN(FLOAT8)
-        // 神通对未执行的 ELSE 分支也会先转换参数：ELSE 分支只转换“次正规数取 1，否则取原值”的 CASE 结果
+        // 衰減係數的對數：次正規數不能轉為 FLOAT8，按寬 NUMERIC 乘以 1E300 歸一化；正規數仍按 LN(FLOAT8)
+        // 神通對未執行的 ELSE 分支也會先轉換引數：ELSE 分支只轉換“次正規數取 1，否則取原值”的 CASE 結果
         String subnormal = "CAST({1} AS NUMERIC(1000, 500)) < CAST(2.2250738585072014E-308 AS NUMERIC(1000, 500))";
         String lnDecay = "CASE WHEN " + subnormal
                 + " THEN LN(CAST({1} AS NUMERIC(1000, 500)) * CAST(1E300 AS NUMERIC(1000, 500))) - LN(CAST(1E300 AS FLOAT8))"
                 + " ELSE LN(CAST(CASE WHEN " + subnormal + " THEN 1 ELSE CAST({1} AS NUMERIC(1000, 500)) END AS FLOAT8)) END";
         String lnScore = "(" + exponent + ") * (" + lnDecay + ")";
-        // 对数积 L 出现 4 次，按 L 核对结构：先将衰减部分舍入为 Double（次正规区按 2^-1074 的整数倍），再乘以权重
+        // 對數積 L 出現 4 次，按 L 核對結構：先將衰減部分舍入為 Double（次正規區按 2^-1074 的整數倍），再乘以權重
         assertEquals("CASE WHEN t.publish_time IS NULL THEN NULL"
                 + " WHEN L <= -745.1332191019412 THEN 0"
                 + " WHEN L < -708 THEN CAST({0} AS NUMERIC(1000, 500)) * (CAST(CAST((EXP(CAST(744.4400719213812 AS FLOAT8)"
@@ -1457,45 +1457,45 @@ public class SqlDialectUtilsTest {
                 + " * POWER(CAST(0.5 AS NUMERIC(1000, 500)), 1074))"
                 + " ELSE CAST({0} AS NUMERIC(1000, 500)) * CAST(EXP(GREATEST(L, CAST(-708 AS FLOAT8))) AS NUMERIC(1000, 500)) END",
                 sql.replace(lnScore, "L"));
-        // 不使用神通不支持的 TIMESTAMPDIFF、INTERVAL 的 EXTRACT、TIMESTAMP(9)
+        // 不使用神通不支援的 TIMESTAMPDIFF、INTERVAL 的 EXTRACT、TIMESTAMP(9)
         assertFalse(sql.contains("TIMESTAMPDIFF"));
         assertFalse(sql.contains("EPOCH"));
         assertFalse(sql.contains(" - CAST(t.publish_time"));
         assertFalse(sql.contains("TIMESTAMP(9)"));
-        // 归零边界为 MySQL DOUBLE 的下溢边界 ln(2^-1075)，不是任意阈值：0.5 的 1075 次方为 0，1074.9999 次方仍为正数
+        // 歸零邊界為 MySQL DOUBLE 的下溢邊界 ln(2^-1075)，不是任意閾值：0.5 的 1075 次方為 0，1074.9999 次方仍為正數
         assertEquals(-1075 * Math.log(2), Double.parseDouble("-745.1332191019412"), 1E-12);
         assertEquals(0D, Math.pow(0.5, 1075));
         assertTrue(Math.pow(0.5, 1074.9999) > 0);
         assertFalse(sql.contains("-600"));
-        // 次正规数的判断边界为 Double.MIN_NORMAL；Double.MIN_VALUE（4.9E-324）走归一化分支，乘以 1E300 后为正规数
+        // 次正規數的判斷邊界為 Double.MIN_NORMAL；Double.MIN_VALUE（4.9E-324）走歸一化分支，乘以 1E300 後為正規數
         assertEquals(Double.toString(Double.MIN_NORMAL), "2.2250738585072014E-308");
         assertTrue(Double.MIN_VALUE < Double.MIN_NORMAL);
         assertTrue(Double.MIN_VALUE * 1E300 >= Double.MIN_NORMAL);
-        // 不使用缺省标度为 0 的 NUMERIC、丢失极小值的 NUMBER
+        // 不使用預設標度為 0 的 NUMERIC、丟失極小值的 NUMBER
         assertFalse(sql.contains("AS NUMERIC)"));
         assertFalse(sql.contains("NUMBER"));
-        // 神通的 POWER 在指数为 NUMERIC、BIGINT 时转为 FLOAT8，结果低于正规数范围即报错：不对衰减系数直接 POWER，
-        // 只对 0.5 按整数常量 1074 次方得到宽 NUMERIC 的最小单位，不用 4.9E-324 的近似值
+        // 神通的 POWER 在指數為 NUMERIC、BIGINT 時轉為 FLOAT8，結果低於正規數範圍即報錯：不對衰減係數直接 POWER，
+        // 只對 0.5 按整數常量 1074 次方得到寬 NUMERIC 的最小單位，不用 4.9E-324 的近似值
         assertFalse(sql.contains("POWER(CAST({1}"));
         assertFalse(sql.contains("4.9E-324"));
-        // 衰减系数在任何分支都只转为宽 NUMERIC，不直接转为 FLOAT8
+        // 衰減係數在任何分支都只轉為寬 NUMERIC，不直接轉為 FLOAT8
         assertFalse(sql.contains("CAST({1} AS FLOAT8"));
         assertEquals(sql.split("\\{1}", -1).length, sql.split("CAST\\(\\{1} AS NUMERIC\\(1000, 500\\)\\)", -1).length);
 
-        // 常量：744.4400719213812 为 ln(2^1074)；EXP(-708) 为正规数且小于 2^-1021，小于该值时 Double 的间隔同为 2^-1074
+        // 常量：744.4400719213812 為 ln(2^1074)；EXP(-708) 為正規數且小於 2^-1021，小於該值時 Double 的間隔同為 2^-1074
         assertEquals(1074 * Math.log(2), 744.4400719213812, 1E-12);
         assertTrue(Math.exp(-708) >= Double.MIN_NORMAL && Math.exp(-708) < 2 * Double.MIN_NORMAL);
-        // 未执行的分支提前求值时 EXP 的参数也在安全范围内：次正规区的比值为 0.5 ~ 1.49 * 2^52，正规区不小于 EXP(-708)
+        // 未執行的分支提前求值時 EXP 的引數也在安全範圍內：次正規區的比值為 0.5 ~ 1.49 * 2^52，正規區不小於 EXP(-708)
         assertTrue(Math.exp(744.4400719213812 - 745.1332191019412) < 0.5);
         assertTrue(Math.exp(744.4400719213812 - 708) < 2 * 4503599627370496D);
-        // (比值 + 2^52) - 2^52 平分时取偶数，同 IEEE 的就近舍入；CAST AS BIGINT 只转换已舍入的整数
+        // (比值 + 2^52) - 2^52 平分時取偶數，同 IEEE 的就近舍入；CAST AS BIGINT 只轉換已舍入的整數
         assertEquals(0D, (0.5 + 4503599627370496D) - 4503599627370496D);
         assertEquals(2D, (1.5 + 4503599627370496D) - 4503599627370496D);
         assertEquals(2D, (2.5 + 4503599627370496D) - 4503599627370496D);
         assertEquals(1D, (0.7071067811865476 + 4503599627370496D) - 4503599627370496D);
 
-        // 实际文章评分（衰减系数 0.5、半径 2 天、偏移 0）：MySQL 的 POWER 先舍入为 Double，2149 天的 0.707 个最小单位为 1 个，
-        // 再乘以 Float 权重；2150 天为 0
+        // 實際文章評分（衰減係數 0.5、半徑 2 天、偏移 0）：MySQL 的 POWER 先舍入為 Double，2149 天的 0.707 個最小單位為 1 個，
+        // 再乘以 Float 權重；2150 天為 0
         assertEquals(Double.MIN_VALUE, Math.pow(0.5, 1074.5));
         for (float boost : new float[]{10F, 1E20F, 1E30F}) {
             for (int days : new int[]{2148, 2149, 2150}) {
@@ -1503,14 +1503,14 @@ public class SqlDialectUtilsTest {
                 assertEquals(boost * Math.pow(0.5, days / 2D), oscarDateDecayScore(boost, lnValue), days + " " + boost);
             }
         }
-        // 下溢边界两侧、极小的衰减系数与权重
+        // 下溢邊界兩側、極小的衰減係數與權重
         assertEquals(Math.pow(0.5, 1074.9999), oscarDateDecayScore(1, 1074.9999 * Math.log(0.5)));
         assertEquals(0D, oscarDateDecayScore(1, 1075 * Math.log(0.5)));
         double lnMinValue = Math.log(Double.MIN_VALUE * 1E300) - Math.log(1E300);
         assertEquals(1D, oscarDateDecayScore(1, 0 * lnMinValue));
         assertEquals(Double.MIN_VALUE, oscarDateDecayScore(1, lnMinValue));
         assertEquals(Double.MIN_VALUE, oscarDateDecayScore(Double.MIN_VALUE, 0));
-        // 正规区：相对误差约为 |对数积| * 1E-16
+        // 正規區：相對誤差約為 |對數積| * 1E-16
         for (double exponentValue : new double[]{1 / 86400D, 86399 / 86400D, 900, 1000, 1021.9}) {
             double expected = Math.pow(0.5, exponentValue);
             assertEquals(expected, oscarDateDecayScore(1, exponentValue * Math.log(0.5)), expected * 1E-13);
@@ -1518,8 +1518,8 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 神通日期衰减得分：Double.MIN_VALUE 等极小的权重、衰减系数只作为 Wrapper 的编号参数绑定，不拼接到 SQL 中；
-     * 参数保持 Double 类型，由 SQL 中的 CAST 决定按宽 NUMERIC 或 FLOAT8 计算
+     * 神通日期衰減得分：Double.MIN_VALUE 等極小的權重、衰減係數只作為 Wrapper 的編號引數繫結，不拼接到 SQL 中；
+     * 引數保持 Double 型別，由 SQL 中的 CAST 決定按寬 NUMERIC 或 FLOAT8 計算
      */
     @Test
     public void testDateDecayScore_oscarBoundByWrapper() {
@@ -1531,7 +1531,7 @@ public class SqlDialectUtilsTest {
 
         assertFalse(sql.matches("(?s).*\\{[0-4]}.*"), sql);
         assertFalse(sql.contains("4.9E-324") || sql.contains("2026"), sql);
-        // 五个编号参数各绑定一次，{2} 等在片段中重复出现时复用同一个参数
+        // 五個編號引數各繫結一次，{2} 等在片段中重複出現時複用同一個引數
         assertEquals(5, wrapper.getParamNameValuePairs().size());
         assertTrue(wrapper.getParamNameValuePairs().values().containsAll(List.of(Double.MIN_VALUE, now, 0, 1)));
         assertEquals(2, wrapper.getParamNameValuePairs().values().stream().filter(Double.valueOf(Double.MIN_VALUE)::equals).count());
@@ -1552,7 +1552,7 @@ public class SqlDialectUtilsTest {
         String sql = SqlDialectUtils.dateDecayScore(DbType.SQL_SERVER, "t.publish_time");
 
         assertEquals("{0} * POWER(CAST({1} AS FLOAT), (CASE WHEN " + days + " < 0 THEN 0 ELSE " + days + " END) / {4})", sql);
-        // 不使用 2016+ 的 DATEDIFF_BIG，也不对整个时间差使用会溢出的 DATEDIFF(SECOND)
+        // 不使用 2016+ 的 DATEDIFF_BIG，也不對整個時間差使用會溢位的 DATEDIFF(SECOND)
         assertFalse(sql.contains("DATEDIFF_BIG"));
         assertFalse(sql.contains("DATEDIFF(SECOND, " + begin));
         assertFalse(sql.contains("GREATEST"));
@@ -1562,7 +1562,7 @@ public class SqlDialectUtilsTest {
     public void testDateDecayScore_placeholders() {
         for (DbType dbType : DATE_DB_TYPES) {
             String sql = SqlDialectUtils.dateDecayScore(dbType, "t.publish_time");
-            // 五个编号参数全部出现，没有多余的编号；片段经过 MPJ selectFunc 的 String.format 时不能含 %
+            // 五個編號引數全部出現，沒有多餘的編號；片段經過 MPJ selectFunc 的 String.format 時不能含 %
             assertEquals(List.of("{0}", "{1}", "{2}", "{3}", "{4}"), distinctPlaceholders(sql), dbType.name());
             assertFalse(sql.contains("%"), dbType.name());
         }
@@ -1570,7 +1570,7 @@ public class SqlDialectUtilsTest {
 
     @Test
     public void testDateDecayScore_unsupportedDbType() {
-        // 未验收的数据库不按 MySQL 处理
+        // 未驗收的資料庫不按 MySQL 處理
         assertThrows(IllegalStateException.class, () -> SqlDialectUtils.dateDecayScore(null, "t.publish_time"));
         for (DbType dbType : List.of(DbType.SQL_SERVER2005, DbType.SQLITE, DbType.DB2, DbType.OTHER)) {
             assertThrows(IllegalStateException.class, () -> SqlDialectUtils.dateDecayScore(dbType, "t.publish_time"),
@@ -1580,28 +1580,28 @@ public class SqlDialectUtilsTest {
 
     @Test
     public void testSetMillisVersion() {
-        // MySQL 系、H2、达梦：原有片段
+        // MySQL 系、H2、達夢：原有片段
         String mysql = "live_update_time = GREATEST(CAST({0} AS DATETIME(3)),"
                 + " COALESCE(TIMESTAMPADD(MICROSECOND, 1000, live_update_time), CAST({0} AS DATETIME(3))))";
         for (DbType dbType : List.of(DbType.MYSQL, DbType.MARIADB, DbType.OCEAN_BASE, DbType.H2, DbType.DM)) {
             assertEquals(mysql, SqlDialectUtils.setMillisVersion(dbType, "live_update_time"), dbType.name());
         }
-        // PostgreSQL 系：参数显式转换类型
+        // PostgreSQL 系：引數顯式轉換型別
         String postgresql = "live_update_time = GREATEST(CAST({0} AS TIMESTAMP(3)),"
                 + " COALESCE(live_update_time + INTERVAL '0.001' SECOND, CAST({0} AS TIMESTAMP(3))))";
         for (DbType dbType : List.of(DbType.POSTGRE_SQL, DbType.KINGBASE_ES, DbType.OPENGAUSS, DbType.GAUSS_DB)) {
             assertEquals(postgresql, SqlDialectUtils.setMillisVersion(dbType, "live_update_time"), dbType.name());
         }
-        // Oracle：兼容 DATE、TIMESTAMP 列
+        // Oracle：相容 DATE、TIMESTAMP 列
         assertEquals("live_update_time = GREATEST(CAST({0} AS TIMESTAMP(9)),"
                         + " COALESCE(CAST(live_update_time AS TIMESTAMP(9)) + INTERVAL '0.001' SECOND, CAST({0} AS TIMESTAMP(9))))",
                 SqlDialectUtils.setMillisVersion(DbType.ORACLE, "live_update_time"));
-        // SQL Server：没有 GREATEST，原值为 NULL 时取参数
+        // SQL Server：沒有 GREATEST，原值為 NULL 時取引數
         assertEquals("live_update_time = CASE WHEN live_update_time IS NULL"
                         + " OR DATEADD(MILLISECOND, 1, live_update_time) < CAST({0} AS datetime2(3))"
                         + " THEN CAST({0} AS datetime2(3)) ELSE DATEADD(MILLISECOND, 1, live_update_time) END",
                 SqlDialectUtils.setMillisVersion(DbType.SQL_SERVER, "live_update_time"));
-        // 神通：不依赖 GREATEST 的 NULL 语义，原值为 NULL 时取参数
+        // 神通：不依賴 GREATEST 的 NULL 語義，原值為 NULL 時取引數
         assertEquals("live_update_time = CASE WHEN live_update_time IS NULL"
                         + " OR live_update_time + INTERVAL '0.001' SECOND < CAST({0} AS TIMESTAMP(3))"
                         + " THEN CAST({0} AS TIMESTAMP(3)) ELSE live_update_time + INTERVAL '0.001' SECOND END",
@@ -1618,7 +1618,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * UpdateWrapper 的 setSql 将片段中的同一编号参数全部替换为同一个绑定值，不拼接参数值
+     * UpdateWrapper 的 setSql 將片段中的同一編號引數全部替換為同一個繫結值，不拼接引數值
      */
     @Test
     public void testSetMillisVersion_boundByWrapper() {
@@ -1648,7 +1648,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * MyBatis Plus 租户等插件会使用 JSqlParser 解析最终 SQL，所有数据库类型的日期运算片段均需可被解析
+     * MyBatis Plus 租戶等外掛會使用 JSqlParser 解析最終 SQL，所有資料庫型別的日期運算片段均需可被解析
      */
     @Test
     public void testDateFragments_parsedByJSqlParser() throws Exception {
@@ -1665,7 +1665,7 @@ public class SqlDialectUtilsTest {
         }
     }
 
-    // ========== 方言识别 ==========
+    // ========== 方言識別 ==========
 
     @Test
     public void testResolveDialect_accepted() throws SQLException {
@@ -1681,23 +1681,23 @@ public class SqlDialectUtilsTest {
         // MySQL 族
         assertEquals(Dialect.ORIGINAL, resolve("MySQL", "jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro", 8));
         assertEquals(Dialect.ORIGINAL, resolve("MariaDB", "jdbc:mariadb://127.0.0.1:3306/ruoyi-vue-pro", 11));
-        // MariaDB 产品名已登记：p6spy 包装、MySQL 驱动 URL 同样为原有片段，不因登记而变为不支持
+        // MariaDB 產品名已登記：p6spy 包裝、MySQL 驅動 URL 同樣為原有片段，不因登記而變為不支援
         assertEquals(Dialect.ORIGINAL, resolve("MariaDB", "jdbc:p6spy:mariadb://127.0.0.1:3306/ruoyi-vue-pro", 11));
         assertEquals(Dialect.ORIGINAL, resolve("MariaDB", "jdbc:mysql://127.0.0.1:3306/ruoyi-vue-pro", 11));
         assertEquals(Dialect.ORIGINAL, resolve("OceanBase", "jdbc:oceanbase://127.0.0.1:2881/ruoyi-vue-pro", 4));
-        // 已有旧路径：H2
+        // 已有舊路徑：H2
         assertEquals(Dialect.ORIGINAL, resolve("H2", "jdbc:h2:mem:testdb;MODE=MYSQL", 2));
-        // 达梦、神通：单独识别，未单独处理的片段仍为原有片段
+        // 達夢、神通：單獨識別，未單獨處理的片段仍為原有片段
         assertEquals(Dialect.DM, resolve("DM DBMS", "jdbc:dm://127.0.0.1:5236", 8));
         assertEquals(Dialect.OSCAR, resolve("OSCAR", "jdbc:oscar://127.0.0.1:2003/osrdb", 7));
-        // 产品名已登记为其它数据库时，URL 命中 PostgreSQL 变种的原生驱动也不按 PostgreSQL 处理
+        // 產品名已登記為其它資料庫時，URL 命中 PostgreSQL 變種的原生驅動也不按 PostgreSQL 處理
         assertEquals(Dialect.ORIGINAL, resolve("MySQL", "jdbc:p6spy:highgo://127.0.0.1:5866/highgo", 8));
         assertEquals(Dialect.DM, resolve("DM DBMS", "jdbc:p6spy:kingbase8://127.0.0.1:54321/test", 8));
     }
 
     /**
-     * SQL Server 2012 以下：原有的 DATE_FORMAT、LIMIT、FIND_IN_SET 等 MySQL 片段无法执行，普通片段不再按 MySQL 处理；
-     * JSON 片段不随之变化，仍为原有片段
+     * SQL Server 2012 以下：原有的 DATE_FORMAT、LIMIT、FIND_IN_SET 等 MySQL 片段無法執行，普通片段不再按 MySQL 處理；
+     * JSON 片段不隨之變化，仍為原有片段
      */
     @Test
     public void testResolveDialect_legacySqlServer() throws SQLException {
@@ -1710,7 +1710,7 @@ public class SqlDialectUtilsTest {
         assertFalse(ex.getMessage().contains("jdbc:"));
         assertThrows(IllegalStateException.class,
                 () -> resolve("Microsoft SQL Server 2005", "jdbc:jtds:sqlserver://127.0.0.1:1433", 9));
-        // 与 JSON 片段的识别相互独立
+        // 與 JSON 片段的識別相互獨立
         assertEquals(Dialect.ORIGINAL, resolveJson("Microsoft SQL Server", secretUrl, 10));
         assertEquals(Dialect.ORIGINAL, resolveJson("Microsoft SQL Server 2005", "jdbc:jtds:sqlserver://127.0.0.1:1433", 9));
         assertEquals(Dialect.ORIGINAL, resolveJsonValue("Microsoft SQL Server", secretUrl, 10));
@@ -1718,7 +1718,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * JSON 字段值：在数据库产品方言的基础上只单独识别达梦，不随普通片段对神通、SQL Server 2012 以下的识别变化
+     * JSON 欄位值：在資料庫產品方言的基礎上只單獨識別達夢，不隨普通片段對神通、SQL Server 2012 以下的識別變化
      */
     @Test
     public void testResolveJsonValueDialect() throws SQLException {
@@ -1737,11 +1737,11 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 兼容 PostgreSQL 的数据库：与 {@link JdbcUtils#getDbType(String)} 一致，普通片段按 PostgreSQL 处理
+     * 相容 PostgreSQL 的資料庫：與 {@link JdbcUtils#getDbType(String)} 一致，普通片段按 PostgreSQL 處理
      */
     @Test
     public void testResolveDialect_postgreSQLVariant() throws SQLException {
-        // 产品名已登记：人大金仓、openGauss、GaussDB，原生驱动或 PostgreSQL 驱动均可
+        // 產品名已登記：人大金倉、openGauss、GaussDB，原生驅動或 PostgreSQL 驅動均可
         assertEquals(Dialect.POSTGRESQL, resolve("KingbaseES", "jdbc:kingbase8://127.0.0.1:54321/test", 8));
         assertEquals(Dialect.POSTGRESQL, resolve("KingbaseES", "jdbc:kingbase://127.0.0.1:54321/test", 7));
         assertEquals(Dialect.POSTGRESQL, resolve("KingbaseES", "jdbc:postgresql://127.0.0.1:54321/test", 8));
@@ -1749,24 +1749,24 @@ public class SqlDialectUtilsTest {
         assertEquals(Dialect.POSTGRESQL, resolve("openGauss", "jdbc:postgresql://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolve("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolve("GaussDB", "jdbc:postgresql://127.0.0.1:8000/test", 5));
-        // 产品名为 PostgreSQL：按原生驱动 URL 识别，含 p6spy 等包装
+        // 產品名為 PostgreSQL：按原生驅動 URL 識別，含 p6spy 等包裝
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", "jdbc:highgo://127.0.0.1:5866/highgo", 6));
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", "jdbc:p6spy:highgo://127.0.0.1:5866/highgo", 6));
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", "jdbc:opengauss://127.0.0.1:5432/test", 9));
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", "jdbc:mogdb://127.0.0.1:5432/test", 9));
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", "jdbc:gaussdb://127.0.0.1:8000/test", 9));
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", "jdbc:kingbase8://127.0.0.1:54321/test", 12));
-        // 产品名未登记：按原生驱动 URL 识别，例如瀚高原生驱动的产品名 HighGo、MogDB
+        // 產品名未登記：按原生驅動 URL 識別，例如瀚高原生驅動的產品名 HighGo、MogDB
         assertEquals(Dialect.POSTGRESQL, resolve("HighGo", "jdbc:highgo://127.0.0.1:5866/highgo", 6));
         assertEquals(Dialect.POSTGRESQL, resolve("Highgo Database", "JDBC:HIGHGO://127.0.0.1:5866/highgo", 6));
         assertEquals(Dialect.POSTGRESQL, resolve("MogDB", "jdbc:mogdb://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolve("MogDB", "jdbc:opengauss://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolve("Kingbase", "jdbc:kingbase86://127.0.0.1:54321/test", 8));
         assertEquals(Dialect.POSTGRESQL, resolve("Vastbase", "jdbc:gaussdb://127.0.0.1:8000/test", 5));
-        // 只识别 JDBC 协议：p6spy 包装、大写均可
+        // 只識別 JDBC 協議：p6spy 包裝、大寫均可
         assertEquals(Dialect.POSTGRESQL, resolve("MogDB", "jdbc:p6spy:mogdb://127.0.0.1:5432/test", 5));
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL", "JDBC:P6SPY:OPENGAUSS://127.0.0.1:5432/test", 9));
-        // PostgreSQL 官方驱动：参数、fragment 中的 :opengauss: 等不影响，按真实协议识别为 PostgreSQL
+        // PostgreSQL 官方驅動：引數、fragment 中的 :opengauss: 等不影響，按真實協議識別為 PostgreSQL
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL",
                 "jdbc:postgresql://127.0.0.1:5432/a?ApplicationName=:opengauss:", 17));
         assertEquals(Dialect.POSTGRESQL, resolve("PostgreSQL",
@@ -1780,15 +1780,15 @@ public class SqlDialectUtilsTest {
         assertTrue(ex.getMessage().contains("SQLite"));
         assertFalse(ex.getMessage().contains("secret"));
         assertFalse(ex.getMessage().contains("jdbc:"));
-        // 产品名为 PostgreSQL，但 URL 不是 PostgreSQL 或已识别的变种
+        // 產品名為 PostgreSQL，但 URL 不是 PostgreSQL 或已識別的變種
         assertThrows(IllegalStateException.class, () -> resolve("PostgreSQL", "jdbc:vastbase://127.0.0.1:5432/test", 9));
-        // 产品名未登记，URL 也不是已识别的原生驱动；URL 中的 PostgreSQL 变种名称（库名、参数）不参与识别
+        // 產品名未登記，URL 也不是已識別的原生驅動；URL 中的 PostgreSQL 變種名稱（庫名、引數）不參與識別
         String secretVariantUrl = "jdbc:vastbase://127.0.0.1:5432/opengauss?user=root&password=secret";
         ex = assertThrows(IllegalStateException.class, () -> resolve("Vastbase", secretVariantUrl, 9));
         assertFalse(ex.getMessage().contains("secret"));
         assertFalse(ex.getMessage().contains("jdbc:"));
         assertThrows(IllegalStateException.class, () -> resolve("PostgreSQL", "jdbc:vastbase://127.0.0.1:5432/highgo", 9));
-        // 未识别的 JDBC 协议：参数、路径、fragment 中的 :highgo:、:opengauss: 等不能激活 PostgreSQL 变种的识别
+        // 未識別的 JDBC 協議：引數、路徑、fragment 中的 :highgo:、:opengauss: 等不能啟用 PostgreSQL 變種的識別
         for (String productName : new String[]{"PostgreSQL", "Vastbase"}) {
             for (String url : List.of("jdbc:vastbase://127.0.0.1:5432/db?ApplicationName=:opengauss:",
                     "jdbc:vastbase://127.0.0.1:5432/db?ApplicationName=:highgo:",
@@ -1799,7 +1799,7 @@ public class SqlDialectUtilsTest {
                 assertThrows(IllegalStateException.class, () -> resolveJson(productName, url, 9), productName + " " + url);
             }
         }
-        // 产品名为空
+        // 產品名為空
         assertThrows(IllegalStateException.class, () -> resolve(null, "jdbc:unknown://127.0.0.1/test", 1));
     }
 
@@ -1824,7 +1824,7 @@ public class SqlDialectUtilsTest {
         assertThrows(IllegalStateException.class, () -> SqlDialectUtils.getDialect(broken.getDataSource()));
         assertEquals(2, broken.getConnectionCount());
 
-        // 恢复后可以正常识别
+        // 恢復後可以正常識別
         broken.setFailOnConnection(false);
         assertEquals(Dialect.POSTGRESQL, SqlDialectUtils.getDialect(broken.getDataSource()));
     }
@@ -1833,7 +1833,7 @@ public class SqlDialectUtilsTest {
     public void testFormatDate_transactionConnectionDoesNotBorrowOrClose() throws SQLException {
         FakeDataSource h2 = new FakeDataSource("H2", "jdbc:h2:mem:single_connection", 2);
         Connection held = h2.getDataSource().getConnection();
-        h2.setFailOnConnection(true); // 当前事务已占用唯一连接，任何额外借用都会失败
+        h2.setFailOnConnection(true); // 目前事務已佔用唯一連線，任何額外借用都會失敗
         DefaultListableBeanFactory beanFactory = new DefaultListableBeanFactory();
         beanFactory.registerSingleton("dataSource", h2.getDataSource());
         new SpringUtil().postProcessBeanFactory(beanFactory);
@@ -1858,7 +1858,7 @@ public class SqlDialectUtilsTest {
         TransactionSynchronizationManager.bindResource(routing, new ConnectionHolder(held));
         DynamicDataSourceContextHolder.push("mysql");
         try {
-            // Spring 事务的执行连接仍为 PG，切换线程路由键不会改变它
+            // Spring 事務的執行連線仍為 PG，切換執行緒路由鍵不會改變它
             assertEquals("CAST(EXTRACT(MONTH FROM birthday) AS INTEGER)", SqlDialectUtils.month("birthday"));
             assertEquals(1, postgresql.getConnectionCount());
             assertEquals(0, mysql.getConnectionCount());
@@ -1867,7 +1867,7 @@ public class SqlDialectUtilsTest {
             TransactionSynchronizationManager.unbindResource(routing);
             held.close();
         }
-        // 事务结束后该路由真正使用 MySQL，不能命中错误的 PG 缓存
+        // 事務結束後該路由真正使用 MySQL，不能命中錯誤的 PG 快取
         assertEquals("MONTH(birthday)", SqlDialectUtils.month("birthday"));
         assertEquals(1, mysql.getConnectionCount());
     }
@@ -1880,7 +1880,7 @@ public class SqlDialectUtilsTest {
         mockDynamicRoutingDataSource(Map.of("master", postgresql, "mysql", mysql, "oracle", oracle));
 
         for (int i = 0; i < 3; i++) {
-            // 未切换时为主库
+            // 未切換時為主庫
             assertEquals("TO_CHAR(create_time, 'YYYY-MM-DD')", SqlDialectUtils.formatDate("create_time"));
             DynamicDataSourceContextHolder.push("mysql");
             assertEquals("DATE_FORMAT(create_time, '%Y-%m-%d')", SqlDialectUtils.formatDate("create_time"));
@@ -1897,7 +1897,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 兼容 PostgreSQL 的原生驱动：动态路由后，普通片段使用 PostgreSQL 写法、不含 MySQL 专用函数；JSON 片段按 JSON 方言识别
+     * 相容 PostgreSQL 的原生驅動：動態路由後，普通片段使用 PostgreSQL 寫法、不含 MySQL 專用函式；JSON 片段按 JSON 方言識別
      */
     @Test
     public void testFragments_postgreSQLVariantFollowsDynamicRouting() throws Exception {
@@ -1908,23 +1908,23 @@ public class SqlDialectUtilsTest {
         variants.put("opengauss", new FakeDataSource("openGauss", "jdbc:opengauss://127.0.0.1:5432/test", 5));
         variants.put("gaussdb", new FakeDataSource("GaussDB", "jdbc:gaussdb://127.0.0.1:8000/test", 5));
         variants.put("mogdb", new FakeDataSource("MogDB", "jdbc:mogdb://127.0.0.1:5432/test", 5));
-        // PostgreSQL 官方驱动，参数中带 :opengauss:：按真实协议识别为 PostgreSQL
+        // PostgreSQL 官方驅動，引數中帶 :opengauss:：按真實協議識別為 PostgreSQL
         variants.put("postgresqlParam", new FakeDataSource("PostgreSQL",
                 "jdbc:postgresql://127.0.0.1:5432/a?ApplicationName=:opengauss:", 17));
-        // 未识别的协议，参数中带 :highgo:：不能误路由为 PostgreSQL，抛出异常
+        // 未識別的協議，引數中帶 :highgo:：不能誤路由為 PostgreSQL，丟擲異常
         FakeDataSource fakeProtocol = new FakeDataSource("PostgreSQL",
                 "jdbc:vastbase://127.0.0.1:5432/a?ApplicationName=:highgo:", 9);
         Map<String, FakeDataSource> dataSources = new HashMap<>(variants);
         dataSources.put("master", mysql);
         dataSources.put("fakeProtocol", fakeProtocol);
         mockDynamicRoutingDataSource(dataSources);
-        // JSON 片段：PostgreSQL 官方驱动、瀚高原生驱动、人大金仓、openGauss、GaussDB（含 MogDB）使用 jsonb 写法
+        // JSON 片段：PostgreSQL 官方驅動、瀚高原生驅動、人大金倉、openGauss、GaussDB（含 MogDB）使用 jsonb 寫法
         Map<String, Dialect> jsonDialects = Map.of("highgo", Dialect.POSTGRESQL, "kingbase", Dialect.POSTGRESQL,
                 "opengauss", Dialect.POSTGRESQL, "gaussdb", Dialect.POSTGRESQL, "mogdb", Dialect.POSTGRESQL,
                 "postgresqlParam", Dialect.POSTGRESQL);
         Pattern mysqlFunction = Pattern.compile(
                 "\\b(DATE_FORMAT|DATE|HOUR|MONTH|YEAR|DAYOFMONTH|FIND_IN_SET|TIMESTAMPDIFF|TRUNCATE)\\(");
-        // 与 CmsVisitLogMapper 的小时统计相同
+        // 與 CmsVisitLogMapper 的小時統計相同
         SqlSource visitSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
                 "<script>SELECT " + P + "hour('t.create_time')} AS hourOfDay, COUNT(1) AS pv FROM cms_visit_log t"
                         + " WHERE t.create_time BETWEEN #{beginTime} AND #{endTime}"
@@ -1969,30 +1969,30 @@ public class SqlDialectUtilsTest {
                     assertFalse(mysqlFunction.matcher(fragment).find(), name + " " + fragment);
                 }
 
-                // CMS 访问小时统计
+                // CMS 訪問小時統計
                 BoundSql boundSql = visitSource.getBoundSql(params);
                 String sql = normalize(boundSql.getSql());
                 assertEquals("SELECT " + pgHour + " AS hourOfDay, COUNT(1) AS pv FROM cms_visit_log t"
                         + " WHERE t.create_time BETWEEN ? AND ? GROUP BY " + pgHour + " ORDER BY " + pgHour + " ASC", sql);
                 assertParameters(boundSql, "beginTime", "endTime");
                 assertNotNull(CCJSqlParserUtil.parse(sql), name + " " + sql);
-                // CMS 附件按天统计：与 CmsAttachmentMapper 相同，按 dayStart 分组
+                // CMS 附件按天統計：與 CmsAttachmentMapper 相同，按 dayStart 分組
                 String attachmentSql = "SELECT " + pgDayStart + " AS createDate, COUNT(1) AS total FROM cms_attachment t"
                         + " WHERE t.create_time >= ? GROUP BY " + pgDayStart;
                 assertNotNull(CCJSqlParserUtil.parse(attachmentSql), name + " " + attachmentSql);
 
-                // JSON 片段按 JSON 方言识别
+                // JSON 片段按 JSON 方言識別
                 assertEquals(SqlDialectUtils.jsonArrayContains(jsonDialects.get(name), "label_ids", true),
                         SqlDialectUtils.jsonArrayContains("label_ids", true), name);
                 DynamicDataSourceContextHolder.poll();
             }
-            // 主库 MySQL 保持原有片段
+            // 主庫 MySQL 保持原有片段
             assertEquals("HOUR(t.create_time)", SqlDialectUtils.hour("t.create_time"));
             assertEquals("CAST(t.create_time AS DATE)", SqlDialectUtils.dayStart("t.create_time"));
             assertEquals("JSON_CONTAINS(label_ids, JSON_ARRAY({0}))", SqlDialectUtils.jsonArrayContains("label_ids", true));
         }
-        // 普通片段与 JSON 片段分别按数据源缓存，各至少识别一次；缓存为弱引用的条目，GC 回收后会再次识别，
-        // 因此只断言下限，不断言固定次数。每次识别借用的连接都已关闭，缓存未命中时也不泄漏
+        // 普通片段與 JSON 片段分別按資料來源快取，各至少識別一次；快取為弱引用的條目，GC 回收後會再次識別，
+        // 因此只斷言下限，不斷言固定次數。每次識別借用的連線都已關閉，快取未命中時也不洩漏
         for (Map.Entry<String, FakeDataSource> dataSource : dataSources.entrySet()) {
             if (dataSource.getValue() != fakeProtocol) {
                 assertTrue(dataSource.getValue().getConnectionCount() >= 2, dataSource.getKey());
@@ -2001,7 +2001,7 @@ public class SqlDialectUtilsTest {
             }
         }
 
-        // 未识别的协议：普通片段、JSON 片段均抛出异常
+        // 未識別的協議：普通片段、JSON 片段均丟擲異常
         DynamicDataSourceContextHolder.push("fakeProtocol");
         assertThrows(IllegalStateException.class, () -> SqlDialectUtils.hour("t.create_time"));
         assertThrows(IllegalStateException.class, () -> SqlDialectUtils.jsonArrayContains("label_ids", true));
@@ -2018,7 +2018,7 @@ public class SqlDialectUtilsTest {
         TransactionSynchronizationManager.bindResource(routing, new ConnectionHolder(held));
         DynamicDataSourceContextHolder.push("mysql");
         try {
-            // Spring 事务的执行连接仍为 openGauss：普通片段与 JSON 片段均按 PostgreSQL 处理
+            // Spring 事務的執行連線仍為 openGauss：普通片段與 JSON 片段均按 PostgreSQL 處理
             assertEquals("CAST(EXTRACT(HOUR FROM t.create_time) AS INTEGER)", SqlDialectUtils.hour("t.create_time"));
             assertEquals("CAST(CAST(t.create_time AS DATE) AS TIMESTAMP)", SqlDialectUtils.dayStart("t.create_time"));
             assertEquals(postgreSQLJsonArrayContains("label_ids"), SqlDialectUtils.jsonArrayContains("label_ids", true));
@@ -2029,7 +2029,7 @@ public class SqlDialectUtilsTest {
             TransactionSynchronizationManager.unbindResource(routing);
             held.close();
         }
-        // 事务结束后该路由真正使用 MySQL，不能命中 openGauss 的方言
+        // 事務結束後該路由真正使用 MySQL，不能命中 openGauss 的方言
         assertEquals("HOUR(t.create_time)", SqlDialectUtils.hour("t.create_time"));
         assertEquals(1, mysql.getConnectionCount());
     }
@@ -2047,14 +2047,14 @@ public class SqlDialectUtilsTest {
         params.put("beginTime", LocalDateTime.of(2026, 1, 1, 0, 0));
         params.put("endTime", LocalDateTime.of(2026, 1, 31, 23, 59, 59));
 
-        // 主库：PostgreSQL
+        // 主庫：PostgreSQL
         BoundSql boundSql = sqlSource.getBoundSql(params);
         assertEquals("SELECT TO_CHAR(create_time, 'YYYY-MM-DD') AS time, COUNT(*) AS customerCreateCount"
                 + " FROM crm_customer WHERE create_time BETWEEN ? AND ?"
                 + " GROUP BY TO_CHAR(create_time, 'YYYY-MM-DD')", normalize(boundSql.getSql()));
         assertParameters(boundSql, "beginTime", "endTime");
 
-        // 同一个 SqlSource 在下一次执行时，跟随路由切换到 MySQL
+        // 同一個 SqlSource 在下一次執行時，跟隨路由切換到 MySQL
         DynamicDataSourceContextHolder.push("mysql");
         boundSql = sqlSource.getBoundSql(params);
         assertEquals("SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS time, COUNT(*) AS customerCreateCount"
@@ -2068,7 +2068,7 @@ public class SqlDialectUtilsTest {
         FakeDataSource sqlServer = new FakeDataSource("Microsoft SQL Server", "jdbc:sqlserver://127.0.0.1:1433", 16);
         FakeDataSource h2 = new FakeDataSource("H2", "jdbc:h2:mem:testdb;MODE=MYSQL", 2);
         mockDynamicRoutingDataSource(Map.of("master", sqlServer, "h2", h2));
-        // 与 @Select 注解相同：不使用 <script>，仅包含 ${} 时按动态 SQL 处理
+        // 與 @Select 註解相同：不使用 <script>，僅包含 ${} 時按動態 SQL 處理
         SqlSource sqlSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
                 "SELECT " + P + "date('send_time')} AS statDate, COUNT(*) AS count FROM im_private_message"
                         + " WHERE send_time >= #{beginTime} AND send_time < #{endTime}"
@@ -2092,8 +2092,8 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * MySQL、达梦等原有路径：与 TradeOrderStatisticsMapper 的按月统计、ImStatisticsManagerMapper 的按天统计相同，
-     * 不再输出达梦无法解析的单参数 CONCAT 与 DATE 函数；仅校验生成的 SQL，达梦上的实际执行由原生验收覆盖
+     * MySQL、達夢等原有路徑：與 TradeOrderStatisticsMapper 的按月統計、ImStatisticsManagerMapper 的按天統計相同，
+     * 不再輸出達夢無法解析的單引數 CONCAT 與 DATE 函式；僅驗證生成的 SQL，達夢上的實際執行由原生驗收覆蓋
      */
     @Test
     public void testBoundSql_originalDateFragments() throws Exception {
@@ -2139,8 +2139,8 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 达梦：普通片段只单独处理逗号分隔列表；神通：单独处理日期字符串、日期值、日部件与逗号分隔列表；
-     * SQL Server 2012 以下的普通片段抛出异常。JSON 数组匹配、JSON 字段值的识别结果不随之变化
+     * 達夢：普通片段只單獨處理逗號分隔列表；神通：單獨處理日期字串、日期值、日部件與逗號分隔列表；
+     * SQL Server 2012 以下的普通片段丟擲異常。JSON 陣列匹配、JSON 欄位值的識別結果不隨之變化
      */
     @Test
     public void testBoundSql_ordinaryDialectIsolatedFromJson() {
@@ -2175,7 +2175,7 @@ public class SqlDialectUtilsTest {
                 DynamicDataSourceContextHolder.poll();
             }
         }
-        // 神通：普通片段、日期运算均不含实库确认不支持的函数，也不用保留时分秒的 CAST AS DATE 按天截断
+        // 神通：普通片段、日期運算均不含實庫確認不支援的函式，也不用保留時分秒的 CAST AS DATE 按天截斷
         Pattern oscarUnsupported = Pattern.compile(
                 "\\b(DATE_FORMAT|DAY|DAYOFMONTH|FIND_IN_SET|TIMESTAMPDIFF|TIMESTAMPADD|TRUNCATE)\\(|AS DATE\\)|TIMESTAMP\\(9\\)"
                         + "|CAST\\(\\{1} AS FLOAT8\\)");
@@ -2194,7 +2194,7 @@ public class SqlDialectUtilsTest {
             for (String fragment : fragments) {
                 assertFalse(oscarUnsupported.matcher(fragment).find(), fragment);
             }
-            // DELETE 不支持 LIMIT：LIMIT 只出现在子查询中；SELECT 的 LIMIT 保持原有
+            // DELETE 不支援 LIMIT：LIMIT 只出現在子查詢中；SELECT 的 LIMIT 保持原有
             assertEquals(SqlDialectUtils.deleteBatchByLessThan(Dialect.POSTGRESQL, "infra_job_log", "create_time", "createTime", "limit"),
                     SqlDialectUtils.deleteBatchByLessThan("infra_job_log", "create_time", "createTime", "limit"));
             assertEquals("LIMIT #{limit}", SqlDialectUtils.limitParam("limit", true));
@@ -2204,7 +2204,7 @@ public class SqlDialectUtilsTest {
         } finally {
             DynamicDataSourceContextHolder.poll();
         }
-        // JSON 字段值：仅达梦单独处理，神通仍为原有片段
+        // JSON 欄位值：僅達夢單獨處理，神通仍為原有片段
         DynamicDataSourceContextHolder.push("dm");
         try {
             assertEquals(SqlDialectUtils.jsonText(Dialect.DM, "t.model_values", "amount"),
@@ -2219,7 +2219,7 @@ public class SqlDialectUtilsTest {
         } finally {
             DynamicDataSourceContextHolder.poll();
         }
-        // SQL Server 2012 以下：普通片段不再输出无法执行的 MySQL 片段，JSON 片段保持原有片段
+        // SQL Server 2012 以下：普通片段不再輸出無法執行的 MySQL 片段，JSON 片段保持原有片段
         DynamicDataSourceContextHolder.push("sqlserver2008");
         try {
             IllegalStateException ex = assertThrows(IllegalStateException.class,
@@ -2242,14 +2242,14 @@ public class SqlDialectUtilsTest {
         FakeDataSource mysql = new FakeDataSource("MySQL", "jdbc:mysql://127.0.0.1:3306/a", 8);
         FakeDataSource oracle = new FakeDataSource("Oracle", "jdbc:oracle:thin:@127.0.0.1:1521:xe", 21);
         mockDynamicRoutingDataSource(Map.of("master", postgresql, "sqlserver", sqlServer, "mysql", mysql, "oracle", oracle));
-        // 与 @Delete 注解相同
+        // 與 @Delete 註解相同
         SqlSource sqlSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
                 P + "deleteBatchByLessThan('infra_job_log', 'create_time', 'createTime', 'limit')}", Map.class);
         Map<String, Object> params = new HashMap<>();
         params.put("createTime", LocalDateTime.of(2026, 1, 1, 0, 0));
         params.put("limit", 100);
 
-        // 主库：PostgreSQL
+        // 主庫：PostgreSQL
         BoundSql boundSql = sqlSource.getBoundSql(params);
         assertEquals("DELETE FROM infra_job_log WHERE id IN (SELECT id FROM infra_job_log WHERE create_time < ? LIMIT ?)",
                 normalize(boundSql.getSql()));
@@ -2278,7 +2278,7 @@ public class SqlDialectUtilsTest {
         FakeDataSource oracle = new FakeDataSource("Oracle", "jdbc:oracle:thin:@127.0.0.1:1521:xe", 21);
         FakeDataSource sqlServer = new FakeDataSource("Microsoft SQL Server", "jdbc:sqlserver://127.0.0.1:1433", 16);
         mockDynamicRoutingDataSource(Map.of("master", mysql, "oracle", oracle, "sqlserver", sqlServer));
-        // 与 @Select 注解相同：已有排序时使用参数绑定的行数，无排序时使用固定行数
+        // 與 @Select 註解相同：已有排序時使用引數繫結的行數，無排序時使用固定行數
         SqlSource orderedSource = new XMLLanguageDriver().createSqlSource(new Configuration(),
                 "SELECT user_id, COUNT(*) AS messageCount FROM im_private_message WHERE send_time >= #{beginTime}"
                         + " GROUP BY user_id ORDER BY messageCount DESC " + P + "limitParam('limit', true)}", Map.class);
@@ -2291,7 +2291,7 @@ public class SqlDialectUtilsTest {
         String ordered = "SELECT user_id, COUNT(*) AS messageCount FROM im_private_message WHERE send_time >= ?"
                 + " GROUP BY user_id ORDER BY messageCount DESC ";
 
-        // 主库：MySQL，保持原有 LIMIT
+        // 主庫：MySQL，保持原有 LIMIT
         BoundSql boundSql = orderedSource.getBoundSql(params);
         assertEquals(ordered + "LIMIT ?", normalize(boundSql.getSql()));
         assertParameters(boundSql, "beginTime", "limit");
@@ -2323,12 +2323,12 @@ public class SqlDialectUtilsTest {
                 "SELECT " + P + "month('order_date')} AS month FROM crm_contract"
                         + " WHERE " + P + "year('order_date')} = #{year}", Map.class);
 
-        // OGNL 会包装异常，因此按异常链的信息断言
+        // OGNL 會包裝異常，因此按異常鏈的資訊斷言
         Exception ex = assertThrows(Exception.class, () -> sqlSource.getBoundSql(Map.of("year", 2026)));
-        assertTrue(causeMessages(ex).contains("不支持的数据库产品：SQLite"), causeMessages(ex));
+        assertTrue(causeMessages(ex).contains("不支援的資料庫產品：SQLite"), causeMessages(ex));
     }
 
-    // ========== JSON 字段值 ==========
+    // ========== JSON 欄位值 ==========
 
     @Test
     public void testJsonValue_original() {
@@ -2342,24 +2342,24 @@ public class SqlDialectUtilsTest {
             assertEquals(number, SqlDialectUtils.jsonNumber(dialect, "t.model_values", "amount"));
             assertEquals("CASE WHEN " + u + " REGEXP '" + SqlDialectUtils.JSON_DATE_TIME_PATTERN + "' THEN CAST(" + u
                     + " AS DATETIME(6)) END", SqlDialectUtils.jsonDateTime(dialect, "t.model_values", "amount"));
-            // 数字排序：先按空值分组，再按数值排序，与其它方言一致；非法值（JSON null 等）为 NULL，不被 CAST 转为 0，与空值组一致；
-            // 排序表达式中正则的 ? 量词为 {0,1}，见 testJsonValue_orderByCountSql
+            // 數字排序：先按空值分組，再按數值排序，與其它方言一致；非法值（JSON null 等）為 NULL，不被 CAST 轉為 0，與空值組一致；
+            // 排序表示式中正則的 ? 量詞為 {0,1}，見 testJsonValue_orderByCountSql
             assertEquals(List.of(orderBy("CASE WHEN " + number + " IS NULL THEN 0 ELSE 1 END"), orderBy(number)),
                     SqlDialectUtils.jsonOrderBy(dialect, "t.model_values", "amount", BigDecimal.class));
             assertEquals(x + " = CAST({0} AS JSON)", SqlDialectUtils.jsonBooleanEquals(dialect, "t.model_values", "amount"));
-            // IN：存储值为数组时不匹配（原有 JSON_CONTAINS 的子集规则会使 ["a"] 命中 IN ('a')）
-            // 参数 {0} 为完整的 JSON 数组，按 JSON 类型比较，各值类型的片段相同；直接使用绑定的 JSON 文本，
-            // 不 CAST(... AS JSON)（MariaDB 不支持），与达梦相同
+            // IN：儲存值為陣列時不匹配（原有 JSON_CONTAINS 的子集規則會使 ["a"] 命中 IN ('a')）
+            // 引數 {0} 為完整的 JSON 陣列，按 JSON 型別比較，各值型別的片段相同；直接使用繫結的 JSON 文字，
+            // 不 CAST(... AS JSON)（MariaDB 不支援），與達夢相同
             String notArray = "JSON_TYPE(" + x + ") <> 'ARRAY'";
             for (Class<?> valueType : List.of(String.class, BigDecimal.class, Boolean.class)) {
                 String in = SqlDialectUtils.jsonIn(dialect, "t.model_values", "amount", valueType);
                 assertEquals("(" + notArray + " AND JSON_CONTAINS({0}, " + x + "))", in, valueType.getName());
                 assertFalse(in.contains("AS JSON"), in);
-                // 数组任一匹配：JSON_OVERLAPS 只比较直接元素，JSON_CONTAINS 会递归匹配嵌套数组（[["java"]] 被 "java" 命中）
+                // 陣列任一匹配：JSON_OVERLAPS 只比較直接元素，JSON_CONTAINS 會遞迴匹配巢狀陣列（[["java"]] 被 "java" 命中）
                 assertEquals("JSON_OVERLAPS(" + x + ", {0})",
                         SqlDialectUtils.jsonArrayOverlaps(dialect, "t.model_values", "amount", valueType), valueType.getName());
             }
-            // 问卷：题目编号以数字开头，路径需加引号；同样只比较直接元素，编号按数字与字符串两种形式
+            // 問卷：題目編號以數字開頭，路徑需加引號；同樣只比較直接元素，編號按數字與字串兩種形式
             String answer = "JSON_EXTRACT(answer_json, '$.\"11\"')";
             assertEquals("JSON_OVERLAPS(" + answer + ", JSON_ARRAY(CAST({0} AS SIGNED), CAST(CAST({0} AS SIGNED) AS CHAR)))",
                     SqlDialectUtils.jsonLongContains(dialect, "answer_json", "11"));
@@ -2373,8 +2373,8 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 达梦：没有中缀 REGEXP，JSON_UNQUOTE 的结果不能转为 DECIMAL，Long 参数不能 CAST(... AS JSON)；
-     * 文本、布尔、IN 与原有片段相同
+     * 達夢：沒有中綴 REGEXP，JSON_UNQUOTE 的結果不能轉為 DECIMAL，Long 引數不能 CAST(... AS JSON)；
+     * 文字、布林、IN 與原有片段相同
      */
     @Test
     public void testJsonValue_dm() {
@@ -2383,9 +2383,9 @@ public class SqlDialectUtilsTest {
         String v = "JSON_VALUE(t.model_values, '$.amount')";
         String text = "CASE WHEN JSON_TYPE(" + x + ") NOT IN ('NULL', 'ARRAY', 'OBJECT') THEN " + u + " END";
         assertEquals(text, SqlDialectUtils.jsonText(Dialect.DM, "t.model_values", "amount"));
-        // 格式校验在 CAST 的输入中：非法值先成为 NULL，达梦提前转换也不会报错
-        // 先转为 DECIMAL(38, 10)，按 1E+20 的范围校验后再转为 DECIMAL(30, 10)：99999999999999999999.99999999995 舍入进位后超出范围，
-        // 为 NULL 而不是溢出报错；两次校验都在 CAST 的输入中
+        // 格式驗證在 CAST 的輸入中：非法值先成為 NULL，達夢提前轉換也不會報錯
+        // 先轉為 DECIMAL(38, 10)，按 1E+20 的範圍驗證後再轉為 DECIMAL(30, 10)：99999999999999999999.99999999995 舍入進位後超出範圍，
+        // 為 NULL 而不是溢位報錯；兩次驗證都在 CAST 的輸入中
         String decimal = "CAST(CASE WHEN REGEXP_LIKE(" + v + ", '" + SqlDialectUtils.DM_NUMBER_PATTERN + "') AND LENGTH(" + v
                 + ") <= 64 THEN " + v + " END AS DECIMAL(38, 10))";
         String number = "CAST(CASE WHEN " + decimal + " > -100000000000000000000 AND " + decimal
@@ -2394,7 +2394,7 @@ public class SqlDialectUtilsTest {
         String dateTime = "CAST(CASE WHEN REGEXP_LIKE(" + v + ", '" + SqlDialectUtils.JSON_DATE_TIME_PATTERN + "')"
                 + " THEN SUBSTR(REPLACE(" + v + ", 'T', ' '), 1, 26) END AS DATETIME(6))";
         assertEquals(dateTime, SqlDialectUtils.jsonDateTime(Dialect.DM, "t.model_values", "amount"));
-        // 数字排序不复用原有的 CAST(JSON_UNQUOTE(...) AS DECIMAL)
+        // 數字排序不復用原有的 CAST(JSON_UNQUOTE(...) AS DECIMAL)
         assertEquals(List.of(orderBy("CASE WHEN " + number + " IS NULL THEN 0 ELSE 1 END"), orderBy(number)),
                 SqlDialectUtils.jsonOrderBy(Dialect.DM, "t.model_values", "amount", BigDecimal.class));
         assertEquals(List.of(orderBy("CASE WHEN " + dateTime + " IS NULL THEN 0 ELSE 1 END"), orderBy(dateTime)),
@@ -2402,19 +2402,19 @@ public class SqlDialectUtilsTest {
         assertEquals(List.of("CASE WHEN " + text + " IS NULL THEN 0 ELSE 1 END", text),
                 SqlDialectUtils.jsonOrderBy(Dialect.DM, "t.model_values", "amount", String.class));
         assertEquals(x + " = CAST({0} AS JSON)", SqlDialectUtils.jsonBooleanEquals(Dialect.DM, "t.model_values", "amount"));
-        // IN 与数组任一匹配：直接使用绑定的 JSON 数组文本，不 CAST(... AS JSON)，按 JSON 类型比较
+        // IN 與陣列任一匹配：直接使用繫結的 JSON 陣列文字，不 CAST(... AS JSON)，按 JSON 型別比較
         for (Class<?> valueType : List.of(String.class, BigDecimal.class, Boolean.class)) {
             assertEquals("(JSON_TYPE(" + x + ") <> 'ARRAY' AND JSON_CONTAINS({0}, " + x + "))",
                     SqlDialectUtils.jsonIn(Dialect.DM, "t.model_values", "amount", valueType), valueType.getName());
             assertEquals("JSON_OVERLAPS(" + x + ", {0})",
                     SqlDialectUtils.jsonArrayOverlaps(Dialect.DM, "t.model_values", "amount", valueType), valueType.getName());
         }
-        // 问卷：编号按数字与字符串两种形式匹配
+        // 問卷：編號按數字與字串兩種形式匹配
         String answer = "JSON_EXTRACT(answer_json, '$.\"11\"')";
         assertEquals("JSON_OVERLAPS(" + answer + ", JSON_ARRAY(CAST({0} AS BIGINT), CAST(CAST({0} AS BIGINT) AS VARCHAR(20))))",
                 SqlDialectUtils.jsonLongContains(Dialect.DM, "answer_json", "11"));
-        // 问答：JSON_UNQUOTE 的 CLOB 不截断长文本（JSON_VALUE 会截断）；空白字符列举 Unicode White_Space 的 25 个字符，
-        // 达梦的 [:space:] 实库漏 19 个字符
+        // 問答：JSON_UNQUOTE 的 CLOB 不截斷長文字（JSON_VALUE 會截斷）；空白字元列舉 Unicode White_Space 的 25 個字元，
+        // 達夢的 [:space:] 實庫漏 19 個字元
         assertEquals("(JSON_TYPE(" + answer + ") = 'STRING' AND REGEXP_LIKE(JSON_UNQUOTE(" + answer + "), '[^"
                         + whiteSpaces() + "]'))",
                 SqlDialectUtils.jsonTextNotBlank(Dialect.DM, "answer_json", "11"));
@@ -2431,14 +2431,14 @@ public class SqlDialectUtilsTest {
         assertEquals(number, SqlDialectUtils.jsonNumber(Dialect.POSTGRESQL, "t.model_values", "amount"));
         assertEquals("CASE WHEN " + t + " ~ '" + SqlDialectUtils.JSON_DATE_TIME_PATTERN + "' THEN CAST(" + t
                 + " AS TIMESTAMP) END", SqlDialectUtils.jsonDateTime(Dialect.POSTGRESQL, "t.model_values", "amount"));
-        // PostgreSQL 默认 NULL 排在最后，空值分组使其与 MySQL 一致；排序表达式中正则的 ? 量词为 {0,1}
+        // PostgreSQL 預設 NULL 排在最後，空值分組使其與 MySQL 一致；排序表示式中正則的 ? 量詞為 {0,1}
         assertEquals(List.of(orderBy("CASE WHEN " + number + " IS NULL THEN 0 ELSE 1 END"), orderBy(number)),
                 SqlDialectUtils.jsonOrderBy(Dialect.POSTGRESQL, "t.model_values", "amount", BigDecimal.class));
         assertEquals(List.of("CASE WHEN " + text + " IS NULL THEN 0 ELSE 1 END", text),
                 SqlDialectUtils.jsonOrderBy(Dialect.POSTGRESQL, "t.model_values", "amount", String.class));
         assertEquals(n + " = CAST({0} AS jsonb)", SqlDialectUtils.jsonBooleanEquals(Dialect.POSTGRESQL, "t.model_values", "amount"));
-        // IN 与数组任一匹配：jsonb_array_elements 展开 {0} 绑定的 JSON 数组，按 jsonb 相等比较（类型不同不相等）；
-        // 数组任一匹配时存储值为数组则展开一层，否则包装为单元素数组
+        // IN 與陣列任一匹配：jsonb_array_elements 展開 {0} 繫結的 JSON 陣列，按 jsonb 相等比較（型別不同不相等）；
+        // 陣列任一匹配時儲存值為陣列則展開一層，否則包裝為單元素陣列
         String param = "jsonb_array_elements(CAST({0} AS jsonb)) yd_jc";
         for (Class<?> valueType : List.of(String.class, BigDecimal.class, Boolean.class)) {
             assertEquals("EXISTS (SELECT 1 FROM " + param + " WHERE yd_jc.\"value\" = " + n + ")",
@@ -2451,7 +2451,7 @@ public class SqlDialectUtilsTest {
         assertEquals("(" + answer + " @> to_jsonb(CAST({0} AS BIGINT)) OR " + answer
                         + " @> to_jsonb(CAST(CAST({0} AS BIGINT) AS VARCHAR)))",
                 SqlDialectUtils.jsonLongContains(Dialect.POSTGRESQL, "answer_json", "11"));
-        // 问答：列举 Unicode White_Space 的 25 个字符，[:space:] 取决于 locale，实库漏 U+0085、U+00A0、U+2007、U+202F
+        // 問答：列舉 Unicode White_Space 的 25 個字元，[:space:] 取決於 locale，實庫漏 U+0085、U+00A0、U+2007、U+202F
         assertEquals("(jsonb_typeof(" + answer + ") = 'string' AND jsonb_extract_path_text(CAST(answer_json AS jsonb), '11')"
                 + " ~ '[^" + whiteSpaces() + "]')", SqlDialectUtils.jsonTextNotBlank(Dialect.POSTGRESQL, "answer_json", "11"));
     }
@@ -2460,7 +2460,7 @@ public class SqlDialectUtilsTest {
     public void testJsonValue_oracle() throws Exception {
         String v = "JSON_VALUE(t.model_values, '$.\"amount\"')";
         String type = "JSON_VALUE(t.model_values, '$.\"amount\".type()')";
-        // 文本：RETURNING CLOB，超过 4000 字节的文本不截断；排序不能使用 CLOB，分组与值均为 VARCHAR2(32767)，二者一致
+        // 文字：RETURNING CLOB，超過 4000 位元組的文字不截斷；排序不能使用 CLOB，分組與值均為 VARCHAR2(32767)，二者一致
         String clob = "JSON_VALUE(t.model_values, '$.\"amount\"' RETURNING CLOB)";
         assertEquals(clob, SqlDialectUtils.jsonText(Dialect.ORACLE, "t.model_values", "amount"));
         String sortText = "JSON_VALUE(t.model_values, '$.\"amount\"' RETURNING VARCHAR2(32767))";
@@ -2476,12 +2476,12 @@ public class SqlDialectUtilsTest {
                         + " WHEN 19 THEN TO_TIMESTAMP(" + dateTime + ", 'YYYY-MM-DD HH24:MI:SS')"
                         + " ELSE TO_TIMESTAMP(" + dateTime + ", 'YYYY-MM-DD HH24:MI:SS.FF') END END",
                 SqlDialectUtils.jsonDateTime(Dialect.ORACLE, "t.model_values", "amount"));
-        // 按 JSON 类型比较：字符串 "true"、"12" 不与布尔 true、数字 12 匹配
+        // 按 JSON 型別比較：字串 "true"、"12" 不與布林 true、數字 12 匹配
         assertEquals("(" + type + " = 'boolean' AND " + v + " = {0})",
                 SqlDialectUtils.jsonBooleanEquals(Dialect.ORACLE, "t.model_values", "amount"));
-        // IN 与数组任一匹配：JSON_TABLE 展开 {0} 绑定的 JSON 数组参数，参数按 CLOB 绑定（超过 32767 字符不报 ORA-01460），只绑定一次；
-        // 数字按原文（FORMAT JSON WITH WRAPPER）的规范键比较，不经过 NUMBER 的有效数字转换（42 位的相邻整数不相等）；
-        // 规范键为私有实现，这里只校验结构，语义由实库回归验证
+        // IN 與陣列任一匹配：JSON_TABLE 展開 {0} 繫結的 JSON 陣列引數，引數按 CLOB 繫結（超過 32767 字元不報 ORA-01460），只繫結一次；
+        // 數字按原文（FORMAT JSON WITH WRAPPER）的規範鍵比較，不經過 NUMBER 的有效數字轉換（42 位的相鄰整數不相等）；
+        // 規範鍵為私有實現，這裡只驗證結構，語義由實庫迴歸驗證
         String param = "JSON_TABLE({0,jdbcType=CLOB,typeHandler=" + OracleClobTypeHandler.class.getName() + "}, '$[*]'";
         String stored = "JSON_TABLE(t.model_values, '$.\"amount\"[*]'";
         String raw = "FORMAT JSON WITH WRAPPER PATH '$'";
@@ -2491,7 +2491,7 @@ public class SqlDialectUtilsTest {
             String typeName = oracleType.getValue();
             String in = SqlDialectUtils.jsonIn(Dialect.ORACLE, "t.model_values", "amount", oracleType.getKey());
             String overlaps = SqlDialectUtils.jsonArrayOverlaps(Dialect.ORACLE, "t.model_values", "amount", oracleType.getKey());
-            // 按 JSON 类型比较：IN 的存储值只匹配标量，不展开数组；数组任一匹配展开一层，标量作为单个元素
+            // 按 JSON 型別比較：IN 的儲存值只匹配標量，不展開陣列；陣列任一匹配展開一層，標量作為單個元素
             assertTrue(in.contains(type + " = '" + typeName + "'") && in.contains("yd_jc.t = '" + typeName + "'"), in);
             assertFalse(in.contains(stored), in);
             assertTrue(overlaps.startsWith("EXISTS (SELECT 1 FROM " + stored), overlaps);
@@ -2505,20 +2505,20 @@ public class SqlDialectUtilsTest {
                         + fragment.replaceAll("\\{0(,[^}]+)?}", "?")), fragment);
             }
             if (oracleType.getKey() == BigDecimal.class) {
-                // 数字：参数元素与存储值均取原文的规范键；IN 的存储值为 JSON_QUERY 包装后的原文，不复用 jsonNumber
+                // 數字：引數元素與儲存值均取原文的規範鍵；IN 的儲存值為 JSON_QUERY 包裝後的原文，不復用 jsonNumber
                 assertTrue(in.contains("yd_jc.r") && in.contains("JSON_QUERY(t.model_values, '$.\"amount\"'")
                         && in.contains("WITH WRAPPER)"), in);
                 assertFalse(in.contains(number), in);
                 assertTrue(overlaps.contains("yd_jt.r") && overlaps.contains("yd_jc.r"), overlaps);
             } else {
-                // 字符串、布尔：仍按文本比较
+                // 字串、布林：仍按文字比較
                 assertTrue(in.contains("yd_jc.v = " + v), in);
                 assertTrue(overlaps.contains("yd_jt.v = yd_jc.v"), overlaps);
                 assertFalse(in.contains("yd_jc.r") || overlaps.contains("yd_jt.r"), in + " " + overlaps);
             }
         }
-        // 问卷：存储值按 JSON_TABLE 展开一层；编号只绑定一次，转为十进制文本的候选 yd_ji，参数为 NULL 时不匹配；
-        // 数字按原文的规范键比较（不经过 NUMBER），字符串与十进制文本精确比较
+        // 問卷：儲存值按 JSON_TABLE 展開一層；編號只繫結一次，轉為十進位制文字的候選 yd_ji，引數為 NULL 時不匹配；
+        // 數字按原文的規範鍵比較（不經過 NUMBER），字串與十進位制文字精確比較
         String oracleLongContains = SqlDialectUtils.jsonLongContains(Dialect.ORACLE, "answer_json", "11");
         assertTrue(oracleLongContains.startsWith("EXISTS (SELECT 1 FROM JSON_TABLE(answer_json, '$.\"11\"[*]'"), oracleLongContains);
         assertTrue(oracleLongContains.contains(raw), oracleLongContains);
@@ -2529,7 +2529,7 @@ public class SqlDialectUtilsTest {
         assertTrue(oracleLongContains.contains("yd_jt.t = 'number'") && oracleLongContains.contains("yd_jt.r"), oracleLongContains);
         assertTrue(oracleLongContains.contains("yd_jt.t = 'string' AND yd_jt.v = yd_ji.v"), oracleLongContains);
         assertFalse(numberColumn.matcher(oracleLongContains).find(), oracleLongContains);
-        // 真实 Wrapper：只绑定一个 Long 参数，生成的 SQL 可解析
+        // 真實 Wrapper：只繫結一個 Long 引數，生成的 SQL 可解析
         QueryWrapper<Object> oracleLongWrapper = new QueryWrapper<>();
         oracleLongWrapper.apply(oracleLongContains, 11L);
         BoundSql oracleLongSql = new XMLLanguageDriver().createSqlSource(new Configuration(),
@@ -2537,7 +2537,7 @@ public class SqlDialectUtilsTest {
                 .getBoundSql(Map.of("ew", oracleLongWrapper));
         assertEquals(List.of(11L), getParameterValues(oracleLongSql, oracleLongWrapper));
         assertNotNull(CCJSqlParserUtil.parse(normalize(oracleLongSql.getSql())), oracleLongSql.getSql());
-        // 问答：type() 限定为字符串，数字 123、数组 ["回答"] 不命中；空白字符为 25 个字符的 JSON 转义，SQL 文本只含 ASCII
+        // 問答：type() 限定為字串，數字 123、陣列 ["回答"] 不命中；空白字元為 25 個字元的 JSON 轉義，SQL 文字只含 ASCII
         String oracleNotBlank = SqlDialectUtils.jsonTextNotBlank(Dialect.ORACLE, "answer_json", "11");
         assertEquals("(JSON_VALUE(answer_json, '$.\"11\".type()') = 'string'"
                         + " AND JSON_EXISTS(answer_json, '$.\"11\"?(@ like_regex \"[^" + oracleWhiteSpaces() + "]\")'))",
@@ -2552,9 +2552,9 @@ public class SqlDialectUtilsTest {
         String sv = "JSON_VALUE(CAST(t.model_values AS nvarchar(max)), '$.\"amount\"')";
         assertEquals("(SELECT yd_jo.\"value\"" + member + " AND yd_jo.\"type\" IN (1, 2, 3))",
                 SqlDialectUtils.jsonText(Dialect.SQLSERVER, "t.model_values", "amount"));
-        // 数字：科学计数法按文本精确展开后 TRY_CAST，不经过 FLOAT
+        // 數字：科學計數法按文字精確展開後 TRY_CAST，不經過 FLOAT
         String number = SqlDialectUtils.jsonNumber(Dialect.SQLSERVER, "t.model_values", "amount");
-        // 前缀包含 -.5 这类负的纯小数（共享正则合法）
+        // 字首包含 -.5 這類負的純小數（共享正則合法）
         assertEquals("CASE WHEN LEN(" + sv + ") <= 64 AND (" + sv + " LIKE N'[0-9]%' OR " + sv + " LIKE N'-[0-9]%' OR "
                         + sv + " LIKE N'.[0-9]%' OR " + sv + " LIKE N'-.[0-9]%') AND SUBSTRING(" + sv
                         + ", 2, 64) NOT LIKE N'%[^0-9.Ee+-]%' THEN " + sqlServerDecimal(sv) + " END", number);
@@ -2568,8 +2568,8 @@ public class SqlDialectUtilsTest {
                 SqlDialectUtils.jsonDateTime(Dialect.SQLSERVER, "t.model_values", "amount"));
         assertEquals("EXISTS (SELECT 1" + member + " AND yd_jo.\"type\" = 3 AND yd_jo.\"value\" = {0})",
                 SqlDialectUtils.jsonBooleanEquals(Dialect.SQLSERVER, "t.model_values", "amount"));
-        // IN 与数组任一匹配：{0} 为完整的 JSON 数组，只在外层 OPENJSON 一次，按 type 与值比较
-        // 数组任一匹配：只有数组才再次 OPENJSON，标量替换为空数组，避免优化器提前展开标量时报 JSON 格式错误
+        // IN 與陣列任一匹配：{0} 為完整的 JSON 陣列，只在外層 OPENJSON 一次，按 type 與值比較
+        // 陣列任一匹配：只有陣列才再次 OPENJSON，標量替換為空陣列，避免最佳化器提前展開標量時報 JSON 格式錯誤
         String elements = "OPENJSON(CASE WHEN yd_jo.\"type\" = 4 THEN yd_jo.\"value\" ELSE N'[]' END) yd_je";
         String param = "OPENJSON(CAST({0} AS nvarchar(max))) yd_jc";
         Map<Class<?>, Integer> jsonTypes = Map.of(String.class, 1, BigDecimal.class, 2, Boolean.class, 3);
@@ -2584,31 +2584,31 @@ public class SqlDialectUtilsTest {
                 assertEquals(List.of("{0}"), distinctPlaceholders(fragment), fragment);
                 assertTrue(fragment.contains("yd_jo.\"type\" = " + jsonType.getValue() + " AND yd_jc.\"type\" = "
                         + jsonType.getValue()), fragment);
-                // 数字按规范键比较，不经过固定精度的 DECIMAL 与 FLOAT
+                // 數字按規範鍵比較，不經過固定精度的 DECIMAL 與 FLOAT
                 assertFalse(fragment.contains("DECIMAL") || fragment.contains("FLOAT"), fragment);
                 assertNotNull(CCJSqlParserUtil.parse("SELECT id FROM cms_article t WHERE " + bindIndexParams(fragment)), fragment);
             }
         }
-        // 字符串按原文精确相等：两侧先追加 N'.' 再按 BIN2 比较，区分大小写，尾部空格参与比较
+        // 字串按原文精確相等：兩側先追加 N'.' 再按 BIN2 比較，區分大小寫，尾部空格參與比較
         String exact = "(yd_jo.\"value\" + N'.') COLLATE Latin1_General_100_BIN2 = (yd_jc.\"value\" + N'.') COLLATE Latin1_General_100_BIN2";
         assertTrue(SqlDialectUtils.jsonIn(Dialect.SQLSERVER, "t.model_values", "amount", String.class).contains(exact));
         String stringOverlaps = SqlDialectUtils.jsonArrayOverlaps(Dialect.SQLSERVER, "t.model_values", "amount", String.class);
         assertTrue(stringOverlaps.contains(exact), stringOverlaps);
         assertTrue(stringOverlaps.contains(exact.replace("yd_jo.", "yd_je.")), stringOverlaps);
         String answer = " FROM OPENJSON(CAST(answer_json AS nvarchar(max))) yd_jo WHERE yd_jo.\"key\" = N'11'";
-        // 问卷：数字编号按规范键比较，11.0、1.1e1 与 11 相等，11.00000000001 不相等；字符串编号按原文精确相等，
-        // "11.0"、"123 "、全角数字不当作编号；语义由实库回归验证，这里只校验结构，不复制完整 SQL
+        // 問卷：數字編號按規範鍵比較，11.0、1.1e1 與 11 相等，11.00000000001 不相等；字串編號按原文精確相等，
+        // "11.0"、"123 "、全形數字不當作編號；語義由實庫迴歸驗證，這裡只驗證結構，不復制完整 SQL
         String longContains = SqlDialectUtils.jsonLongContains(Dialect.SQLSERVER, "answer_json", "11");
         assertTrue(longContains.startsWith("EXISTS ("), longContains);
         assertTrue(longContains.contains("FROM OPENJSON(CAST(answer_json AS nvarchar(max))) yd_jo"), longContains);
         assertTrue(longContains.contains("yd_jo.\"key\" = N'11'"), longContains);
-        // {0} 只出现一次：在外层候选行按 BIGINT 转为十进制文本，标量与数组元素共用
+        // {0} 只出現一次：在外層候選行按 BIGINT 轉為十進位制文字，標量與陣列元素共用
         assertEquals(1, longContains.split("\\{0}", -1).length - 1, longContains);
         assertTrue(longContains.contains("CAST({0} AS BIGINT)"), longContains);
-        // 只展开一层数组：外层成员与数组元素各一次 OPENJSON
+        // 只展開一層陣列：外層成員與陣列元素各一次 OPENJSON
         assertTrue(longContains.contains(elements), longContains);
         assertEquals(2, longContains.split("OPENJSON\\(", -1).length - 1, longContains);
-        // 字符串（type 1）与数字（type 2）分开比较，标量与数组元素均如此
+        // 字串（type 1）與數字（type 2）分開比較，標量與陣列元素均如此
         assertFalse(longContains.contains("IN (1, 2)"), longContains);
         for (String alias : List.of("yd_jo", "yd_je")) {
             for (int type : new int[]{1, 2}) {
@@ -2616,16 +2616,16 @@ public class SqlDialectUtilsTest {
             }
         }
         assertTrue(longContains.contains("COLLATE Latin1_General_100_BIN2") && longContains.contains(" + N'.'"), longContains);
-        // 数字按规范键（CROSS APPLY 逐级计算）比较，不经过固定精度的 DECIMAL 与 FLOAT
+        // 數字按規範鍵（CROSS APPLY 逐級計算）比較，不經過固定精度的 DECIMAL 與 FLOAT
         Pattern numberKey = Pattern.compile("\\(SELECT CASE WHEN LEN\\(yd_nk5\\.r\\).*?yd_nk6\\)");
         assertTrue(numberKey.matcher(longContains).find(), longContains);
         assertTrue(longContains.contains("CROSS APPLY"), longContains);
         assertFalse(longContains.contains("DECIMAL") || longContains.contains("FLOAT"), longContains);
-        // 候选显式非 NULL 保护：去掉规范键自身的 IS NOT NULL 后仍存在
+        // 候選顯式非 NULL 保護：去掉規範鍵自身的 IS NOT NULL 後仍存在
         assertTrue(numberKey.matcher(longContains).replaceAll("").contains("IS NOT NULL"), longContains);
         assertNotNull(CCJSqlParserUtil.parse("SELECT id FROM cms_survey_record WHERE " + bindIndexParams(longContains)),
                 longContains);
-        // 真实 Wrapper：只绑定一个 Long 参数，生成的 SQL 可解析
+        // 真實 Wrapper：只繫結一個 Long 引數，生成的 SQL 可解析
         QueryWrapper<Object> longWrapper = new QueryWrapper<>();
         longWrapper.apply(longContains, 11L);
         BoundSql longSql = new XMLLanguageDriver().createSqlSource(new Configuration(),
@@ -2638,8 +2638,8 @@ public class SqlDialectUtilsTest {
                 + " AND yd_jo.\"value\" COLLATE Latin1_General_100_BIN2 LIKE N'%[^";
         assertTrue(notBlank.startsWith(prefix), notBlank);
         assertTrue(notBlank.endsWith("]%')"), notBlank);
-        // 字符类直接写在字面量中，为 Unicode White_Space 的全部 25 个字符（含空格）；不拼接 CHAR(n)、NCHAR(n)，
-        // JSqlParser 5.4 会将其解析为数据类型的隐式转换
+        // 字元類直接寫在字面量中，為 Unicode White_Space 的全部 25 個字元（含空格）；不拼接 CHAR(n)、NCHAR(n)，
+        // JSqlParser 5.4 會將其解析為資料型別的隱式轉換
         int[] whiteSpaces = notBlank.substring(prefix.length(), notBlank.length() - "]%')".length()).codePoints().toArray();
         assertArrayEquals(new int[]{0x20, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x85, 0xA0, 0x1680,
                 0x2000, 0x2001, 0x2002, 0x2003, 0x2004, 0x2005, 0x2006, 0x2007, 0x2008, 0x2009, 0x200A,
@@ -2653,13 +2653,13 @@ public class SqlDialectUtilsTest {
         }
         assertEquals(expectedWhiteSpaces, Arrays.stream(whiteSpaces).sorted().boxed().toList());
         assertFalse(notBlank.contains("CHAR("), notBlank);
-        // 原样（不压缩空白）可被 JSqlParser 解析
+        // 原樣（不壓縮空白）可被 JSqlParser 解析
         assertNotNull(CCJSqlParserUtil.parse("SELECT id FROM cms_survey_record WHERE " + notBlank), notBlank);
     }
 
     @Test
     public void testJsonValue_invalidArguments() {
-        // 键：模型字段编码（最长 64 位）或 Long 编号的十进制文本，其它（路径、引号、超长）均拒绝
+        // 鍵：模型欄位編碼（最長 64 位）或 Long 編號的十進位制文字，其它（路徑、引號、超長）均拒絕
         String code64 = "a" + "b".repeat(63);
         for (String key : List.of("amount", "_", code64, "A_1", "11", "-1", "9223372036854775807")) {
             for (Dialect dialect : List.of(Dialect.ORIGINAL, Dialect.DM, Dialect.POSTGRESQL, Dialect.ORACLE, Dialect.SQLSERVER)) {
@@ -2687,7 +2687,7 @@ public class SqlDialectUtilsTest {
                 String.class));
         assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.jsonArrayOverlaps(Dialect.SQLSERVER, "(1)",
                 "amount", String.class));
-        // 值类型：只支持 String、BigDecimal、Boolean
+        // 值型別：只支援 String、BigDecimal、Boolean
         for (Class<?> valueType : List.of(Integer.class, Long.class, LocalDateTime.class, Object.class)) {
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.jsonIn(Dialect.ORIGINAL, "model_values", "a",
                     valueType), valueType.getName());
@@ -2707,7 +2707,7 @@ public class SqlDialectUtilsTest {
             for (Class<?> valueType : List.of(String.class, BigDecimal.class, Boolean.class)) {
                 for (String fragment : List.of(SqlDialectUtils.jsonIn(dialect, "model_values", "a", valueType),
                         SqlDialectUtils.jsonArrayOverlaps(dialect, "model_values", "a", valueType))) {
-                    // 只有 {0} 一个编号参数（完整的 JSON 数组），与选项数量无关；Oracle 的 {0,jdbcType=CLOB,...} 为同一参数
+                    // 只有 {0} 一個編號引數（完整的 JSON 陣列），與選項數量無關；Oracle 的 {0,jdbcType=CLOB,...} 為同一引數
                     assertEquals(List.of("{0}"), distinctPlaceholders(fragment.replaceAll("\\{0,[^}]+}", "{0}")),
                             dialect + " " + fragment);
                     assertFalse(fragment.contains("{1"), fragment);
@@ -2716,12 +2716,12 @@ public class SqlDialectUtilsTest {
                     }
                 }
             }
-            // 单参数片段只有 {0}，不含正则量词等其它花括号
+            // 單引數片段只有 {0}，不含正則量詞等其它花括號
             String longContains = SqlDialectUtils.jsonLongContains(dialect, "answer_json", "11");
             assertEquals(List.of("{0}"), distinctPlaceholders(longContains));
             assertFalse(longContains.replace("{0}", "").contains("{"), longContains);
             assertEquals(List.of("{0}"), distinctPlaceholders(SqlDialectUtils.jsonBooleanEquals(dialect, "model_values", "a")));
-            // 取值、排序片段不含编号参数
+            // 取值、排序片段不含編號引數
             for (String fragment : List.of(SqlDialectUtils.jsonText(dialect, "model_values", "a"),
                     SqlDialectUtils.jsonNumber(dialect, "model_values", "a"),
                     SqlDialectUtils.jsonDateTime(dialect, "model_values", "a"),
@@ -2732,30 +2732,30 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * JSON 选项条件的参数：一个完整的 JSON 数组；数字保留为 JSON 数字（大 Long 不转为字符串），布尔严格校验，
-     * 空集合为 []，不限制数量
+     * JSON 選項條件的引數：一個完整的 JSON 陣列；數字保留為 JSON 數字（大 Long 不轉為字串），布林嚴格驗證，
+     * 空集合為 []，不限制數量
      */
     @Test
     public void testToJsonArrayParam() {
         for (Class<?> valueType : List.of(String.class, BigDecimal.class, Boolean.class)) {
             assertEquals("[]", SqlDialectUtils.toJsonArrayParam(valueType, Collections.emptyList()), valueType.getName());
         }
-        // 字符串：按 JSON 字符串转义，数值、布尔也写为字符串
+        // 字串：按 JSON 字串轉義，數值、布林也寫為字串
         assertEquals("[\"a\\\"b\",\"x'y\",\"\\\\\",\"12\",\"9007199254740993\",\"true\"]",
                 SqlDialectUtils.toJsonArrayParam(String.class, List.of("a\"b", "x'y", "\\", 12, 9007199254740993L, true)));
-        // 数字：去掉末尾的 0，相邻的大 Long 与 11 位小数不丢精度
+        // 數字：去掉末尾的 0，相鄰的大 Long 與 11 位小數不丟精度
         assertEquals("[2.5,1000,0,9007199254740992,9007199254740993,0.00000000001,0.00000000002,-5,0.1]",
                 SqlDialectUtils.toJsonArrayParam(BigDecimal.class, List.of(new BigDecimal("2.50"), "1E+3",
                         new BigDecimal("0.00"), 9007199254740992L, 9007199254740993L, new BigDecimal("0.00000000001"),
                         "2e-11", -5, 0.1)));
-        // 十进制文本不超过 100 个字符时展开，超过时写为科学计数法，1e999999999 不展开为超长文本
+        // 十進位制文字不超過 100 個字元時展開，超過時寫為科學計數法，1e999999999 不展開為超長文字
         String plain100 = "1" + "0".repeat(99);
         assertEquals("[" + plain100 + "]", SqlDialectUtils.toJsonArrayParam(BigDecimal.class, List.of(plain100)));
         assertEquals("[1E+100]", SqlDialectUtils.toJsonArrayParam(BigDecimal.class, List.of(plain100 + "0")));
         assertEquals("[1E+999999999]", SqlDialectUtils.toJsonArrayParam(BigDecimal.class, List.of("1e999999999")));
-        // 布尔：只接受 Boolean 与严格的 true、false 文本
+        // 布林：只接受 Boolean 與嚴格的 true、false 文字
         assertEquals("[true,false,true]", SqlDialectUtils.toJsonArrayParam(Boolean.class, List.of(true, "false", "true")));
-        // 数量不限：1101 个选项为一个数组
+        // 數量不限：1101 個選項為一個陣列
         List<Long> ids = new ArrayList<>();
         for (long i = 0; i < 1101; i++) {
             ids.add(i);
@@ -2764,7 +2764,7 @@ public class SqlDialectUtilsTest {
         assertTrue(idsJson.startsWith("[0,1,2,") && idsJson.endsWith(",1099,1100]"), idsJson);
         assertEquals(1101, idsJson.split(",").length);
 
-        // 非法值均拒绝
+        // 非法值均拒絕
         for (Object value : List.of("abc", "", " 1", "1,5", "NaN", Double.NaN, true, List.of(1), Map.of("a", 1))) {
             assertThrows(IllegalArgumentException.class, () -> SqlDialectUtils.toJsonArrayParam(BigDecimal.class,
                     List.of(value)), String.valueOf(value));
@@ -2785,12 +2785,12 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 排序表达式与 MyBatis Plus 分页的 count 优化：排序表达式不含 ?，autoCountSql 才会去掉 ORDER BY；
-     * 否则保留 ORDER BY 并将查询列替换为 COUNT(*)，PostgreSQL 报 GROUP BY 错误
+     * 排序表示式與 MyBatis Plus 分頁的 count 最佳化：排序表示式不含 ?，autoCountSql 才會去掉 ORDER BY；
+     * 否則保留 ORDER BY 並將查詢列替換為 COUNT(*)，PostgreSQL 報 GROUP BY 錯誤
      */
     @Test
     public void testJsonValue_orderByCountSql() {
-        // MyBatis Plus 分页插件实际的 count 优化（autoCountSql），不连接数据库
+        // MyBatis Plus 分頁外掛實際的 count 最佳化（autoCountSql），不連線資料庫
         PaginationInnerInterceptor interceptor = new PaginationInnerInterceptor();
         for (Dialect dialect : List.of(Dialect.ORIGINAL, Dialect.DM, Dialect.POSTGRESQL, Dialect.ORACLE, Dialect.SQLSERVER)) {
             for (Class<?> valueType : List.of(BigDecimal.class, LocalDateTime.class, String.class)) {
@@ -2802,15 +2802,15 @@ public class SqlDialectUtilsTest {
                 String sql = "SELECT t.id, t.title FROM cms_article t LEFT JOIN cms_article_extension extension"
                         + " ON extension.article_id = t.id WHERE t.site_id = ? ORDER BY " + String.join(" DESC, ", orderBy) + " DESC";
                 String countSql = normalize(interceptor.autoCountSql(new Page<>(1, 10), sql));
-                // 优化后的查询列为 COUNT(*)（可带别名 total）；解析失败时退化为 SELECT COUNT(*) FROM (原 SQL)，
-                // 同样保留 ORDER BY，且不以 FROM cms_article 开头，因此也能发现解析问题
+                // 最佳化後的查詢列為 COUNT(*)（可帶別名 total）；解析失敗時退化為 SELECT COUNT(*) FROM (原 SQL)，
+                // 同樣保留 ORDER BY，且不以 FROM cms_article 開頭，因此也能發現解析問題
                 assertTrue(Pattern.compile("^SELECT COUNT\\(\\*\\)( AS total)? FROM cms_article t ", Pattern.CASE_INSENSITIVE)
                         .matcher(countSql).find(), dialect + " " + valueType + " " + countSql);
                 assertFalse(countSql.contains("ORDER BY"), dialect + " " + valueType + " " + countSql);
                 assertTrue(countSql.contains("t.site_id = ?"), countSql);
             }
         }
-        // 对照：排序表达式含正则的 ? 量词时，count 保留 ORDER BY（原问题）
+        // 對照：排序表示式含正則的 ? 量詞時，count 保留 ORDER BY（原問題）
         String number = SqlDialectUtils.jsonNumber(Dialect.POSTGRESQL, "extension.model_values", "price");
         assertTrue(number.contains("?"), number);
         assertTrue(normalize(interceptor.autoCountSql(new Page<>(1, 10), "SELECT t.id FROM cms_article t LEFT JOIN cms_article_extension extension"
@@ -2818,7 +2818,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 数字、日期正则在 Java 中的语义与 MySQL、PostgreSQL、Oracle 一致（只使用分组、字符类与 ?、+、* 量词）
+     * 數字、日期正則在 Java 中的語義與 MySQL、PostgreSQL、Oracle 一致（只使用分組、字元類與 ?、+、* 量詞）
      */
     @Test
     public void testJsonValue_patterns() {
@@ -2844,7 +2844,7 @@ public class SqlDialectUtilsTest {
                 " 2026-10-31", "2026-10-31 08", "2026/10/31")) {
             assertFalse(dateTime.matcher(value).find(), value);
         }
-        // 达梦数字：在 JSON 数字的基础上限定小于 1E+20（DECIMAL(30, 10) 的整数部分），超出时为 NULL，不报溢出
+        // 達夢數字：在 JSON 數字的基礎上限定小於 1E+20（DECIMAL(30, 10) 的整數部分），超出時為 NULL，不報溢位
         Pattern dmNumber = Pattern.compile(SqlDialectUtils.DM_NUMBER_PATTERN);
         for (String value : List.of("0", "-5", "99.99", ".5", "-.5", "1.0E+7", "1e-7", "1e-99", "9.9e19", "-1.5e19", "1E+19",
                 "12345678901234567890", "-12345678901234567890.1234567890")) {
@@ -2854,7 +2854,7 @@ public class SqlDialectUtilsTest {
                 "1e999", "12e5", "1e", " 1")) {
             assertFalse(dmNumber.matcher(value).find(), value);
         }
-        // 不含 {n} 量词，避免被 Wrapper 当作编号参数；长度小于 Oracle 正则的 512 字节上限
+        // 不含 {n} 量詞，避免被 Wrapper 當作編號引數；長度小於 Oracle 正則的 512 位元組上限
         for (String pattern : List.of(SqlDialectUtils.JSON_NUMBER_PATTERN, SqlDialectUtils.JSON_DATE_TIME_PATTERN,
                 SqlDialectUtils.DM_NUMBER_PATTERN)) {
             assertFalse(pattern.contains("{"), pattern);
@@ -2864,8 +2864,8 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * JSON 字段值按普通方言路由：openGauss 等兼容 PostgreSQL 的数据库使用 jsonb 写法（与 JSON 数组匹配分开识别），
-     * 值均为绑定参数，生成的 SQL 可被 JSqlParser 解析（租户、数据权限插件）
+     * JSON 欄位值按普通方言路由：openGauss 等相容 PostgreSQL 的資料庫使用 jsonb 寫法（與 JSON 陣列匹配分開識別），
+     * 值均為繫結引數，生成的 SQL 可被 JSqlParser 解析（租戶、資料許可權外掛）
      */
     @Test
     public void testBoundSql_jsonValue() throws Exception {
@@ -2924,19 +2924,19 @@ public class SqlDialectUtilsTest {
             BoundSql boundSql = sqlSource.getBoundSql(Map.of("ew", wrapper));
             String sql = normalize(boundSql.getSql());
             assertTrue(sql.contains(normalize(bindIndexParams(like))), route.getKey() + " " + sql);
-            // Oracle 的 {0,jdbcType=CLOB,typeHandler=...} 同样由 Wrapper 转为一个 JDBC 占位符
+            // Oracle 的 {0,jdbcType=CLOB,typeHandler=...} 同樣由 Wrapper 轉為一個 JDBC 佔位符
             assertTrue(sql.contains(normalize(in.replaceAll("\\{0(,[^}]+)?}", "?"))), route.getKey() + " " + sql);
             assertTrue(sql.contains(normalize(bindIndexParams(
                     SqlDialectUtils.jsonLongContains(dialect, "answer_json", "11")))), route.getKey() + " " + sql);
             assertTrue(sql.endsWith(" DESC"), sql);
-            // 值只通过参数绑定，不拼接到 SQL 中
+            // 值只透過引數繫結，不拼接到 SQL 中
             assertFalse(sql.contains("x'y") || sql.contains("50!%") || sql.contains("9007199254740993"), sql);
             List<Object> values = getParameterValues(boundSql, wrapper);
             assertEquals(1L, values.get(0));
             assertTrue(values.containsAll(List.of("50!%", new BigDecimal("80.5"), "true", "[\"x'y\",\"z\"]",
                     "[1,2.5,9007199254740993]", 9007199254740993L)), values.toString());
             assertNotNull(CCJSqlParserUtil.parse(sql), route.getKey() + " " + sql);
-            // 选项条件：1101 个选项也只绑定一个完整的 JSON 数组参数，选项值不拼接到 SQL 中
+            // 選項條件：1101 個選項也只繫結一個完整的 JSON 陣列引數，選項值不拼接到 SQL 中
             List<String> options = new ArrayList<>();
             for (int i = 0; i < 1101; i++) {
                 options.add("v" + i);
@@ -2956,13 +2956,13 @@ public class SqlDialectUtilsTest {
                 }
                 assertNotNull(CCJSqlParserUtil.parse(normalize(optionSql.getSql())), route.getKey() + " " + optionSql.getSql());
             }
-            // 原样（不压缩空白）也可解析：SQL Server 问答的字符类中含有换行等空白字符
+            // 原樣（不壓縮空白）也可解析：SQL Server 問答的字元類中含有換行等空白字元
             assertTrue(boundSql.getSql().contains(SqlDialectUtils.jsonTextNotBlank(dialect, "answer_json", "12")), route.getKey());
             assertNotNull(CCJSqlParserUtil.parse(boundSql.getSql()), route.getKey() + " " + boundSql.getSql());
             DynamicDataSourceContextHolder.poll();
         }
-        // 不断言连接次数：方言缓存为弱引用，本用例较长，GC 后可回收并重新识别；缓存行为由
-        // testGetDialect_cachedPerDataSource 等专门用例验证
+        // 不斷言連線次數：方言快取為弱引用，本用例較長，GC 後可回收並重新識別；快取行為由
+        // testGetDialect_cachedPerDataSource 等專門用例驗證
     }
 
     // ========== 工具方法 ==========
@@ -2976,14 +2976,14 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 排序表达式的期望：正则的 ? 量词改为等价的 {0,1}，见 {@link #testJsonValue_orderByCountSql()}
+     * 排序表示式的期望：正則的 ? 量詞改為等價的 {0,1}，見 {@link #testJsonValue_orderByCountSql()}
      */
     private static String orderBy(String expression) {
         return expression.replace("?", "{0,1}");
     }
 
     /**
-     * 问答空白字符的期望：Unicode White_Space 的 25 个字符（含空格），按码位生成
+     * 問答空白字元的期望：Unicode White_Space 的 25 個字元（含空格），按碼位生成
      */
     private static String whiteSpaces() {
         return new String(new int[]{0x20, 0x09, 0x0A, 0x0B, 0x0C, 0x0D, 0x85, 0xA0, 0x1680,
@@ -2992,7 +2992,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * Oracle JSON 路径中空白字符的期望：空格原样，其它为 JSON 字符串的 Unicode 转义（反斜杠、u 与 4 位大写十六进制）
+     * Oracle JSON 路徑中空白字元的期望：空格原樣，其它為 JSON 字串的 Unicode 轉義（反斜槓、u 與 4 位大寫十六進位制）
      */
     private static String oracleWhiteSpaces() {
         StringBuilder builder = new StringBuilder();
@@ -3002,8 +3002,8 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * SQL Server 数字文本转 DECIMAL(38, 10) 的期望片段：十进制文本直接 TRY_CAST；科学计数法校验尾数、指数格式后，
-     * 按指数移动小数点、补零展开为十进制文本再 TRY_CAST，不经过 FLOAT
+     * SQL Server 數字文字轉 DECIMAL(38, 10) 的期望片段：十進位制文字直接 TRY_CAST；科學計數法驗證尾數、指數格式後，
+     * 按指數移動小數點、補零展開為十進位制文字再 TRY_CAST，不經過 FLOAT
      */
     private static String sqlServerDecimal(String text) {
         String p = "(yd_jnd.i + yd_jnd.x)";
@@ -3025,11 +3025,11 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 在 Java 中复现神通日期衰减得分的舍入顺序：对数积按 FLOAT8 已知时，衰减部分先舍入为 Double（次正规区按 2^-1074 的整数倍
-     * 就近舍入、平分取偶），再与权重按宽 NUMERIC 精确相乘，读取为 Double 时舍入一次
+     * 在 Java 中復現神通日期衰減得分的舍入順序：對數積按 FLOAT8 已知時，衰減部分先舍入為 Double（次正規區按 2^-1074 的整數倍
+     * 就近舍入、平分取偶），再與權重按寬 NUMERIC 精確相乘，讀取為 Double 時舍入一次
      *
-     * @param boost 权重
-     * @param lnScore 对数积
+     * @param boost 權重
+     * @param lnScore 對數積
      * @return 得分
      */
     private static double oscarDateDecayScore(double boost, double lnScore) {
@@ -3048,9 +3048,9 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * PostgreSQL 及其兼容数据库的 JSON 数组包含片段：参数转为 BIGINT 后拼成单元素 JSON 数组，null 参数拼成 [null]
+     * PostgreSQL 及其相容資料庫的 JSON 陣列包含片段：引數轉為 BIGINT 後拼成單元素 JSON 陣列，null 引數拼成 [null]
      *
-     * @param column JSON 数组列名
+     * @param column JSON 陣列列名
      * @return 期望的 SQL 片段
      */
     private static String postgreSQLJsonArrayContains(String column) {
@@ -3058,10 +3058,10 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 在 Java 中复现 Oracle 片段：REPLACE 空白、REGEXP_LIKE 整体格式与溢出、去空白后 INSTR 匹配 ,元素,
+     * 在 Java 中復現 Oracle 片段：REPLACE 空白、REGEXP_LIKE 整體格式與溢位、去空白後 INSTR 匹配 ,元素,
      *
      * @param json 列值，null 表示 SQL NULL
-     * @param value 绑定参数
+     * @param value 繫結引數
      * @return 是否匹配
      */
     private static boolean oracleJsonContains(String json, Long value) {
@@ -3069,7 +3069,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 在 Java 中复现 H2 片段，规则同 {@link #oracleJsonContains(String, Long)}，整体格式使用 H2 专用的正则
+     * 在 Java 中復現 H2 片段，規則同 {@link #oracleJsonContains(String, Long)}，整體格式使用 H2 專用的正則
      */
     private static boolean h2JsonContains(String json, Long value) {
         return jsonContains(SqlDialectUtils.H2_LONG_ARRAY_PATTERN, json, value);
@@ -3091,16 +3091,16 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 在 H2 中执行 JSON 数组包含条件，列 j.label_ids 为内联的 CLOB
+     * 在 H2 中執行 JSON 陣列包含條件，列 j.label_ids 為內聯的 CLOB
      *
-     * @param connection H2 连接
-     * @param condition 条件片段，{0} 已替换为 JDBC 参数
+     * @param connection H2 連線
+     * @param condition 條件片段，{0} 已替換為 JDBC 引數
      * @param json 列值，null 表示 SQL NULL
-     * @param value 绑定参数
+     * @param value 繫結引數
      * @return 是否匹配
      */
     private static boolean h2Execute(Connection connection, String condition, String json, Long value) throws SQLException {
-        // 条件中的参数在前，列值的参数在后
+        // 條件中的引數在前，列值的引數在後
         String sql = "SELECT CASE WHEN " + condition + " THEN 1 ELSE 0 END FROM (SELECT CAST(? AS CLOB) AS label_ids) j";
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             if (value == null) {
@@ -3125,7 +3125,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 按 {@link JdbcUtils#getDbType()} 相同的识别规则取得数据库类型，再生成 extended 列的布尔判断
+     * 按 {@link JdbcUtils#getDbType()} 相同的識別規則取得資料庫型別，再生成 extended 列的布林判斷
      */
     private static String isTrue(String productName, String url) {
         DbType dbType = JdbcUtils.getDbType(new FakeDataSource(productName, url, 1).getDataSource());
@@ -3146,14 +3146,14 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 将 #{} 参数替换为 JDBC 占位符，模拟 MyBatis 生成的最终 SQL
+     * 將 #{} 引數替換為 JDBC 佔位符，模擬 MyBatis 生成的最終 SQL
      */
     private static String bind(String sql) {
         return sql.replaceAll("#\\{[^}]+}", "?");
     }
 
     /**
-     * 将 {0} 等编号参数替换为 JDBC 占位符，模拟 Wrapper 生成的最终 SQL
+     * 將 {0} 等編號引數替換為 JDBC 佔位符，模擬 Wrapper 生成的最終 SQL
      */
     private static String bindIndexParams(String sql) {
         return sql.replaceAll("\\{\\d+}", "?");
@@ -3165,7 +3165,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 按 BoundSql 的参数顺序，取得 Wrapper 中绑定的参数值
+     * 按 BoundSql 的引數順序，取得 Wrapper 中繫結的引數值
      */
     private static List<Object> getParameterValues(BoundSql boundSql, QueryWrapper<?> wrapper) {
         String prefix = "ew.paramNameValuePairs.";
@@ -3195,7 +3195,7 @@ public class SqlDialectUtilsTest {
     }
 
     /**
-     * 基于 JDK 动态代理的数据源，只提供识别方言所需的元数据，并记录获取连接的次数
+     * 基於 JDK 動態代理的資料來源，只提供識別方言所需的後設資料，並記錄取得連線的次數
      */
     private static class FakeDataSource implements InvocationHandler {
 

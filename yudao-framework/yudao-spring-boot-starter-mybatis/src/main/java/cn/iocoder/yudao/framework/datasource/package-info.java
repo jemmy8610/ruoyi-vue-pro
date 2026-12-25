@@ -1,5 +1,5 @@
 /**
- * 数据库连接池，采用 Druid
- * 多数据源，采用爆米花
+ * 資料庫連線池，採用 Druid
+ * 多資料來源，採用爆米花
  */
 package cn.iocoder.yudao.framework.datasource;

@@ -10,7 +10,7 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-@Schema(description = "管理後臺 - 部門建立/修改 Request VO")
+@Schema(description = "管理後台 - 部門建立/修改 Request VO")
 @Data
 public class DeptSaveReqVO {
 
@@ -36,9 +36,9 @@ public class DeptSaveReqVO {
     @Size(max = 11, message = "聯絡電話長度不能超過11個字元")
     private String phone;
 
-    @Schema(description = "郵箱", example = "yudao@iocoder.cn")
-    @Email(message = "郵箱格式不正確")
-    @Size(max = 50, message = "郵箱長度不能超過 50 個字元")
+    @Schema(description = "信箱", example = "yudao@iocoder.cn")
+    @Email(message = "信箱格式不正確")
+    @Size(max = 50, message = "信箱長度不能超過 50 個字元")
     private String email;
 
     @Schema(description = "狀態,見 CommonStatusEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")

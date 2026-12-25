@@ -18,8 +18,8 @@
   const emit = defineEmits(['success']);
   const getTitle = computed(() => {
     return formData.value?.id
-        ? $t('ui.actionTitle.edit', ['学生联系人'])
-        : $t('ui.actionTitle.create', ['学生联系人']);
+        ? $t('ui.actionTitle.edit', ['學生聯絡人'])
+        : $t('ui.actionTitle.create', ['學生聯絡人']);
   });
 
   const formRef = ref();
@@ -36,14 +36,14 @@
             memo: undefined,
   });
   const rules = reactive<FormRules>({
-          studentId: [{ required: true, message: '学生编号不能为空', trigger: 'blur' }],
-          name: [{ required: true, message: '名字不能为空', trigger: 'blur' }],
-          description: [{ required: true, message: '简介不能为空', trigger: 'blur' }],
-          birthday: [{ required: true, message: '出生日期不能为空', trigger: 'blur' }],
-          sex: [{ required: true, message: '性别不能为空', trigger: 'change' }],
-          enabled: [{ required: true, message: '是否有效不能为空', trigger: 'blur' }],
-          avatar: [{ required: true, message: '头像不能为空', trigger: 'blur' }],
-          memo: [{ required: true, message: '备注不能为空', trigger: 'blur' }],
+          studentId: [{ required: true, message: '學生編號不能為空', trigger: 'blur' }],
+          name: [{ required: true, message: '名字不能為空', trigger: 'blur' }],
+          description: [{ required: true, message: '簡介不能為空', trigger: 'blur' }],
+          birthday: [{ required: true, message: '出生日期不能為空', trigger: 'blur' }],
+          sex: [{ required: true, message: '性別不能為空', trigger: 'change' }],
+          enabled: [{ required: true, message: '是否有效不能為空', trigger: 'blur' }],
+          avatar: [{ required: true, message: '頭像不能為空', trigger: 'blur' }],
+          memo: [{ required: true, message: '備註不能為空', trigger: 'blur' }],
   });
 
   const [Modal, modalApi] = useVbenModal({
@@ -51,11 +51,11 @@
       await formRef.value?.validate();
 
       modalApi.lock();
-      // 提交表单
+      // 提交表單
       const data = formData.value as StudentApi.StudentContact;
       try {
         await (formData.value?.id ? updateStudentContact(data) : createStudentContact(data));
-        // 关闭并提示
+        // 關閉並提示
         await modalApi.close();
         emit('success');
         ElMessage.success($t('ui.actionMessage.operationSuccess'));
@@ -69,7 +69,7 @@
         return;
       }
 
-      // 加载数据
+      // 載入資料
       let data = modalApi.getData() as StudentApi.StudentContact;
       if (!data) {
         return;
@@ -82,12 +82,12 @@
           modalApi.unlock();
         }
       }
-      // 设置到 values
+      // 設定到 values
       formData.value = data;
     },
   });
 
-  /** 重置表单 */
+  /** 重設表單 */
   const resetForm = () => {
     formData.value = {
               id: undefined,
@@ -115,20 +115,20 @@
       label-position="right"
     >
             <ElFormItem label="名字" prop="name">
-              <ElInput v-model="formData.name" placeholder="请输入名字" />
+              <ElInput v-model="formData.name" placeholder="請輸入名字" />
             </ElFormItem>
-            <ElFormItem label="简介" prop="description">
-              <ElInput v-model="formData.description" type="textarea" placeholder="请输入简介" />
+            <ElFormItem label="簡介" prop="description">
+              <ElInput v-model="formData.description" type="textarea" placeholder="請輸入簡介" />
             </ElFormItem>
             <ElFormItem label="出生日期" prop="birthday">
               <ElDatePicker
                       v-model="formData.birthday"
                       value-format="x"
-                      placeholder="选择出生日期"
+                      placeholder="選擇出生日期"
               />
             </ElFormItem>
-            <ElFormItem label="性别" prop="sex">
-              <ElSelect v-model="formData.sex" placeholder="请选择性别">
+            <ElFormItem label="性別" prop="sex">
+              <ElSelect v-model="formData.sex" placeholder="請選擇性別">
                   <ElOption
                           v-for="dict in getDictOptions(DICT_TYPE.SYSTEM_USER_SEX, 'number')"
                           :key="dict.value"
@@ -148,13 +148,13 @@
                   </ElRadio>
               </ElRadioGroup>
             </ElFormItem>
-            <ElFormItem label="头像" prop="avatar">
+            <ElFormItem label="頭像" prop="avatar">
               <ImageUpload v-model="formData.avatar" />
             </ElFormItem>
             <ElFormItem label="附件" prop="video">
               <FileUpload v-model="formData.video" />
             </ElFormItem>
-            <ElFormItem label="备注" prop="memo">
+            <ElFormItem label="備註" prop="memo">
               <RichTextarea v-model="formData.memo" height="500px" />
             </ElFormItem>
     </ElForm>

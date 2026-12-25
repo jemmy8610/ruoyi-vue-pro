@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 #break
 #end
 #end
-## 处理 LocalDateTime 字段的引入
+## 處理 LocalDateTime 欄位的引入
 #foreach ($column in $columns)
 #if (${column.listOperation} && ${column.javaType} == "LocalDateTime")
 import java.time.LocalDateTime;
@@ -20,7 +20,7 @@ import static ${DateUtilsClassName}.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 #break
 #end
 #end
-## 字段模板
+## 欄位範本
 #macro(columnTpl $prefix $prefixStr)
     @Schema(description = "${prefixStr}${column.columnComment}"#if ("$!column.example" != ""), example = "${column.example}"#end)
     private ${column.javaType}#if ("$!prefix" != "") ${prefix}${JavaField}#else ${column.javaField}#end;
@@ -31,12 +31,12 @@ import static ${DateUtilsClassName}.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 public class ${sceneEnum.prefixClass}${table.className}ListReqVO {
 
 #foreach ($column in $columns)
-#if (${column.listOperation})##查询操作
-#if (${column.listOperationCondition} == "BETWEEN")## 情况一，Between 的时候
+#if (${column.listOperation})##查詢操作
+#if (${column.listOperationCondition} == "BETWEEN")## 情況一，Between 的時候
     @Schema(description = "${column.columnComment}"#if ("$!column.example" != ""), example = "${column.example}"#end)
     @DateTimeFormat(pattern = FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND)
     private ${column.javaType}[] ${column.javaField};
-#else##情况二，非 Between 的时间
+#else##情況二，非 Between 的時間
     #columnTpl('', '')
 #end
 

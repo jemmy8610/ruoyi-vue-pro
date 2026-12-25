@@ -46,7 +46,7 @@ public class SmsChannelServiceImpl implements SmsChannelService {
 
     @Override
     public void updateSmsChannel(SmsChannelSaveReqVO updateReqVO) {
-        // 校驗存在
+        // 驗證存在
         validateSmsChannelExists(updateReqVO.getId());
         // 更新
         SmsChannelDO updateObj = BeanUtils.toBean(updateReqVO, SmsChannelDO.class);
@@ -55,9 +55,9 @@ public class SmsChannelServiceImpl implements SmsChannelService {
 
     @Override
     public void deleteSmsChannel(Long id) {
-        // 校驗存在
+        // 驗證存在
         validateSmsChannelExists(id);
-        // 校驗是否有在使用該帳號的模版
+        // 驗證是否有在使用該帳號的範本
         if (smsTemplateService.getSmsTemplateCountByChannelId(id) > 0) {
             throw exception(SMS_CHANNEL_HAS_CHILDREN);
         }
@@ -67,7 +67,7 @@ public class SmsChannelServiceImpl implements SmsChannelService {
 
     @Override
     public void deleteSmsChannelList(List<Long> ids) {
-        // 1. 校驗是否有在使用該帳號的模版
+        // 1. 驗證是否有在使用該帳號的範本
         ids.forEach(id -> {
             if (smsTemplateService.getSmsTemplateCountByChannelId(id) > 0) {
                 throw exception(SMS_CHANNEL_HAS_CHILDREN);

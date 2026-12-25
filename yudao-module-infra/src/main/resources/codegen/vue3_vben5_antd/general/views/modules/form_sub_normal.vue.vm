@@ -1,19 +1,19 @@
-#set ($subTable = $subTables.get($subIndex))##当前表
-#set ($subColumns = $subColumnsList.get($subIndex))##当前字段数组
-#set ($subJoinColumn = $subJoinColumns.get($subIndex))##当前 join 字段
+#set ($subTable = $subTables.get($subIndex))##目前表
+#set ($subColumns = $subColumnsList.get($subIndex))##目前欄位陣列
+#set ($subJoinColumn = $subJoinColumns.get($subIndex))##目前 join 欄位
 #set ($subSimpleClassName = $subSimpleClassNames.get($subIndex))
 #set ($subClassNameVar = $subClassNameVars.get($subIndex))
-#set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大写
-#if ($subTable.subJoinMany)## 一对多：表格内编辑，不渲染 join 字段；一对一：表单渲染全部字段
+#set ($SubJoinColumnName = $subJoinColumn.javaField.substring(0,1).toUpperCase() + ${subJoinColumn.javaField.substring(1)})##首字母大寫
+#if ($subTable.subJoinMany)## 一對多：表格內編輯，不渲染 join 欄位；一對一：表單渲染全部欄位
 #set ($subFormColumns = $codegenHelper.excludeColumn($subColumns, $subJoinColumn))
 #else
 #set ($subFormColumns = $subColumns)
 #end
-#set ($hasRequiredColumn = $codegenHelper.hasFormRequiredColumn($codegenHelper.excludeColumn($subColumns, $subJoinColumn)))## 是否有必填字段（排除 join 字段）
+#set ($hasRequiredColumn = $codegenHelper.hasFormRequiredColumn($codegenHelper.excludeColumn($subColumns, $subJoinColumn)))## 是否有必填欄位（排除 join 欄位）
 <script lang="ts" setup>
 import type { ${simpleClassName}Api } from '#/api/${table.moduleName}/${table.businessName}';
 
-#if ($subTable.subJoinMany) ## 一对多
+#if ($subTable.subJoinMany) ## 一對多
 import { ref, h, watch } from 'vue';
 #else
 import { ref, watch, nextTick } from 'vue';
@@ -24,14 +24,14 @@ import { DICT_TYPE } from '@vben/constants';
 import { getDictOptions } from '@vben/hooks';
 #end
 
-#if ($subTable.subJoinMany) ## 一对多：表格内编辑，文本域、富文本均使用 Textarea
+#if ($subTable.subJoinMany) ## 一對多：表格內編輯，文字域、富文字均使用 Textarea
 import {#if ($hasRequiredColumn) message,#end Button#if ($codegenHelper.hasFormHtmlType($subFormColumns, "input")), Input#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "textarea") || $codegenHelper.hasFormHtmlType($subFormColumns, "editor")), Textarea#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "select")), Select#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "radio")), RadioGroup, Radio#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "checkbox")), CheckboxGroup, Checkbox#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "datetime")), DatePicker#end } from 'ant-design-vue';
 import { $t } from '#/locales';
 #else
 import { Form#if ($codegenHelper.hasFormHtmlType($subFormColumns, "input")), Input#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "textarea")), Textarea#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "select")), Select#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "radio")), RadioGroup, Radio#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "checkbox")), CheckboxGroup, Checkbox#end#if ($codegenHelper.hasFormHtmlType($subFormColumns, "datetime")), DatePicker#end } from 'ant-design-vue';
 #end
 
-#if ($subTable.subJoinMany) ## 一对多
+#if ($subTable.subJoinMany) ## 一對多
 import type { VxeTableInstance } from '#/adapter/vxe-table';
 import { Plus } from "@vben/icons";
 import { VxeColumn, VxeTable } from '#/adapter/vxe-table';
@@ -52,24 +52,24 @@ import { FileUpload } from "#/components/upload";
 #end
 
 const props = defineProps<{
-   ${subJoinColumn.javaField}?: number // ${subJoinColumn.columnComment}（主表的关联字段）
+   ${subJoinColumn.javaField}?: number // ${subJoinColumn.columnComment}（主表的關聯欄位）
 }>()
 
-#if ($subTable.subJoinMany) ## 一对多
-const list = ref<${simpleClassName}Api.${subSimpleClassName}[]>([]) // 列表的数据
+#if ($subTable.subJoinMany) ## 一對多
+const list = ref<${simpleClassName}Api.${subSimpleClassName}[]>([]) // 列表的資料
 const tableRef = ref<VxeTableInstance>();
 
-/** 添加${subTable.classComment} */
+/** 新增${subTable.classComment} */
 async function handleAdd() {
   await tableRef.value?.insertAt({} as ${simpleClassName}Api.${subSimpleClassName}, -1);
 }
 
-/** 删除${subTable.classComment} */
+/** 刪除${subTable.classComment} */
 async function handleDelete(row: ${simpleClassName}Api.${subSimpleClassName}) {
   await tableRef.value?.remove(row);
 }
 
-/** 获取当前子表数据，新增行不提交表格生成的临时编号 */
+/** 取得目前子表資料，新增行不提交表格生成的臨時編號 */
 function getData(): Partial<${simpleClassName}Api.${subSimpleClassName}>[] {
   const table = tableRef.value;
   if (!table) {
@@ -82,7 +82,7 @@ function getData(): Partial<${simpleClassName}Api.${subSimpleClassName}>[] {
   );
 }
 
-/** 校验子表必填字段 */
+/** 驗證子表必填欄位 */
 function validate(): boolean {
 #if ($hasRequiredColumn)
   for (const [index, row] of getData().entries()) {
@@ -94,7 +94,7 @@ function validate(): boolean {
       (typeof row.${column.javaField} === 'string' && String(row.${column.javaField}).trim() === '') ||
       (Array.isArray(row.${column.javaField}) && row.${column.javaField}.length === 0)
     ) {
-      message.error(`第 #[[${index + 1}]]# 行：${column.columnComment}不能为空`);
+      message.error(`第 #[[${index + 1}]]# 行：${column.columnComment}不能為空`);
       return false;
     }
 #end
@@ -106,7 +106,7 @@ function validate(): boolean {
 
 defineExpose({ getData, validate });
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
+/** 監聽主表的關聯欄位的變化，載入對應的子表資料 */
 watch(
     () => props.${subJoinColumn.javaField},
     async (val) => {
@@ -116,10 +116,10 @@ watch(
       }
       list.value = await get${subSimpleClassName}ListBy${SubJoinColumnName}(props.${subJoinColumn.javaField}!);
 #if ($codegenHelper.hasCollectionFormColumn($subColumns))
-      // 多选字段：历史数据可能为 null，归一化为空数组
+      // 多選欄位：歷史資料可能為 null，歸一化為空陣列
       list.value.forEach((row) => {
 #foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
         row.${column.javaField} = (row.${column.javaField} ?? []).map(String);
 #else
         row.${column.javaField} ??= [];
@@ -145,23 +145,23 @@ const formData = ref<Partial<${simpleClassName}Api.${subSimpleClassName}>>({
 });
 const rules: Record<string, Rule[]> = {
     #foreach ($column in $subColumns)
-        #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 创建或者更新操作 && 要求非空 && 非主键
+        #if (($column.createOperation || $column.updateOperation) && !$column.nullable && !${column.primaryKey})## 建立或者更新操作 && 要求非空 && 非主鍵
             #set($comment=$column.columnComment)
-                #if ($codegenHelper.isCollection($column))## 集合字段：使用 array 类型校验，避免空数组通过必填校验
-                $column.javaField: [{ required: true, type: 'array', message: '${comment}不能为空', trigger: 'change' }],
+                #if ($codegenHelper.isCollection($column))## 集合欄位：使用 array 型別驗證，避免空陣列透過必填驗證
+                $column.javaField: [{ required: true, type: 'array', message: '${comment}不能為空', trigger: 'change' }],
                 #else
-                $column.javaField: [{ required: true, message: '${comment}不能为空', trigger: #if($column.htmlType == 'select')'change'#else'blur'#end }],
+                $column.javaField: [{ required: true, message: '${comment}不能為空', trigger: #if($column.htmlType == 'select')'change'#else'blur'#end }],
                 #end
         #end
     #end
 };
-/** 暴露出表单校验方法和表单值获取方法 */
+/** 暴露出表單驗證方法和表單值取得方法 */
 defineExpose({
   validate: async () => await formRef.value?.validate(),
   getValues: ()=> formData.value,
 });
 
-/** 监听主表的关联字段的变化，加载对应的子表数据 */
+/** 監聽主表的關聯欄位的變化，載入對應的子表資料 */
 watch(
     () => props.${subJoinColumn.javaField},
     async (val) => {
@@ -184,10 +184,10 @@ watch(
 #if ($codegenHelper.hasCollectionFormColumn($subColumns))
       if (formData.value) {
 #foreach ($column in $codegenHelper.getCollectionFormColumns($subColumns))
-#if ($codegenHelper.isLongCollection($column))## Long 集合：转换为字符串，与字符串的字典值一致，避免精度丢失
-        formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String); // 多选字段：历史数据可能为 null
+#if ($codegenHelper.isLongCollection($column))## Long 集合：轉換為字串，與字串的字典值一致，避免精度丟失
+        formData.value.${column.javaField} = (formData.value.${column.javaField} ?? []).map(String); // 多選欄位：歷史資料可能為 null
 #else
-        formData.value.${column.javaField} ??= []; // 多选字段：历史数据可能为 null
+        formData.value.${column.javaField} ??= []; // 多選欄位：歷史資料可能為 null
 #end
 #end
       }
@@ -199,7 +199,7 @@ watch(
 </script>
 
 <template>
-#if ($subTable.subJoinMany) ## 一对多
+#if ($subTable.subJoinMany) ## 一對多
   <VxeTable ref="tableRef" :data="list" show-overflow class="mx-4">
       #foreach($column in $subColumns)
           #if ($column.createOperation || $column.updateOperation)
@@ -207,7 +207,7 @@ watch(
               #set ($dictType = $column.dictType)
               #set ($javaField = $column.javaField)
               #set ($javaType = $column.javaType)
-              #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+              #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
                   #set ($dictMethod = "string")
               #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
                   #set ($dictMethod = "number")
@@ -216,20 +216,20 @@ watch(
               #elseif ($javaType == "Boolean")
                   #set ($dictMethod = "boolean")
               #end
-              #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 字段，不用填写
-              #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主键，不用在表单里
+              #if ( $column.id == $subJoinColumn.id) ## 特殊：忽略主子表的 join 欄位，不用填寫
+              #elseif ($column.htmlType == "input" && !$column.primaryKey)## 忽略主鍵，不用在表單裡
                 <VxeColumn field="${javaField}" title="${comment}" align="center">
                   <template #default="{ row }">
                     <Input v-model:value="row.${javaField}" />
                   </template>
                 </VxeColumn>
-              #elseif($column.htmlType == "imageUpload")## 图片上传
+              #elseif($column.htmlType == "imageUpload")## 圖片上傳
                 <VxeColumn field="${javaField}" title="${comment}" align="center">
                   <template #default="{ row }">
                     <ImageUpload v-model:value="row.${javaField}" />
                   </template>
                 </VxeColumn>
-              #elseif($column.htmlType == "fileUpload")## 文件上传
+              #elseif($column.htmlType == "fileUpload")## 檔案上傳
                 <VxeColumn field="${javaField}" title="${comment}" align="center">
                   <template #default="{ row }">
                     <FileUpload v-model:value="row.${javaField}" />
@@ -238,8 +238,8 @@ watch(
               #elseif($column.htmlType == "select")## 下拉框
                 <VxeColumn field="${javaField}" title="${comment}" align="center">
                   <template #default="{ row }">
-                    <Select v-model:value="row.${javaField}" placeholder="请选择${comment}">
-                        #if ("" != $dictType)## 有数据字典
+                    <Select v-model:value="row.${javaField}" placeholder="請選擇${comment}">
+                        #if ("" != $dictType)## 有資料字典
                           <Select.Option
                               v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                               :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -247,17 +247,17 @@ watch(
                           >
                             {{ dict.label }}
                           </Select.Option>
-                        #else##没数据字典
-                          <Select.Option label="请选择字典生成" value="" />
+                        #else##沒資料字典
+                          <Select.Option label="請選擇字典生成" value="" />
                         #end
                     </Select>
                   </template>
                 </VxeColumn>
-              #elseif($column.htmlType == "checkbox")## 多选框
+              #elseif($column.htmlType == "checkbox")## 多選框
                 <VxeColumn field="${javaField}" title="${comment}" align="center">
                   <template #default="{ row }">
                     <CheckboxGroup v-model:value="row.${javaField}">
-                        #if ("" != $dictType)## 有数据字典
+                        #if ("" != $dictType)## 有資料字典
                           <Checkbox
                               v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                               :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -265,17 +265,17 @@ watch(
                           >
                             {{ dict.label }}
                           </Checkbox>
-                        #else##没数据字典
-                          <Checkbox label="请选择字典生成" />
+                        #else##沒資料字典
+                          <Checkbox label="請選擇字典生成" />
                         #end
                     </CheckboxGroup>
                   </template>
                 </VxeColumn>
-              #elseif($column.htmlType == "radio")## 单选框
+              #elseif($column.htmlType == "radio")## 單選框
                 <VxeColumn field="${javaField}" title="${comment}" align="center">
                   <template #default="{ row }">
                     <RadioGroup v-model:value="row.${javaField}">
-                        #if ("" != $dictType)## 有数据字典
+                        #if ("" != $dictType)## 有資料字典
                           <Radio
                               v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                               :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -283,13 +283,13 @@ watch(
                           >
                             {{ dict.label }}
                           </Radio>
-                        #else##没数据字典
-                          <Radio value="1">请选择字典生成</Radio>
+                        #else##沒資料字典
+                          <Radio value="1">請選擇字典生成</Radio>
                         #end
                     </RadioGroup>
                   </template>
                 </VxeColumn>
-              #elseif($column.htmlType == "datetime")## 时间框
+              #elseif($column.htmlType == "datetime")## 時間框
                 <VxeColumn field="${javaField}" title="${comment}" align="center">
                   <template #default="{ row }">
                     <DatePicker
@@ -300,7 +300,7 @@ watch(
                     />
                   </template>
                 </VxeColumn>
-              #elseif($column.htmlType == "textarea" || $column.htmlType == "editor")## 文本框
+              #elseif($column.htmlType == "textarea" || $column.htmlType == "editor")## 文字框
                 <VxeColumn field="${javaField}" title="${comment}" align="center">
                   <template #default="{ row }">
                     <Textarea v-model:value="row.${javaField}" />
@@ -343,7 +343,7 @@ watch(
               #set ($javaField = $column.javaField)
               #set ($javaType = $column.javaType)
               #set ($comment = $column.columnComment)
-              #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+              #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
                   #set ($dictMethod = "string")
               #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
                   #set ($dictMethod = "number")
@@ -352,26 +352,26 @@ watch(
               #elseif ($javaType == "Boolean")
                   #set ($dictMethod = "boolean")
               #end
-              #if ($column.htmlType == "input" && !$column.primaryKey)## 忽略主键，不用在表单里
+              #if ($column.htmlType == "input" && !$column.primaryKey)## 忽略主鍵，不用在表單裡
                 <Form.Item label="${comment}" name="${javaField}">
-                  <Input v-model:value="formData.${javaField}" placeholder="请输入${comment}" />
+                  <Input v-model:value="formData.${javaField}" placeholder="請輸入${comment}" />
                 </Form.Item>
-              #elseif($column.htmlType == "imageUpload")## 图片上传
+              #elseif($column.htmlType == "imageUpload")## 圖片上傳
                 <Form.Item label="${comment}" name="${javaField}">
                   <ImageUpload v-model:value="formData.${javaField}" />
                 </Form.Item>
-              #elseif($column.htmlType == "fileUpload")## 文件上传
+              #elseif($column.htmlType == "fileUpload")## 檔案上傳
                 <Form.Item label="${comment}" name="${javaField}">
                   <FileUpload v-model:value="formData.${javaField}" />
                 </Form.Item>
-              #elseif($column.htmlType == "editor")## 文本编辑器
+              #elseif($column.htmlType == "editor")## 文字編輯器
                 <Form.Item label="${comment}" name="${javaField}">
                   <RichTextarea v-model="formData.${javaField}" height="500px" />
                 </Form.Item>
               #elseif($column.htmlType == "select")## 下拉框
                 <Form.Item label="${comment}" name="${javaField}">
-                  <Select v-model:value="formData.${javaField}" placeholder="请选择${comment}">
-                      #if ("" != $dictType)## 有数据字典
+                  <Select v-model:value="formData.${javaField}" placeholder="請選擇${comment}">
+                      #if ("" != $dictType)## 有資料字典
                         <Select.Option
                             v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -379,15 +379,15 @@ watch(
                         >
                           {{ dict.label }}
                         </Select.Option>
-                      #else##没数据字典
-                        <Select.Option label="请选择字典生成" value="" />
+                      #else##沒資料字典
+                        <Select.Option label="請選擇字典生成" value="" />
                       #end
                   </Select>
                 </Form.Item>
-              #elseif($column.htmlType == "checkbox")## 多选框
+              #elseif($column.htmlType == "checkbox")## 多選框
                 <Form.Item label="${comment}" name="${javaField}">
                   <CheckboxGroup v-model:value="formData.${javaField}">
-                      #if ("" != $dictType)## 有数据字典
+                      #if ("" != $dictType)## 有資料字典
                         <Checkbox
                             v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -395,15 +395,15 @@ watch(
                         >
                           {{ dict.label }}
                         </Checkbox>
-                      #else##没数据字典
-                        <Checkbox label="请选择字典生成" />
+                      #else##沒資料字典
+                        <Checkbox label="請選擇字典生成" />
                       #end
                   </CheckboxGroup>
                 </Form.Item>
-              #elseif($column.htmlType == "radio")## 单选框
+              #elseif($column.htmlType == "radio")## 單選框
                 <Form.Item label="${comment}" name="${javaField}">
                   <RadioGroup v-model:value="formData.${javaField}">
-                      #if ("" != $dictType)## 有数据字典
+                      #if ("" != $dictType)## 有資料字典
                         <Radio
                             v-for="dict in getDictOptions(DICT_TYPE.$dictType.toUpperCase(), '$dictMethod')"
                             :key="#if ($column.javaType == 'Boolean')String(dict.value)#{else}dict.value#end"
@@ -411,22 +411,22 @@ watch(
                         >
                           {{ dict.label }}
                         </Radio>
-                      #else##没数据字典
-                        <Radio value="1">请选择字典生成</Radio>
+                      #else##沒資料字典
+                        <Radio value="1">請選擇字典生成</Radio>
                       #end
                   </RadioGroup>
                 </Form.Item>
-              #elseif($column.htmlType == "datetime")## 时间框
+              #elseif($column.htmlType == "datetime")## 時間框
                 <Form.Item label="${comment}" name="${javaField}">
                   <DatePicker
                       v-model:value="formData.${javaField}"
                       valueFormat="x"
-                      placeholder="选择${comment}"
+                      placeholder="選擇${comment}"
                   />
                 </Form.Item>
-              #elseif($column.htmlType == "textarea")## 文本框
+              #elseif($column.htmlType == "textarea")## 文字框
                 <Form.Item label="${comment}" name="${javaField}">
-                  <Textarea v-model:value="formData.${javaField}" placeholder="请输入${comment}" />
+                  <Textarea v-model:value="formData.${javaField}" placeholder="請輸入${comment}" />
                 </Form.Item>
               #end
           #end

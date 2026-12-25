@@ -15,33 +15,33 @@ import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * 默认的 {@link WebSocketSessionManager} 实现类
+ * 預設的 {@link WebSocketSessionManager} 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
 
     /**
-     * id 与 WebSocketSession 映射
+     * id 與 WebSocketSession 對映
      *
-     * key：Session 编号
+     * key：Session 編號
      */
     private final ConcurrentMap<String, WebSocketSession> idSessions = new ConcurrentHashMap<>();
 
     /**
-     * user 与 WebSocketSession 映射
+     * user 與 WebSocketSession 對映
      *
-     * key1：用户类型
-     * key2：用户编号
+     * key1：使用者型別
+     * key2：使用者編號
      */
     private final ConcurrentMap<Integer, ConcurrentMap<Long, CopyOnWriteArrayList<WebSocketSession>>> userSessions
             = new ConcurrentHashMap<>();
 
     @Override
     public void addSession(WebSocketSession session) {
-        // 添加到 idSessions 中
+        // 新增到 idSessions 中
         idSessions.put(session.getId(), session);
-        // 添加到 userSessions 中
+        // 新增到 userSessions 中
         LoginUser user = WebSocketFrameworkUtils.getLoginUser(session);
         if (user == null) {
             return;
@@ -65,9 +65,9 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
 
     @Override
     public void removeSession(WebSocketSession session) {
-        // 移除从 idSessions 中
+        // 移除從 idSessions 中
         idSessions.remove(session.getId());
-        // 移除从 idSessions 中
+        // 移除從 idSessions 中
         LoginUser user = WebSocketFrameworkUtils.getLoginUser(session);
         if (user == null) {
             return;
@@ -77,7 +77,7 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
             return;
         }
         CopyOnWriteArrayList<WebSocketSession> sessions = userSessionsMap.get(user.getId());
-        if (sessions == null) { // 重复移除时，可能已经被移除，保证幂等
+        if (sessions == null) { // 重複移除時，可能已經被移除，保證冪等
             return;
         }
         sessions.removeIf(session0 -> session0.getId().equals(session.getId()));
@@ -97,13 +97,13 @@ public class WebSocketSessionManagerImpl implements WebSocketSessionManager {
         if (CollUtil.isEmpty(userSessionsMap)) {
             return new ArrayList<>();
         }
-        LinkedList<WebSocketSession> result = new LinkedList<>(); // 避免扩容
+        LinkedList<WebSocketSession> result = new LinkedList<>(); // 避免擴容
         Long contextTenantId = TenantContextHolder.getTenantId();
         for (List<WebSocketSession> sessions : userSessionsMap.values()) {
             if (CollUtil.isEmpty(sessions)) {
                 continue;
             }
-            // 特殊：如果租户不匹配，则直接排除
+            // 特殊：如果租戶不匹配，則直接排除
             if (contextTenantId != null) {
                 Long userTenantId = WebSocketFrameworkUtils.getTenantId(sessions.get(0));
                 if (!contextTenantId.equals(userTenantId)) {

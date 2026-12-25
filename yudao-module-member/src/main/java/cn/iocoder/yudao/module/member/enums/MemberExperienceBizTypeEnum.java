@@ -7,7 +7,7 @@ import lombok.Getter;
 import java.util.Objects;
 
 /**
- * 会员经验 - 业务类型
+ * 會員經驗 - 業務型別
  *
  * @author owen
  */
@@ -16,23 +16,23 @@ import java.util.Objects;
 public enum MemberExperienceBizTypeEnum {
 
     /**
-     * 管理员调整、邀请新用户、下单、退单、签到、抽奖
+     * 管理員調整、邀請新使用者、下單、退單、簽到、抽獎
      */
-    ADMIN(0, "管理员调整", "管理员调整获得 {} 经验", true),
-    INVITE_REGISTER(1, "邀新奖励", "邀请好友获得 {} 经验", true),
-    SIGN_IN(4, "签到奖励", "签到获得 {} 经验", true),
-    LOTTERY(5, "抽奖奖励", "抽奖获得 {} 经验", true),
-    ORDER_GIVE(11, "下单奖励", "下单获得 {} 经验", true),
-    ORDER_GIVE_CANCEL(12, "下单奖励（整单取消）", "取消订单获得 {} 经验", false), // ORDER_GIVE 的取消
-    ORDER_GIVE_CANCEL_ITEM(13, "下单奖励（单个退款）", "退款订单获得 {} 经验", false), // ORDER_GIVE 的取消
+    ADMIN(0, "管理員調整", "管理員調整獲得 {} 經驗", true),
+    INVITE_REGISTER(1, "邀新獎勵", "邀請好友獲得 {} 經驗", true),
+    SIGN_IN(4, "簽到獎勵", "簽到獲得 {} 經驗", true),
+    LOTTERY(5, "抽獎獎勵", "抽獎獲得 {} 經驗", true),
+    ORDER_GIVE(11, "下單獎勵", "下單獲得 {} 經驗", true),
+    ORDER_GIVE_CANCEL(12, "下單獎勵（整單取消）", "取消訂單獲得 {} 經驗", false), // ORDER_GIVE 的取消
+    ORDER_GIVE_CANCEL_ITEM(13, "下單獎勵（單個退款）", "退款訂單獲得 {} 經驗", false), // ORDER_GIVE 的取消
     ;
 
     /**
-     * 业务类型
+     * 業務型別
      */
     private final int type;
     /**
-     * 标题
+     * 標題
      */
     private final String title;
     /**
@@ -40,9 +40,9 @@ public enum MemberExperienceBizTypeEnum {
      */
     private final String description;
     /**
-     * 是否为增加经验
+     * 是否為增加經驗
      *
-     * false 表示扣减：增加会员经验时，传入的正数会被转成负数
+     * false 表示扣減：增加會員經驗時，傳入的正數會被轉成負數
      */
     private final boolean add;
 

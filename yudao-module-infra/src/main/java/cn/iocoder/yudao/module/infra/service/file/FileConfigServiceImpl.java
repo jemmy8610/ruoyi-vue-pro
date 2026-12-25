@@ -36,9 +36,9 @@ import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.FILE_CONFIG
 import static cn.iocoder.yudao.module.infra.enums.ErrorCodeConstants.FILE_CONFIG_STORAGE_INVALID;
 
 /**
- * 文件配置 Service 实现类
+ * 檔案設定 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -47,7 +47,7 @@ public class FileConfigServiceImpl implements FileConfigService {
     private static final Long CACHE_MASTER_ID = 0L;
 
     /**
-     * {@link FileClient} 缓存，通过它异步刷新 fileClientFactory
+     * {@link FileClient} 快取，透過它非同步重新整理 fileClientFactory
      */
     @Getter
     private final LoadingCache<Long, FileClient> clientCache = buildAsyncReloadingCache(Duration.ofSeconds(10L),
@@ -76,79 +76,79 @@ public class FileConfigServiceImpl implements FileConfigService {
 
     @Override
     public Long createFileConfig(FileConfigSaveReqVO createReqVO) {
-        // 1. 构建文件配置：config 不能按同名字段复制，需要按存储器解析成对应的配置类并校验
+        // 1. 構建檔案設定：config 不能按同名欄位複製，需要按儲存器解析成對應的配置類並驗證
         FileConfigDO fileConfig = new FileConfigDO().setId(createReqVO.getId())
                 .setName(createReqVO.getName()).setStorage(createReqVO.getStorage()).setRemark(createReqVO.getRemark())
                 .setConfig(parseClientConfig(createReqVO.getStorage(), createReqVO.getConfig()))
-                .setMaster(false); // 默认非 master
+                .setMaster(false); // 預設非 master
 
-        // 2. 保存文件配置
+        // 2. 儲存檔案設定
         fileConfigMapper.insert(fileConfig);
         return fileConfig.getId();
     }
 
     @Override
     public void updateFileConfig(FileConfigSaveReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         FileConfigDO config = validateFileConfigExists(updateReqVO.getId());
-        // 更新：存储器不允许修改，沿用原值，保证 config 与 storage 的类型一致（运行期客户端只会刷新原实例）
+        // 更新：儲存器不允許修改，沿用原值，保證 config 與 storage 的型別一致（執行期客戶端只會重新整理原例項）
         FileConfigDO updateObj = new FileConfigDO().setId(updateReqVO.getId())
                 .setName(updateReqVO.getName()).setRemark(updateReqVO.getRemark())
                 .setStorage(config.getStorage())
                 .setConfig(parseClientConfig(config.getStorage(), updateReqVO.getConfig()));
         fileConfigMapper.updateById(updateObj);
 
-        // 清空缓存
+        // 清空快取
         clearCache(config.getId(), config.getMaster());
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateFileConfigMaster(Long id) {
-        // 校验存在
+        // 驗證存在
         validateFileConfigExists(id);
-        // 更新其它为非 master
+        // 更新其它為非 master
         fileConfigMapper.updateBatch(new FileConfigDO().setMaster(false));
         // 更新
         fileConfigMapper.updateById(new FileConfigDO().setId(id).setMaster(true));
 
-        // 清空缓存
+        // 清空快取
         clearCache(null, true);
     }
 
     /**
-     * 按存储器解析并校验客户端配置
+     * 按儲存器解析並驗證客戶端配置
      *
-     * 历史数据可能残留不合法的存储器，此时抛出 FILE_CONFIG_STORAGE_INVALID。
-     * 配置不满足存储器对应配置类的校验规则时，抛出参数校验异常。
+     * 歷史資料可能殘留不合法的儲存器，此時丟擲 FILE_CONFIG_STORAGE_INVALID。
+     * 配置不滿足儲存器對應配置類的驗證規則時，丟擲引數驗證異常。
      *
-     * @param storage 存储器
+     * @param storage 儲存器
      * @param config  前端提交的配置
-     * @return 存储器对应的客户端配置
+     * @return 儲存器對應的客戶端配置
      */
     private FileClientConfig parseClientConfig(Integer storage, Map<String, Object> config) {
-        // 获取配置类（历史数据可能残留不合法的存储器，明确报错，避免 NPE）
+        // 取得配置類（歷史資料可能殘留不合法的儲存器，明確報錯，避免 NPE）
         FileStorageEnum storageEnum = FileStorageEnum.getByStorage(storage);
         if (storageEnum == null) {
             throw exception(FILE_CONFIG_STORAGE_INVALID, storage);
         }
         FileClientConfig clientConfig = JsonUtils.parseObject2(JsonUtils.toJsonString(config), storageEnum.getConfigClass());
-        // 参数校验
+        // 引數驗證
         ValidationUtils.validate(validator, clientConfig);
         return clientConfig;
     }
 
     @Override
     public void deleteFileConfig(Long id) {
-        // 校验存在
+        // 驗證存在
         FileConfigDO config = validateFileConfigExists(id);
         if (Boolean.TRUE.equals(config.getMaster())) {
             throw exception(FILE_CONFIG_DELETE_FAIL_MASTER);
         }
-        // 删除
+        // 刪除
         fileConfigMapper.deleteById(id);
 
-        // 清空缓存
+        // 清空快取
         clearCache(id, config.getMaster());
     }
 
@@ -157,7 +157,7 @@ public class FileConfigServiceImpl implements FileConfigService {
         if (CollUtil.isEmpty(ids)) {
             return;
         }
-        // 校验是否有主配置
+        // 驗證是否有主設定
         List<FileConfigDO> configs = fileConfigMapper.selectByIds(ids);
         for (FileConfigDO config : configs) {
             if (Boolean.TRUE.equals(config.getMaster())) {
@@ -165,18 +165,18 @@ public class FileConfigServiceImpl implements FileConfigService {
             }
         }
 
-        // 批量删除
+        // 批次刪除
         fileConfigMapper.deleteByIds(ids);
 
-        // 清空缓存
+        // 清空快取
         ids.forEach(id -> clearCache(id, false));
     }
 
     /**
-     * 清空指定文件配置
+     * 清空指定檔案設定
      *
-     * @param id     配置编号
-     * @param master 是否主配置
+     * @param id     配置編號
+     * @param master 是否主設定
      */
     private void clearCache(Long id, Boolean master) {
         if (id != null) {
@@ -207,9 +207,9 @@ public class FileConfigServiceImpl implements FileConfigService {
 
     @Override
     public String testFileConfig(Long id) throws Exception {
-        // 校验存在
+        // 驗證存在
         validateFileConfigExists(id);
-        // 上传文件
+        // 上傳檔案
         byte[] content = ResourceUtil.readBytes("file/erweima.jpg");
         return getFileClient(id).upload(content, "public" + StrUtil.SLASH + IdUtil.fastSimpleUUID() + ".jpg", "image/jpeg");
     }

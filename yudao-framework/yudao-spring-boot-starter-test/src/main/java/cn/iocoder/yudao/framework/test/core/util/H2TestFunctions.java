@@ -10,25 +10,25 @@ import java.time.LocalDateTime;
 import java.util.Locale;
 
 /**
- * 单元测试，H2 函数工具类：补充 H2 不支持、但业务 SQL 用到的 MySQL 函数
+ * 單元測試，H2 函式工具類：補充 H2 不支援、但業務 SQL 用到的 MySQL 函式
  *
- * 目前只有 DATE_FORMAT，由 SqlInitializationTestConfiguration 在执行初始化脚本前注册
+ * 目前只有 DATE_FORMAT，由 SqlInitializationTestConfiguration 在執行初始化指令碼前註冊
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class H2TestFunctions {
 
     /**
-     * H2 的数据库产品名
+     * H2 的資料庫產品名
      */
     private static final String H2_PRODUCT_NAME = "H2";
 
     /**
-     * 注册函数别名。数据源不是 H2 时不执行，重复注册时不报错
+     * 註冊函式別名。資料來源不是 H2 時不執行，重複註冊時不報錯
      *
-     * 别名按大写 DATE_FORMAT 注册。单元测试的 H2 连接串带 DATABASE_TO_UPPER=false，函数名区分大小写，SQL 里要写成大写
+     * 別名按大寫 DATE_FORMAT 註冊。單元測試的 H2 連線串帶 DATABASE_TO_UPPER=false，函式名區分大小寫，SQL 裡要寫成大寫
      *
-     * @param dataSource 数据源
+     * @param dataSource 資料來源
      */
     public static void register(DataSource dataSource) {
         new JdbcTemplate(dataSource).execute((ConnectionCallback<Void>) connection -> {
@@ -44,14 +44,14 @@ public class H2TestFunctions {
     }
 
     /**
-     * 为 H2 查询提供 MySQL DATE_FORMAT 的能力
+     * 為 H2 查詢提供 MySQL DATE_FORMAT 的能力
      *
-     * 只支持 %Y（四位年）、%m（两位月）、%d（两位日）三个占位符，可以和分隔符任意组合，例如 %Y-%m-%d、%Y%m、%Y-%m。
-     * 其它占位符直接报错，避免查询结果和 MySQL 不一致
+     * 只支援 %Y（四位年）、%m（兩位月）、%d（兩位日）三個佔位符，可以和分隔符任意組合，例如 %Y-%m-%d、%Y%m、%Y-%m。
+     * 其它佔位符直接報錯，避免查詢結果和 MySQL 不一致
      *
-     * @param time   时间
+     * @param time   時間
      * @param format MySQL 的格式
-     * @return 格式化后的时间；时间或格式为 NULL 时返回 NULL，和 MySQL 一致
+     * @return 格式化後的時間；時間或格式為 NULL 時返回 NULL，和 MySQL 一致
      */
     public static String dateFormat(Timestamp time, String format) {
         if (time == null || format == null) {
@@ -61,15 +61,15 @@ public class H2TestFunctions {
         StringBuilder result = new StringBuilder();
         for (int i = 0; i < format.length(); i++) {
             char ch = format.charAt(i);
-            // 情况一：普通字符，原样输出
+            // 情況一：普通字元，原樣輸出
             if (ch != '%') {
                 result.append(ch);
                 continue;
             }
-            // 情况二：占位符，取 % 的下一个字符
+            // 情況二：佔位符，取 % 的下一個字元
             String specifier = format.substring(i, Math.min(i + 2, format.length()));
             i++;
-            // 补零固定用 Locale.ROOT：默认 Locale 是阿拉伯语等时，String.format 会输出非 ASCII 数字
+            // 補零固定用 Locale.ROOT：預設 Locale 是阿拉伯語等時，String.format 會輸出非 ASCII 數字
             switch (specifier) {
                 case "%Y":
                     result.append(String.format(Locale.ROOT, "%04d", dateTime.getYear()));
@@ -81,7 +81,7 @@ public class H2TestFunctions {
                     result.append(String.format(Locale.ROOT, "%02d", dateTime.getDayOfMonth()));
                     break;
                 default:
-                    throw new IllegalArgumentException("H2 的 DATE_FORMAT 只支持 %Y、%m、%d，不支持 " + specifier);
+                    throw new IllegalArgumentException("H2 的 DATE_FORMAT 只支援 %Y、%m、%d，不支援 " + specifier);
             }
         }
         return result.toString();

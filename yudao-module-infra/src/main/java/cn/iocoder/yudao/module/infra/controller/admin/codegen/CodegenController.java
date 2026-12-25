@@ -38,7 +38,7 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserNickname;
 import static cn.iocoder.yudao.module.infra.framework.file.core.utils.FileTypeUtils.writeAttachment;
 
-@Tag(name = "管理后台 - 代码生成器")
+@Tag(name = "管理後台 - 程式碼產生器")
 @RestController
 @RequestMapping("/infra/codegen")
 @Validated
@@ -48,9 +48,9 @@ public class CodegenController {
     private CodegenService codegenService;
 
     @GetMapping("/db/table/list")
-    @Operation(summary = "获得数据库自带的表定义列表", description = "会过滤掉已经导入 Codegen 的表")
+    @Operation(summary = "獲得資料庫自帶的表定義列表", description = "會過濾掉已經匯入 Codegen 的表")
     @Parameters({
-            @Parameter(name = "dataSourceConfigId", description = "数据源配置的编号", required = true, example = "1"),
+            @Parameter(name = "dataSourceConfigId", description = "資料來源設定的編號", required = true, example = "1"),
             @Parameter(name = "name", description = "表名，模糊匹配", example = "yudao"),
             @Parameter(name = "comment", description = "描述，模糊匹配", example = "芋道")
     })
@@ -63,8 +63,8 @@ public class CodegenController {
     }
 
     @GetMapping("/table/list")
-    @Operation(summary = "获得表定义列表")
-    @Parameter(name = "dataSourceConfigId", description = "数据源配置的编号", required = true, example = "1")
+    @Operation(summary = "獲得表定義列表")
+    @Parameter(name = "dataSourceConfigId", description = "資料來源設定的編號", required = true, example = "1")
     @PreAuthorize("@ss.hasPermission('infra:codegen:query')")
     public CommonResult<List<CodegenTableRespVO>> getCodegenTableList(@RequestParam(value = "dataSourceConfigId") Long dataSourceConfigId) {
         List<CodegenTableDO> list = codegenService.getCodegenTableList(dataSourceConfigId);
@@ -72,7 +72,7 @@ public class CodegenController {
     }
 
     @GetMapping("/table/page")
-    @Operation(summary = "获得表定义分页")
+    @Operation(summary = "獲得表定義分頁")
     @PreAuthorize("@ss.hasPermission('infra:codegen:query')")
     public CommonResult<PageResult<CodegenTableRespVO>> getCodegenTablePage(@Valid CodegenTablePageReqVO pageReqVO) {
         PageResult<CodegenTableDO> pageResult = codegenService.getCodegenTablePage(pageReqVO);
@@ -80,27 +80,27 @@ public class CodegenController {
     }
 
     @GetMapping({"/detail", "/get-detail"})
-    @Operation(summary = "获得表和字段的明细")
-    @Parameter(name = "tableId", description = "表编号", required = true, example = "1024")
+    @Operation(summary = "獲得表和欄位的明細")
+    @Parameter(name = "tableId", description = "表編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:codegen:query')")
     public CommonResult<CodegenDetailRespVO> getCodegenDetail(@RequestParam("tableId") Long tableId) {
         CodegenTableDO table = codegenService.getCodegenTable(tableId);
         List<CodegenColumnDO> columns = codegenService.getCodegenColumnListByTableId(tableId);
-        // 拼装返回
+        // 拼裝返回
         CodegenDetailRespVO respVO = new CodegenDetailRespVO()
                 .setTable(BeanUtils.toBean(table, CodegenTableRespVO.class))
                 .setColumns(BeanUtils.toBean(columns, CodegenColumnRespVO.class));
         return success(respVO);
     }
 
-    @Operation(summary = "基于数据库的表结构，创建代码生成器的表和字段定义")
+    @Operation(summary = "基於資料庫的表結構，建立程式碼產生器的表和欄位定義")
     @PostMapping("/create-list")
     @PreAuthorize("@ss.hasPermission('infra:codegen:create')")
     public CommonResult<List<Long>> createCodegenList(@Valid @RequestBody CodegenCreateListReqVO reqVO) {
         return success(codegenService.createCodegenList(getLoginUserNickname(), reqVO));
     }
 
-    @Operation(summary = "更新数据库的表和字段定义")
+    @Operation(summary = "更新資料庫的表和欄位定義")
     @PutMapping("/update")
     @PreAuthorize("@ss.hasPermission('infra:codegen:update')")
     public CommonResult<Boolean> updateCodegen(@Valid @RequestBody CodegenUpdateReqVO updateReqVO) {
@@ -108,58 +108,58 @@ public class CodegenController {
         return success(true);
     }
 
-    @Operation(summary = "基于数据库的表结构，同步数据库的表和字段定义")
+    @Operation(summary = "基於資料庫的表結構，同步資料庫的表和欄位定義")
     @PutMapping("/sync-from-db")
-    @Parameter(name = "tableId", description = "表编号", required = true, example = "1024")
+    @Parameter(name = "tableId", description = "表編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:codegen:update')")
     public CommonResult<Boolean> syncCodegenFromDB(@RequestParam("tableId") Long tableId) {
         codegenService.syncCodegenFromDB(tableId);
         return success(true);
     }
 
-    @Operation(summary = "删除数据库的表和字段定义")
+    @Operation(summary = "刪除資料庫的表和欄位定義")
     @DeleteMapping("/delete")
-    @Parameter(name = "tableId", description = "表编号", required = true, example = "1024")
+    @Parameter(name = "tableId", description = "表編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:codegen:delete')")
     public CommonResult<Boolean> deleteCodegen(@RequestParam("tableId") Long tableId) {
         codegenService.deleteCodegen(tableId);
         return success(true);
     }
 
-    @Operation(summary = "批量删除数据库的表和字段定义")
+    @Operation(summary = "批次刪除資料庫的表和欄位定義")
     @DeleteMapping("/delete-list")
-    @Parameter(name = "tableIds", description = "表编号列表", required = true)
+    @Parameter(name = "tableIds", description = "表編號列表", required = true)
     @PreAuthorize("@ss.hasPermission('infra:codegen:delete')")
     public CommonResult<Boolean> deleteCodegenList(@RequestParam("tableIds") List<Long> tableIds) {
         codegenService.deleteCodegenList(tableIds);
         return success(true);
     }
 
-    @Operation(summary = "预览生成代码")
+    @Operation(summary = "預覽生成程式碼")
     @GetMapping("/preview")
-    @Parameter(name = "tableId", description = "表编号", required = true, example = "1024")
+    @Parameter(name = "tableId", description = "表編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:codegen:preview')")
     public CommonResult<List<CodegenPreviewRespVO>> previewCodegen(@RequestParam("tableId") Long tableId) {
         Map<String, String> codes = codegenService.generateCodes(tableId);
-        // 按 codes 的遍历顺序，一个文件转成一个预览对象
+        // 按 codes 的遍歷順序，一個檔案轉成一個預覽物件
         return success(convertList(codes.entrySet(),
                 entry -> new CodegenPreviewRespVO().setFilePath(entry.getKey()).setCode(entry.getValue())));
     }
 
-    @Operation(summary = "下载生成代码")
+    @Operation(summary = "下載生成程式碼")
     @GetMapping("/download")
-    @Parameter(name = "tableId", description = "表编号", required = true, example = "1024")
+    @Parameter(name = "tableId", description = "表編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('infra:codegen:download')")
     public void downloadCodegen(@RequestParam("tableId") Long tableId,
                                 HttpServletResponse response) throws IOException {
-        // 生成代码
+        // 生成程式碼
         Map<String, String> codes = codegenService.generateCodes(tableId);
-        // 构建 zip 包
+        // 構建 zip 包
         String[] paths = codes.keySet().toArray(new String[0]);
         ByteArrayInputStream[] ins = codes.values().stream().map(IoUtil::toUtf8Stream).toArray(ByteArrayInputStream[]::new);
         ByteArrayOutputStream outputStream = new ByteArrayOutputStream();
         ZipUtil.zip(outputStream, paths, ins);
-        // 输出
+        // 輸出
         writeAttachment(response, "codegen.zip", outputStream.toByteArray());
     }
 

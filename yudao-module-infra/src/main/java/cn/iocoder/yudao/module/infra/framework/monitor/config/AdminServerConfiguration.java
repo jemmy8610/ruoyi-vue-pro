@@ -21,15 +21,15 @@ import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 /**
  * Spring Boot Admin Server 配置
  *
- * 包含 Admin Server 的启用配置和安全配置
- * 安全配置独立于 {@link cn.iocoder.yudao.framework.security.config.YudaoWebSecurityConfigurerAdapter}，
- * 使用 HTTP Basic 认证保护 Admin Server 端点，不影响现有的 Token 认证机制
+ * 包含 Admin Server 的啟用配置和安全配置
+ * 安全配置獨立於 {@link cn.iocoder.yudao.framework.security.config.YudaoWebSecurityConfigurerAdapter}，
+ * 使用 HTTP Basic 認證保護 Admin Server 端點，不影響現有的 Token 認證機制
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
 @EnableAdminServer
-@ConditionalOnClass(name = "de.codecentric.boot.admin.server.config.AdminServerProperties") // 目的：按需启动 spring boot admin 监控服务
+@ConditionalOnClass(name = "de.codecentric.boot.admin.server.config.AdminServerProperties") // 目的：按需啟動 spring boot admin 監控服務
 public class AdminServerConfiguration {
 
     @Value("${spring.boot.admin.context-path:''}")
@@ -45,8 +45,8 @@ public class AdminServerConfiguration {
     private String frameAncestors;
 
     /**
-     * Spring Boot Admin 专用的 InMemoryUserDetailsManager
-     * 使用内存存储，与系统用户隔离
+     * Spring Boot Admin 專用的 InMemoryUserDetailsManager
+     * 使用記憶體儲存，與系統使用者隔離
      */
     @Bean("adminUserDetailsManager")
     public InMemoryUserDetailsManager adminUserDetailsManager(PasswordEncoder passwordEncoder) {
@@ -60,31 +60,31 @@ public class AdminServerConfiguration {
 
     /**
      * Spring Boot Admin Server 的 SecurityFilterChain
-     * 使用 @Order(1) 确保优先于默认的 SecurityFilterChain 匹配
+     * 使用 @Order(1) 確保優先於預設的 SecurityFilterChain 匹配
      */
     @Bean("adminServerSecurityFilterChain")
     @Order(1)
     public SecurityFilterChain adminServerSecurityFilterChain(HttpSecurity httpSecurity,
                                                                InMemoryUserDetailsManager adminUserDetailsManager) throws Exception {
-        // 登录成功后的处理器
+        // 登入成功後的處理器
         SavedRequestAwareAuthenticationSuccessHandler successHandler = new SavedRequestAwareAuthenticationSuccessHandler();
         successHandler.setTargetUrlParameter("redirectTo");
         successHandler.setDefaultTargetUrl(adminSeverContextPath + "/");
 
-        // 配置 HttpSecurity 对象
+        // 配置 HttpSecurity 物件
         httpSecurity
-                // 仅匹配 Admin Server 的路径
+                // 僅匹配 Admin Server 的路徑
                 .securityMatcher(adminSeverContextPath + "/**")
-                // 使用独立的 UserDetailsManager
+                // 使用獨立的 UserDetailsManager
                 .userDetailsService(adminUserDetailsManager)
-                // 授权配置
+                // 授權配置
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(adminSeverContextPath + "/assets/**").permitAll() // 静态资源允许匿名访问
-                        .requestMatchers(adminSeverContextPath + "/login").permitAll() // 登录页面允许匿名访问
-                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll() // 异步请求允许
-                        .anyRequest().authenticated() // 其他请求需要认证
+                        .requestMatchers(adminSeverContextPath + "/assets/**").permitAll() // 靜態資源允許匿名訪問
+                        .requestMatchers(adminSeverContextPath + "/login").permitAll() // 登入頁面允許匿名訪問
+                        .dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll() // 非同步請求允許
+                        .anyRequest().authenticated() // 其他請求需要認證
                 )
-                // 表单登录配置（用于 Admin UI 访问）
+                // 表單登入配置（用於 Admin UI 訪問）
                 .formLogin(form -> form
                         .loginPage(adminSeverContextPath + "/login")
                         .successHandler(successHandler)
@@ -95,25 +95,25 @@ public class AdminServerConfiguration {
                         .logoutUrl(adminSeverContextPath + "/logout")
                         .logoutSuccessUrl(adminSeverContextPath + "/login")
                 )
-                // HTTP Basic 认证（用于 Admin Client 注册）
+                // HTTP Basic 認證（用於 Admin Client 註冊）
                 .httpBasic(Customizer.withDefaults())
                 // CSRF 配置
                 .csrf(csrf -> csrf
                         .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                         .ignoringRequestMatchers(
-                                adminSeverContextPath + "/instances", // Admin Client 注册端点忽略 CSRF
-                                adminSeverContextPath + "/actuator/**" // Actuator 端点忽略 CSRF
+                                adminSeverContextPath + "/instances", // Admin Client 註冊端點忽略 CSRF
+                                adminSeverContextPath + "/actuator/**" // Actuator 端點忽略 CSRF
                         )
                 )
                 .headers(headers -> headers
-                        // 特殊：Spring Boot Admin 前端基于 Vue，需 unsafe-inline ／ unsafe-eval 支持内联脚本与表达式
+                        // 特殊：Spring Boot Admin 前端基於 Vue，需 unsafe-inline ／ unsafe-eval 支援內聯指令碼與表示式
                         .contentSecurityPolicy(csp -> csp.policyDirectives(
                                 "default-src 'self'; "
                                         + "script-src 'self' 'unsafe-inline' 'unsafe-eval'; "
                                         + "style-src 'self' 'unsafe-inline'; "
                                         + "frame-ancestors " + frameAncestors))
-                        .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin) // 显式设置 X-Frame-Options 为 SAMEORIGIN
-                        .cacheControl(HeadersConfigurer.CacheControlConfig::disable) // 禁用缓存，避免旧配置生效
+                        .frameOptions(HeadersConfigurer.FrameOptionsConfig::sameOrigin) // 顯式設定 X-Frame-Options 為 SAMEORIGIN
+                        .cacheControl(HeadersConfigurer.CacheControlConfig::disable) // 禁用快取，避免舊配置生效
                 );
         return httpSecurity.build();
     }

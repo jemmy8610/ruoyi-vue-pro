@@ -1,0 +1,156 @@
+package cn.iocoder.yudao.module.orderfood.service.category;
+
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
+import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategoryPageReqVO;
+import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategorySaveReqVO;
+import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategorySortUpdateReqVO;
+import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategoryStatusUpdateReqVO;
+import cn.iocoder.yudao.module.orderfood.dal.dataobject.category.CategoryDO;
+import cn.iocoder.yudao.module.orderfood.dal.dataobject.product.ProductDO;
+import cn.iocoder.yudao.module.orderfood.dal.mysql.category.CategoryMapper;
+import cn.iocoder.yudao.module.orderfood.dal.mysql.product.ProductMapper;
+import jakarta.annotation.Resource;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
+
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception;
+import static cn.iocoder.yudao.module.orderfood.enums.ErrorCodeConstants.CATEGORY_HAS_PRODUCTS;
+import static cn.iocoder.yudao.module.orderfood.enums.ErrorCodeConstants.CATEGORY_NOT_EXISTS;
+
+/**
+ * 商品分類 Service 實作類
+ */
+@Service
+@Validated
+public class CategoryServiceImpl implements CategoryService {
+
+    private static final String DEFAULT_STORE_NAME = "總店";
+
+    @Resource
+    private CategoryMapper categoryMapper;
+
+    @Resource
+    private ProductMapper productMapper;
+
+    @Override
+    public Long createCategory(CategorySaveReqVO createReqVO) {
+        CategoryDO category = BeanUtils.toBean(createReqVO, CategoryDO.class);
+        fillDefaults(category);
+        categoryMapper.insert(category);
+        return category.getId();
+    }
+
+    @Override
+    public void updateCategory(CategorySaveReqVO updateReqVO) {
+        validateCategoryExists(updateReqVO.getId());
+        CategoryDO updateObj = BeanUtils.toBean(updateReqVO, CategoryDO.class);
+        fillDefaults(updateObj);
+        categoryMapper.updateById(updateObj);
+    }
+
+    @Override
+    public void updateCategoryStatus(CategoryStatusUpdateReqVO updateReqVO) {
+        validateCategoryExists(updateReqVO.getId());
+        CategoryDO updateObj = CategoryDO.builder()
+                .id(updateReqVO.getId())
+                .status(updateReqVO.getStatus())
+                .build();
+        categoryMapper.updateById(updateObj);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateCategorySort(CategorySortUpdateReqVO updateReqVO) {
+        for (CategorySortUpdateReqVO.Item item : updateReqVO.getItems()) {
+            validateCategoryExists(item.getId());
+            CategoryDO updateObj = CategoryDO.builder()
+                    .id(item.getId())
+                    .sort(item.getSort())
+                    .build();
+            categoryMapper.updateById(updateObj);
+        }
+    }
+
+    @Override
+    public void deleteCategory(Long id) {
+        validateCategoryExists(id);
+        Long productCount = productMapper.selectCountByCategoryId(id);
+        if (productCount != null && productCount > 0) {
+            throw exception(CATEGORY_HAS_PRODUCTS);
+        }
+        categoryMapper.deleteById(id);
+    }
+
+    @Override
+    public CategoryDO getCategory(Long id) {
+        return categoryMapper.selectById(id);
+    }
+
+    @Override
+    public PageResult<CategoryDO> getCategoryPage(CategoryPageReqVO pageReqVO) {
+        return categoryMapper.selectPage(pageReqVO);
+    }
+
+    @Override
+    public List<CategoryDO> getSimpleCategoryList() {
+        return categoryMapper.selectListByStatus(0);
+    }
+
+    @Override
+    public List<String> getStoreNameList() {
+        Set<String> storeNames = new TreeSet<>();
+        storeNames.add(DEFAULT_STORE_NAME);
+        for (CategoryDO category : categoryMapper.selectStoreNameList()) {
+            if (category != null && StrUtil.isNotBlank(category.getStoreName())) {
+                storeNames.add(category.getStoreName().trim());
+            }
+        }
+        for (ProductDO product : productMapper.selectStoreNameList()) {
+            if (product != null && StrUtil.isNotBlank(product.getStoreName())) {
+                storeNames.add(product.getStoreName().trim());
+            }
+        }
+        return new ArrayList<>(storeNames);
+    }
+
+    @Override
+    public List<CategoryDO> getCategoryList(Collection<Long> ids) {
+        if (CollUtil.isEmpty(ids)) {
+            return Collections.emptyList();
+        }
+        return categoryMapper.selectByIds(ids);
+    }
+
+    @Override
+    public CategoryDO validateCategoryExists(Long id) {
+        CategoryDO category = id == null ? null : categoryMapper.selectById(id);
+        if (category == null) {
+            throw exception(CATEGORY_NOT_EXISTS);
+        }
+        return category;
+    }
+
+    private void fillDefaults(CategoryDO category) {
+        if (StrUtil.isBlank(category.getStoreName())) {
+            category.setStoreName(DEFAULT_STORE_NAME);
+        }
+        if (category.getSort() == null) {
+            category.setSort(0);
+        }
+        if (category.getStatus() == null) {
+            category.setStatus(0);
+        }
+    }
+
+}

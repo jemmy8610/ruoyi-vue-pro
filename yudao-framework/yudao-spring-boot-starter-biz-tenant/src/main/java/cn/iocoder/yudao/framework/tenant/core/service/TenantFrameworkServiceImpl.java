@@ -12,9 +12,9 @@ import java.time.Duration;
 import java.util.List;
 
 /**
- * Tenant 框架 Service 实现类
+ * Tenant 框架 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @RequiredArgsConstructor
 public class TenantFrameworkServiceImpl implements TenantFrameworkService {
@@ -24,10 +24,10 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
     private final TenantCommonApi tenantApi;
 
     /**
-     * 针对 {@link #getTenantIdList()} 的缓存
+     * 針對 {@link #getTenantIdList()} 的快取
      */
     private final LoadingCache<Object, List<Long>> getTenantIdListCache = CacheUtils.buildAsyncReloadingCache(
-            Duration.ofMinutes(1L), // 过期时间 1 分钟
+            Duration.ofMinutes(1L), // 過期時間 1 分鐘
             new CacheLoader<Object, List<Long>>() {
 
                 @Override
@@ -38,10 +38,10 @@ public class TenantFrameworkServiceImpl implements TenantFrameworkService {
             });
 
     /**
-     * 针对 {@link #validTenant(Long)} 的缓存
+     * 針對 {@link #validTenant(Long)} 的快取
      */
     private final LoadingCache<Long, ServiceException> validTenantCache = CacheUtils.buildAsyncReloadingCache(
-            Duration.ofMinutes(1L), // 过期时间 1 分钟
+            Duration.ofMinutes(1L), // 過期時間 1 分鐘
             new CacheLoader<Long, ServiceException>() {
 
                 @Override

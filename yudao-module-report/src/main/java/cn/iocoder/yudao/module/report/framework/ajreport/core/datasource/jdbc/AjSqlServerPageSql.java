@@ -40,80 +40,80 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * SQL Server 分页（上游 !97）对绑定好的 SQL 的结构判断：用 Druid 按 SQL Server 方言解析（同 WallFilter 的解析器），
- * 只读 AST 和词法位置，不用它重新生成 SQL。改写只在原文上删掉末尾分号、在 CTE 与主查询之间切开，
- * 其余字节（含注释）与 ? 的个数、顺序不变，绑定值照旧
+ * SQL Server 分頁（上游 !97）對繫結好的 SQL 的結構判斷：用 Druid 按 SQL Server 方言解析（同 WallFilter 的解析器），
+ * 只讀 AST 和詞法位置，不用它重新生成 SQL。改寫只在原文上刪掉末尾分號、在 CTE 與主查詢之間切開，
+ * 其餘位元組（含註解）與 ? 的個數、順序不變，繫結值照舊
  *
- * 1. 只处理 Druid 能解析成单条 SELECT 的 SQL（含 UNION、CTE）；解析不了、多条语句或不是 SELECT 时 {@link #parse} 返回 null，
- *    由调用方按原 SQL 分页，交给 WallFilter、数据库报错（WallFilter 同样拒绝 Druid 解析不了的 SQL）
- * 2. 顶层 ORDER BY：AST 里最外层查询（含 UNION）的排序；子查询、开窗函数、字符串、注释、标识符里的不算
- * 3. 末尾分号：已确认是单条语句时，最后一个 token 是分号就去掉这一个字符，之后的注释保留
- * 4. CTE：WITH 子句之后第一个括号外的 SELECT 是主查询的开头；主查询以括号开头时不拆，返回 null
- * 5. 已限定行数：主查询顶层的 TOP（含 TOP (?)、PERCENT），或已自带的 OFFSET FETCH（含 UNION 的）。SQL Server 不允许 TOP 与 OFFSET
- *    在同一层（错误 10741），也不能再追加一个 OFFSET，由调用方包一层派生表分页；外层的排序由顶层 ORDER BY 换成结果里的列，
- *    见 {@link #outerOrderBy}。UNION 分支里的 TOP 不算（分支是各自的查询）；TOP … WITH TIES 等 Druid 解析不了的写法同 1
- * 6. 名称的大小写：默认只认写法完全相同的（大小写敏感的库里，仅大小写不同的可能是另一列）；调用方查明库的排序规则不区分大小写时，
- *    按 {@link #parse(String, boolean)} 忽略大小写对应，同 SQL Server 自身的解析（上游跟进 UP-F16）
+ * 1. 只處理 Druid 能解析成單條 SELECT 的 SQL（含 UNION、CTE）；解析不了、多條語句或不是 SELECT 時 {@link #parse} 返回 null，
+ *    由呼叫方按原 SQL 分頁，交給 WallFilter、資料庫報錯（WallFilter 同樣拒絕 Druid 解析不了的 SQL）
+ * 2. 頂層 ORDER BY：AST 裡最外層查詢（含 UNION）的排序；子查詢、開窗函式、字串、註解、識別符號裡的不算
+ * 3. 末尾分號：已確認是單條語句時，最後一個 token 是分號就去掉這一個字元，之後的註解保留
+ * 4. CTE：WITH 子句之後第一個括號外的 SELECT 是主查詢的開頭；主查詢以括號開頭時不拆，返回 null
+ * 5. 已限定行數：主查詢頂層的 TOP（含 TOP (?)、PERCENT），或已自帶的 OFFSET FETCH（含 UNION 的）。SQL Server 不允許 TOP 與 OFFSET
+ *    在同一層（錯誤 10741），也不能再追加一個 OFFSET，由呼叫方包一層派生表分頁；外層的排序由頂層 ORDER BY 換成結果裡的列，
+ *    見 {@link #outerOrderBy}。UNION 分支裡的 TOP 不算（分支是各自的查詢）；TOP … WITH TIES 等 Druid 解析不了的寫法同 1
+ * 6. 名稱的大小寫：預設只認寫法完全相同的（大小寫敏感的庫裡，僅大小寫不同的可能是另一列）；呼叫方查明庫的排序規則不區分大小寫時，
+ *    按 {@link #parse(String, boolean)} 忽略大小寫對應，同 SQL Server 自身的解析（上游跟進 UP-F16）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Getter
 @AllArgsConstructor
 public class AjSqlServerPageSql {
 
     /**
-     * SELECT 关键字的长度：词法器的 {@link Lexer#pos()} 是 token 的结束位置
+     * SELECT 關鍵字的長度：詞法器的 {@link Lexer#pos()} 是 token 的結束位置
      */
     private static final int SELECT_LENGTH = "select".length();
 
     /**
-     * CTE 的 WITH 子句，到主查询的 SELECT 之前（含其间的空白、注释）；没有 CTE 时为空串
+     * CTE 的 WITH 子句，到主查詢的 SELECT 之前（含其間的空白、註解）；沒有 CTE 時為空串
      */
     private final String with;
     /**
-     * 主查询：WITH 子句之后的部分，已去掉末尾分号
+     * 主查詢：WITH 子句之後的部分，已去掉末尾分號
      */
     private final String query;
     /**
-     * 是否有顶层 ORDER BY
+     * 是否有頂層 ORDER BY
      */
     private final boolean ordered;
     /**
-     * 是否已限定行数：顶层 TOP，或已自带 OFFSET FETCH
+     * 是否已限定行數：頂層 TOP，或已自帶 OFFSET FETCH
      */
     private final boolean limited;
     /**
-     * 已限定行数时，外层派生表的排序（ORDER BY 之后的部分）：顶层 ORDER BY 的每一项换成结果里的列，方向不变——
-     * 序号原样（外层 SELECT * 的列顺序相同），其余按结果的列名加方括号；
-     * 有换不成结果列的项（不在结果里的表达式、COLLATE 等）时为 null。没有限定行数时为 null
+     * 已限定行數時，外層派生表的排序（ORDER BY 之後的部分）：頂層 ORDER BY 的每一項換成結果裡的列，方向不變——
+     * 序號原樣（外層 SELECT * 的列順序相同），其餘按結果的列名加方括號；
+     * 有換不成結果列的項（不在結果裡的表示式、COLLATE 等）時為 null。沒有限定行數時為 null
      */
     private final String outerOrderBy;
 
     /**
-     * 解析：名称按大小写敏感对应
+     * 解析：名稱按大小寫敏感對應
      *
-     * @param sql 绑定好的 SQL，参数已是 ?
-     * @return 结构；不是 Druid 能解析的单条 SELECT 时为 null
+     * @param sql 繫結好的 SQL，引數已是 ?
+     * @return 結構；不是 Druid 能解析的單條 SELECT 時為 null
      */
     public static AjSqlServerPageSql parse(String sql) {
         return parse(sql, false);
     }
 
     /**
-     * 是否为修改数据或结构的单条语句：INSERT、UPDATE、DELETE、MERGE、TRUNCATE、CREATE / ALTER / DROP 等 DDL，以及 SELECT … INTO 建表
+     * 是否為修改資料或結構的單條語句：INSERT、UPDATE、DELETE、MERGE、TRUNCATE、CREATE / ALTER / DROP 等 DDL，以及 SELECT … INTO 建表
      *
-     * SQL Server 驱动的 executeQuery 先在库里执行完语句，再报「The statement did not return a result set.」，
-     * 默认自动提交时修改已经生效（上游 I93S4B），调用方据此在执行前拒绝。只认 Druid 能解析的单条语句；
-     * 解析不了、多条语句、EXEC 存储过程等返回 false，照旧交给 WallFilter、数据库
+     * SQL Server 驅動的 executeQuery 先在庫裡執行完語句，再報「The statement did not return a result set.」，
+     * 預設自動提交時修改已經生效（上游 I93S4B），呼叫方據此在執行前拒絕。只認 Druid 能解析的單條語句；
+     * 解析不了、多條語句、EXEC 儲存過程等返回 false，照舊交給 WallFilter、資料庫
      *
-     * @param sql 绑定好的 SQL，参数已是 ?
-     * @return 是否修改数据或结构
+     * @param sql 繫結好的 SQL，引數已是 ?
+     * @return 是否修改資料或結構
      */
     public static boolean isModify(String sql) {
         SQLStatement statement;
         try {
             statement = SQLUtils.parseSingleStatement(sql, DbType.sqlserver);
-        } catch (RuntimeException ex) { // ParserException 等：语法不支持、多条语句
+        } catch (RuntimeException ex) { // ParserException 等：語法不支援、多條語句
             return false;
         }
         if (statement instanceof SQLSelectStatement) {
@@ -125,7 +125,7 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 查询是否带 INTO（建表）：集合查询（UNION、UNION ALL、EXCEPT、INTERSECT，可嵌套）的 INTO 在 Druid 里留在分支上，逐个分支查
+     * 查詢是否帶 INTO（建表）：集合查詢（UNION、UNION ALL、EXCEPT、INTERSECT，可巢狀）的 INTO 在 Druid 裡留在分支上，逐個分支查
      */
     private static boolean hasInto(SQLSelectQuery query) {
         if (query instanceof SQLSelectQueryBlock) {
@@ -144,16 +144,16 @@ public class AjSqlServerPageSql {
     /**
      * 解析
      *
-     * @param sql             绑定好的 SQL，参数已是 ?
-     * @param caseInsensitive 库的排序规则是否不区分大小写：是时排序项与结果列、原列名、来源的名称忽略大小写对应
-     * @return 结构；不是 Druid 能解析的单条 SELECT 时为 null
+     * @param sql             繫結好的 SQL，引數已是 ?
+     * @param caseInsensitive 庫的排序規則是否不區分大小寫：是時排序項與結果列、原列名、來源的名稱忽略大小寫對應
+     * @return 結構；不是 Druid 能解析的單條 SELECT 時為 null
      */
     public static AjSqlServerPageSql parse(String sql, boolean caseInsensitive) {
-        // 1. 解析成 AST：单条 SELECT
+        // 1. 解析成 AST：單條 SELECT
         SQLStatement statement;
         try {
             statement = SQLUtils.parseSingleStatement(sql, DbType.sqlserver);
-        } catch (RuntimeException ex) { // ParserException 等：语法不支持、多条语句
+        } catch (RuntimeException ex) { // ParserException 等：語法不支援、多條語句
             return null;
         }
         if (!(statement instanceof SQLSelectStatement)) {
@@ -164,14 +164,14 @@ public class AjSqlServerPageSql {
         boolean ordered = select.getOrderBy() != null
                 || (query instanceof SQLSelectQueryBlock && ((SQLSelectQueryBlock) query).getOrderBy() != null)
                 || (query instanceof SQLUnionQuery && ((SQLUnionQuery) query).getOrderBy() != null);
-        // 1.2 已限定行数（顶层 TOP、OFFSET FETCH）时，外层派生表的排序
+        // 1.2 已限定行數（頂層 TOP、OFFSET FETCH）時，外層派生表的排序
         boolean limited = isLimited(select);
         SQLOrderBy orderBy = select.getOrderBy() != null ? select.getOrderBy()
                 : query instanceof SQLSelectQueryBlock ? ((SQLSelectQueryBlock) query).getOrderBy()
                 : query instanceof SQLUnionQuery ? ((SQLUnionQuery) query).getOrderBy() : null;
         String outerOrderBy = limited && orderBy != null ? buildOuterOrderBy(orderBy, getFirstBlock(query), caseInsensitive) : null;
 
-        // 2. 词法位置：括号、方括号外 WITH 之后的第一个 SELECT；最后一个 token 是否分号（注释不是 token）
+        // 2. 詞法位置：括號、方括號外 WITH 之後的第一個 SELECT；最後一個 token 是否分號（註解不是 token）
         boolean cte = select.getWithSubQuery() != null;
         int queryStart = cte ? -1 : 0;
         int semicolon = -1;
@@ -188,7 +188,7 @@ public class AjSqlServerPageSql {
                 queryStart = lexer.pos() - SELECT_LENGTH;
             }
         }
-        // 非 CTE 的主查询即整条 SQL（可有前导空白、注释），AST 已确定；CTE 才校验切分位置是 SELECT
+        // 非 CTE 的主查詢即整條 SQL（可有前導空白、註解），AST 已確定；CTE 才驗證切分位置是 SELECT
         if (queryStart < 0 || (cte && !sql.regionMatches(true, queryStart, "select", 0, SELECT_LENGTH))) {
             return null;
         }
@@ -198,7 +198,7 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 是否已限定行数：顶层查询块的 TOP，或主查询（含 UNION）已自带的 OFFSET FETCH
+     * 是否已限定行數：頂層查詢塊的 TOP，或主查詢（含 UNION）已自帶的 OFFSET FETCH
      */
     private static boolean isLimited(SQLSelect select) {
         SQLSelectQuery query = select.getQuery();
@@ -215,7 +215,7 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 第一个查询块：UNION 的结果列名取自第一个分支
+     * 第一個查詢塊：UNION 的結果列名取自第一個分支
      */
     private static SQLSelectQueryBlock getFirstBlock(SQLSelectQuery query) {
         while (query instanceof SQLUnionQuery) {
@@ -225,9 +225,9 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 外层派生表的排序：顶层 ORDER BY 的每一项换成结果里的列，见 {@link #outerOrderBy}
+     * 外層派生表的排序：頂層 ORDER BY 的每一項換成結果裡的列，見 {@link #outerOrderBy}
      *
-     * @return 排序；有换不成结果列的项时为 null
+     * @return 排序；有換不成結果列的項時為 null
      */
     private static String buildOuterOrderBy(SQLOrderBy orderBy, SQLSelectQueryBlock block, boolean caseInsensitive) {
         if (block == null) {
@@ -249,18 +249,18 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 排序项对应的结果列，同 SQL Server 解析 ORDER BY 的先后。不知道表结构；名称（结果列名、原列名、来源）默认只认写法完全相同的，
-     * 不把仅大小写不同的已投影列猜成要排的列（大小写敏感的库里可能是另一列，如未投影的 [id]）；
-     * caseInsensitive 为 true（调用方查明库不区分大小写）时名称忽略大小写对应，结果列按投影里的写法。表达式始终按写法完全相同：
-     * 1. 有来源限定（t.列名）时只按来源对应，见 {@link #findQualifiedColumn}，同名的投影别名不抢先
-     * 2. 名称与某个选择项的结果列名（别名，或列名）完全相同：没有来源限定的名称，SQL Server 优先按投影别名解析
-     * 3. 选择项有 *（含 t.*）时，名称按原样当作结果列名，由数据库按自身的大小写规则解析；不存在时由数据库报错
-     * 4. 名称是某个选择项的原列名：没有来源限定的列（id AS x）；FROM 只有一个来源、且不在 UNION 里时，也认该来源限定的列（t.id AS x）。
-     *    大小写敏感对应时，有仅大小写不同的结果列名（大小写不敏感的库按投影别名解析），不确定，返回 null
-     * 5. 与某个选择项的表达式相同，如 ORDER BY qty * price 对应 qty * price AS amount，见 {@link #findExprColumn}
-     * 对不上时返回 null，由调用方提示写成投影里同样大小写的别名或序号
+     * 排序項對應的結果列，同 SQL Server 解析 ORDER BY 的先後。不知道表結構；名稱（結果列名、原列名、來源）預設只認寫法完全相同的，
+     * 不把僅大小寫不同的已投影列猜成要排的列（大小寫敏感的庫裡可能是另一列，如未投影的 [id]）；
+     * caseInsensitive 為 true（呼叫方查明庫不區分大小寫）時名稱忽略大小寫對應，結果列按投影裡的寫法。表示式始終按寫法完全相同：
+     * 1. 有來源限定（t.列名）時只按來源對應，見 {@link #findQualifiedColumn}，同名的投影別名不搶先
+     * 2. 名稱與某個選擇項的結果列名（別名，或列名）完全相同：沒有來源限定的名稱，SQL Server 優先按投影別名解析
+     * 3. 選擇項有 *（含 t.*）時，名稱按原樣當作結果列名，由資料庫按自身的大小寫規則解析；不存在時由資料庫報錯
+     * 4. 名稱是某個選擇項的原列名：沒有來源限定的列（id AS x）；FROM 只有一個來源、且不在 UNION 裡時，也認該來源限定的列（t.id AS x）。
+     *    大小寫敏感對應時，有僅大小寫不同的結果列名（大小寫不敏感的庫按投影別名解析），不確定，返回 null
+     * 5. 與某個選擇項的表示式相同，如 ORDER BY qty * price 對應 qty * price AS amount，見 {@link #findExprColumn}
+     * 對不上時返回 null，由呼叫方提示寫成投影裡同樣大小寫的別名或序號
      *
-     * @return 方括号括起的列名；找不到时为 null
+     * @return 方括號括起的列名；找不到時為 null
      */
     private static String findColumn(SQLExpr expr, SQLSelectQueryBlock block, boolean caseInsensitive) {
         if (expr instanceof SQLPropertyExpr) {
@@ -273,7 +273,7 @@ public class AjSqlServerPageSql {
             return findExprColumn(expr, block.getSelectList());
         }
         String name = unquote(((SQLName) expr).getSimpleName());
-        // 各选择项的结果列名、原列名（不是列时为 null）
+        // 各選擇項的結果列名、原列名（不是列時為 null）
         List<SQLSelectItem> selectList = block.getSelectList();
         String source = block.getParent() instanceof SQLUnionQuery ? null : getSingleSource(block.getFrom());
         List<String> columns = new ArrayList<>();
@@ -295,7 +295,7 @@ public class AjSqlServerPageSql {
             }
             names.add(itemName);
         }
-        // 1. 结果列名（同名）
+        // 1. 結果列名（同名）
         int column = indexOf(columns, name, caseInsensitive);
         if (column >= 0) {
             return quote(columns.get(column));
@@ -304,13 +304,13 @@ public class AjSqlServerPageSql {
         if (allColumns) {
             return quote(name);
         }
-        // 3. 原列名（同名）；大小写敏感对应时，有仅大小写不同的结果列名时不确定
+        // 3. 原列名（同名）；大小寫敏感對應時，有僅大小寫不同的結果列名時不確定
         int origin = indexOf(names, name, caseInsensitive);
         return origin >= 0 && (caseInsensitive || !caseColumn) ? quote(columns.get(origin)) : null;
     }
 
     /**
-     * 名称在列表里的位置：按大小写敏感或忽略大小写对应；列表里的 null 不对应
+     * 名稱在列表裡的位置：按大小寫敏感或忽略大小寫對應；列表裡的 null 不對應
      */
     private static int indexOf(List<String> list, String name, boolean caseInsensitive) {
         for (int i = 0; i < list.size(); i++) {
@@ -322,17 +322,17 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 两个名称是否相同：按大小写敏感或忽略大小写；null 不与任何名称相同
+     * 兩個名稱是否相同：按大小寫敏感或忽略大小寫；null 不與任何名稱相同
      */
     private static boolean same(String a, String b, boolean caseInsensitive) {
         return a != null && b != null && (caseInsensitive ? a.equalsIgnoreCase(b) : a.equals(b));
     }
 
     /**
-     * 计算表达式的排序项对应的结果列：写法完全相同（含标识符大小写）的第一个选择项。
-     * 含 ? 等变量时，写法相同、绑定的值也可能不同（如 id * ? 与 id * ?），不比较，返回 null
+     * 計算表示式的排序項對應的結果列：寫法完全相同（含識別符號大小寫）的第一個選擇項。
+     * 含 ? 等變數時，寫法相同、繫結的值也可能不同（如 id * ? 與 id * ?），不比較，返回 null
      *
-     * @return 方括号括起的列名；找不到时为 null
+     * @return 方括號括起的列名；找不到時為 null
      */
     private static String findExprColumn(SQLExpr expr, List<SQLSelectItem> selectList) {
         if (hasVariable(expr)) {
@@ -350,13 +350,13 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 有来源限定的排序项（t.列名）对应的结果列：只认确定来自该来源的选择项，按选择项的先后
-     * 1. 同一来源、同名的列，如 t.id AS actual_id；同名的投影别名（如 -t.id AS id）不算
-     * 2. FROM 只有一个来源、且就是 t 时，没有来源限定的同名列（id、id AS x）
-     * 3. t.* 或不带来源的 *：列名按原样当作结果列名；不存在、重名时由数据库报错
-     * 其余（如 t.x 没有投影、只有 s.x）不按同名猜测，返回 null。列名、来源的大小写同 {@link #findColumn}
+     * 有來源限定的排序項（t.列名）對應的結果列：只認確定來自該來源的選擇項，按選擇項的先後
+     * 1. 同一來源、同名的列，如 t.id AS actual_id；同名的投影別名（如 -t.id AS id）不算
+     * 2. FROM 只有一個來源、且就是 t 時，沒有來源限定的同名列（id、id AS x）
+     * 3. t.* 或不帶來源的 *：列名按原樣當作結果列名；不存在、重名時由資料庫報錯
+     * 其餘（如 t.x 沒有投影、只有 s.x）不按同名猜測，返回 null。列名、來源的大小寫同 {@link #findColumn}
      *
-     * @return 方括号括起的列名；找不到时为 null
+     * @return 方括號括起的列名；找不到時為 null
      */
     private static String findQualifiedColumn(SQLPropertyExpr expr, SQLSelectQueryBlock block, boolean caseInsensitive) {
         String owner = getOwnerName(expr.getOwner());
@@ -384,14 +384,14 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 来源名：t、[t] 为 t，dbo.t 取最后一段 t
+     * 來源名：t、[t] 為 t，dbo.t 取最後一段 t
      */
     private static String getOwnerName(SQLExpr owner) {
         return owner instanceof SQLName ? unquote(((SQLName) owner).getSimpleName()) : String.valueOf(owner);
     }
 
     /**
-     * FROM 只有一个来源时，它的名称：别名，没有别名时为表名（最后一段）；其余（JOIN、没有 FROM 等）为 null
+     * FROM 只有一個來源時，它的名稱：別名，沒有別名時為表名（最後一段）；其餘（JOIN、沒有 FROM 等）為 null
      */
     private static String getSingleSource(SQLTableSource from) {
         if (from == null || from instanceof SQLJoinTableSource) {
@@ -413,7 +413,7 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 是否含 ? 等变量
+     * 是否含 ? 等變數
      */
     private static boolean hasVariable(SQLExpr expr) {
         final boolean[] found = {false};
@@ -430,7 +430,7 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 选择项的结果列名：别名，或列名（含 t.列名）；计算表达式没有别名、* 时为 null
+     * 選擇項的結果列名：別名，或列名（含 t.列名）；計算表示式沒有別名、* 時為 null
      */
     private static String getColumnName(SQLSelectItem item) {
         if (item.getAlias() != null) {
@@ -445,7 +445,7 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 去掉标识符、别名的引号：[a]]b] 为 a]b，"a""b" 为 a"b，'a''b' 为 a'b；没有引号时原样
+     * 去掉識別符號、別名的引號：[a]]b] 為 a]b，"a""b" 為 a"b，'a''b' 為 a'b；沒有引號時原樣
      */
     private static String unquote(String name) {
         if (name == null || name.length() < 2) {
@@ -464,7 +464,7 @@ public class AjSqlServerPageSql {
     }
 
     /**
-     * 方括号括起列名，其中的 ] 写成 ]]
+     * 方括號括起列名，其中的 ] 寫成 ]]
      */
     private static String quote(String column) {
         return "[" + column.replace("]", "]]") + "]";

@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-@Schema(description = "管理後臺 - OAuth2 獲得使用者基本資訊 Response VO")
+@Schema(description = "管理後台 - OAuth2 獲得使用者基本資訊 Response VO")
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -22,7 +22,7 @@ public class OAuth2UserInfoRespVO {
     @Schema(description = "使用者暱稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "芋道")
     private String nickname;
 
-    @Schema(description = "使用者郵箱", example = "yudao@iocoder.cn")
+    @Schema(description = "使用者信箱", example = "yudao@iocoder.cn")
     private String email;
     @Schema(description = "手機號碼", example = "15601691300")
     private String mobile;

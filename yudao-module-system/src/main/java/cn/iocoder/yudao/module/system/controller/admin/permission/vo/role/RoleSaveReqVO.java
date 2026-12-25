@@ -9,7 +9,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 角色建立/更新 Request VO")
+@Schema(description = "管理後台 - 角色建立/更新 Request VO")
 @Data
 public class RoleSaveReqVO {
 

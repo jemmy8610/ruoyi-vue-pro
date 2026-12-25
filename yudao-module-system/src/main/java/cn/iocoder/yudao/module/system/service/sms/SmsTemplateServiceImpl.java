@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.system.enums.ErrorCodeConstants.*;
 
 /**
- * 簡訊模板 Service 實現類
+ * 簡訊範本 Service 實現類
  *
  * @author zzf
  * @since 2021/1/25 9:25
@@ -54,11 +54,11 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
 
     @Override
     public Long createSmsTemplate(SmsTemplateSaveReqVO createReqVO) {
-        // 校驗簡訊渠道
+        // 驗證簡訊渠道
         SmsChannelDO channelDO = validateSmsChannel(createReqVO.getChannelId());
-        // 校驗簡訊編碼是否重複
+        // 驗證簡訊編碼是否重複
         validateSmsTemplateCodeDuplicate(null, createReqVO.getCode());
-        // 校驗簡訊模板
+        // 驗證簡訊範本
         validateApiTemplate(createReqVO.getChannelId(), createReqVO.getApiTemplateId());
 
         // 插入
@@ -74,13 +74,13 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     @CacheEvict(cacheNames = RedisKeyConstants.SMS_TEMPLATE,
             allEntries = true) // allEntries 清空所有快取，因為可能修改到 code 欄位，不好清理
     public void updateSmsTemplate(SmsTemplateSaveReqVO updateReqVO) {
-        // 校驗存在
+        // 驗證存在
         validateSmsTemplateExists(updateReqVO.getId());
-        // 校驗簡訊渠道
+        // 驗證簡訊渠道
         SmsChannelDO channelDO = validateSmsChannel(updateReqVO.getChannelId());
-        // 校驗簡訊編碼是否重複
+        // 驗證簡訊編碼是否重複
         validateSmsTemplateCodeDuplicate(updateReqVO.getId(), updateReqVO.getCode());
-        // 校驗簡訊模板
+        // 驗證簡訊範本
         validateApiTemplate(updateReqVO.getChannelId(), updateReqVO.getApiTemplateId());
 
         // 更新
@@ -94,7 +94,7 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     @CacheEvict(cacheNames = RedisKeyConstants.SMS_TEMPLATE,
             allEntries = true) // allEntries 清空所有快取，因為 id 不是直接的快取 code，不好清理
     public void deleteSmsTemplate(Long id) {
-        // 校驗存在
+        // 驗證存在
         validateSmsTemplateExists(id);
         // 更新
         smsTemplateMapper.deleteById(id);
@@ -168,14 +168,14 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
     }
 
     /**
-     * 校驗 API 簡訊平臺的模板是否有效
+     * 驗證 API 簡訊平台的範本是否有效
      *
      * @param channelId 渠道編號
-     * @param apiTemplateId API 模板編號
+     * @param apiTemplateId API 範本編號
      */
     @VisibleForTesting
     void validateApiTemplate(Long channelId, String apiTemplateId) {
-        // 獲得簡訊模板
+        // 獲得簡訊範本
         SmsClient smsClient = smsChannelService.getSmsClient(channelId);
         Assert.notNull(smsClient, String.format("簡訊客戶端(%d) 不存在", channelId));
         SmsTemplateRespDTO template;
@@ -184,7 +184,7 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
         } catch (Throwable ex) {
             throw exception(SMS_TEMPLATE_API_ERROR, ExceptionUtil.getRootCauseMessage(ex));
         }
-        // 校驗簡訊模版
+        // 驗證簡訊範本
         if (template == null) {
             throw exception(SMS_TEMPLATE_API_NOT_FOUND);
         }
@@ -195,7 +195,7 @@ public class SmsTemplateServiceImpl implements SmsTemplateService {
             throw exception(SMS_TEMPLATE_API_AUDIT_FAIL, template.getAuditReason());
         }
         Assert.equals(template.getAuditStatus(), SmsTemplateAuditStatusEnum.SUCCESS.getStatus(),
-                String.format("簡訊模板(%s) 稽核狀態(%d) 不正確", apiTemplateId, template.getAuditStatus()));
+                String.format("簡訊範本(%s) 稽核狀態(%d) 不正確", apiTemplateId, template.getAuditStatus()));
     }
 
     @Override

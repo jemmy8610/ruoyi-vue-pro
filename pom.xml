@@ -10,45 +10,30 @@
     <modules>
         <module>yudao-dependencies</module>
         <module>yudao-framework</module>
-        <!-- Server 主项目 -->
+        <!-- Server 主專案 -->
         <module>yudao-server</module>
-        <!-- 各种 module 拓展 -->
+        <!-- 各種 module 拓展 -->
         <module>yudao-module-system</module>
         <module>yudao-module-infra</module>
         <module>yudao-module-member</module>
-        <module>yudao-module-bpm</module>
-<!--        <module>yudao-module-report</module>-->
-<!--        <module>yudao-module-mp</module>-->
-<!--        <module>yudao-module-pay</module>-->
-<!--        <module>yudao-module-mall</module>-->
-<!--        <module>yudao-module-crm</module>-->
-<!--        <module>yudao-module-erp</module>-->
-<!--        <module>yudao-module-iot</module>-->
-<!--        <module>yudao-module-mes</module>-->
-<!--        <module>yudao-module-wms</module>-->
-<!--        <module>yudao-module-hrm</module>-->
-<!--        <module>yudao-module-fms</module>-->
-<!--        <module>yudao-module-pms</module>-->
-       <module>yudao-module-oa</module>
-<!--        <module>yudao-module-im</module>-->
-<!-- 请参考 https://doc.iocoder.cn/ai/build/ 文档，启动 AI Agent 平台（SpringAI）！！！ -->
-<!--        <module>yudao-module-ai1-springai</module>-->
+        <module>yudao-module-report</module>
+        <module>yudao-module-orderfood</module>
     </modules>
 
     <name>${project.artifactId}</name>
-    <description>芋道项目基础脚手架</description>
+    <description>芋道專案基礎腳手架</description>
     <url>https://github.com/YunaiV/ruoyi-vue-pro</url>
 
     <properties>
         <revision>2026.11-jdk25-SNAPSHOT</revision>
-        <!-- Maven 相关 -->
+        <!-- Maven 相關 -->
         <java.version>25</java.version>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven-surefire-plugin.version>3.5.3</maven-surefire-plugin.version>
         <maven-compiler-plugin.version>3.14.0</maven-compiler-plugin.version>
         <flatten-maven-plugin.version>1.7.2</flatten-maven-plugin.version>
-        <!-- maven-surefire-plugin 暂时无法通过 bom 的依赖读取（兼容老版本 IDEA 2024 及以前版本） -->
+        <!-- maven-surefire-plugin 暫時無法透過 bom 的依賴讀取（相容老版本 IDEA 2024 及以前版本） -->
         <lombok.version>1.18.48</lombok.version>
         <spring.boot.version>4.1.2</spring.boot.version>
         <mapstruct.version>1.7.0.Beta2</mapstruct.version>
@@ -70,14 +55,14 @@
     <build>
         <pluginManagement>
             <plugins>
-                <!-- maven-surefire-plugin 插件，用于运行单元测试。 -->
-                <!-- 注意，需要使用 3.0.X+，因为要支持 Junit 5 版本 -->
+                <!-- maven-surefire-plugin 外掛，用於執行單元測試。 -->
+                <!-- 注意，需要使用 3.0.X+，因為要支援 Junit 5 版本 -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>${maven-surefire-plugin.version}</version>
                 </plugin>
-                <!-- maven-compiler-plugin 插件，解决 spring-boot-configuration-processor + Lombok + MapStruct 组合 -->
+                <!-- maven-compiler-plugin 外掛，解決 spring-boot-configuration-processor + Lombok + MapStruct 組合 -->
                 <!-- https://stackoverflow.com/questions/33483697/re-run-spring-boot-configuration-annotation-processor-to-update-generated-metada -->
                 <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
@@ -96,8 +81,8 @@
                                 <version>${lombok.version}</version>
                             </path>
                             <path>
-                                <!-- 确保 Lombok 生成的 getter/setter 方法能被 MapStruct 正确识别，
-                                     避免出现 No property named “xxx" exists 的编译错误 -->
+                                <!-- 確保 Lombok 生成的 getter/setter 方法能被 MapStruct 正確識別，
+                                     避免出現 No property named “xxx" exists 的編譯錯誤 -->
                                 <groupId>org.projectlombok</groupId>
                                 <artifactId>lombok-mapstruct-binding</artifactId>
                                 <version>0.2.0</version>
@@ -108,7 +93,7 @@
                                 <version>${mapstruct.version}</version>
                             </path>
                         </annotationProcessorPaths>
-                        <!-- 编译参数写在 arg 内，解决 Spring Boot 3.2 的 Parameter Name Discovery 问题 -->
+                        <!-- 編譯引數寫在 arg 內，解決 Spring Boot 3.2 的 Parameter Name Discovery 問題 -->
                         <debug>false</debug>
                         <compilerArgs>
                             <arg>-parameters</arg>
@@ -123,7 +108,7 @@
         </pluginManagement>
 
         <plugins>
-            <!-- 统一 revision 版本 -->
+            <!-- 統一 revision 版本 -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
@@ -152,7 +137,7 @@
         </plugins>
     </build>
 
-    <!-- 使用 huawei / aliyun 的 Maven 源，提升下载速度 -->
+    <!-- 使用 huawei / aliyun 的 Maven 源，提升下載速度 -->
     <repositories>
         <repository>
             <id>huaweicloud</id>

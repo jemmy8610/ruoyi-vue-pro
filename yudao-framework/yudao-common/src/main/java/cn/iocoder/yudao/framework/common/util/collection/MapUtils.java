@@ -15,18 +15,18 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Map 工具类
+ * Map 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class MapUtils {
 
     /**
-     * 从哈希表表中，获得 keys 对应的所有 value 数组
+     * 從雜湊表表中，獲得 keys 對應的所有 value 陣列
      *
-     * @param multimap 哈希表
+     * @param multimap 雜湊表
      * @param keys keys
-     * @return value 数组
+     * @return value 陣列
      */
     public static <K, V> List<V> getList(Multimap<K, V> multimap, Collection<K> keys) {
         List<V> result = new ArrayList<>();
@@ -41,13 +41,13 @@ public class MapUtils {
     }
 
     /**
-     * 从哈希表查找到 key 对应的 value，然后进一步处理
-     * key 为 null 时, 不处理
-     * 注意，如果查找到的 value 为 null 时，不进行处理
+     * 從雜湊表查詢到 key 對應的 value，然後進一步處理
+     * key 為 null 時, 不處理
+     * 注意，如果查詢到的 value 為 null 時，不進行處理
      *
-     * @param map 哈希表
+     * @param map 雜湊表
      * @param key key
-     * @param consumer 进一步处理的逻辑
+     * @param consumer 進一步處理的邏輯
      */
     public static <K, V> void findAndThen(Map<K, V> map, K key, Consumer<V> consumer) {
         if (ObjUtil.isNull(key) || CollUtil.isEmpty(map)) {
@@ -67,23 +67,23 @@ public class MapUtils {
     }
 
     /**
-     * 从 Map 中获取 BigDecimal 值
+     * 從 Map 中取得 BigDecimal 值
      *
-     * @param map Map 数据源
-     * @param key 键名
-     * @return BigDecimal 值，解析失败或值为 null 时返回 null
+     * @param map Map 資料來源
+     * @param key 鍵名
+     * @return BigDecimal 值，解析失敗或值為 null 時返回 null
      */
     public static BigDecimal getBigDecimal(Map<String, ?> map, String key) {
         return getBigDecimal(map, key, null);
     }
 
     /**
-     * 从 Map 中获取 BigDecimal 值
+     * 從 Map 中取得 BigDecimal 值
      *
-     * @param map          Map 数据源
-     * @param key          键名
-     * @param defaultValue 默认值
-     * @return BigDecimal 值，解析失败或值为 null 时返回默认值
+     * @param map          Map 資料來源
+     * @param key          鍵名
+     * @param defaultValue 預設值
+     * @return BigDecimal 值，解析失敗或值為 null 時返回預設值
      */
     public static BigDecimal getBigDecimal(Map<String, ?> map, String key, BigDecimal defaultValue) {
         if (map == null) {

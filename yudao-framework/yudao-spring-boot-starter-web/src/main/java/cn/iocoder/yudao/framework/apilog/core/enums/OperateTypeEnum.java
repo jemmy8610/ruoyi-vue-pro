@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 /**
- * 操作日志的操作类型
+ * 操作日誌的操作型別
  *
  * @author ruoyi
  */
@@ -13,7 +13,7 @@ import lombok.Getter;
 public enum OperateTypeEnum {
 
     /**
-     * 查询
+     * 查詢
      */
     GET(1),
     /**
@@ -25,26 +25,26 @@ public enum OperateTypeEnum {
      */
     UPDATE(3),
     /**
-     * 删除
+     * 刪除
      */
     DELETE(4),
     /**
-     * 导出
+     * 匯出
      */
     EXPORT(5),
     /**
-     * 导入
+     * 匯入
      */
     IMPORT(6),
     /**
      * 其它
      *
-     * 在无法归类时，可以选择使用其它。因为还有操作名可以进一步标识
+     * 在無法歸類時，可以選擇使用其它。因為還有操作名可以進一步標識
      */
     OTHER(0);
 
     /**
-     * 类型
+     * 型別
      */
     private final Integer type;
 

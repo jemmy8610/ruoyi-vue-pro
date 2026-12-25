@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * OAuth2 重新整理令牌
+ * OAuth2 重新整理權杖
  *
  * @author 芋道原始碼
  */
@@ -27,7 +27,7 @@ public class OAuth2RefreshTokenDO extends TenantBaseDO {
      */
     private Long id;
     /**
-     * 重新整理令牌
+     * 重新整理權杖
      */
     private String refreshToken;
     /**

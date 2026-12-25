@@ -9,9 +9,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * {@link InDict} 集合校验器，适用于 Collection 字段，要求每个元素 toString 后忽略大小写都在字典数据的 value 中
+ * {@link InDict} 集合驗證器，適用於 Collection 欄位，要求每個元素 toString 後忽略大小寫都在字典資料的 value 中
  *
- * 集合为 null 或空集合时放行，且不查询字典；元素为 null 时校验失败。校验失败时，提示语中的 {value} 替换为字典的合法 value 列表
+ * 集合為 null 或空集合時放行，且不查詢字典；元素為 null 時驗證失敗。驗證失敗時，提示語中的 {value} 替換為字典的合法 value 列表
  */
 public class InDictCollectionValidator implements ConstraintValidator<InDict, Collection<?>> {
 
@@ -24,11 +24,11 @@ public class InDictCollectionValidator implements ConstraintValidator<InDict, Co
 
     @Override
     public boolean isValid(Collection<?> list, ConstraintValidatorContext context) {
-        // 为空时，默认不校验，即认为通过
+        // 為空時，預設不驗證，即認為透過
         if (CollUtil.isEmpty(list)) {
             return true;
         }
-        // 校验全部通过：集合内的 null 元素视为无效值
+        // 驗證全部透過：集合內的 null 元素視為無效值
         List<String> dbValues = DictFrameworkUtils.getDictDataValueList(dictType);
         boolean match = list.stream().allMatch(v -> v != null && dbValues.stream()
                 .anyMatch(dbValue -> dbValue.equalsIgnoreCase(v.toString())));
@@ -36,11 +36,11 @@ public class InDictCollectionValidator implements ConstraintValidator<InDict, Co
             return true;
         }
 
-        // 校验不通过，自定义提示语句
-        context.disableDefaultConstraintViolation(); // 禁用默认的 message 的值
+        // 驗證不透過，自定義提示語句
+        context.disableDefaultConstraintViolation(); // 禁用預設的 message 的值
         context.buildConstraintViolationWithTemplate(
                 context.getDefaultConstraintMessageTemplate().replace("{value}", dbValues.toString())
-        ).addConstraintViolation(); // 重新添加错误提示语句
+        ).addConstraintViolation(); // 重新新增錯誤提示語句
         return false;
     }
 

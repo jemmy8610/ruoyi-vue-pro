@@ -32,7 +32,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理後臺 - 使用者個人中心")
+@Tag(name = "管理後台 - 使用者個人中心")
 @RestController
 @RequestMapping("/system/user/profile")
 @Validated

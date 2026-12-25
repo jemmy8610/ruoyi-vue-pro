@@ -10,7 +10,7 @@ import org.mapstruct.factory.Mappers;
 import java.util.List;
 
 /**
- * 会员经验记录 Convert
+ * 會員經驗記錄 Convert
  *
  * @author owen
  */

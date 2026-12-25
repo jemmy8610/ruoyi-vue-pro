@@ -7,28 +7,28 @@ import jakarta.validation.constraints.Pattern;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
-@Schema(description = "用户 APP - 手机号注册 Request VO")
+@Schema(description = "使用者 APP - 手機號碼註冊 Request VO")
 @Data
 public class AppAuthRegisterReqVO {
 
-    @Schema(description = "手机号", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "手机号不能为空")
+    @Schema(description = "手機號碼", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "手機號碼不能為空")
     @Mobile
     private String mobile;
 
-    @Schema(description = "手机验证码", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
-    @NotBlank(message = "手机验证码不能为空")
-    @Length(min = 4, max = 6, message = "手机验证码长度为 4-6 位")
-    @Pattern(regexp = "^[0-9]+$", message = "手机验证码必须都是数字")
+    @Schema(description = "手機驗證碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "123456")
+    @NotBlank(message = "手機驗證碼不能為空")
+    @Length(min = 4, max = 6, message = "手機驗證碼長度為 4-6 位")
+    @Pattern(regexp = "^[0-9]+$", message = "手機驗證碼必須都是數字")
     private String code;
 
-    @Schema(description = "昵称")
-    @Length(max = 30, message = "昵称长度不能超过 30 个字符")
+    @Schema(description = "暱稱")
+    @Length(max = 30, message = "暱稱長度不能超過 30 個字元")
     private String nickname;
 
-    @Schema(description = "密码", requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "密码不能为空")
-    @Length(min = 4, max = 16, message = "密码长度为 4-16 位")
+    @Schema(description = "密碼", requiredMode = Schema.RequiredMode.REQUIRED)
+    @NotBlank(message = "密碼不能為空")
+    @Length(min = 4, max = 16, message = "密碼長度為 4-16 位")
     private String password;
 
 }

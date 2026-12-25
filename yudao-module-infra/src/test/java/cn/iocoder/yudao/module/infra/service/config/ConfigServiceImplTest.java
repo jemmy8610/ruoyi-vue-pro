@@ -36,15 +36,15 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateConfig_success() {
-        // 准备参数
+        // 準備引數
         ConfigSaveReqVO reqVO = randomPojo(ConfigSaveReqVO.class)
-                .setId(null); // 防止 id 被赋值，导致唯一性校验失败
+                .setId(null); // 防止 id 被賦值，導致唯一性驗證失敗
 
-        // 调用
+        // 呼叫
         Long configId = configService.createConfig(reqVO);
-        // 断言
+        // 斷言
         assertNotNull(configId);
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         ConfigDO config = configMapper.selectById(configId);
         assertPojoEquals(reqVO, config, "id");
         assertEquals(ConfigTypeEnum.CUSTOM.getType(), config.getType());
@@ -52,58 +52,58 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testUpdateConfig_success() {
-        // mock 数据
+        // mock 資料
         ConfigDO dbConfig = randomConfigDO();
-        configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        configMapper.insert(dbConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         ConfigSaveReqVO reqVO = randomPojo(ConfigSaveReqVO.class, o -> {
-            o.setId(dbConfig.getId()); // 设置更新的 ID
+            o.setId(dbConfig.getId()); // 設定更新的 ID
         });
 
-        // 调用
+        // 呼叫
         configService.updateConfig(reqVO);
-        // 校验是否更新正确
-        ConfigDO config = configMapper.selectById(reqVO.getId()); // 获取最新的
+        // 驗證是否更新正確
+        ConfigDO config = configMapper.selectById(reqVO.getId()); // 取得最新的
         assertPojoEquals(reqVO, config);
     }
 
     @Test
     public void testDeleteConfig_success() {
-        // mock 数据
+        // mock 資料
         ConfigDO dbConfig = randomConfigDO(o -> {
-            o.setType(ConfigTypeEnum.CUSTOM.getType()); // 只能删除 CUSTOM 类型
+            o.setType(ConfigTypeEnum.CUSTOM.getType()); // 只能刪除 CUSTOM 型別
         });
-        configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        configMapper.insert(dbConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbConfig.getId();
 
-        // 调用
+        // 呼叫
         configService.deleteConfig(id);
-        // 校验数据不存在了
+        // 驗證資料不存在了
         assertNull(configMapper.selectById(id));
     }
 
     @Test
     public void testDeleteConfig_canNotDeleteSystemType() {
-        // mock 数据
+        // mock 資料
         ConfigDO dbConfig = randomConfigDO(o -> {
-            o.setType(ConfigTypeEnum.SYSTEM.getType()); // SYSTEM 不允许删除
+            o.setType(ConfigTypeEnum.SYSTEM.getType()); // SYSTEM 不允許刪除
         });
-        configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        configMapper.insert(dbConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbConfig.getId();
 
-        // 调用, 并断言异常
+        // 呼叫, 並斷言異常
         assertServiceException(() -> configService.deleteConfig(id), CONFIG_CAN_NOT_DELETE_SYSTEM_TYPE);
     }
 
     @Test
     public void testValidateConfigExists_success() {
-        // mock 数据
+        // mock 資料
         ConfigDO dbConfigDO = randomConfigDO();
-        configMapper.insert(dbConfigDO);// @Sql: 先插入出一条存在的数据
+        configMapper.insert(dbConfigDO);// @Sql: 先插入出一條存在的資料
 
-        // 调用成功
+        // 呼叫成功
         configService.validateConfigExists(dbConfigDO.getId());
     }
 
@@ -114,63 +114,63 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testValidateConfigKeyUnique_success() {
-        // 调用，成功
+        // 呼叫，成功
         configService.validateConfigKeyUnique(randomLongId(), randomString());
     }
 
     @Test
     public void testValidateConfigKeyUnique_keyDuplicateForCreate() {
-        // 准备参数
+        // 準備引數
         String key = randomString();
-        // mock 数据
+        // mock 資料
         configMapper.insert(randomConfigDO(o -> o.setConfigKey(key)));
 
-        // 调用，校验异常
+        // 呼叫，驗證異常
         assertServiceException(() -> configService.validateConfigKeyUnique(null, key),
                 CONFIG_KEY_DUPLICATE);
     }
 
     @Test
     public void testValidateConfigKeyUnique_keyDuplicateForUpdate() {
-        // 准备参数
+        // 準備引數
         Long id = randomLongId();
         String key = randomString();
-        // mock 数据
+        // mock 資料
         configMapper.insert(randomConfigDO(o -> o.setConfigKey(key)));
 
-        // 调用，校验异常
+        // 呼叫，驗證異常
         assertServiceException(() -> configService.validateConfigKeyUnique(id, key),
                 CONFIG_KEY_DUPLICATE);
     }
 
     @Test
     public void testGetConfigPage() {
-        // mock 数据
-        ConfigDO dbConfig = randomConfigDO(o -> { // 等会查询到
+        // mock 資料
+        ConfigDO dbConfig = randomConfigDO(o -> { // 等會查詢到
             o.setName("芋艿");
             o.setConfigKey("yunai");
             o.setType(ConfigTypeEnum.SYSTEM.getType());
             o.setCreateTime(buildTime(2021, 2, 1));
         });
         configMapper.insert(dbConfig);
-        // 测试 name 不匹配
+        // 測試 name 不匹配
         configMapper.insert(cloneIgnoreId(dbConfig, o -> o.setName("土豆")));
-        // 测试 key 不匹配
+        // 測試 key 不匹配
         configMapper.insert(cloneIgnoreId(dbConfig, o -> o.setConfigKey("tudou")));
-        // 测试 type 不匹配
+        // 測試 type 不匹配
         configMapper.insert(cloneIgnoreId(dbConfig, o -> o.setType(ConfigTypeEnum.CUSTOM.getType())));
-        // 测试 createTime 不匹配
+        // 測試 createTime 不匹配
         configMapper.insert(cloneIgnoreId(dbConfig, o -> o.setCreateTime(buildTime(2021, 1, 1))));
-        // 准备参数
+        // 準備引數
         ConfigPageReqVO reqVO = new ConfigPageReqVO();
         reqVO.setName("艿");
         reqVO.setKey("nai");
         reqVO.setType(ConfigTypeEnum.SYSTEM.getType());
         reqVO.setCreateTime(buildBetweenTime(2021, 1, 15, 2021, 2, 15));
 
-        // 调用
+        // 呼叫
         PageResult<ConfigDO> pageResult = configService.getConfigPage(reqVO);
-        // 断言
+        // 斷言
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(dbConfig, pageResult.getList().get(0));
@@ -178,40 +178,40 @@ public class ConfigServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetConfig() {
-        // mock 数据
+        // mock 資料
         ConfigDO dbConfig = randomConfigDO();
-        configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        configMapper.insert(dbConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         Long id = dbConfig.getId();
 
-        // 调用
+        // 呼叫
         ConfigDO config = configService.getConfig(id);
-        // 断言
+        // 斷言
         assertNotNull(config);
         assertPojoEquals(dbConfig, config);
     }
 
     @Test
     public void testGetConfigByKey() {
-        // mock 数据
+        // mock 資料
         ConfigDO dbConfig = randomConfigDO();
-        configMapper.insert(dbConfig);// @Sql: 先插入出一条存在的数据
-        // 准备参数
+        configMapper.insert(dbConfig);// @Sql: 先插入出一條存在的資料
+        // 準備引數
         String key = dbConfig.getConfigKey();
 
-        // 调用
+        // 呼叫
         ConfigDO config = configService.getConfigByKey(key);
-        // 断言
+        // 斷言
         assertNotNull(config);
         assertPojoEquals(dbConfig, config);
     }
 
-    // ========== 随机对象 ==========
+    // ========== 隨機物件 ==========
 
     @SafeVarargs
     private static ConfigDO randomConfigDO(Consumer<ConfigDO>... consumers) {
         Consumer<ConfigDO> consumer = (o) -> {
-            o.setType(randomEle(ConfigTypeEnum.values()).getType()); // 保证 key 的范围
+            o.setType(randomEle(ConfigTypeEnum.values()).getType()); // 保證 key 的範圍
         };
         return RandomUtils.randomPojo(ConfigDO.class, ArrayUtils.append(consumer, consumers));
     }

@@ -16,14 +16,14 @@ import java.util.Map;
 public interface MailSendService {
 
     /**
-     * 傳送單條郵件給管理後臺的使用者
+     * 傳送單條郵件給管理後台的使用者
      *
      * @param userId 使用者編碼
-     * @param toMails 收件郵箱
-     * @param ccMails 抄送郵箱
-     * @param bccMails 密送郵箱
-     * @param templateCode 郵件模版編碼
-     * @param templateParams 郵件模版引數
+     * @param toMails 收件信箱
+     * @param ccMails 抄送信箱
+     * @param bccMails 密送信箱
+     * @param templateCode 郵件範本編碼
+     * @param templateParams 郵件範本引數
      * @param attachments 附件
      * @return 傳送日誌編號
      */
@@ -39,11 +39,11 @@ public interface MailSendService {
      * 傳送單條郵件給使用者 APP 的使用者
      *
      * @param userId 使用者編碼
-     * @param toMails 收件郵箱
-     * @param ccMails 抄送郵箱
-     * @param bccMails 密送郵箱
-     * @param templateCode 郵件模版編碼
-     * @param templateParams 郵件模版引數
+     * @param toMails 收件信箱
+     * @param ccMails 抄送信箱
+     * @param bccMails 密送信箱
+     * @param templateCode 郵件範本編碼
+     * @param templateParams 郵件範本引數
      * @param attachments 附件
      * @return 傳送日誌編號
      */
@@ -58,13 +58,13 @@ public interface MailSendService {
     /**
      * 傳送單條郵件
      *
-     * @param toMails 收件郵箱
-     * @param ccMails 抄送郵箱
-     * @param bccMails 密送郵箱
+     * @param toMails 收件信箱
+     * @param ccMails 抄送信箱
+     * @param bccMails 密送信箱
      * @param userId 使用者編號
      * @param userType 使用者型別
-     * @param templateCode 郵件模版編碼
-     * @param templateParams 郵件模版引數
+     * @param templateCode 郵件範本編碼
+     * @param templateParams 郵件範本引數
      * @param attachments 附件
      * @return 傳送日誌編號
      */

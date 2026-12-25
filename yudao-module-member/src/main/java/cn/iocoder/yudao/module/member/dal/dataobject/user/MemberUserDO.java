@@ -19,88 +19,88 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 会员用户 DO
+ * 會員使用者 DO
  *
- * uk_mobile 索引：基于 {@link #mobile} 字段
+ * uk_mobile 索引：基於 {@link #mobile} 欄位
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName(value = "member_user", autoResultMap = true)
-@KeySequence("member_user_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("member_user_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
 public class MemberUserDO extends TenantBaseDO {
 
-    // ========== 账号信息 ==========
+    // ========== 帳號資訊 ==========
 
     /**
-     * 用户ID
+     * 使用者ID
      */
     @TableId
     private Long id;
     /**
-     * 手机
+     * 手機
      */
     private String mobile;
     /**
-     * 邮箱
+     * 信箱
      */
     private String email;
     /**
-     * 加密后的密码
+     * 加密後的密碼
      *
-     * 因为目前使用 {@link BCryptPasswordEncoder} 加密器，所以无需自己处理 salt 盐
+     * 因為目前使用 {@link BCryptPasswordEncoder} 加密器，所以無需自己處理 salt 鹽
      */
     private String password;
     /**
-     * 帐号状态
+     * 帳號狀態
      *
-     * 枚举 {@link CommonStatusEnum}
+     * 列舉 {@link CommonStatusEnum}
      */
     private Integer status;
     /**
-     * 注册 IP
+     * 註冊 IP
      */
     private String registerIp;
     /**
-     * 注册终端
-     * 枚举 {@link TerminalEnum}
+     * 註冊終端
+     * 列舉 {@link TerminalEnum}
      */
     private Integer registerTerminal;
     /**
-     * 最后登录IP
+     * 最後登入IP
      */
     private String loginIp;
     /**
-     * 最后登录时间
+     * 最後登入時間
      */
     private LocalDateTime loginDate;
 
-    // ========== 基础信息 ==========
+    // ========== 基礎資訊 ==========
 
     /**
-     * 用户昵称
+     * 使用者暱稱
      */
     private String nickname;
     /**
-     * 个人简介
+     * 個人簡介
      */
     private String introduction;
     /**
-     * 用户头像
+     * 使用者頭像
      */
     private String avatar;
 
     /**
-     * 真实名字
+     * 真實名字
      */
     private String name;
     /**
-     * 性别
+     * 性別
      *
-     * 枚举 {@link SexEnum}
+     * 列舉 {@link SexEnum}
      */
     private Integer sex;
     /**
@@ -110,42 +110,42 @@ public class MemberUserDO extends TenantBaseDO {
     /**
      * 所在地
      *
-     * 关联 {@link Area#getId()} 字段
+     * 關聯 {@link Area#getId()} 欄位
      */
     private Integer areaId;
     /**
-     * 用户备注
+     * 使用者備註
      */
     private String mark;
 
-    // ========== 其它信息 ==========
+    // ========== 其它資訊 ==========
 
     /**
-     * 积分
+     * 積分
      */
     private Integer point;
-    // TODO 疯狂：增加一个 totalPoint；个人信息接口要返回
+    // TODO 瘋狂：增加一個 totalPoint；個人資訊介面要返回
 
     /**
-     * 会员标签列表，以逗号分隔
+     * 會員標籤列表，以逗號分隔
      */
     @TableField(typeHandler = LongListTypeHandler.class)
     private List<Long> tagIds;
 
     /**
-     * 会员级别编号
+     * 會員層級編號
      *
-     * 关联 {@link MemberLevelDO#getId()} 字段
+     * 關聯 {@link MemberLevelDO#getId()} 欄位
      */
     private Long levelId;
     /**
-     * 会员经验
+     * 會員經驗
      */
     private Integer experience;
     /**
-     * 用户分组编号
+     * 使用者分組編號
      *
-     * 关联 {@link MemberGroupDO#getId()} 字段
+     * 關聯 {@link MemberGroupDO#getId()} 欄位
      */
     private Long groupId;
 

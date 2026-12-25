@@ -1,10 +1,10 @@
 <template>
-  <!-- 搜索框入口 -->
+  <!-- 搜尋框入口 -->
   <view @click="visible = true">
     <wd-search :placeholder="placeholder" hide-cancel disabled />
   </view>
 
-  <!-- 搜索弹窗 -->
+  <!-- 搜尋彈窗 -->
   <wd-popup v-model="visible" position="top" @close="visible = false">
     <view class="yd-search-form-container" :style="{ paddingTop: `#[[${]]#getNavbarHeight()#[[}]]#px` }">
 #set ($hasDict = 0)
@@ -21,7 +21,7 @@
     #set ($listOperationCondition = $column.listOperationCondition)
     #set ($comment = $column.columnComment)
     #set ($dictMethod = "getDictOptions")
-    #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+    #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
       #set ($dictMethod = "getStrDictOptions")
     #elseif ($javaType == "Integer" || $javaType == "Long" || $javaType == "Byte" || $javaType == "Short")
       #set ($dictMethod = "getIntDictOptions")
@@ -37,13 +37,13 @@
         </view>
         <wd-input
           v-model="formData.${javaField}"
-          placeholder="请输入${comment}"
+          placeholder="請輸入${comment}"
           clearable
         />
       </view>
     #elseif ($column.htmlType == "datetime" && $listOperationCondition == "BETWEEN")
       <yd-search-date-range v-model="formData.${javaField}" label="${comment}" />
-    #elseif (($column.htmlType == "select" || $column.htmlType == "radio" || $codegenHelper.isCollection($column)) && $dictType && "" != $dictType)## 集合（多选）字段按单个元素搜索
+    #elseif (($column.htmlType == "select" || $column.htmlType == "radio" || $codegenHelper.isCollection($column)) && $dictType && "" != $dictType)## 集合（多選）欄位按單個元素搜尋
       <yd-search-picker
         v-model="formData.${javaField}"
         label="${comment}"
@@ -57,7 +57,7 @@
         </view>
         <wd-input
           v-model="formData.${javaField}"
-          placeholder="请输入${comment}"
+          placeholder="請輸入${comment}"
           clearable
         />
       </view>
@@ -66,10 +66,10 @@
 #end
       <view class="yd-search-form-actions">
         <wd-button class="flex-1" plain @click="handleReset">
-          重置
+          重設
         </wd-button>
         <wd-button class="flex-1" type="primary" @click="handleSearch">
-          搜索
+          搜尋
         </wd-button>
       </view>
     </view>
@@ -87,7 +87,7 @@
   #if ($column.listOperation && $column.dictType && "" != $column.dictType)
     #set ($hasDict = 1)
     #if ($column.htmlType == "select" || $column.htmlType == "radio" || $codegenHelper.isCollection($column))
-      #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字符串的字典值，避免超过 JS 安全整数后精度丢失
+      #if ($codegenHelper.isLongCollection($column))## Long 集合：使用字串的字典值，避免超過 JS 安全整數後精度丟失
         #set ($hasGetStrDictOptions = 1)
       #elseif ($column.javaType == "Integer" || $column.javaType == "Long" || $column.javaType == "Byte" || $column.javaType == "Short")
         #set ($hasGetIntDictOptions = 1)
@@ -134,7 +134,7 @@ const emit = defineEmits<{
   reset: []
 }>()
 
-const visible = ref(false) // 搜索弹窗显示状态
+const visible = ref(false) // 搜尋彈窗顯示狀態
 const formData = reactive({
 #foreach($column in $columns)
   #if ($column.listOperation)
@@ -158,9 +158,9 @@ const formData = reactive({
     #end
   #end
 #end
-}) // 搜索表单数据
+}) // 搜尋表單資料
 
-/** 搜索条件 placeholder 拼接 */
+/** 搜尋條件 placeholder 拼接 */
 const placeholder = computed(() => {
   const conditions: string[] = []
 #foreach($column in $columns)
@@ -190,10 +190,10 @@ const placeholder = computed(() => {
     #end
   #end
 #end
-  return conditions.length > 0 ? conditions.join(' | ') : '搜索${table.classComment}'
+  return conditions.length > 0 ? conditions.join(' | ') : '搜尋${table.classComment}'
 })
 
-/** 搜索按钮操作 */
+/** 搜尋按鈕操作 */
 function handleSearch() {
   visible.value = false
   emit('search', {
@@ -208,7 +208,7 @@ function handleSearch() {
   })
 }
 
-/** 重置按钮操作 */
+/** 重設按鈕操作 */
 function handleReset() {
 #foreach($column in $columns)
   #if ($column.listOperation)

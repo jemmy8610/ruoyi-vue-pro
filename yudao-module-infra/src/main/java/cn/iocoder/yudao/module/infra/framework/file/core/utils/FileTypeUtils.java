@@ -18,9 +18,9 @@ import java.io.IOException;
 import java.io.InputStream;
 
 /**
- * 文件类型 Utils
+ * 檔案型別 Utils
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 public class FileTypeUtils {
@@ -28,55 +28,55 @@ public class FileTypeUtils {
     private static final Tika TIKA = new Tika();
 
     /**
-     * 通过文件流探测类型时，最多读取的文件头部字节数
+     * 透過檔案流探測型別時，最多讀取的檔案頭部位元組數
      *
-     * 目的：探测只缓冲有限的头部，避免大文件整体读入内存
+     * 目的：探測只緩衝有限的頭部，避免大檔案整體讀入記憶體
      */
     private static final int DETECT_LIMIT = 256 * 1024;
 
     /**
-     * 获得文件的 mineType，对于 doc，jar 等文件会有误差
+     * 獲得檔案的 mineType，對於 doc，jar 等檔案會有誤差
      *
-     * @param data 文件内容
-     * @return mineType 无法识别时会返回“application/octet-stream”
+     * @param data 檔案內容
+     * @return mineType 無法識別時會返回“application/octet-stream”
      */
     public static String getMineType(byte[] data) {
         return detectContent(data, null);
     }
 
     /**
-     * 已知文件名，获取文件类型，在某些情况下比通过字节数组准确，例如使用 jar 文件时，通过名字更为准确
+     * 已知檔名，取得檔案型別，在某些情況下比透過位元組陣列準確，例如使用 jar 檔案時，透過名字更為準確
      *
-     * @param name 文件名
-     * @return mineType 无法识别时会返回“application/octet-stream”
+     * @param name 檔名
+     * @return mineType 無法識別時會返回“application/octet-stream”
      */
     public static String getMineType(String name) {
         return detectByName(name);
     }
 
     /**
-     * 在拥有文件和数据的情况下，最好使用此方法，最为准确
+     * 在擁有檔案和資料的情況下，最好使用此方法，最為準確
      *
-     * @param data 文件内容
-     * @param name 文件名
-     * @return mineType 无法识别时会返回“application/octet-stream”
+     * @param data 檔案內容
+     * @param name 檔名
+     * @return mineType 無法識別時會返回“application/octet-stream”
      */
     public static String getMineType(byte[] data, String name) {
         return detectContent(data, name);
     }
 
     /**
-     * 通过文件流和文件名获得 mineType，只读取文件头部，读取后重置到原位置，不会吞掉已读取的内容
+     * 透過檔案流和檔名獲得 mineType，只讀取檔案頭部，讀取後重設到原位置，不會吞掉已讀取的內容
      *
-     * @param data 文件流，必须支持 mark / reset
-     * @param name 文件名
-     * @return mineType 无法识别时会返回“application/octet-stream”
+     * @param data 檔案流，必須支援 mark / reset
+     * @param name 檔名
+     * @return mineType 無法識別時會返回“application/octet-stream”
      */
     @SneakyThrows
     public static String getMineType(InputStream data, String name) {
-        Assert.isTrue(data.markSupported(), "文件流必须支持 mark / reset");
-        // 关闭 LookaheadInputStream 时，会将 data 重置到读取前的位置
-        // 注意：读取、重置失败时直接抛出，不能按文件名兜底，否则后续输出的内容会缺失头部
+        Assert.isTrue(data.markSupported(), "檔案流必須支援 mark / reset");
+        // 關閉 LookaheadInputStream 時，會將 data 重設到讀取前的位置
+        // 注意：讀取、重設失敗時直接丟擲，不能按檔名兜底，否則後續輸出的內容會缺失頭部
         byte[] head;
         try (InputStream lookahead = new LookaheadInputStream(data, DETECT_LIMIT)) {
             head = lookahead.readNBytes(DETECT_LIMIT);
@@ -89,23 +89,23 @@ public class FileTypeUtils {
     }
 
     /**
-     * 按内容和文件名识别，失败时只按文件名识别
+     * 按內容和檔名識別，失敗時只按檔名識別
      *
-     * 例如说：Tika 4 的 Detector 接口与 classpath 上旧的 {@code org.gagravarr.tika.OggDetector} 不兼容，
-     * 识别时抛出 AbstractMethodError（LinkageError），会把正常的文件上传、下载打成 500
+     * 例如說：Tika 4 的 Detector 介面與 classpath 上舊的 {@code org.gagravarr.tika.OggDetector} 不相容，
+     * 識別時丟擲 AbstractMethodError（LinkageError），會把正常的檔案上傳、下載打成 500
      */
     @VisibleForTesting
     static String detectContent(Tika tika, byte[] data, String name) {
         try {
             return name == null ? tika.detect(data) : tika.detect(data, name);
         } catch (Exception | LinkageError ex) {
-            log.warn("[detectContent][按内容识别文件({})类型失败，改为按文件名识别]", name, ex);
+            log.warn("[detectContent][按內容識別檔案({})型別失敗，改為按檔名識別]", name, ex);
             return detectByName(name);
         }
     }
 
     /**
-     * 只按扩展名识别，不能调用 {@link Tika#detect(String)}：该方法同样会调用全部 SPI Detector
+     * 只按副檔名識別，不能呼叫 {@link Tika#detect(String)}：該方法同樣會呼叫全部 SPI Detector
      */
     private static String detectByName(String name) {
         if (StrUtil.isBlank(name)) {
@@ -115,18 +115,18 @@ public class FileTypeUtils {
     }
 
     /**
-     * 根据 mineType 获得文件后缀
+     * 根據 mineType 獲得檔案字尾
      *
-     * 注意：如果获取不到，或者发生异常，都返回 null
+     * 注意：如果取得不到，或者發生異常，都返回 null
      *
-     * @param mineType 类型
-     * @return 后缀，例如说 .pdf
+     * @param mineType 型別
+     * @return 字尾，例如說 .pdf
      */
     public static String getExtension(String mineType) {
         try {
             return MimeTypes.getDefaultMimeTypes().forName(mineType).getExtension();
         } catch (MimeTypeException e) {
-            log.warn("[getExtension][获取文件后缀({}) 失败]", mineType, e);
+            log.warn("[getExtension][取得檔案字尾({}) 失敗]", mineType, e);
             return null;
         }
     }
@@ -134,86 +134,86 @@ public class FileTypeUtils {
     /**
      * 返回附件
      *
-     * @param response 响应
-     * @param filename 文件名
-     * @param content  附件内容
+     * @param response 響應
+     * @param filename 檔名
+     * @param content  附件內容
      */
     public static void writeAttachment(HttpServletResponse response, String filename, byte[] content) throws IOException {
-        // 设置 header 和 contentType
+        // 設定 header 和 contentType
         String mineType = getMineType(content, filename);
-        // 文件名可能伪装，按内容识别为 SVG、HTML、XML 等可携带脚本的类型时，以内容为准
+        // 檔名可能偽裝，按內容識別為 SVG、HTML、XML 等可攜帶指令碼的型別時，以內容為準
         String contentMineType = getMineType(content);
         if (!isScriptable(mineType) && isScriptable(contentMineType)) {
             mineType = contentMineType;
         }
         response.setContentType(mineType);
         response.setHeader("X-Content-Type-Options", "nosniff");
-        // 设置内容显示、下载文件名：https://www.cnblogs.com/wq-9/articles/12165056.html
+        // 設定內容顯示、下載檔名：https://www.cnblogs.com/wq-9/articles/12165056.html
         if (isImage(mineType) && !isScriptable(mineType)) {
-            // 参见 https://github.com/YunaiV/ruoyi-vue-pro/issues/692 讨论
+            // 參見 https://github.com/YunaiV/ruoyi-vue-pro/issues/692 討論
             response.setHeader("Content-Disposition", buildContentDisposition("inline", filename));
         } else {
-            // SVG 等可携带脚本的文件：直接打开时按附件下载；保留原类型，页面中作为图片引用时仍可显示
+            // SVG 等可攜帶指令碼的檔案：直接開啟時按附件下載；保留原型別，頁面中作為圖片引用時仍可顯示
             response.setHeader("Content-Disposition", buildContentDisposition("attachment", filename));
-            // 被 object、embed 等嵌入时，按沙箱执行，禁止脚本、隔离来源
+            // 被 object、embed 等嵌入時，按沙箱執行，禁止指令碼、隔離來源
             if (isScriptable(mineType)) {
                 response.setHeader("Content-Security-Policy", "sandbox");
             }
         }
-        // 针对 video 的特殊处理，解决视频地址在移动端播放的兼容性问题
+        // 針對 video 的特殊處理，解決影片地址在移動端播放的相容性問題
         if (StrUtil.containsIgnoreCase(mineType, "video")) {
             response.setHeader("Accept-Ranges", "bytes");
             response.setHeader("Content-Length", String.valueOf(content.length));
         }
-        // 输出附件
+        // 輸出附件
         IoUtil.write(response.getOutputStream(), false, content);
     }
 
     /**
-     * 返回附件，边读边写，不把整个文件读入内存
+     * 返回附件，邊讀邊寫，不把整個檔案讀入記憶體
      *
-     * 注意：流式输出不设置 Content-Length 和 Accept-Ranges：真实长度未知时不能凭空声明，且不支持 Range 分段请求，
-     * 带 Range 的请求仍返回完整内容
+     * 注意：流式輸出不設定 Content-Length 和 Accept-Ranges：真實長度未知時不能憑空宣告，且不支援 Range 分段請求，
+     * 帶 Range 的請求仍返回完整內容
      *
-     * @param response 响应
-     * @param filename 文件名
-     * @param content  附件内容，由调用方关闭
+     * @param response 響應
+     * @param filename 檔名
+     * @param content  附件內容，由呼叫方關閉
      */
     public static void writeAttachment(HttpServletResponse response, String filename, InputStream content) throws IOException {
-        // 设置 header 和 contentType：按文件头部和文件名探测类型
+        // 設定 header 和 contentType：按檔案頭部和檔名探測型別
         InputStream input = content.markSupported() ? content : new BufferedInputStream(content);
         String mineType = getMineType(input, filename);
-        // 文件名可能伪装，按内容识别为 SVG、HTML、XML 等可携带脚本的类型时，以内容为准
+        // 檔名可能偽裝，按內容識別為 SVG、HTML、XML 等可攜帶指令碼的型別時，以內容為準
         String contentMineType = getMineType(input, null);
         if (!isScriptable(mineType) && isScriptable(contentMineType)) {
             mineType = contentMineType;
         }
         response.setContentType(mineType);
         response.setHeader("X-Content-Type-Options", "nosniff");
-        // 设置内容显示、下载文件名：普通图片 inline，其它 attachment
+        // 設定內容顯示、下載檔名：普通圖片 inline，其它 attachment
         if (isImage(mineType) && !isScriptable(mineType)) {
             response.setHeader("Content-Disposition", buildContentDisposition("inline", filename));
         } else {
-            // SVG 等可携带脚本的文件：直接打开时按附件下载；保留原类型，页面中作为图片引用时仍可显示
+            // SVG 等可攜帶指令碼的檔案：直接開啟時按附件下載；保留原型別，頁面中作為圖片引用時仍可顯示
             response.setHeader("Content-Disposition", buildContentDisposition("attachment", filename));
-            // 被 object、embed 等嵌入时，按沙箱执行，禁止脚本、隔离来源
+            // 被 object、embed 等嵌入時，按沙箱執行，禁止指令碼、隔離來源
             if (isScriptable(mineType)) {
                 response.setHeader("Content-Security-Policy", "sandbox");
             }
         }
-        // 输出附件
+        // 輸出附件
         IoUtil.copy(input, response.getOutputStream());
     }
 
     /**
-     * 拼接 Content-Disposition 响应头
+     * 拼接 Content-Disposition 響應頭
      *
-     * filename* 携带 UTF-8 编码的完整文件名，供支持 RFC 5987 的浏览器使用。
-     * filename 携带 ASCII 兜底文件名，兼容不识别 filename* 的旧客户端。
+     * filename* 攜帶 UTF-8 編碼的完整檔名，供支援 RFC 5987 的瀏覽器使用。
+     * filename 攜帶 ASCII 兜底檔名，相容不識別 filename* 的舊客戶端。
      *
      * @param dispositionType inline 或 attachment
-     * @param filename        原始文件名
-     * @return 响应头的值
+     * @param filename        原始檔名
+     * @return 響應頭的值
      */
     private static String buildContentDisposition(String dispositionType, String filename) {
         return StrUtil.format("{};filename=\"{}\";filename*=UTF-8''{}",
@@ -221,14 +221,14 @@ public class FileTypeUtils {
     }
 
     /**
-     * 构建 filename 参数使用的 ASCII 兜底文件名
+     * 構建 filename 引數使用的 ASCII 兜底檔名
      *
-     * 文件名放在双引号里，所以双引号和反斜杠要转义，否则会截断或破坏响应头。
-     * 控制字符和非 ASCII 字符替换为 _，避免响应头注入和旧客户端乱码。
-     * 文件名为空时使用 download。
+     * 檔名放在雙引號裡，所以雙引號和反斜槓要轉義，否則會截斷或破壞響應頭。
+     * 控制字元和非 ASCII 字元替換為 _，避免響應頭注入和舊客戶端亂碼。
+     * 檔名為空時使用 download。
      *
-     * @param filename 原始文件名
-     * @return 只含可见 ASCII 字符的文件名
+     * @param filename 原始檔名
+     * @return 只含可見 ASCII 字元的檔名
      */
     private static String buildFallbackFilename(String filename) {
         if (StrUtil.isEmpty(filename)) {
@@ -249,22 +249,22 @@ public class FileTypeUtils {
     }
 
     /**
-     * 判断是否是图片
+     * 判斷是否是圖片
      *
-     * @param mineType 类型
-     * @return 是否是图片
+     * @param mineType 型別
+     * @return 是否是圖片
      */
     public static boolean isImage(String mineType) {
         return StrUtil.startWith(mineType, "image/");
     }
 
     /**
-     * 判断是否是可携带脚本的类型，例如说 SVG、HTML、XHTML、XML，同源直接打开时会执行其中的脚本
+     * 判斷是否是可攜帶指令碼的型別，例如說 SVG、HTML、XHTML、XML，同源直接開啟時會執行其中的指令碼
      *
-     * 注意：Office 的 openxmlformats 类型以 document、sheet 等结尾，不属于此类
+     * 注意：Office 的 openxmlformats 型別以 document、sheet 等結尾，不屬於此類
      *
-     * @param mineType 类型
-     * @return 是否可携带脚本
+     * @param mineType 型別
+     * @return 是否可攜帶指令碼
      */
     public static boolean isScriptable(String mineType) {
         return StrUtil.containsAnyIgnoreCase(mineType, "svg", "html") || StrUtil.endWithIgnoreCase(mineType, "xml");

@@ -8,11 +8,11 @@ import cn.iocoder.yudao.framework.web.core.util.WebFrameworkUtils;
 import org.aspectj.lang.JoinPoint;
 
 /**
- * 用户级别的限流 Key 解析器，使用方法名 + 方法参数 + userId + userType，组装成一个 Key
+ * 使用者層級的限流 Key 解析器，使用方法名 + 方法引數 + userId + userType，組裝成一個 Key
  *
- * 为了避免 Key 过长，使用 MD5 进行“压缩”
+ * 為了避免 Key 過長，使用 MD5 進行“壓縮”
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class UserRateLimiterKeyResolver implements RateLimiterKeyResolver {
 

@@ -14,31 +14,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@link ColumnWidthMatchStyleStrategy} 的单元测试
+ * {@link ColumnWidthMatchStyleStrategy} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ColumnWidthMatchStyleStrategyTest {
 
     @Test
     public void testWrite_emptyChineseHeader() throws Exception {
-        // 调用
+        // 呼叫
         try (XSSFWorkbook workbook = write(Collections.emptyList())) {
-            // 断言：空列表导出的中文短表头也保留足够宽度
-            assertEquals("标题", workbook.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
+            // 斷言：空列表匯出的中文短表頭也保留足夠寬度
+            assertEquals("標題", workbook.getSheetAt(0).getRow(0).getCell(0).getStringCellValue());
             assertTrue(workbook.getSheetAt(0).getColumnWidth(0) >= 8 * 256);
         }
     }
 
     @Test
     public void testWrite_longestValue() throws Exception {
-        // mock 数据
+        // mock 資料
         TestRow row = new TestRow();
-        row.setName("自动化测试工作项标题");
+        row.setName("自動化測試工作項標題");
 
-        // 调用
+        // 呼叫
         try (XSSFWorkbook workbook = write(Collections.singletonList(row))) {
-            // 断言：数据内容比表头长时继续扩展列宽
+            // 斷言：資料內容比表頭長時繼續擴充套件列寬
             assertTrue(workbook.getSheetAt(0).getColumnWidth(0) > 8 * 256);
             assertEquals(row.getName(), workbook.getSheetAt(0).getRow(1).getCell(0).getStringCellValue());
         }
@@ -46,13 +46,13 @@ public class ColumnWidthMatchStyleStrategyTest {
 
     @Test
     public void testWrite_maxColumnWidth() throws Exception {
-        // mock 数据
+        // mock 資料
         TestRow row = new TestRow();
-        row.setName("测试".repeat(100));
+        row.setName("測試".repeat(100));
 
-        // 调用
+        // 呼叫
         try (XSSFWorkbook workbook = write(Collections.singletonList(row))) {
-            // 断言：留白后仍不超过 Excel 的列宽上限
+            // 斷言：留白後仍不超過 Excel 的列寬上限
             assertEquals(255 * 256, workbook.getSheetAt(0).getColumnWidth(0));
         }
     }
@@ -66,7 +66,7 @@ public class ColumnWidthMatchStyleStrategyTest {
 
     public static class TestRow {
 
-        @ExcelProperty("标题")
+        @ExcelProperty("標題")
         private String name;
 
         public String getName() {

@@ -8,10 +8,10 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AuthorizeHttpRequestsConfigurer;
 
 /**
- * 自定义的 URL 的安全配置
- * 目的：每个 Maven Module 可以自定义规则！
+ * 自定義的 URL 的安全配置
+ * 目的：每個 Maven Module 可以自定義規則！
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public abstract class AuthorizeRequestsCustomizer
         implements Customizer<AuthorizeHttpRequestsConfigurer<HttpSecurity>.AuthorizationManagerRequestMatcherRegistry>, Ordered {

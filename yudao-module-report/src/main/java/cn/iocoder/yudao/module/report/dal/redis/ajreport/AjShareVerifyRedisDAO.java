@@ -10,9 +10,9 @@ import java.time.Duration;
 import static cn.iocoder.yudao.module.report.dal.redis.RedisKeyConstants.AJ_SHARE_VERIFY_FAIL;
 
 /**
- * 分享码输错次数的 Redis DAO
+ * 分享碼輸錯次數的 Redis DAO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Repository
 public class AjShareVerifyRedisDAO {
@@ -21,7 +21,7 @@ public class AjShareVerifyRedisDAO {
     private StringRedisTemplate stringRedisTemplate;
 
     /**
-     * @return 当前累计输错次数，没有记录为 0
+     * @return 目前累計輸錯次數，沒有記錄為 0
      */
     public long getFailureCount(String shareCode) {
         String value = stringRedisTemplate.opsForValue().get(formatKey(shareCode));
@@ -29,14 +29,14 @@ public class AjShareVerifyRedisDAO {
     }
 
     /**
-     * 输错次数加一
+     * 輸錯次數加一
      *
-     * 第一次输错时开始计时（窗口为锁定时长）；累计达到上限后刷新过期时间，锁定从这一刻起持续 lockSeconds
+     * 第一次輸錯時開始計時（視窗為鎖定時長）；累計達到上限後重新整理過期時間，鎖定從這一刻起持續 lockSeconds
      *
-     * @param shareCode   分享编码
-     * @param maxFailures 最多允许输错的次数
-     * @param lockSeconds 锁定时长，单位：秒
-     * @return 加一后的累计次数
+     * @param shareCode   分享編碼
+     * @param maxFailures 最多允許輸錯的次數
+     * @param lockSeconds 鎖定時長，單位：秒
+     * @return 加一後的累計次數
      */
     public long increaseFailure(String shareCode, int maxFailures, int lockSeconds) {
         String key = formatKey(shareCode);
@@ -49,7 +49,7 @@ public class AjShareVerifyRedisDAO {
     }
 
     /**
-     * 口令正确后清零
+     * 口令正確後清零
      */
     public void clearFailure(String shareCode) {
         stringRedisTemplate.delete(formatKey(shareCode));

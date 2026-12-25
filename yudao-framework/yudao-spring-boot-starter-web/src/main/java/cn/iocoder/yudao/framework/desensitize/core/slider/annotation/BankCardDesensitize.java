@@ -11,7 +11,7 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * 银行卡号
+ * 銀行卡號
  *
  * @author gaibu
  */
@@ -23,24 +23,24 @@ import java.lang.annotation.Target;
 public @interface BankCardDesensitize {
 
     /**
-     * 前缀保留长度
+     * 字首保留長度
      */
     int prefixKeep() default 6;
 
     /**
-     * 后缀保留长度
+     * 字尾保留長度
      */
     int suffixKeep() default 2;
 
     /**
-     * 替换规则，银行卡号; 比如：9988002866797031 脱敏之后为 998800********31
+     * 替換規則，銀行卡號; 比如：9988002866797031 脫敏之後為 998800********31
      */
     String replacer() default "*";
 
     /**
-     * 是否禁用脱敏
+     * 是否禁用脫敏
      *
-     * 支持 Spring EL 表达式，如果返回 true 则跳过脱敏
+     * 支援 Spring EL 表示式，如果返回 true 則跳過脫敏
      */
     String disable() default "";
 

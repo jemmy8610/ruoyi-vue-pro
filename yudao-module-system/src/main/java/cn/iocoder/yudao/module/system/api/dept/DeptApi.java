@@ -33,7 +33,7 @@ public interface DeptApi {
     List<DeptRespDTO> getDeptList(Collection<Long> ids);
 
     /**
-     * 校驗部門們是否有效。如下情況，視為無效：
+     * 驗證部門們是否有效。如下情況，視為無效：
      * 1. 部門編號不存在
      * 2. 部門被禁用
      *

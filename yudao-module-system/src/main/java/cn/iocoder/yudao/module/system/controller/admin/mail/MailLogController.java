@@ -21,7 +21,7 @@ import jakarta.validation.Valid;
 
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 郵件日誌")
+@Tag(name = "管理後台 - 郵件日誌")
 @RestController
 @RequestMapping("/system/mail-log")
 public class MailLogController {
@@ -30,7 +30,7 @@ public class MailLogController {
     private MailLogService mailLogService;
 
     @GetMapping("/page")
-    @Operation(summary = "獲得郵箱日誌分頁")
+    @Operation(summary = "獲得信箱日誌分頁")
     @PreAuthorize("@ss.hasPermission('system:mail-log:query')")
     public CommonResult<PageResult<MailLogRespVO>> getMailLogPage(@Valid MailLogPageReqVO pageVO) {
         PageResult<MailLogDO> pageResult = mailLogService.getMailLogPage(pageVO);
@@ -38,7 +38,7 @@ public class MailLogController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "獲得郵箱日誌")
+    @Operation(summary = "獲得信箱日誌")
     @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:mail-log:query')")
     public CommonResult<MailLogRespVO> getMailLog(@RequestParam("id") Long id) {

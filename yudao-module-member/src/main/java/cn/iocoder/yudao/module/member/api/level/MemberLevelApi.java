@@ -4,37 +4,37 @@ import cn.iocoder.yudao.module.member.api.level.dto.MemberLevelRespDTO;
 import cn.iocoder.yudao.module.member.enums.MemberExperienceBizTypeEnum;
 
 /**
- * 会员等级 API 接口
+ * 會員等級 API 介面
  *
  * @author owen
  */
 public interface MemberLevelApi {
 
     /**
-     * 获得会员等级
+     * 獲得會員等級
      *
-     * @param id 会员等级编号
-     * @return 会员等级
+     * @param id 會員等級編號
+     * @return 會員等級
      */
     MemberLevelRespDTO getMemberLevel(Long id);
 
     /**
-     * 增加会员经验
+     * 增加會員經驗
      *
-     * @param userId     会员ID
-     * @param experience 经验
-     * @param bizType    业务类型 {@link MemberExperienceBizTypeEnum}
-     * @param bizId      业务编号
+     * @param userId     會員ID
+     * @param experience 經驗
+     * @param bizType    業務型別 {@link MemberExperienceBizTypeEnum}
+     * @param bizId      業務編號
      */
     void addExperience(Long userId, Integer experience, Integer bizType, String bizId);
 
     /**
-     * 扣减会员经验
+     * 扣減會員經驗
      *
-     * @param userId     会员ID
-     * @param experience 经验
-     * @param bizType    业务类型 {@link MemberExperienceBizTypeEnum}
-     * @param bizId      业务编号
+     * @param userId     會員ID
+     * @param experience 經驗
+     * @param bizType    業務型別 {@link MemberExperienceBizTypeEnum}
+     * @param bizId      業務編號
      */
     void reduceExperience(Long userId, Integer experience, Integer bizType, String bizId);
 

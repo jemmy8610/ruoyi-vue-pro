@@ -21,16 +21,16 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.findFirst;
 
 /**
- * 区域工具类
+ * 區域工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @UtilityClass
 public class AreaUtils {
 
     /**
-     * Area 内存缓存，提升访问速度
+     * Area 記憶體快取，提升訪問速度
      */
     private static Map<Integer, Area> areas;
 
@@ -46,43 +46,43 @@ public class AreaUtils {
             long now = System.currentTimeMillis();
             areas = new HashMap<>();
             areas.put(Area.ID_GLOBAL, new Area(Area.ID_GLOBAL, "全球", 0, null, new ArrayList<>()));
-            // 从 csv 中加载数据
+            // 從 csv 中載入資料
             List<CsvRow> rows = CsvUtil.getReader().read(ResourceUtil.getUtf8Reader("area.csv")).getRows();
-            rows.remove(0); // 删除 header
+            rows.remove(0); // 刪除 header
             for (CsvRow row : rows) {
                 Area area = new Area(Integer.valueOf(row.get(0)), row.get(1), Integer.valueOf(row.get(2)), null, new ArrayList<>());
                 areas.put(area.getId(), area);
             }
 
-            // 构建父子关系：因为 Area 中没有 parentId 字段,所以需要重复读取
+            // 構建父子關係：因為 Area 中沒有 parentId 欄位,所以需要重複讀取
             for (CsvRow row : rows) {
                 Area area = areas.get(Integer.valueOf(row.get(0))); // 自己
                 Area parent = areas.get(Integer.valueOf(row.get(3))); // 父
-                Assert.isTrue(area != parent, "{}:父子节点相同", area.getName());
+                Assert.isTrue(area != parent, "{}:父子節點相同", area.getName());
                 area.setParent(parent);
                 parent.getChildren().add(area);
             }
-            log.info("启动加载 AreaUtils 成功，耗时 ({}) 毫秒", System.currentTimeMillis() - now);
+            log.info("啟動載入 AreaUtils 成功，耗時 ({}) 毫秒", System.currentTimeMillis() - now);
         } catch (Exception e) {
-            throw new RuntimeException("AreaUtils 初始化失败", e);
+            throw new RuntimeException("AreaUtils 初始化失敗", e);
         }
     }
 
     /**
-     * 获得指定编号对应的区域
+     * 獲得指定編號對應的區域
      *
-     * @param id 区域编号
-     * @return 区域
+     * @param id 區域編號
+     * @return 區域
      */
     public static Area getArea(Integer id) {
         return areas.get(id);
     }
 
     /**
-     * 获得指定区域对应的编号
+     * 獲得指定區域對應的編號
      *
-     * @param pathStr 区域路径，例如说：河南省/石家庄市/新华区
-     * @return 区域
+     * @param pathStr 區域路徑，例如說：河南省/石家莊市/新華區
+     * @return 區域
      */
     public static Area parseArea(String pathStr) {
         String[] paths = pathStr.split("/");
@@ -98,10 +98,10 @@ public class AreaUtils {
     }
 
     /**
-     * 获取所有节点的全路径名称如：河南省/石家庄市/新华区
+     * 取得所有節點的全路徑名稱如：河南省/石家莊市/新華區
      *
-     * @param areas 地区树
-     * @return 所有节点的全路径名称
+     * @param areas 地區樹
+     * @return 所有節點的全路徑名稱
      */
     public static List<String> getAreaNodePathList(List<Area> areas) {
         List<String> paths = new ArrayList<>();
@@ -110,51 +110,51 @@ public class AreaUtils {
     }
 
     /**
-     * 构建一棵树的所有节点的全路径名称，并将其存储为 "祖先/父级/子级" 的形式
+     * 構建一棵樹的所有節點的全路徑名稱，並將其儲存為 "祖先/父級/子級" 的形式
      *
-     * @param node  父节点
-     * @param path  全路径名称
-     * @param paths 全路径名称列表，省份/城市/地区
+     * @param node  父節點
+     * @param path  全路徑名稱
+     * @param paths 全路徑名稱列表，省份/城市/地區
      */
     private static void getAreaNodePathList(Area node, String path, List<String> paths) {
         if (node == null) {
             return;
         }
-        // 构建当前节点的路径
+        // 構建目前節點的路徑
         String currentPath = path.isEmpty() ? node.getName() : path + "/" + node.getName();
         paths.add(currentPath);
-        // 递归遍历子节点
+        // 遞迴遍歷子節點
         for (Area child : node.getChildren()) {
             getAreaNodePathList(child, currentPath, paths);
         }
     }
 
     /**
-     * 格式化区域
+     * 格式化區域
      *
-     * @param id 区域编号
-     * @return 格式化后的区域
+     * @param id 區域編號
+     * @return 格式化後的區域
      */
     public static String format(Integer id) {
         return format(id, " ");
     }
 
     /**
-     * 格式化区域
+     * 格式化區域
      *
-     * 例如说：
-     * 1. id = “静安区”时：上海 上海市 静安区
-     * 2. id = “上海市”时：上海 上海市
-     * 3. id = “上海”时：上海
-     * 4. id = “美国”时：美国
-     * 当区域在中国时，默认不显示中国
+     * 例如說：
+     * 1. id = “靜安區”時：上海 上海市 靜安區
+     * 2. id = “上海市”時：上海 上海市
+     * 3. id = “上海”時：上海
+     * 4. id = “美國”時：美國
+     * 當區域在中國時，預設不顯示中國
      *
-     * @param id        区域编号
+     * @param id        區域編號
      * @param separator 分隔符
-     * @return 格式化后的区域
+     * @return 格式化後的區域
      */
     public static String format(Integer id, String separator) {
-        // 获得区域
+        // 獲得區域
         Area area = areas.get(id);
         if (area == null) {
             return null;
@@ -162,12 +162,12 @@ public class AreaUtils {
 
         // 格式化
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < AreaTypeEnum.values().length; i++) { // 避免死循环
+        for (int i = 0; i < AreaTypeEnum.values().length; i++) { // 避免死迴圈
             sb.insert(0, area.getName());
-            // “递归”父节点
+            // “遞迴”父節點
             area = area.getParent();
             if (area == null
-                    || ObjectUtils.equalsAny(area.getId(), Area.ID_GLOBAL, Area.ID_CHINA)) { // 跳过父节点为中国的情况
+                    || ObjectUtils.equalsAny(area.getId(), Area.ID_GLOBAL, Area.ID_CHINA)) { // 跳過父節點為中國的情況
                 break;
             }
             sb.insert(0, separator);
@@ -176,23 +176,23 @@ public class AreaUtils {
     }
 
     /**
-     * 获取指定类型的区域列表
+     * 取得指定型別的區域列表
      *
-     * @param type 区域类型
-     * @param func 转换函数
-     * @param <T>  结果类型
-     * @return 区域列表
+     * @param type 區域型別
+     * @param func 轉換函式
+     * @param <T>  結果型別
+     * @return 區域列表
      */
     public static <T> List<T> getByType(AreaTypeEnum type, Function<Area, T> func) {
         return convertList(areas.values(), func, area -> type.getType().equals(area.getType()));
     }
 
     /**
-     * 根据区域编号、上级区域类型，获取上级区域编号
+     * 根據區域編號、上級區域型別，取得上級區域編號
      *
-     * @param id   区域编号
-     * @param type 区域类型
-     * @return 上级区域编号
+     * @param id   區域編號
+     * @param type 區域型別
+     * @return 上級區域編號
      */
     public static Integer getParentIdByType(Integer id, @NonNull AreaTypeEnum type) {
         for (int i = 0; i < Byte.MAX_VALUE; i++) {
@@ -200,15 +200,15 @@ public class AreaUtils {
             if (area == null) {
                 return null;
             }
-            // 情况一：匹配到，返回它
+            // 情況一：匹配到，返回它
             if (type.getType().equals(area.getType())) {
                 return area.getId();
             }
-            // 情况二：找到根节点，返回空
+            // 情況二：找到根節點，返回空
             if (area.getParent() == null || area.getParent().getId() == null) {
                 return null;
             }
-            // 其它：继续向上查找
+            // 其它：繼續向上查詢
             id = area.getParent().getId();
         }
         return null;

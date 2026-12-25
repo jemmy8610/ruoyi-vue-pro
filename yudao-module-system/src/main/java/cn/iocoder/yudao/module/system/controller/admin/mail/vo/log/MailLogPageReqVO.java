@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理後臺 - 郵箱日誌分頁 Request VO")
+@Schema(description = "管理後台 - 信箱日誌分頁 Request VO")
 @Data
 public class MailLogPageReqVO extends PageParam {
 
@@ -23,13 +23,13 @@ public class MailLogPageReqVO extends PageParam {
     @InEnum(value = UserTypeEnum.class, message = "使用者型別必須是 {value}")
     private Integer userType;
 
-    @Schema(description = "接收郵箱地址，模糊匹配", example = "76854@qq.com")
+    @Schema(description = "接收電子信箱，模糊匹配", example = "76854@qq.com")
     private String toMail;
 
-    @Schema(description = "郵箱帳號編號", example = "18107")
+    @Schema(description = "信箱帳號編號", example = "18107")
     private Long accountId;
 
-    @Schema(description = "模板編號", example = "5678")
+    @Schema(description = "範本編號", example = "5678")
     private Long templateId;
 
     @Schema(description = "傳送狀態，參見 MailSendStatusEnum 列舉", example = "10")

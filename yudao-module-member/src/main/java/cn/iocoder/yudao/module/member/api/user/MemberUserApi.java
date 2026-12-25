@@ -11,33 +11,33 @@ import java.util.Map;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertMap;
 
 /**
- * 会员用户的 API 接口
+ * 會員使用者的 API 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface MemberUserApi {
 
     /**
-     * 获得会员用户信息
+     * 獲得會員使用者資訊
      *
-     * @param id 用户编号
-     * @return 用户信息
+     * @param id 使用者編號
+     * @return 使用者資訊
      */
     MemberUserRespDTO getUser(Long id);
 
     /**
-     * 获得会员用户信息们
+     * 獲得會員使用者資訊們
      *
-     * @param ids 用户编号的数组
-     * @return 用户信息们
+     * @param ids 使用者編號的陣列
+     * @return 使用者資訊們
      */
     List<MemberUserRespDTO> getUserList(Collection<Long> ids);
 
     /**
-     * 获得会员用户 Map
+     * 獲得會員使用者 Map
      *
-     * @param ids 用户编号的数组
-     * @return 会员用户 Map
+     * @param ids 使用者編號的陣列
+     * @return 會員使用者 Map
      */
     default Map<Long, MemberUserRespDTO> getUserMap(Collection<Long> ids) {
         if (CollUtil.isEmpty(ids)) {
@@ -48,25 +48,25 @@ public interface MemberUserApi {
     }
 
     /**
-     * 基于用户昵称，模糊匹配用户列表
+     * 基於使用者暱稱，模糊匹配使用者列表
      *
-     * @param nickname 用户昵称，模糊匹配
-     * @return 用户信息的列表
+     * @param nickname 使用者暱稱，模糊匹配
+     * @return 使用者資訊的列表
      */
     List<MemberUserRespDTO> getUserListByNickname(String nickname);
 
     /**
-     * 基于手机号，精准匹配用户
+     * 基於手機號碼，精準匹配使用者
      *
-     * @param mobile 手机号
-     * @return 用户信息
+     * @param mobile 手機號碼
+     * @return 使用者資訊
      */
     MemberUserRespDTO getUserByMobile(String mobile);
 
     /**
-     * 校验用户是否存在
+     * 驗證使用者是否存在
      *
-     * @param id 用户编号
+     * @param id 使用者編號
      */
     void validateUser(Long id);
 

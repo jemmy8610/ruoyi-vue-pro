@@ -8,7 +8,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 使用者更新狀態 Request VO")
+@Schema(description = "管理後台 - 使用者更新狀態 Request VO")
 @Data
 public class UserUpdateStatusReqVO {
 

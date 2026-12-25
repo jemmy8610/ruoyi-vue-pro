@@ -5,20 +5,20 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "用户 App - 签到记录 Response VO")
+@Schema(description = "使用者 App - 簽到記錄 Response VO")
 @Data
 public class AppMemberSignInRecordRespVO {
 
-    @Schema(description = "第几天签到", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @Schema(description = "第幾天簽到", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
     private Integer day;
 
-    @Schema(description = "签到的分数", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
+    @Schema(description = "簽到的分數", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     private Integer point;
 
-    @Schema(description = "签到的经验", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
+    @Schema(description = "簽到的經驗", requiredMode = Schema.RequiredMode.REQUIRED, example = "10")
     private Integer experience;
 
-    @Schema(description = "签到时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "簽到時間", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;
 
 }

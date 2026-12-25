@@ -25,10 +25,10 @@ import java.util.TreeSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 测试用：逐格比较两份 xlsx（AF.24 的往返判据）。比较工作表名称与隐藏、合并区域、每个单元格的类型、值、公式、缓存结果与样式
- * （字体、背景、对齐、换行、旋转、数字格式、四条边框）、行高与隐藏行、列宽与隐藏列、图片（内容、锚点、裁剪）、图表（数量与图表 XML）
+ * 測試用：逐格比較兩份 xlsx（AF.24 的往返判據）。比較工作表名稱與隱藏、合併區域、每個單元格的型別、值、公式、快取結果與樣式
+ * （字型、背景、對齊、換行、旋轉、數字格式、四條邊框）、行高與隱藏行、列寬與隱藏列、圖片（內容、錨點、裁剪）、圖表（數量與圖表 XML）
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 final class AjXlsxAssert {
 
@@ -43,7 +43,7 @@ final class AjXlsxAssert {
     }
 
     /**
-     * 工作簿的可比较描述：每行一项，便于失败时看出差在哪里
+     * 工作簿的可比較描述：每行一項，便於失敗時看出差在哪裡
      */
     static String describe(XSSFWorkbook workbook) {
         List<String> lines = new ArrayList<>();
@@ -58,19 +58,19 @@ final class AjXlsxAssert {
             lines.add(prefix + "merge=" + merges);
             int maxColumn = -1;
             for (Row row : sheet) {
-                if (row.getHeight() != sheet.getDefaultRowHeight() || row.getZeroHeight()) { // 默认行高的行不列出：行是否存在取决于有没有空单元格
+                if (row.getHeight() != sheet.getDefaultRowHeight() || row.getZeroHeight()) { // 預設行高的行不列出：行是否存在取決於有沒有空單元格
                     lines.add(prefix + "row " + row.getRowNum() + " height=" + row.getHeightInPoints() + " hidden=" + row.getZeroHeight());
                 }
                 for (Cell cell : row) {
                     maxColumn = Math.max(maxColumn, cell.getColumnIndex());
                     XSSFCellStyle cellStyle = (XSSFCellStyle) cell.getCellStyle();
-                    // 空字符串与空白单元格显示相同，一律按空白比较
+                    // 空字串與空白單元格顯示相同，一律按空白比較
                     boolean blank = cell.getCellType() == CellType.BLANK
                             || (cell.getCellType() == CellType.STRING && cell.getStringCellValue().isEmpty());
                     if (blank && isInvisible(cellStyle)) {
-                        continue; // 没有值、背景、边框的空单元格：有没有这个单元格看不出区别（如合并区域里被盖住的格）
+                        continue; // 沒有值、背景、邊框的空單元格：有沒有這個單元格看不出區別（如合併區域裡被蓋住的格）
                     }
-                    // 空白单元格只有背景、边框看得见，只比较这两项
+                    // 空白單元格只有背景、邊框看得見，只比較這兩項
                     String style = style(cellStyle);
                     lines.add(prefix + cell.getAddress().formatAsString() + " " + (blank
                             ? "BLANK | " + style.substring(style.indexOf(" fill="), style.indexOf(" align=")) + style.substring(style.indexOf(" border="))
@@ -88,7 +88,7 @@ final class AjXlsxAssert {
                     if (shape instanceof XSSFPicture) {
                         XSSFPicture picture = (XSSFPicture) shape;
                         XSSFClientAnchor anchor = picture.getClientAnchor();
-                        // 位置按锚点在本表列宽、行高上的绝对像素比较：同一条边既可以写成这一格的终点，也可以写成下一格的起点
+                        // 位置按錨點在本表列寬、行高上的絕對畫素比較：同一條邊既可以寫成這一格的終點，也可以寫成下一格的起點
                         lines.add(prefix + "picture " + Arrays.hashCode(picture.getPictureData().getData()) + " box="
                                 + pixels(columnOffset(sheet, anchor.getCol1()) + anchor.getDx1()) + "," + pixels(rowOffset(sheet, anchor.getRow1()) + anchor.getDy1())
                                 + "-" + pixels(columnOffset(sheet, anchor.getCol2()) + anchor.getDx2()) + "," + pixels(rowOffset(sheet, anchor.getRow2()) + anchor.getDy2())
@@ -156,7 +156,7 @@ final class AjXlsxAssert {
     }
 
     /**
-     * EMU 换成像素，保留一位小数
+     * EMU 換成畫素，保留一位小數
      */
     private static String pixels(long emu) {
         return String.valueOf(Math.round(emu / (double) org.apache.poi.util.Units.EMU_PER_PIXEL * 10) / 10d);

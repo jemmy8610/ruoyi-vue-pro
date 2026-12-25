@@ -6,15 +6,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * member 模块的 web 组件的 Configuration
+ * member 模組的 web 元件的 Configuration
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
 public class MemberWebConfiguration {
 
     /**
-     * member 模块的 API 分组
+     * member 模組的 API 分組
      */
     @Bean
     public GroupedOpenApi memberGroupedOpenApi() {

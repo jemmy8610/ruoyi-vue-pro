@@ -5,9 +5,9 @@ import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.context.annotation.Bean;
 
 /**
- * Banner 的自动配置类
+ * Banner 的自動配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AutoConfiguration
 public class YudaoBannerAutoConfiguration {

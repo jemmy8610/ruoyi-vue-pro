@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-    限流熔断（Sentinel 1.8.10）的 Maven 依赖片段，不是 Maven 工程，不参与项目构建。
+    限流熔斷（Sentinel 1.8.10）的 Maven 依賴片段，不是 Maven 工程，不參與專案構建。
 
-    使用时，将下面的 <dependency> 复制到【包含 @SentinelResource 等 Sentinel 代码】的模块的 pom.xml 的 <dependencies> 中：
-      - 示例代码在 yudao-module-infra 中，添加到 yudao-module-infra/pom.xml；
-        yudao-server 已经依赖 yudao-module-infra，会传递获得这些依赖。只加在 yudao-server/pom.xml 时，yudao-module-infra 编译失败
+    使用時，將下面的 <dependency> 複製到【包含 @SentinelResource 等 Sentinel 程式碼】的模組的 pom.xml 的 <dependencies> 中：
+      - 示例程式碼在 yudao-module-infra 中，新增到 yudao-module-infra/pom.xml；
+        yudao-server 已經依賴 yudao-module-infra，會傳遞獲得這些依賴。只加在 yudao-server/pom.xml 時，yudao-module-infra 編譯失敗
 
-    三个分支（master、master-jdk17、master-jdk25）复制同样的内容，不需要按分支选择。
-    单体项目没有 Spring Cloud Alibaba 的 BOM，所以显式指定 Sentinel 的版本；不要为了 Sentinel 引入 Spring Cloud、Spring Cloud Alibaba 的 BOM 或 starter。
-    三个依赖的版本必须一致。
+    三個分支（master、master-jdk17、master-jdk25）複製同樣的內容，不需要按分支選擇。
+    單體專案沒有 Spring Cloud Alibaba 的 BOM，所以顯式指定 Sentinel 的版本；不要為了 Sentinel 引入 Spring Cloud、Spring Cloud Alibaba 的 BOM 或 starter。
+    三個依賴的版本必須一致。
 -->
 <dependencies>
 
-    <!-- ========== 1. Sentinel 核心 + @SentinelResource 注解切面：必须 ========== -->
+    <!-- ========== 1. Sentinel 核心 + @SentinelResource 註解切面：必須 ========== -->
     <!--
-        sentinel-annotation-aspectj 会传递依赖 aspectjweaver，版本由项目的 Spring Boot BOM 统一管理，不会改变项目原有的版本。
-        示例不使用 sentinel-spring-webmvc-adapter 等 Web 适配模块，不区分 javax、jakarta。
+        sentinel-annotation-aspectj 會傳遞依賴 aspectjweaver，版本由專案的 Spring Boot BOM 統一管理，不會改變專案原有的版本。
+        示例不使用 sentinel-spring-webmvc-adapter 等 Web 適配模組，不區分 javax、jakarta。
     -->
     <dependency>
         <groupId>com.alibaba.csp</groupId>
@@ -28,11 +28,11 @@
         <version>1.8.10</version>
     </dependency>
 
-    <!-- ========== 2. 与 Sentinel Dashboard 通信：可选，不使用 Dashboard 时不需要添加 ========== -->
+    <!-- ========== 2. 與 Sentinel Dashboard 通訊：可選，不使用 Dashboard 時不需要新增 ========== -->
     <!--
-        添加后，应用会在本机开启 Sentinel 的命令端口（默认 8719，被占用时自动递增），Dashboard 通过它查询监控数据、推送规则。
-        该端口没有鉴权，只能在内网访问，不要对公网开放。
-        它会传递依赖 fastjson（1.2.83_noneautotype，Sentinel 内部的命令处理使用），不会替换项目接口使用的 Jackson。
+        新增後，應用會在本機開啟 Sentinel 的命令埠（預設 8719，被佔用時自動遞增），Dashboard 透過它查詢監控資料、推送規則。
+        該埠沒有權限驗證，只能在內網訪問，不要對公網開放。
+        它會傳遞依賴 fastjson（1.2.83_noneautotype，Sentinel 內部的命令處理使用），不會替換專案介面使用的 Jackson。
     -->
     <dependency>
         <groupId>com.alibaba.csp</groupId>

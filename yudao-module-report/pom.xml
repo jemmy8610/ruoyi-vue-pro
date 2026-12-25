@@ -13,10 +13,10 @@
 
     <name>${project.artifactId}</name>
     <description>
-        report 模块，主要实现数据可视化报表等功能。
-        1. 基于「积木报表」实现，打印设计、报表设计、图形设计、大屏设计等。
-        2. 基于「UReport2」实现，中国式报表设计、预览、导出等。
-        3. 基于「AJ-Report」迁移实现，数据源、数据集、大屏设计、Excel 报表、报表分享等。
+        report 模組，主要實現資料視覺化報表等功能。
+        1. 基於「積木報表」實現，列印設計、報表設計、圖形設計、大屏設計等。
+        2. 基於「UReport2」實現，中國式報表設計、預覽、匯出等。
+        3. 基於「AJ-Report」遷移實現，資料來源、資料集、大屏設計、Excel 報表、報表分享等。
     </description>
 
     <dependencies>
@@ -26,13 +26,13 @@
             <version>${revision}</version>
         </dependency>
 
-        <!-- 业务组件 -->
+        <!-- 業務元件 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-biz-tenant</artifactId>
         </dependency>
 
-        <!-- Web 相关 -->
+        <!-- Web 相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-web</artifactId>
@@ -43,7 +43,7 @@
             <artifactId>yudao-spring-boot-starter-security</artifactId>
         </dependency>
 
-        <!-- DB 相关 -->
+        <!-- DB 相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-mybatis</artifactId>
@@ -53,14 +53,14 @@
             <artifactId>yudao-spring-boot-starter-redis</artifactId>
         </dependency>
 
-        <!-- Test 测试相关 -->
+        <!-- Test 測試相關 -->
         <dependency>
             <groupId>cn.iocoder.boot</groupId>
             <artifactId>yudao-spring-boot-starter-test</artifactId>
         </dependency>
 
-        <!-- 积木报表：其 AI 功能（含 jimubi 大屏 AI）编译于 Spring AI 2.x 的 OpenAiChatModel / ChatClient，
-             排除积木自带的官方 Spring AI（org.springframework.ai），改用 yudao-dependencies 管理的 yudao-spring-ai（cn.iocoder.spring-ai） -->
+        <!-- 積木報表：其 AI 功能（含 jimubi 大屏 AI）編譯於 Spring AI 2.x 的 OpenAiChatModel / ChatClient，
+             排除積木自帶的官方 Spring AI（org.springframework.ai），改用 yudao-dependencies 管理的 yudao-spring-ai（cn.iocoder.spring-ai） -->
         <dependency>
             <groupId>org.jeecgframework.jimureport</groupId>
             <artifactId>jimureport-spring-boot4-starter</artifactId>
@@ -84,18 +84,30 @@
         <dependency>
             <groupId>cn.iocoder.spring-ai</groupId>
             <artifactId>spring-ai-openai</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.swagger.core.v3</groupId>
+                    <artifactId>swagger-annotations</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>cn.iocoder.spring-ai</groupId>
             <artifactId>spring-ai-client-chat</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>io.swagger.core.v3</groupId>
+                    <artifactId>swagger-annotations</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
-        <!-- OpenAI 官方 SDK 的 HTTP 客户端：okhttp 5.x 由 okhttp-bom 管理，JVM 实现在 okhttp-jvm 构件中 -->
+        <!-- OpenAI 官方 SDK 的 HTTP 客戶端：okhttp 5.x 由 okhttp-bom 管理，JVM 實現在 okhttp-jvm 構件中 -->
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp-jvm</artifactId>
         </dependency>
 
-        <!-- UReport2 报表 -->
+        <!-- UReport2 報表 -->
         <dependency>
             <groupId>cn.iocoder.ureport2</groupId>
             <artifactId>ureport2-spring-boot-starter</artifactId>
@@ -106,28 +118,28 @@
             <artifactId>yudao-spring-boot-starter-excel</artifactId>
         </dependency>
 
-        <!-- AJ-Report 报表 -->
+        <!-- AJ-Report 報表 -->
         <dependency>
             <groupId>com.alibaba.fastjson2</groupId>
             <artifactId>fastjson2</artifactId>
         </dependency>
         <dependency>
             <groupId>org.openjdk.nashorn</groupId>
-            <artifactId>nashorn-core</artifactId> <!-- 数据集的 JS 参数校验、JS 数据转换（同 AJ-Report，本进程执行）；JDK 8 时回退 JDK 自带的 jdk.nashorn -->
+            <artifactId>nashorn-core</artifactId> <!-- 資料集的 JS 引數驗證、JS 資料轉換（同 AJ-Report，本程序執行）；JDK 8 時回退 JDK 自帶的 jdk.nashorn -->
         </dependency>
         <dependency>
             <groupId>org.apache.groovy</groupId>
-            <artifactId>groovy</artifactId> <!-- 数据集的 Groovy（javaBean）数据转换（同 AJ-Report，本进程执行）-->
+            <artifactId>groovy</artifactId> <!-- 資料集的 Groovy（javaBean）資料轉換（同 AJ-Report，本程序執行）-->
         </dependency>
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
-            <artifactId>pdfbox</artifactId> <!-- Excel 报表导出 PDF -->
+            <artifactId>pdfbox</artifactId> <!-- Excel 報表匯出 PDF -->
         </dependency>
 
-        <!-- 数据源 -->
+        <!-- 資料來源 -->
         <dependency>
             <groupId>org.mongodb</groupId>
-            <artifactId>mongodb-driver-sync</artifactId> <!-- MongoDB 数据源：只读文档查询，版本由 Spring Boot 管理；需要时在 yudao-server 引入 -->
+            <artifactId>mongodb-driver-sync</artifactId> <!-- MongoDB 資料來源：只讀文件查詢，版本由 Spring Boot 管理；需要時在 yudao-server 引入 -->
             <optional>true</optional>
         </dependency>
         <dependency>

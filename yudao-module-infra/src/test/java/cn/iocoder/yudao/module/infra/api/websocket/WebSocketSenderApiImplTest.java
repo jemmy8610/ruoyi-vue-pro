@@ -13,9 +13,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 
 /**
- * {@link WebSocketSenderApiImpl} 的单元测试
+ * {@link WebSocketSenderApiImpl} 的單元測試
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class WebSocketSenderApiImplTest extends BaseMockitoUnitTest {
 
@@ -27,16 +27,16 @@ public class WebSocketSenderApiImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSend_senderAbsent_skipsAllOverloads() {
-        // 准备参数
+        // 準備引數
         Integer userType = 1;
         Long userId = 2L;
         String sessionId = "session";
         String messageType = "notice";
         String messageContent = "content";
-        // mock 关闭 WebSocket 后，可选的发送器未注入
+        // mock 關閉 WebSocket 後，可選的傳送器未注入
         ReflectUtil.setFieldValue(webSocketSenderApi, "webSocketMessageSender", null);
 
-        // 调用、断言
+        // 呼叫、斷言
         assertDoesNotThrow(() -> {
             webSocketSenderApi.send(userType, userId, messageType, messageContent);
             webSocketSenderApi.send(userType, messageType, messageContent);
@@ -47,18 +47,18 @@ public class WebSocketSenderApiImplTest extends BaseMockitoUnitTest {
 
     @Test
     public void testSend_senderPresent_delegatesAllOverloads() {
-        // 准备参数
+        // 準備引數
         Integer userType = 1;
         Long userId = 2L;
         String sessionId = "session";
         String messageType = "notice";
         String messageContent = "content";
 
-        // 调用
+        // 呼叫
         webSocketSenderApi.send(userType, userId, messageType, messageContent);
         webSocketSenderApi.send(userType, messageType, messageContent);
         webSocketSenderApi.send(sessionId, messageType, messageContent);
-        // 断言
+        // 斷言
         verify(webSocketMessageSender).send(userType, userId, messageType, messageContent);
         verify(webSocketMessageSender).send(userType, messageType, messageContent);
         verify(webSocketMessageSender).send(sessionId, messageType, messageContent);

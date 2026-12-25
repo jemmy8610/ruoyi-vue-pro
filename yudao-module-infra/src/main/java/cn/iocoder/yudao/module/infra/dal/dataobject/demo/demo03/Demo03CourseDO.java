@@ -7,12 +7,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 学生课程 DO
+ * 學生課程 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("yudao_demo03_course")
-@KeySequence("yudao_demo03_course_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("yudao_demo03_course_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -20,12 +20,12 @@ import lombok.*;
 public class Demo03CourseDO extends BaseDO {
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 学生编号
+     * 學生編號
      */
     private Long studentId;
     /**
@@ -33,7 +33,7 @@ public class Demo03CourseDO extends BaseDO {
      */
     private String name;
     /**
-     * 分数
+     * 分數
      */
     private Integer score;
 

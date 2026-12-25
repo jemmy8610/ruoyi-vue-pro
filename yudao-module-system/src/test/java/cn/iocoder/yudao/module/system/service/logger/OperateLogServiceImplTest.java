@@ -31,50 +31,50 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
     public void testCreateOperateLog() {
         OperateLogCreateReqDTO reqVO = RandomUtils.randomPojo(OperateLogCreateReqDTO.class);
 
-        // 调研
+        // 調研
         operateLogServiceImpl.createOperateLog(reqVO);
-        // 断言
+        // 斷言
         OperateLogDO operateLogDO = operateLogMapper.selectOne(null);
         assertPojoEquals(reqVO, operateLogDO);
     }
 
     @Test
     public void testGetOperateLogPage_vo() {
-        // 构造操作日志
+        // 構造操作日誌
         OperateLogDO operateLogDO = RandomUtils.randomPojo(OperateLogDO.class, o -> {
             o.setUserId(2048L);
             o.setBizId(999L);
-            o.setType("订单");
-            o.setSubType("创建订单");
-            o.setAction("修改编号为 1 的用户信息");
+            o.setType("訂單");
+            o.setSubType("建立訂單");
+            o.setAction("修改編號為 1 的使用者資訊");
             o.setCreateTime(buildTime(2021, 3, 6));
         });
         operateLogMapper.insert(operateLogDO);
-        // 测试 userId 不匹配
+        // 測試 userId 不匹配
         operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setUserId(1024L)));
-        // 测试 bizId 不匹配
+        // 測試 bizId 不匹配
         operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setBizId(888L)));
-        // 测试 type 不匹配
+        // 測試 type 不匹配
         operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setType("退款")));
-        // 测试 subType 不匹配
-        operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setSubType("创建退款")));
-        // 测试 action 不匹配
-        operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setAction("修改编号为 1 退款信息")));
-        // 测试 createTime 不匹配
+        // 測試 subType 不匹配
+        operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setSubType("建立退款")));
+        // 測試 action 不匹配
+        operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setAction("修改編號為 1 退款資訊")));
+        // 測試 createTime 不匹配
         operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setCreateTime(buildTime(2021, 2, 6))));
 
-        // 构造调用参数
+        // 構造呼叫引數
         OperateLogPageReqVO reqVO = new OperateLogPageReqVO();
         reqVO.setUserId(2048L);
         reqVO.setBizId(999L);
-        reqVO.setType("订");
-        reqVO.setSubType("订单");
-        reqVO.setAction("用户信息");
+        reqVO.setType("訂");
+        reqVO.setSubType("訂單");
+        reqVO.setAction("使用者資訊");
         reqVO.setCreateTime(buildBetweenTime(2021, 3, 5, 2021, 3, 7));
 
-        // 调用
+        // 呼叫
         PageResult<OperateLogDO> pageResult = operateLogServiceImpl.getOperateLogPage(reqVO);
-        // 断言，只查到了一条符合条件的
+        // 斷言，只查到了一條符合條件的
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(operateLogDO, pageResult.getList().get(0));
@@ -82,29 +82,29 @@ public class OperateLogServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetOperateLogPage_dto() {
-        // 构造操作日志
+        // 構造操作日誌
         OperateLogDO operateLogDO = RandomUtils.randomPojo(OperateLogDO.class, o -> {
             o.setUserId(2048L);
             o.setBizId(999L);
-            o.setType("订单");
+            o.setType("訂單");
         });
         operateLogMapper.insert(operateLogDO);
-        // 测试 userId 不匹配
+        // 測試 userId 不匹配
         operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setUserId(1024L)));
-        // 测试 bizId 不匹配
+        // 測試 bizId 不匹配
         operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setBizId(888L)));
-        // 测试 type 不匹配
+        // 測試 type 不匹配
         operateLogMapper.insert(cloneIgnoreId(operateLogDO, o -> o.setType("退款")));
 
-        // 构造调用参数
+        // 構造呼叫引數
         OperateLogPageReqDTO reqDTO = new OperateLogPageReqDTO();
         reqDTO.setUserId(2048L);
         reqDTO.setBizId(999L);
-        reqDTO.setType("订单");
+        reqDTO.setType("訂單");
 
-        // 调用
+        // 呼叫
         PageResult<OperateLogDO> pageResult = operateLogServiceImpl.getOperateLogPage(reqDTO);
-        // 断言，只查到了一条符合条件的
+        // 斷言，只查到了一條符合條件的
         assertEquals(1, pageResult.getTotal());
         assertEquals(1, pageResult.getList().size());
         assertPojoEquals(operateLogDO, pageResult.getList().get(0));

@@ -12,12 +12,12 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
 
 /**
- * 积木报表的配置类
+ * 積木報表的配置類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Configuration(proxyBeanMethods = false)
-@ComponentScan(basePackages = "org.jeecg.modules.jmreport") // 扫描积木报表的包
+@ComponentScan(basePackages = "org.jeecg.modules.jmreport") // 掃描積木報表的包
 public class JmReportConfiguration {
 
     @Bean
@@ -28,8 +28,8 @@ public class JmReportConfiguration {
     }
 
     /**
-     * 积木仪表盘的外部数据服务（IOnlDragExternalService）：已注册，并用 @Primary 优先采用芋道的实现，
-     * 需要对接字典、日志等数据时在 {@link JmOnlDragExternalServiceImpl} 中扩展
+     * 積木儀表盤的外部資料服務（IOnlDragExternalService）：已註冊，並用 @Primary 優先採用芋道的實現，
+     * 需要對接字典、日誌等資料時在 {@link JmOnlDragExternalServiceImpl} 中擴充套件
      */
     @Bean
     @Primary

@@ -12,150 +12,150 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 学生 Service 接口
+ * 學生 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface Demo03StudentErpService {
 
     /**
-     * 创建学生
+     * 建立學生
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createDemo03Student(@Valid Demo03StudentErpSaveReqVO createReqVO);
 
     /**
-     * 更新学生
+     * 更新學生
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateDemo03Student(@Valid Demo03StudentErpSaveReqVO updateReqVO);
 
     /**
-     * 删除学生
+     * 刪除學生
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteDemo03Student(Long id);
 
     /**
-     * 批量删除学生
+     * 批次刪除學生
      *
-     * @param ids 编号
+     * @param ids 編號
      */
     void deleteDemo03StudentList(List<Long> ids);
 
     /**
-     * 获得学生
+     * 獲得學生
      *
-     * @param id 编号
-     * @return 学生
+     * @param id 編號
+     * @return 學生
      */
     Demo03StudentDO getDemo03Student(Long id);
 
     /**
-     * 获得学生分页
+     * 獲得學生分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 学生分页
+     * @param pageReqVO 分頁查詢
+     * @return 學生分頁
      */
     PageResult<Demo03StudentDO> getDemo03StudentPage(Demo03StudentErpPageReqVO pageReqVO);
 
-    // ==================== 子表（学生课程） ====================
+    // ==================== 子表（學生課程） ====================
 
     /**
-     * 获得学生课程分页
+     * 獲得學生課程分頁
      *
-     * @param pageReqVO 分页查询
-     * @param studentId 学生编号
-     * @return 学生课程分页
+     * @param pageReqVO 分頁查詢
+     * @param studentId 學生編號
+     * @return 學生課程分頁
      */
     PageResult<Demo03CourseDO> getDemo03CoursePage(PageParam pageReqVO, Long studentId);
 
     /**
-     * 创建学生课程
+     * 建立學生課程
      *
-     * @param demo03Course 创建信息
-     * @return 编号
+     * @param demo03Course 建立資訊
+     * @return 編號
      */
     Long createDemo03Course(@Valid Demo03CourseDO demo03Course);
 
     /**
-     * 更新学生课程
+     * 更新學生課程
      *
-     * @param demo03Course 更新信息
+     * @param demo03Course 更新資訊
      */
     void updateDemo03Course(@Valid Demo03CourseDO demo03Course);
 
     /**
-     * 删除学生课程
+     * 刪除學生課程
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteDemo03Course(Long id);
 
     /**
-     * 批量删除学生课程
+     * 批次刪除學生課程
      *
-     * @param ids 编号
+     * @param ids 編號
      */
     void deleteDemo03CourseList(List<Long> ids);
 
     /**
-     * 获得学生课程
+     * 獲得學生課程
      *
-     * @param id 编号
-     * @return 学生课程
+     * @param id 編號
+     * @return 學生課程
      */
     Demo03CourseDO getDemo03Course(Long id);
 
-    // ==================== 子表（学生班级） ====================
+    // ==================== 子表（學生班級） ====================
 
     /**
-     * 获得学生班级分页
+     * 獲得學生班級分頁
      *
-     * @param pageReqVO 分页查询
-     * @param studentId 学生编号
-     * @return 学生班级分页
+     * @param pageReqVO 分頁查詢
+     * @param studentId 學生編號
+     * @return 學生班級分頁
      */
     PageResult<Demo03GradeDO> getDemo03GradePage(PageParam pageReqVO, Long studentId);
 
     /**
-     * 创建学生班级
+     * 建立學生班級
      *
-     * @param demo03Grade 创建信息
-     * @return 编号
+     * @param demo03Grade 建立資訊
+     * @return 編號
      */
     Long createDemo03Grade(@Valid Demo03GradeDO demo03Grade);
 
     /**
-     * 更新学生班级
+     * 更新學生班級
      *
-     * @param demo03Grade 更新信息
+     * @param demo03Grade 更新資訊
      */
     void updateDemo03Grade(@Valid Demo03GradeDO demo03Grade);
 
     /**
-     * 删除学生班级
+     * 刪除學生班級
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteDemo03Grade(Long id);
 
     /**
-     * 批量删除学生班级
+     * 批次刪除學生班級
      *
-     * @param ids 编号
+     * @param ids 編號
      */
     void deleteDemo03GradeList(List<Long> ids);
 
     /**
-     * 获得学生班级
+     * 獲得學生班級
      *
-     * @param id 编号
-     * @return 学生班级
+     * @param id 編號
+     * @return 學生班級
      */
     Demo03GradeDO getDemo03Grade(Long id);
 

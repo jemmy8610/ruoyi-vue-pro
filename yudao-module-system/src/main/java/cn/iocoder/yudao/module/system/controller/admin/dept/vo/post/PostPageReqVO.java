@@ -6,7 +6,7 @@ import cn.iocoder.yudao.framework.common.validation.InEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理後臺 - 崗位分頁 Request VO")
+@Schema(description = "管理後台 - 崗位分頁 Request VO")
 @Data
 public class PostPageReqVO extends PageParam {
 

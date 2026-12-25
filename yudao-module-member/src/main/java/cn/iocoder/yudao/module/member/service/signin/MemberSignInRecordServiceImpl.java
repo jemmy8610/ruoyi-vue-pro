@@ -33,9 +33,9 @@ import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.SIGN_IN_RECORD_TODAY_EXISTS;
 
 /**
- * 签到记录 Service 实现类
+ * 簽到記錄 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -55,49 +55,49 @@ public class MemberSignInRecordServiceImpl implements MemberSignInRecordService 
 
     @Override
     public AppMemberSignInRecordSummaryRespVO getSignInRecordSummary(Long userId) {
-        // 1. 初始化默认返回信息
+        // 1. 初始化預設返回資訊
         AppMemberSignInRecordSummaryRespVO summary = new AppMemberSignInRecordSummaryRespVO();
         summary.setTotalDay(0);
         summary.setContinuousDay(0);
         summary.setTodaySignIn(false);
 
-        // 2. 获取用户签到的记录数
+        // 2. 取得使用者簽到的記錄數
         Long signCount = signInRecordMapper.selectCountByUserId(userId);
         if (ObjUtil.equal(signCount, 0L)) {
             return summary;
         }
-        summary.setTotalDay(signCount.intValue()); // 设置总签到天数
+        summary.setTotalDay(signCount.intValue()); // 設定總簽到天數
 
-        // 3. 校验当天是否有签到
+        // 3. 驗證當天是否有簽到
         MemberSignInRecordDO lastRecord = signInRecordMapper.selectLastRecordByUserId(userId);
         if (lastRecord == null) {
             return summary;
         }
         summary.setTodaySignIn(DateUtils.isToday(lastRecord.getCreateTime()));
 
-        // 4.1 检查今天是否未签到且记录不是昨天创建的，如果是则直接返回
+        // 4.1 檢查今天是否未簽到且記錄不是昨天建立的，如果是則直接返回
         if (!summary.getTodaySignIn() && !DateUtils.isYesterday(lastRecord.getCreateTime())) {
             return summary;
         }
 
-        // 4.2 要么是今天签到了，要么是昨天的记录，设置连续签到天数
+        // 4.2 要麼是今天簽到了，要麼是昨天的記錄，設定連續簽到天數
         summary.setContinuousDay(lastRecord.getDay());
         return summary;
     }
 
     @Override
     public PageResult<MemberSignInRecordDO> getSignInRecordPage(MemberSignInRecordPageReqVO pageReqVO) {
-        // 根据用户昵称查询出用户ids
+        // 根據使用者暱稱查詢出使用者ids
         Set<Long> userIds = null;
         if (StringUtils.isNotBlank(pageReqVO.getNickname())) {
             List<MemberUserDO> users = memberUserService.getUserListByNickname(pageReqVO.getNickname());
-            // 如果查询用户结果为空直接返回无需继续查询
+            // 如果查詢使用者結果為空直接返回無需繼續查詢
             if (CollUtil.isEmpty(users)) {
                 return PageResult.empty();
             }
             userIds = convertSet(users, MemberUserDO::getId);
         }
-        // 分页查询
+        // 分頁查詢
         return signInRecordMapper.selectPage(pageReqVO, userIds);
     }
 
@@ -109,24 +109,24 @@ public class MemberSignInRecordServiceImpl implements MemberSignInRecordService 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public MemberSignInRecordDO createSignInRecord(Long userId) {
-        // 1. 获取当前用户最近的签到
+        // 1. 取得目前使用者最近的簽到
         MemberSignInRecordDO lastRecord = signInRecordMapper.selectLastRecordByUserId(userId);
-        // 1.1. 判断是否重复签到
+        // 1.1. 判斷是否重複簽到
         validateSigned(lastRecord);
 
-        // 2.1. 获取所有的签到规则
+        // 2.1. 取得所有的簽到規則
         List<MemberSignInConfigDO> signInConfigs = signInConfigService.getSignInConfigListByStatus(CommonStatusEnum.ENABLE.getStatus());
-        // 2.2. 组合数据
+        // 2.2. 組合資料
         MemberSignInRecordDO record = MemberSignInRecordConvert.INSTANCE.convert(userId, lastRecord, signInConfigs);
 
-        // 3. 插入签到记录
+        // 3. 插入簽到記錄
         signInRecordMapper.insert(record);
 
-        // 4. 增加积分
+        // 4. 增加積分
         if (ObjectUtils.notEqualsAny(record.getPoint(), null, 0)) {
             pointRecordService.createPointRecord(userId, record.getPoint(), MemberPointBizTypeEnum.SIGN, String.valueOf(record.getId()));
         }
-        // 5. 增加经验
+        // 5. 增加經驗
         if (ObjectUtils.notEqualsAny(record.getExperience(), null, 0)) {
             memberLevelService.addExperience(userId, record.getExperience(), MemberExperienceBizTypeEnum.SIGN_IN, String.valueOf(record.getId()));
         }
@@ -134,9 +134,9 @@ public class MemberSignInRecordServiceImpl implements MemberSignInRecordService 
     }
 
     /**
-     * 校验今天还没有签到
+     * 驗證今天還沒有簽到
      *
-     * @param signInRecordDO 用户最近的一条签到记录；从未签到时为空
+     * @param signInRecordDO 使用者最近的一條簽到記錄；從未簽到時為空
      */
     private void validateSigned(MemberSignInRecordDO signInRecordDO) {
         if (signInRecordDO == null) {

@@ -10,7 +10,7 @@ import cn.iocoder.yudao.module.system.dal.dataobject.mail.MailLogDO;
 import org.apache.ibatis.annotations.Mapper;
 
 /**
- * 郵箱日誌 Mapper
+ * 信箱日誌 Mapper
  *
  * @author 芋道原始碼
  */

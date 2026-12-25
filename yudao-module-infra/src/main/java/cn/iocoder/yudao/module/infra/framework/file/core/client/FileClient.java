@@ -3,86 +3,86 @@ package cn.iocoder.yudao.module.infra.framework.file.core.client;
 import java.io.InputStream;
 
 /**
- * 文件客户端
+ * 檔案客戶端
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface FileClient {
 
     /**
-     * 获得客户端编号
+     * 獲得客戶端編號
      *
-     * @return 客户端编号
+     * @return 客戶端編號
      */
     Long getId();
 
     /**
-     * 上传文件
+     * 上傳檔案
      *
-     * @param content 文件流
-     * @param path    相对路径
-     * @return 完整路径，即 HTTP 访问地址
-     * @throws Exception 上传文件时，抛出 Exception 异常
+     * @param content 檔案流
+     * @param path    相對路徑
+     * @return 完整路徑，即 HTTP 訪問地址
+     * @throws Exception 上傳檔案時，丟擲 Exception 異常
      */
     String upload(byte[] content, String path, String type) throws Exception;
 
     /**
-     * 上传文件流，边读边写到文件存储器
+     * 上傳檔案流，邊讀邊寫到檔案儲存器
      *
-     * @param content 文件流，由调用方关闭
-     * @param size    文件大小，单位：字节
-     * @param path    相对路径
-     * @param type    文件的 MIME 类型
-     * @return 完整路径，即 HTTP 访问地址
-     * @throws Exception 上传文件时，抛出 Exception 异常
+     * @param content 檔案流，由呼叫方關閉
+     * @param size    檔案大小，單位：位元組
+     * @param path    相對路徑
+     * @param type    檔案的 MIME 型別
+     * @return 完整路徑，即 HTTP 訪問地址
+     * @throws Exception 上傳檔案時，丟擲 Exception 異常
      */
     String upload(InputStream content, long size, String path, String type) throws Exception;
 
     /**
-     * 删除文件
+     * 刪除檔案
      *
-     * @param path 相对路径
-     * @throws Exception 删除文件时，抛出 Exception 异常
+     * @param path 相對路徑
+     * @throws Exception 刪除檔案時，丟擲 Exception 異常
      */
     void delete(String path) throws Exception;
 
     /**
-     * 获得文件的内容
+     * 獲得檔案的內容
      *
-     * @param path 相对路径
-     * @return 文件的内容
+     * @param path 相對路徑
+     * @return 檔案的內容
      */
     byte[] getContent(String path) throws Exception;
 
     /**
-     * 打开文件流，用于边读边写
+     * 開啟檔案流，用於邊讀邊寫
      *
-     * @param path 相对路径
-     * @return 文件流，由调用方关闭；文件不存在时，部分客户端返回 null
+     * @param path 相對路徑
+     * @return 檔案流，由呼叫方關閉；檔案不存在時，部分客戶端返回 null
      */
     InputStream getStream(String path) throws Exception;
 
-    // ========== 文件签名，目前仅 S3 支持 ==========
+    // ========== 檔案簽名，目前僅 S3 支援 ==========
 
     /**
-     * 获得文件预签名地址，用于上传
+     * 獲得檔案預簽名地址，用於上傳
      *
-     * @param path 相对路径
-     * @return 文件预签名地址
+     * @param path 相對路徑
+     * @return 檔案預簽名地址
      */
     default String presignPutUrl(String path) {
-        throw new UnsupportedOperationException("不支持的操作");
+        throw new UnsupportedOperationException("不支援的操作");
     }
 
     /**
-     * 生成文件预签名地址，用于读取
+     * 生成檔案預簽名地址，用於讀取
      *
-     * @param url 完整的文件访问地址
-     * @param expirationSeconds 访问有效期，单位秒
-     * @return 文件预签名地址
+     * @param url 完整的檔案訪問地址
+     * @param expirationSeconds 訪問有效期，單位秒
+     * @return 檔案預簽名地址
      */
     default String presignGetUrl(String url, Integer expirationSeconds) {
-        throw new UnsupportedOperationException("不支持的操作");
+        throw new UnsupportedOperationException("不支援的操作");
     }
 
 }

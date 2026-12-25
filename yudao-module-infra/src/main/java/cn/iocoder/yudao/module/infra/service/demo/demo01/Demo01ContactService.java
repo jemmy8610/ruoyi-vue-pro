@@ -9,54 +9,54 @@ import jakarta.validation.Valid;
 import java.util.List;
 
 /**
- * 示例联系人 Service 接口
+ * 示例聯絡人 Service 介面
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface Demo01ContactService {
 
     /**
-     * 创建示例联系人
+     * 建立示例聯絡人
      *
-     * @param createReqVO 创建信息
-     * @return 编号
+     * @param createReqVO 建立資訊
+     * @return 編號
      */
     Long createDemo01Contact(@Valid Demo01ContactSaveReqVO createReqVO);
 
     /**
-     * 更新示例联系人
+     * 更新示例聯絡人
      *
-     * @param updateReqVO 更新信息
+     * @param updateReqVO 更新資訊
      */
     void updateDemo01Contact(@Valid Demo01ContactSaveReqVO updateReqVO);
 
     /**
-     * 删除示例联系人
+     * 刪除示例聯絡人
      *
-     * @param id 编号
+     * @param id 編號
      */
     void deleteDemo01Contact(Long id);
 
     /**
-     * 批量删除示例联系人
+     * 批次刪除示例聯絡人
      *
-     * @param ids 编号
+     * @param ids 編號
      */
     void deleteDemo01ContactList(List<Long> ids);
 
     /**
-     * 获得示例联系人
+     * 獲得示例聯絡人
      *
-     * @param id 编号
-     * @return 示例联系人
+     * @param id 編號
+     * @return 示例聯絡人
      */
     Demo01ContactDO getDemo01Contact(Long id);
 
     /**
-     * 获得示例联系人分页
+     * 獲得示例聯絡人分頁
      *
-     * @param pageReqVO 分页查询
-     * @return 示例联系人分页
+     * @param pageReqVO 分頁查詢
+     * @return 示例聯絡人分頁
      */
     PageResult<Demo01ContactDO> getDemo01ContactPage(Demo01ContactPageReqVO pageReqVO);
 

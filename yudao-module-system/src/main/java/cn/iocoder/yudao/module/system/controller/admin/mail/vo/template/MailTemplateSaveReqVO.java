@@ -8,23 +8,23 @@ import lombok.Data;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 
-@Schema(description = "管理後臺 - 郵件模版建立/修改 Request VO")
+@Schema(description = "管理後台 - 郵件範本建立/修改 Request VO")
 @Data
 public class MailTemplateSaveReqVO {
 
     @Schema(description = "編號", example = "1024")
     private Long id;
 
-    @Schema(description = "模版名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "測試名字")
+    @Schema(description = "範本名稱", requiredMode = Schema.RequiredMode.REQUIRED, example = "測試名字")
     @NotNull(message = "名稱不能為空")
     private String name;
 
-    @Schema(description = "模版編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
-    @NotNull(message = "模版編號不能為空")
+    @Schema(description = "範本編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "test")
+    @NotNull(message = "範本編號不能為空")
     private String code;
 
-    @Schema(description = "傳送的郵箱帳號編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @NotNull(message = "傳送的郵箱帳號編號不能為空")
+    @Schema(description = "傳送的信箱帳號編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @NotNull(message = "傳送的信箱帳號編號不能為空")
     private Long accountId;
 
     @Schema(description = "傳送人名稱", example = "芋頭")

@@ -14,7 +14,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
-@Schema(description = "管理後臺 - OAuth2 客戶端建立/修改 Request VO")
+@Schema(description = "管理後台 - OAuth2 客戶端建立/修改 Request VO")
 @Data
 public class OAuth2ClientSaveReqVO {
 
@@ -46,12 +46,12 @@ public class OAuth2ClientSaveReqVO {
     @InEnum(value = CommonStatusEnum.class, message = "狀態必須是 {value}")
     private Integer status;
 
-    @Schema(description = "訪問令牌的有效期", requiredMode = Schema.RequiredMode.REQUIRED, example = "8640")
-    @NotNull(message = "訪問令牌的有效期不能為空")
+    @Schema(description = "訪問權杖的有效期", requiredMode = Schema.RequiredMode.REQUIRED, example = "8640")
+    @NotNull(message = "訪問權杖的有效期不能為空")
     private Integer accessTokenValiditySeconds;
 
-    @Schema(description = "重新整理令牌的有效期", requiredMode = Schema.RequiredMode.REQUIRED, example = "8640000")
-    @NotNull(message = "重新整理令牌的有效期不能為空")
+    @Schema(description = "重新整理權杖的有效期", requiredMode = Schema.RequiredMode.REQUIRED, example = "8640000")
+    @NotNull(message = "重新整理權杖的有效期不能為空")
     private Integer refreshTokenValiditySeconds;
 
     @Schema(description = "可重定向的 URI 地址", requiredMode = Schema.RequiredMode.REQUIRED, example = "https://www.iocoder.cn")

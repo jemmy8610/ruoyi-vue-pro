@@ -24,7 +24,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.security.core.util.SecurityFrameworkUtils.getLoginUserId;
 
-@Tag(name = "管理後臺 - 我的站內信")
+@Tag(name = "管理後台 - 我的站內信")
 @RestController
 @RequestMapping("/system/notify-message")
 @Validated
@@ -78,7 +78,7 @@ public class NotifyMessageController {
     }
 
     @GetMapping("/get-unread-list")
-    @Operation(summary = "獲取當前使用者的最新站內信列表，預設 10 條")
+    @Operation(summary = "取得目前使用者的最新站內信列表，預設 10 條")
     @Parameter(name = "size", description = "10")
     public CommonResult<List<NotifyMessageRespVO>> getUnreadNotifyMessageList(
             @RequestParam(name = "size", defaultValue = "10") Integer size) {
@@ -88,7 +88,7 @@ public class NotifyMessageController {
     }
 
     @GetMapping("/get-unread-count")
-    @Operation(summary = "獲得當前使用者的未讀站內信數量")
+    @Operation(summary = "獲得目前使用者的未讀站內信數量")
     @ApiAccessLog(enable = false) // 由於前端會不斷輪詢該介面，記錄日誌沒有意義
     public CommonResult<Long> getUnreadNotifyMessageCount() {
         return success(notifyMessageService.getUnreadNotifyMessageCount(

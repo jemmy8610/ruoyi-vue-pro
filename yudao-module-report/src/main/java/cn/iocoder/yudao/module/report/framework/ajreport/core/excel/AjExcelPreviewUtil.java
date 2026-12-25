@@ -13,44 +13,44 @@ import java.util.TreeMap;
 import static cn.iocoder.yudao.module.report.framework.ajreport.core.excel.AjExcelSheetConstants.*;
 
 /**
- * Excel 报表预览（含匿名分享）返回给 Luckysheet 之前的换行显示修正，只改返回给查看器的工作簿，不改保存的模板与导出（上游 ICC9BM、ICCAAJ）
+ * Excel 報表預覽（含匿名分享）返回給 Luckysheet 之前的換行顯示修正，只改返回給檢視器的工作簿，不改儲存的範本與匯出（上游 ICC9BM、ICCAAJ）
  *
- * Luckysheet 只在富文本（ct.t 为 inlineStr）里把 \r\n、\n、\r 当作换行，普通文本里的换行不分行；加载时也不按内容重算行高（rowlen），
- * 多行内容只显示第一行左右。这里：
- * 1. 文字带换行、没有公式、换行方式 tb 未设置或为 2（自动换行）的普通单元格，转成只有一段的富文本：段文字为原文（换行统一为 \r\n），
- *    段字体取单元格的 ff、fc、fs、bl、it、cl、un，字号缺省时取普通单元格的默认字号 10，与转换前显示的字体一致；
- *    v、m 原样保留，格式 ct.fa 改为文本（@），否则 Luckysheet 加载时按值重识别格式、丢掉富文本
- * 2. 带换行的单元格（含原来就是富文本的）按行数撑高所在行：config.rowlen 取原行高与所需行高的较大值；纵向合并的单元格（只转富文本）、隐藏的行不撑高
- * 3. 插入的图片、图表的位置是像素：在撑高的行下方的，按该行增加的高度下移，不遮住撑高的行；固定位置（isFixedPos）的图片不动
- * tb 明确为 0（截断）、1（溢出）的普通单元格保持单行，同 xlsx 里不开自动换行；
- * 合并区里被覆盖的单元格（mc 只有起始格的 r、c，且不是本格）不处理：其 v、m 可能是合并前留下的文字，不显示，不转富文本、不撑高行、不移动图片
+ * Luckysheet 只在富文字（ct.t 為 inlineStr）裡把 \r\n、\n、\r 當作換行，普通文字里的換行不分行；載入時也不按內容重算行高（rowlen），
+ * 多行內容只顯示第一行左右。這裡：
+ * 1. 文字帶換行、沒有公式、換行方式 tb 未設定或為 2（自動換行）的普通單元格，轉成只有一段的富文字：段文字為原文（換行統一為 \r\n），
+ *    段字型取單元格的 ff、fc、fs、bl、it、cl、un，字號預設時取普通單元格的預設字號 10，與轉換前顯示的字型一致；
+ *    v、m 原樣保留，格式 ct.fa 改為文字（@），否則 Luckysheet 載入時按值重識別格式、丟掉富文字
+ * 2. 帶換行的單元格（含原來就是富文字的）按行數撐高所在行：config.rowlen 取原行高與所需行高的較大值；縱向合併的單元格（只轉富文字）、隱藏的行不撐高
+ * 3. 插入的圖片、圖表的位置是畫素：在撐高的行下方的，按該行增加的高度下移，不遮住撐高的行；固定位置（isFixedPos）的圖片不動
+ * tb 明確為 0（截斷）、1（溢位）的普通單元格保持單行，同 xlsx 裡不開自動換行；
+ * 合併區裡被覆蓋的單元格（mc 只有起始格的 r、c，且不是本格）不處理：其 v、m 可能是合併前留下的文字，不顯示，不轉富文字、不撐高行、不移動圖片
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class AjExcelPreviewUtil {
 
     /**
-     * Luckysheet 普通单元格的默认字号（磅）
+     * Luckysheet 普通單元格的預設字號（磅）
      */
     static final int DEFAULT_FONT_SIZE = 10;
     /**
-     * Luckysheet 富文本段没有字号时的字号（磅），见 luckysheet getCellTextInfo
+     * Luckysheet 富文欄位沒有字號時的字號（磅），見 luckysheet getCellTextInfo
      */
     static final int INLINE_DEFAULT_FONT_SIZE = 11;
     /**
-     * 工作表没有 defaultRowHeight 时 Luckysheet 的默认行高（像素）
+     * 工作表沒有 defaultRowHeight 時 Luckysheet 的預設行高（畫素）
      */
     static final int DEFAULT_ROW_HEIGHT = 19;
     /**
-     * 富文本段里复制的字体键：字体、颜色、字号、粗体、斜体、删除线、下划线
+     * 富文欄位裡複製的字型鍵：字型、顏色、字號、粗體、斜體、刪除線、下劃線
      */
     private static final String[] FONT_KEYS = {"ff", "fc", "fs", "bl", "it", "cl", "un"};
 
     /**
-     * 把单元格里的换行改成 Luckysheet 能显示的富文本，并撑高所在行，规则见类注释
+     * 把單元格里的換行改成 Luckysheet 能顯示的富文字，並撐高所在行，規則見類註解
      *
-     * @param sheets 展开、重算之后的工作表数组，就地修改
+     * @param sheets 展開、重算之後的工作表陣列，就地修改
      */
     public static void applyLineBreaks(List<JSONObject> sheets) {
         if (sheets == null) {
@@ -64,12 +64,12 @@ public final class AjExcelPreviewUtil {
     }
 
     /**
-     * 处理单个工作表：换行单元格转富文本，按行数撑高所在行，再让图片、图表随之下移
+     * 處理單個工作表：換行單元格轉富文字，按行數撐高所在行，再讓圖片、圖表隨之下移
      *
      * @param sheet 工作表，就地修改
      */
     private static void applyLineBreaks(JSONObject sheet) {
-        // 1. 逐个单元格：转成富文本，记下所在行需要的行高
+        // 1. 逐個單元格：轉成富文字，記下所在行需要的行高
         TreeMap<Integer, Integer> neededHeights = new TreeMap<>();
         for (Object item : (List<?>) sheet.get(KEY_CELL_DATA)) {
             JSONObject cell = item instanceof JSONObject ? (JSONObject) item : null;
@@ -78,7 +78,7 @@ public final class AjExcelPreviewUtil {
             if (v == null || r == null) {
                 continue;
             }
-            // 合并区里被覆盖的单元格：先于 countLines 跳过，不把隐藏的旧文字转成富文本
+            // 合併區裡被覆蓋的單元格：先於 countLines 跳過，不把隱藏的舊文字轉成富文字
             if (isMergeCovered(v, r, cell.getInteger(KEY_COLUMN))) {
                 continue;
             }
@@ -91,7 +91,7 @@ public final class AjExcelPreviewUtil {
         if (neededHeights.isEmpty()) {
             return;
         }
-        // 2. 撑高行：取原行高与所需行高的较大值，隐藏的行不处理；记下各行增加的高度、撑高前的下边缘
+        // 2. 撐高行：取原行高與所需行高的較大值，隱藏的行不處理；記下各行增加的高度、撐高前的下邊緣
         JSONObject config = sheet.get(KEY_CONFIG) instanceof JSONObject ? sheet.getJSONObject(KEY_CONFIG) : null;
         if (config == null) {
             config = new JSONObject();
@@ -104,7 +104,7 @@ public final class AjExcelPreviewUtil {
             config.put("rowlen", rowLen);
         }
         int defaultRowHeight = sheet.getInteger("defaultRowHeight") != null ? sheet.getInteger("defaultRowHeight") : DEFAULT_ROW_HEIGHT;
-        TreeMap<Double, Integer> grows = new TreeMap<>(); // 撑高前该行的下边缘（像素）-> 增加的高度
+        TreeMap<Double, Integer> grows = new TreeMap<>(); // 撐高前該行的下邊緣（畫素）-> 增加的高度
         double bottom = 0;
         int row = 0;
         for (Map.Entry<Integer, Integer> entry : neededHeights.entrySet()) {
@@ -112,7 +112,7 @@ public final class AjExcelPreviewUtil {
             if (rowHidden != null && rowHidden.containsKey(key)) {
                 continue;
             }
-            // Luckysheet 每行另占 1 像素网格线，隐藏的行不占位
+            // Luckysheet 每行另佔 1 畫素網格線，隱藏的行不佔位
             for (; row <= entry.getKey(); row++) {
                 bottom += rowHidden != null && rowHidden.containsKey(String.valueOf(row)) ? 0 : rowHeight(rowLen, row, defaultRowHeight) + 1;
             }
@@ -122,14 +122,14 @@ public final class AjExcelPreviewUtil {
                 grows.put(bottom, entry.getValue() - height);
             }
         }
-        // 3. 图片、图表随行下移
+        // 3. 圖片、圖表隨行下移
         if (!grows.isEmpty()) {
             shiftFloating(sheet, grows);
         }
     }
 
     /**
-     * 取某一行的行高：config.rowlen 里没有（或为负数）时用工作表的默认行高
+     * 取某一行的行高：config.rowlen 裡沒有（或為負數）時用工作表的預設行高
      */
     private static int rowHeight(JSONObject rowLen, int row, int defaultRowHeight) {
         Object value = rowLen.get(String.valueOf(row));
@@ -137,7 +137,7 @@ public final class AjExcelPreviewUtil {
     }
 
     /**
-     * 图表（chart[].top）、图片（images.*.default.top）的上边缘在撑高的行下方（不小于撑高前该行的下边缘）时，下移该行增加的高度
+     * 圖表（chart[].top）、圖片（images.*.default.top）的上邊緣在撐高的行下方（不小於撐高前該行的下邊緣）時，下移該行增加的高度
      */
     private static void shiftFloating(JSONObject sheet, TreeMap<Double, Integer> grows) {
         if (sheet.get("chart") instanceof List) {
@@ -158,10 +158,10 @@ public final class AjExcelPreviewUtil {
     }
 
     /**
-     * 累加上边缘以上（含）所有撑高行增加的高度，整体下移 box.top
+     * 累加上邊緣以上（含）所有撐高行增加的高度，整體下移 box.top
      *
-     * @param box   图表或图片的位置对象
-     * @param grows 撑高前该行的下边缘（像素）-> 增加的高度
+     * @param box   圖表或圖片的位置物件
+     * @param grows 撐高前該行的下邊緣（畫素）-> 增加的高度
      */
     private static void shiftTop(JSONObject box, TreeMap<Double, Integer> grows) {
         if (!(box.get("top") instanceof Number)) {
@@ -178,12 +178,12 @@ public final class AjExcelPreviewUtil {
     }
 
     /**
-     * 统计单元格的行数；普通文本带换行时就地转成富文本
+     * 統計單元格的行數；普通文字帶換行時就地轉成富文字
      *
-     * @return {行数, 最大字号}；不需要处理（单行、有公式、tb 为 0 或 1 的普通文本等）时返回 null
+     * @return {行數, 最大字號}；不需要處理（單行、有公式、tb 為 0 或 1 的普通文字等）時返回 null
      */
     private static int[] countLines(JSONObject v) {
-        // 1. 原来就是富文本：按各段的换行数统计
+        // 1. 原來就是富文字：按各段的換行數統計
         JSONObject ct = v.get(KEY_CELL_TYPE) instanceof JSONObject ? v.getJSONObject(KEY_CELL_TYPE) : null;
         JSONArray runs = ct != null && "inlineStr".equals(ct.getString("t")) && ct.get(KEY_INLINE_STRINGS) instanceof JSONArray
                 ? ct.getJSONArray(KEY_INLINE_STRINGS) : null;
@@ -201,7 +201,7 @@ public final class AjExcelPreviewUtil {
             }
             return lines > 1 ? new int[]{lines, fontSize} : null;
         }
-        // 2. 普通文本：有公式、tb 为 0 或 1 时不处理
+        // 2. 普通文字：有公式、tb 為 0 或 1 時不處理
         if (StrUtil.isNotEmpty(v.getString(KEY_FORMULA))) {
             return null;
         }
@@ -215,7 +215,7 @@ public final class AjExcelPreviewUtil {
         if (breaks == 0) {
             return null;
         }
-        // 3. 转成一段富文本，段字体同单元格
+        // 3. 轉成一段富文字，段字型同單元格
         JSONObject run = new JSONObject();
         for (String key : FONT_KEYS) {
             if (v.get(key) != null) {
@@ -230,7 +230,7 @@ public final class AjExcelPreviewUtil {
             ct = new JSONObject();
             v.put(KEY_CELL_TYPE, ct);
         }
-        // 格式取文本（@）：Luckysheet 加载时，带 v、格式不是文本的单元格按值重新识别格式，富文本段被丢掉
+        // 格式取文字（@）：Luckysheet 載入時，帶 v、格式不是文字的單元格按值重新識別格式，富文欄位被丟掉
         ct.put("fa", "@");
         ct.put("t", "inlineStr");
         JSONArray inline = new JSONArray();
@@ -241,7 +241,7 @@ public final class AjExcelPreviewUtil {
     }
 
     /**
-     * 文本里的换行数：\r\n、\n、\r 各算一个
+     * 文字里的換行數：\r\n、\n、\r 各算一個
      */
     static int lineBreaks(String text) {
         if (text == null || text.isEmpty()) {
@@ -258,14 +258,14 @@ public final class AjExcelPreviewUtil {
     }
 
     /**
-     * 一行文字占的像素：字号（磅）换算成像素，加上 Luckysheet 每行的上下间距
+     * 一行文字佔的畫素：字號（磅）換算成畫素，加上 Luckysheet 每行的上下間距
      */
     static int lineHeight(int fontSize) {
         return Math.round(fontSize * 4f / 3f) + 4;
     }
 
     /**
-     * 是否纵向合并的起始格（rs 大于 1）：行高分摊到多行，不按单行撑高
+     * 是否縱向合併的起始格（rs 大於 1）：行高分攤到多行，不按單行撐高
      */
     private static boolean isVerticalMerge(JSONObject v) {
         JSONObject mc = v.get(KEY_MERGE_CELL) instanceof JSONObject ? v.getJSONObject(KEY_MERGE_CELL) : null;
@@ -274,7 +274,7 @@ public final class AjExcelPreviewUtil {
     }
 
     /**
-     * 是否合并区里被覆盖的单元格：mc 指向的起始格（r、c）不是本格
+     * 是否合併區裡被覆蓋的單元格：mc 指向的起始格（r、c）不是本格
      */
     private static boolean isMergeCovered(JSONObject v, int row, Integer column) {
         JSONObject mc = v.get(KEY_MERGE_CELL) instanceof JSONObject ? v.getJSONObject(KEY_MERGE_CELL) : null;

@@ -61,7 +61,7 @@ public interface TenantPackageService {
     PageResult<TenantPackageDO> getTenantPackagePage(TenantPackagePageReqVO pageReqVO);
 
     /**
-     * 校驗租戶套餐
+     * 驗證租戶套餐
      *
      * @param id 編號
      * @return 租戶套餐

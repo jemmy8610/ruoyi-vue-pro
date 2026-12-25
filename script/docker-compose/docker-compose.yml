@@ -1,6 +1,6 @@
-# 芋道 Boot 单体版 Docker Compose 入门部署：yudao-server + 前端 Nginx + MySQL + Redis
-# 使用说明见同目录 README.md；需 Docker Compose V2.20.2 及以上（docker compose 命令）
-# 本文件中的相对路径，均相对于本文件所在目录，与执行命令时的当前目录无关
+# 芋道 Boot 單體版 Docker Compose 入門部署：yudao-server + 前端 Nginx + MySQL + Redis
+# 使用說明見同目錄 README.md；需 Docker Compose V2.20.2 及以上（docker compose 命令）
+# 本檔案中的相對路徑，均相對於本檔案所在目錄，與執行命令時的目前目錄無關
 
 name: yudao-boot
 
@@ -14,12 +14,12 @@ services:
     environment:
       TZ: Asia/Shanghai
       MYSQL_DATABASE: ${MYSQL_DATABASE:-ruoyi-vue-pro}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?请在 .env 中设置 MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?請在 .env 中設定 MYSQL_ROOT_PASSWORD}
       MYSQL_USER: ${MYSQL_USER:-yudao}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?请在 .env 中设置 MYSQL_PASSWORD}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?請在 .env 中設定 MYSQL_PASSWORD}
     volumes:
       - mysql-data:/var/lib/mysql
-      # 仅在 mysql-data 卷为空（首次启动）时，按文件名顺序执行；SQL 文件不存在时直接报错，避免被创建成空目录
+      # 僅在 mysql-data 卷為空（首次啟動）時，按檔名順序執行；SQL 檔案不存在時直接報錯，避免被建立成空目錄
       - type: bind
         source: ../../sql/mysql/ruoyi-vue-pro.sql
         target: /docker-entrypoint-initdb.d/01-ruoyi-vue-pro.sql
@@ -39,16 +39,28 @@ services:
         bind:
           create_host_path: false
       - type: bind
-        source: ../../sql/mysql/bpm.sql
-        target: /docker-entrypoint-initdb.d/04-bpm.sql
+        source: ../../sql/mysql/report.sql
+        target: /docker-entrypoint-initdb.d/04-report.sql
         read_only: true
         bind:
           create_host_path: false
-    # 默认不对宿主机开放；需要本机客户端连接时，取消注释（避免与本机已有 3306 冲突）
+      - type: bind
+        source: ../../sql/mysql/orderfood.sql
+        target: /docker-entrypoint-initdb.d/05-orderfood.sql
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../sql/mysql/jimureport.sql
+        target: /docker-entrypoint-initdb.d/06-jimureport.sql
+        read_only: true
+        bind:
+          create_host_path: false
+    # 預設不對宿主機開放；需要本機客戶端連線時，取消註解（避免與本機已有 3306 衝突）
     # ports:
     #   - "127.0.0.1:13306:3306"
     healthcheck:
-      # 首次初始化时 MySQL 临时实例不监听 TCP，因此 127.0.0.1 可连通即表示初始化完成
+      # 首次初始化時 MySQL 臨時例項不監聽 TCP，因此 127.0.0.1 可連通即表示初始化完成
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
       interval: 10s
       timeout: 5s
@@ -58,12 +70,12 @@ services:
   redis:
     image: redis:7.4-alpine
     restart: unless-stopped
-    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?请在 .env 中设置 REDIS_PASSWORD}"]
+    command: ["redis-server", "--appendonly", "yes", "--requirepass", "${REDIS_PASSWORD:?請在 .env 中設定 REDIS_PASSWORD}"]
     environment:
       REDISCLI_AUTH: ${REDIS_PASSWORD}
     volumes:
       - redis-data:/data
-    # 默认不对宿主机开放；需要时取消注释（避免与本机已有 6379 冲突）
+    # 預設不對宿主機開放；需要時取消註解（避免與本機已有 6379 衝突）
     # ports:
     #   - "127.0.0.1:16379:6379"
     healthcheck:
@@ -73,7 +85,7 @@ services:
       retries: 10
 
   yudao-server:
-    # 使用模块自带的 Dockerfile，需先在源码根目录执行 mvn 打包，生成 yudao-server/target/yudao-server.jar
+    # 使用模組自帶的 Dockerfile，需先在原始碼根目錄執行 mvn 打包，生成 yudao-server/target/yudao-server.jar
     build:
       context: ../../yudao-server
     image: yudao-server:${IMAGE_TAG:-local}
@@ -81,7 +93,7 @@ services:
     environment:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
       JAVA_OPTS: ${JAVA_OPTS:--Xms512m -Xmx512m -Djava.security.egd=file:/dev/./urandom}
-      # 数据库：主库、从库都要覆盖，否则会使用 application-${SPRING_PROFILES_ACTIVE}.yaml 中的 127.0.0.1
+      # 資料庫：主庫、從庫都要覆蓋，否則會使用 application-${SPRING_PROFILES_ACTIVE}.yaml 中的 127.0.0.1
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-ruoyi-vue-pro}?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&nullCatalogMeansCurrent=true&rewriteBatchedStatements=true
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_USERNAME: ${MYSQL_USER:-yudao}
       SPRING_DATASOURCE_DYNAMIC_DATASOURCE_MASTER_PASSWORD: ${MYSQL_PASSWORD}
@@ -92,7 +104,7 @@ services:
       SPRING_DATA_REDIS_HOST: redis
       SPRING_DATA_REDIS_PORT: 6379
       SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD}
-      # 需与前端打包时的 VITE_APP_CAPTCHA_ENABLE 一致
+      # 需與前端打包時的 VITE_APP_CAPTCHA_ENABLE 一致
       YUDAO_CAPTCHA_ENABLE: ${YUDAO_CAPTCHA_ENABLE:-true}
       YUDAO_DEMO: "false"
     depends_on:
@@ -100,7 +112,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    # 默认只通过 web 的 Nginx 访问；需要直连后端排查时，取消注释
+    # 預設只透過 web 的 Nginx 訪問；需要直連後端排查時，取消註解
     # ports:
     #   - "127.0.0.1:48080:48080"
 
@@ -110,7 +122,7 @@ services:
     ports:
       - "${WEB_PORT:-8080}:80"
     volumes:
-      # 前端打包产物（包含 index.html 的目录内容）复制到 ./web/dist
+      # 前端打包產物（包含 index.html 的目錄內容）複製到 ./web/dist
       - type: bind
         source: ./web/dist
         target: /usr/share/nginx/html

@@ -50,7 +50,7 @@ public class HuaweiSmsClient extends AbstractSmsClient {
     }
 
     /**
-     * 引數校驗華為雲的 sender 通道號
+     * 引數驗證華為雲的 sender 通道號
      *
      * 原因是：華為雲傳送簡訊的時候，需要額外的引數 sender
      *
@@ -101,7 +101,7 @@ public class HuaweiSmsClient extends AbstractSmsClient {
     /**
      * 請求華為雲簡訊
      *
-     * @see <a href="https://support.huaweicloud.com/api-msgsms/sms_05_0046.html">認證鑑權</a>
+     * @see <a href="https://support.huaweicloud.com/api-msgsms/sms_05_0046.html">認證權限驗證</a>
      * @param uri 請求 URI
      * @param method 請求 Method
      * @param requestBody 請求 Body
@@ -139,7 +139,7 @@ public class HuaweiSmsClient extends AbstractSmsClient {
                 .setSuccess("DELIVRD".equals(params.get("status"))) // 是否接收成功
                 .setErrorCode(params.get("status")) // 狀態報告編碼
                 .setErrorMsg(params.get("statusDesc"))
-                .setMobile(params.get("to")) // 手機號
+                .setMobile(params.get("to")) // 手機號碼
                 .setReceiveTime(LocalDateTime.ofInstant(Instant.parse(params.get("updateTime")), ZoneId.of("UTC"))) // 狀態報告時間
                 .setSerialNo(params.get("smsMsgId")) // 傳送序列號
                 .setLogId(Long.valueOf(params.get("extend")))); // 使用者序列號
@@ -147,7 +147,7 @@ public class HuaweiSmsClient extends AbstractSmsClient {
 
     @Override
     public SmsTemplateRespDTO getSmsTemplate(String apiTemplateId) throws Throwable {
-        // 華為簡訊模板查詢和傳送簡訊，是不同的兩套 key 和 secret，與阿里、騰訊的區別較大，這裡模板查詢校驗暫不實現
+        // 華為簡訊範本查詢和傳送簡訊，是不同的兩套 key 和 secret，與阿里、騰訊的區別較大，這裡範本查詢驗證暫不實現
         String[] strs = apiTemplateId.split(" ");
         Assert.isTrue(strs.length == 2, "格式不正確，需要滿足：apiTemplateId sender");
         return new SmsTemplateRespDTO().setId(apiTemplateId).setContent(null)

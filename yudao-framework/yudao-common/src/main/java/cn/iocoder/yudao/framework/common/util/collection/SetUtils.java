@@ -5,9 +5,9 @@ import cn.hutool.core.collection.CollUtil;
 import java.util.Set;
 
 /**
- * Set 工具类
+ * Set 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class SetUtils {
 

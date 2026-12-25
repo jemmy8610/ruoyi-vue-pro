@@ -30,9 +30,9 @@ import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link RedisPendingMessageResendJob} 的单元测试类
+ * {@link RedisPendingMessageResendJob} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @ExtendWith(MockitoExtension.class)
 public class RedisPendingMessageResendJobTest {
@@ -66,7 +66,7 @@ public class RedisPendingMessageResendJobTest {
         };
         resendJob = new RedisPendingMessageResendJob(singletonList(listener), redisMQTemplate, redissonClient,
                 RedisPendingMessageResendJob.DEFAULT_RESEND_LOCK_KEY);
-        // mock 分布式锁
+        // mock 分散式鎖
         when(redissonClient.getLock(eq(RedisPendingMessageResendJob.DEFAULT_RESEND_LOCK_KEY))).thenReturn(lock);
         when(lock.tryLock()).thenReturn(true);
         when(lock.isHeldByCurrentThread()).thenReturn(true);
@@ -78,7 +78,7 @@ public class RedisPendingMessageResendJobTest {
     @Test
     @SuppressWarnings("unchecked")
     public void testMessageResend_success() {
-        // mock 数据：一条超时消息，一条未超时消息
+        // mock 資料：一條超時訊息，一條未超時訊息
         RecordId expiredId = RecordId.of("1-0");
         RecordId freshId = RecordId.of("2-0");
         mockPending(2L, List.of(buildPendingMessage(expiredId, Duration.ofMinutes(6)),
@@ -87,75 +87,75 @@ public class RedisPendingMessageResendJobTest {
         MapRecord<String, Object, Object> record = StreamRecords.newRecord().in(STREAM_KEY).withId(expiredId).ofMap(body);
         when(streamOperations.range(eq(STREAM_KEY), eq(buildIdRange(expiredId)))).thenReturn(singletonList(record));
 
-        // 调用
+        // 呼叫
         resendJob.messageResend();
-        // 断言：超时消息重新投递完整消息体，并 ack 原 pending 消息
+        // 斷言：超時訊息重新投遞完整訊息體，並 ack 原 pending 訊息
         ArgumentCaptor<Record<String, ?>> recordCaptor = ArgumentCaptor.forClass(Record.class);
         verify(streamOperations).add(recordCaptor.capture());
         assertEquals(STREAM_KEY, recordCaptor.getValue().getStream());
         assertEquals(body, recordCaptor.getValue().getValue());
         verify(streamOperations).acknowledge(eq(GROUP), eq(record));
-        // 断言：未超时消息不处理
+        // 斷言：未超時訊息不處理
         verify(streamOperations, never()).range(eq(STREAM_KEY), eq(buildIdRange(freshId)));
         verify(lock).unlock();
     }
 
     @Test
     public void testMessageResend_messageBodyNotExists() {
-        // mock 数据：消息体已被裁剪
+        // mock 資料：訊息體已被裁剪
         RecordId recordId = RecordId.of("1-0");
         mockPending(1L, singletonList(buildPendingMessage(recordId, Duration.ofMinutes(6))));
         when(streamOperations.range(eq(STREAM_KEY), eq(buildIdRange(recordId)))).thenReturn(Collections.emptyList());
 
-        // 调用
+        // 呼叫
         resendJob.messageResend();
-        // 断言：无法重新投递，直接 ack 清理 pending
+        // 斷言：無法重新投遞，直接 ack 清理 pending
         verify(streamOperations).acknowledge(eq(STREAM_KEY), eq(GROUP), eq(recordId));
         verify(streamOperations, never()).add(any(Record.class));
     }
 
     @Test
     public void testMessageResend_pendingBatchSize() {
-        // mock 数据：pending 数量超过单批上限
+        // mock 資料：pending 數量超過單批上限
         mockPending(5000L, Collections.emptyList());
 
-        // 调用
+        // 呼叫
         resendJob.messageResend();
-        // 断言：单次 XPENDING 最多扫描 1000 条
+        // 斷言：單次 XPENDING 最多掃描 1000 條
         verify(streamOperations).pending(eq(STREAM_KEY), eq(Consumer.from(GROUP, CONSUMER_NAME)),
                 eq(Range.unbounded()), eq(1000L));
     }
 
     @Test
     public void testMessageResend_pendingLessThanBatchSize() {
-        // mock 数据：pending 数量未超过单批上限
+        // mock 資料：pending 數量未超過單批上限
         mockPending(3L, Collections.emptyList());
 
-        // 调用
+        // 呼叫
         resendJob.messageResend();
-        // 断言：按实际数量扫描
+        // 斷言：按實際數量掃描
         verify(streamOperations).pending(eq(STREAM_KEY), eq(Consumer.from(GROUP, CONSUMER_NAME)),
                 eq(Range.unbounded()), eq(3L));
     }
 
     @Test
     public void testMessageResend_redisException() {
-        // mock 数据：读取消息体时 Redis 超时
+        // mock 資料：讀取訊息體時 Redis 超時
         RecordId recordId = RecordId.of("1-0");
         mockPending(1L, singletonList(buildPendingMessage(recordId, Duration.ofMinutes(6))));
         when(streamOperations.range(eq(STREAM_KEY), eq(buildIdRange(recordId))))
-                .thenThrow(new QueryTimeoutException("Redis 超时"));
+                .thenThrow(new QueryTimeoutException("Redis 超時"));
 
-        // 调用
+        // 呼叫
         resendJob.messageResend();
-        // 断言：保留 pending，不 ack 也不重新投递，等待下一轮重试
+        // 斷言：保留 pending，不 ack 也不重新投遞，等待下一輪重試
         verify(streamOperations, never()).acknowledge(anyString(), anyString(), any(RecordId[].class));
         verify(streamOperations, never()).acknowledge(anyString(), any(Record.class));
         verify(streamOperations, never()).add(any(Record.class));
         verify(lock).unlock();
     }
 
-    // ========== 随机对象 ==========
+    // ========== 隨機物件 ==========
 
     private void mockPending(Long pendingCount, List<PendingMessage> pendingMessages) {
         when(streamOperations.pending(eq(STREAM_KEY), eq(GROUP))).thenReturn(new PendingMessagesSummary(GROUP,

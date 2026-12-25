@@ -6,59 +6,59 @@ import lombok.Data;
 import java.time.LocalDateTime;
 import java.util.List;
 
-@Schema(description = "管理后台 - AJ 报表 Response VO")
+@Schema(description = "管理後台 - AJ 報表 Response VO")
 @Data
 public class AjReportRespVO {
 
-    @Schema(description = "编号", example = "1024")
+    @Schema(description = "編號", example = "1024")
     private Long id;
 
-    @Schema(description = "报表名称", example = "销售大屏")
+    @Schema(description = "報表名稱", example = "銷售大屏")
     private String name;
 
-    @Schema(description = "报表编码", example = "sales_screen")
+    @Schema(description = "報表編碼", example = "sales_screen")
     private String code;
 
-    @Schema(description = "分组")
+    @Schema(description = "分組")
     private String groupName;
 
-    @Schema(description = "报表类型，参见 AjReportTypeEnum 枚举", example = "screen")
+    @Schema(description = "報表型別，參見 AjReportTypeEnum 列舉", example = "screen")
     private String type;
 
-    @Schema(description = "缩略图，宿主文件服务返回的完整地址")
+    @Schema(description = "縮圖，宿主檔案服務返回的完整地址")
     private String picUrl;
 
-    @Schema(description = "报表描述")
+    @Schema(description = "報表描述")
     private String description;
 
-    @Schema(description = "报表作者")
+    @Schema(description = "報表作者")
     private String author;
 
-    @Schema(description = "下载次数", example = "0")
+    @Schema(description = "下載次數", example = "0")
     private Long downloadCount;
 
-    @Schema(description = "状态，参见 CommonStatusEnum 枚举", example = "0")
+    @Schema(description = "狀態，參見 CommonStatusEnum 列舉", example = "0")
     private Integer status;
 
-    @Schema(description = "关联的数据集编码；打印模板至多 1 个", example = "[\"order_list\"]")
+    @Schema(description = "關聯的資料集編碼；列印範本至多 1 個", example = "[\"order_list\"]")
     private List<String> setCodes;
 
-    @Schema(description = "版本号，修改时带回", example = "0")
+    @Schema(description = "版本號，修改時帶回", example = "0")
     private Integer version;
 
-    @Schema(description = "创建时间")
+    @Schema(description = "建立時間")
     private LocalDateTime createTime;
 
-    @Schema(description = "更新时间")
+    @Schema(description = "更新時間")
     private LocalDateTime updateTime;
 
-    @Schema(description = "可见范围：0 全部、1 指定；只在详情返回，列表、按编码获取时为空", example = "0")
+    @Schema(description = "可見範圍：0 全部、1 指定；只在詳情返回，列表、按編碼取得時為空", example = "0")
     private Integer viewScope;
 
-    @Schema(description = "指定可见的用户编号；只在详情返回", example = "[1, 100]")
+    @Schema(description = "指定可見的使用者編號；只在詳情返回", example = "[1, 100]")
     private List<Long> viewUserIds;
 
-    @Schema(description = "指定可见的角色编号；只在详情返回", example = "[2]")
+    @Schema(description = "指定可見的角色編號；只在詳情返回", example = "[2]")
     private List<Long> viewRoleIds;
 
 }

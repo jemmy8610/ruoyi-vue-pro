@@ -28,7 +28,7 @@ import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeC
 import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionUtil.exception0;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 通知公告")
+@Tag(name = "管理後台 - 通知公告")
 @RestController
 @RequestMapping("/system/notice")
 @Validated
@@ -80,7 +80,7 @@ public class NoticeController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "獲取通知公告列表")
+    @Operation(summary = "取得通知公告列表")
     @PreAuthorize("@ss.hasPermission('system:notice:query')")
     public CommonResult<PageResult<NoticeRespVO>> getNoticePage(@Validated NoticePageReqVO pageReqVO) {
         PageResult<NoticeDO> pageResult = noticeService.getNoticePage(pageReqVO);

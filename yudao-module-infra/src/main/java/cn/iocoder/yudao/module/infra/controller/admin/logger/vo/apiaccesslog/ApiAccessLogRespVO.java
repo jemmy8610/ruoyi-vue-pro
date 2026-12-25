@@ -10,90 +10,90 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理后台 - API 访问日志 Response VO")
+@Schema(description = "管理後台 - API 存取日誌 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class ApiAccessLogRespVO {
 
-    @Schema(description = "日志主键", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
-    @ExcelProperty("日志主键")
+    @Schema(description = "日誌主鍵", requiredMode = Schema.RequiredMode.REQUIRED, example = "1024")
+    @ExcelProperty("日誌主鍵")
     private Long id;
 
-    @Schema(description = "链路追踪编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "66600cb6-7852-11eb-9439-0242ac130002")
-    @ExcelProperty("链路追踪编号")
+    @Schema(description = "鏈路追蹤編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "66600cb6-7852-11eb-9439-0242ac130002")
+    @ExcelProperty("鏈路追蹤編號")
     private String traceId;
 
-    @Schema(description = "用户编号", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
-    @ExcelProperty("用户编号")
+    @Schema(description = "使用者編號", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")
+    @ExcelProperty("使用者編號")
     private Long userId;
 
-    @Schema(description = "用户类型，参见 UserTypeEnum 枚举", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
-    @ExcelProperty(value = "用户类型", converter = DictConvert.class)
+    @Schema(description = "使用者型別，參見 UserTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "2")
+    @ExcelProperty(value = "使用者型別", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.USER_TYPE)
     private Integer userType;
 
-    @Schema(description = "应用名", requiredMode = Schema.RequiredMode.REQUIRED, example = "dashboard")
-    @ExcelProperty("应用名")
+    @Schema(description = "應用名", requiredMode = Schema.RequiredMode.REQUIRED, example = "dashboard")
+    @ExcelProperty("應用名")
     private String applicationName;
 
-    @Schema(description = "请求方法名", requiredMode = Schema.RequiredMode.REQUIRED, example = "GET")
-    @ExcelProperty("请求方法名")
+    @Schema(description = "請求方法名", requiredMode = Schema.RequiredMode.REQUIRED, example = "GET")
+    @ExcelProperty("請求方法名")
     private String requestMethod;
 
-    @Schema(description = "请求地址", requiredMode = Schema.RequiredMode.REQUIRED, example = "/xxx/yyy")
-    @ExcelProperty("请求地址")
+    @Schema(description = "請求地址", requiredMode = Schema.RequiredMode.REQUIRED, example = "/xxx/yyy")
+    @ExcelProperty("請求地址")
     private String requestUrl;
 
-    @Schema(description = "请求参数")
-    @ExcelProperty("请求参数")
+    @Schema(description = "請求引數")
+    @ExcelProperty("請求引數")
     private String requestParams;
 
-    @Schema(description = "响应结果")
-    @ExcelProperty("响应结果")
+    @Schema(description = "響應結果")
+    @ExcelProperty("響應結果")
     private String responseBody;
 
-    @Schema(description = "用户 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "127.0.0.1")
-    @ExcelProperty("用户 IP")
+    @Schema(description = "使用者 IP", requiredMode = Schema.RequiredMode.REQUIRED, example = "127.0.0.1")
+    @ExcelProperty("使用者 IP")
     private String userIp;
 
-    @Schema(description = "浏览器 UA", requiredMode = Schema.RequiredMode.REQUIRED, example = "Mozilla/5.0")
-    @ExcelProperty("浏览器 UA")
+    @Schema(description = "瀏覽器 UA", requiredMode = Schema.RequiredMode.REQUIRED, example = "Mozilla/5.0")
+    @ExcelProperty("瀏覽器 UA")
     private String userAgent;
 
-    @Schema(description = "操作模块", requiredMode = Schema.RequiredMode.REQUIRED, example = "商品模块")
-    @ExcelProperty("操作模块")
+    @Schema(description = "操作模組", requiredMode = Schema.RequiredMode.REQUIRED, example = "商品模組")
+    @ExcelProperty("操作模組")
     private String operateModule;
 
-    @Schema(description = "操作名", requiredMode = Schema.RequiredMode.REQUIRED, example = "创建商品")
+    @Schema(description = "操作名", requiredMode = Schema.RequiredMode.REQUIRED, example = "建立商品")
     @ExcelProperty("操作名")
     private String operateName;
 
-    @Schema(description = "操作分类", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
-    @ExcelProperty(value = "操作分类", converter = DictConvert.class)
+    @Schema(description = "操作分類", requiredMode = Schema.RequiredMode.REQUIRED, example = "1")
+    @ExcelProperty(value = "操作分類", converter = DictConvert.class)
     @DictFormat(DictTypeConstants.OPERATE_TYPE)
     private Integer operateType;
 
-    @Schema(description = "开始请求时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("开始请求时间")
+    @Schema(description = "開始請求時間", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("開始請求時間")
     private LocalDateTime beginTime;
 
-    @Schema(description = "结束请求时间", requiredMode = Schema.RequiredMode.REQUIRED)
-    @ExcelProperty("结束请求时间")
+    @Schema(description = "結束請求時間", requiredMode = Schema.RequiredMode.REQUIRED)
+    @ExcelProperty("結束請求時間")
     private LocalDateTime endTime;
 
-    @Schema(description = "执行时长", requiredMode = Schema.RequiredMode.REQUIRED, example = "100")
-    @ExcelProperty("执行时长")
+    @Schema(description = "執行時長", requiredMode = Schema.RequiredMode.REQUIRED, example = "100")
+    @ExcelProperty("執行時長")
     private Integer duration;
 
-    @Schema(description = "结果码", requiredMode = Schema.RequiredMode.REQUIRED, example = "0")
-    @ExcelProperty("结果码")
+    @Schema(description = "結果碼", requiredMode = Schema.RequiredMode.REQUIRED, example = "0")
+    @ExcelProperty("結果碼")
     private Integer resultCode;
 
-    @Schema(description = "结果提示", example = "芋道源码，牛逼！")
-    @ExcelProperty("结果提示")
+    @Schema(description = "結果提示", example = "芋道原始碼，牛逼！")
+    @ExcelProperty("結果提示")
     private String resultMsg;
 
-    @Schema(description = "创建时间", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "建立時間", requiredMode = Schema.RequiredMode.REQUIRED)
     private LocalDateTime createTime;
 
 }

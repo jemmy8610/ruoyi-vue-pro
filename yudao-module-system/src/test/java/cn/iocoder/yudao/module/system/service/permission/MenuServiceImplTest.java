@@ -63,30 +63,30 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreateMenu_success() {
-        // mock 数据（构造父菜单）
+        // mock 資料（構造父選單）
         MenuDO menuDO = buildMenuDO(MenuTypeEnum.MENU,
                 "parent", 0L);
         menuMapper.insert(menuDO);
         Long parentId = menuDO.getId();
-        // 准备参数
+        // 準備引數
         MenuSaveVO reqVO = randomPojo(MenuSaveVO.class, o -> {
             o.setParentId(parentId);
             o.setName("testSonName");
             o.setType(MenuTypeEnum.MENU.getType());
-        }).setId(null); // 防止 id 被赋值
+        }).setId(null); // 防止 id 被賦值
         Long menuId = menuService.createMenu(reqVO);
 
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         MenuDO dbMenu = menuMapper.selectById(menuId);
         assertPojoEquals(reqVO, dbMenu, "id");
     }
 
     @Test
     public void testUpdateMenu_success() {
-        // mock 数据（构造父子菜单）
+        // mock 資料（構造父子選單）
         MenuDO sonMenuDO = createParentAndSonMenu();
         Long sonId = sonMenuDO.getId();
-        // 准备参数
+        // 準備引數
         MenuSaveVO reqVO = randomPojo(MenuSaveVO.class, o -> {
             o.setId(sonId);
             o.setName("testSonName"); // 修改名字
@@ -94,32 +94,32 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
             o.setType(MenuTypeEnum.MENU.getType());
         });
 
-        // 调用
+        // 呼叫
         menuService.updateMenu(reqVO);
-        // 校验记录的属性是否正确
+        // 驗證記錄的屬性是否正確
         MenuDO dbMenu = menuMapper.selectById(sonId);
         assertPojoEquals(reqVO, dbMenu);
     }
 
     @Test
     public void testUpdateMenu_sonIdNotExist() {
-        // 准备参数
+        // 準備引數
         MenuSaveVO reqVO = randomPojo(MenuSaveVO.class);
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> menuService.updateMenu(reqVO), MENU_NOT_EXISTS);
     }
 
     @Test
     public void testDeleteMenu_success() {
-        // mock 数据
+        // mock 資料
         MenuDO menuDO = randomPojo(MenuDO.class);
         menuMapper.insert(menuDO);
-        // 准备参数
+        // 準備引數
         Long id = menuDO.getId();
 
-        // 调用
+        // 呼叫
         menuService.deleteMenu(id);
-        // 断言
+        // 斷言
         MenuDO dbMenuDO = menuMapper.selectById(id);
         assertNull(dbMenuDO);
         verify(permissionService).processMenuDeleted(id);
@@ -133,26 +133,26 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testDeleteMenu_existChildren() {
-        // mock 数据（构造父子菜单）
+        // mock 資料（構造父子選單）
         MenuDO sonMenu = createParentAndSonMenu();
-        // 准备参数
+        // 準備引數
         Long parentId = sonMenu.getParentId();
 
-        // 调用并断言异常
+        // 呼叫並斷言異常
         assertServiceException(() -> menuService.deleteMenu(parentId), MENU_EXISTS_CHILDREN);
     }
 
     @Test
     public void testGetMenuList_all() {
-        // mock 数据
+        // mock 資料
         MenuDO menu100 = randomPojo(MenuDO.class);
         menuMapper.insert(menu100);
         MenuDO menu101 = randomPojo(MenuDO.class);
         menuMapper.insert(menu101);
 
-        // 调用
+        // 呼叫
         List<MenuDO> list = menuService.getMenuList();
-        // 断言：列表查询没有排序，按编号匹配后比较
+        // 斷言：列表查詢沒有排序，按編號匹配後比較
         assertEquals(2, list.size());
         Map<Long, MenuDO> menuMap = convertMap(list, MenuDO::getId);
         assertPojoEquals(menu100, menuMap.get(menu100.getId()));
@@ -161,91 +161,91 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetMenuList() {
-        // 准备参数
+        // 準備引數
         MenuListReqVO reqVO = new MenuListReqVO().setName("芋").setStatus(CommonStatusEnum.ENABLE.getStatus());
-        // mock 数据
+        // mock 資料
         MenuDO menuDO = randomPojo(MenuDO.class, o -> o.setName("芋艿").setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menuDO);
-        // 测试 status 不匹配
+        // 測試 status 不匹配
         menuMapper.insert(cloneIgnoreId(menuDO, o -> o.setStatus(CommonStatusEnum.DISABLE.getStatus())));
-        // 测试 name 不匹配
+        // 測試 name 不匹配
         menuMapper.insert(cloneIgnoreId(menuDO, o -> o.setName("艿")));
 
-        // 调用
+        // 呼叫
         List<MenuDO> result = menuService.getMenuList(reqVO);
-        // 断言
+        // 斷言
         assertEquals(1, result.size());
         assertPojoEquals(menuDO, result.get(0));
     }
 
     @Test
     public void testGetMenuListByTenant() {
-        // 准备参数
+        // 準備引數
         MenuListReqVO reqVO = new MenuListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus());
-        // mock 数据
+        // mock 資料
         MenuDO menu100 = randomPojo(MenuDO.class, o -> o.setId(100L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu100);
         MenuDO menu101 = randomPojo(MenuDO.class, o -> o.setId(101L).setStatus(CommonStatusEnum.DISABLE.getStatus()));
         menuMapper.insert(menu101);
         MenuDO menu102 = randomPojo(MenuDO.class, o -> o.setId(102L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu102);
-        // mock 过滤菜单
+        // mock 過濾選單
         Set<Long> menuIds = asSet(100L, 101L);
         doNothing().when(tenantService).handleTenantMenu(argThat(handler -> {
             handler.handle(menuIds);
             return true;
         }));
 
-        // 调用
+        // 呼叫
         List<MenuDO> result = menuService.getMenuListByTenant(reqVO);
-        // 断言
+        // 斷言
         assertEquals(1, result.size());
         assertPojoEquals(menu100, result.get(0));
     }
 
     @Test
     public void testGetMenuListByTenant_tenantDisable() {
-        // 准备参数
+        // 準備引數
         MenuListReqVO reqVO = new MenuListReqVO().setStatus(CommonStatusEnum.ENABLE.getStatus());
-        // mock 数据
+        // mock 資料
         MenuDO menu100 = randomPojo(MenuDO.class, o -> o.setId(100L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu100);
         MenuDO menu101 = randomPojo(MenuDO.class, o -> o.setId(101L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu101);
-        // mock 禁用多租户：TenantService 不执行过滤处理器
+        // mock 禁用多租戶：TenantService 不執行過濾處理器
         doNothing().when(tenantService).handleTenantMenu(any());
 
-        // 调用
+        // 呼叫
         List<MenuDO> result = menuService.getMenuListByTenant(reqVO);
-        // 断言：返回全部菜单
+        // 斷言：返回全部選單
         assertEquals(asSet(100L, 101L), convertSet(result, MenuDO::getId));
     }
 
     @Test
     public void testGetMenuListByTenant_systemTenant() {
-        // 准备参数
+        // 準備引數
         MenuListReqVO reqVO = new MenuListReqVO();
-        // mock 数据
+        // mock 資料
         MenuDO menu100 = randomPojo(MenuDO.class, o -> o.setId(100L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu100);
         MenuDO menu101 = randomPojo(MenuDO.class, o -> o.setId(101L).setStatus(CommonStatusEnum.ENABLE.getStatus()));
         menuMapper.insert(menu101);
-        // mock 系统租户：处理器得到全量菜单编号
+        // mock 系統租戶：處理器得到全量選單編號
         doNothing().when(tenantService).handleTenantMenu(argThat(handler -> {
             handler.handle(asSet(100L, 101L));
             return true;
         }));
 
-        // 调用
+        // 呼叫
         List<MenuDO> result = menuService.getMenuListByTenant(reqVO);
-        // 断言：返回全部菜单
+        // 斷言：返回全部選單
         assertEquals(asSet(100L, 101L), convertSet(result, MenuDO::getId));
     }
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
     public void testGetMenuListByTenant_visitTenant(boolean superAdmin) {
-        // mock 数据：访问租户的套餐只开通菜单 100
+        // mock 資料：訪問租戶的套餐只開通選單 100
         int status = CommonStatusEnum.ENABLE.getStatus();
         menuMapper.insert(randomPojo(MenuDO.class, o -> o.setId(100L).setStatus(status)));
         menuMapper.insert(randomPojo(MenuDO.class, o -> o.setId(101L).setStatus(status)));
@@ -256,7 +256,7 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
             invocation.<TenantMenuHandler>getArgument(0).handle(asSet(100L));
             return null;
         }).when(tenantService).handleTenantMenu(any());
-        // mock 方法：在登录租户查询用户角色
+        // mock 方法：在登入租戶查詢使用者角色
         SecurityFrameworkUtils.setLoginUser(new LoginUser().setId(10L).setTenantId(1L).setVisitTenantId(121L),
                 new MockHttpServletRequest());
         when(permissionService.hasAnyRoles(10L, RoleCodeEnum.SUPER_ADMIN.getCode())).thenAnswer(invocation -> {
@@ -265,10 +265,10 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
         });
         MenuListReqVO reqVO = new MenuListReqVO().setStatus(status);
 
-        // 调用
+        // 呼叫
         TenantUtils.execute(121L, () -> {
             List<MenuDO> result = menuService.getMenuListByTenant(reqVO);
-            // 断言：超管跳过套餐过滤，两个场景都保留状态筛选和访问租户上下文
+            // 斷言：超管跳過套餐過濾，兩個場景都保留狀態篩選和訪問租戶上下文
             assertEquals(superAdmin ? asSet(100L, 101L) : asSet(100L), convertSet(result, MenuDO::getId));
             assertEquals(121L, TenantContextHolder.getTenantId());
         });
@@ -277,72 +277,72 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetMenuIdListByPermissionFromCache() {
-        // mock 数据
+        // mock 資料
         MenuDO menu100 = randomPojo(MenuDO.class);
         menuMapper.insert(menu100);
         MenuDO menu101 = randomPojo(MenuDO.class);
         menuMapper.insert(menu101);
-        // 准备参数
+        // 準備引數
         String permission = menu100.getPermission();
 
-        // 调用
+        // 呼叫
         List<Long> ids = menuService.getMenuIdListByPermissionFromCache(permission);
-        // 断言
+        // 斷言
         assertEquals(1, ids.size());
         assertEquals(menu100.getId(), ids.get(0));
     }
 
     @Test
     public void testGetMenuList_ids() {
-        // mock 数据
+        // mock 資料
         MenuDO menu100 = randomPojo(MenuDO.class);
         menuMapper.insert(menu100);
         MenuDO menu101 = randomPojo(MenuDO.class);
         menuMapper.insert(menu101);
-        // 准备参数
+        // 準備引數
         Collection<Long> ids = Collections.singleton(menu100.getId());
 
-        // 调用
+        // 呼叫
         List<MenuDO> list = menuService.getMenuList(ids);
-        // 断言
+        // 斷言
         assertEquals(1, list.size());
         assertPojoEquals(menu100, list.get(0));
     }
 
     @Test
     public void testGetMenuList_idsEmpty() {
-        // 调用，并断言
+        // 呼叫，並斷言
         assertTrue(menuService.getMenuList((Collection<Long>) null).isEmpty());
         assertTrue(menuService.getMenuList(Collections.<Long>emptyList()).isEmpty());
-        // 断言：不查询数据库
+        // 斷言：不查詢資料庫
         verify(menuMapper, never()).selectByIds(anyCollection());
     }
 
     @Test
     public void testGetMenuList_idsMoreThanBatchSize() {
-        // mock 数据（1001 个菜单，超过 Oracle IN 的 1000 个限制）
+        // mock 資料（1001 個選單，超過 Oracle IN 的 1000 個限制）
         Set<Long> menuIds = new HashSet<>();
         for (int i = 0; i < 1001; i++) {
             MenuDO menu = buildMenuDO(MenuTypeEnum.MENU, "menu" + i, ID_ROOT);
             menuMapper.insert(menu);
             menuIds.add(menu.getId());
         }
-        // mock 数据（已删除的菜单）
+        // mock 資料（已刪除的選單）
         MenuDO deletedMenu = buildMenuDO(MenuTypeEnum.MENU, "deleted", ID_ROOT);
         menuMapper.insert(deletedMenu);
         menuMapper.deleteById(deletedMenu.getId());
-        // 准备参数（包含重复、不存在、已删除的编号）
+        // 準備引數（包含重複、不存在、已刪除的編號）
         List<Long> ids = new ArrayList<>(menuIds);
         ids.add(ids.get(0));
         ids.add(Long.MAX_VALUE);
         ids.add(deletedMenu.getId());
 
-        // 调用
+        // 呼叫
         List<MenuDO> list = menuService.getMenuList(ids);
-        // 断言：结果完整，且不重复
+        // 斷言：結果完整，且不重複
         assertEquals(1001, list.size());
         assertEquals(menuIds, convertSet(list, MenuDO::getId));
-        // 断言：每批 IN 不超过 1000 个（Oracle 限制）
+        // 斷言：每批 IN 不超過 1000 個（Oracle 限制）
         ArgumentCaptor<Collection<Long>> batchIdsCaptor = ArgumentCaptor.forClass(Collection.class);
         verify(menuMapper, atLeastOnce()).selectByIds(batchIdsCaptor.capture());
         for (Collection<Long> batchIds : batchIdsCaptor.getAllValues()) {
@@ -352,80 +352,80 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetMenu() {
-        // mock 数据
+        // mock 資料
         MenuDO menu = randomPojo(MenuDO.class);
         menuMapper.insert(menu);
-        // 准备参数
+        // 準備引數
         Long id = menu.getId();
 
-        // 调用
+        // 呼叫
         MenuDO dbMenu = menuService.getMenu(id);
-        // 断言
+        // 斷言
         assertPojoEquals(menu, dbMenu);
     }
 
     @Test
     public void testValidateParentMenu_success() {
-        // mock 数据
+        // mock 資料
         MenuDO menuDO = buildMenuDO(MenuTypeEnum.MENU, "parent", 0L);
         menuMapper.insert(menuDO);
-        // 准备参数
+        // 準備引數
         Long parentId = menuDO.getId();
 
-        // 调用，无需断言
+        // 呼叫，無需斷言
         menuService.validateParentMenu(parentId, null);
     }
 
     @Test
     public void testValidateParentMenu_canNotSetSelfToBeParent() {
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> menuService.validateParentMenu(1L, 1L),
                 MENU_PARENT_ERROR);
     }
 
     @Test
     public void testValidateParentMenu_parentNotExist() {
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> menuService.validateParentMenu(randomLongId(), null),
                 MENU_PARENT_NOT_EXISTS);
     }
 
     @Test
     public void testValidateParentMenu_parentTypeError() {
-        // mock 数据
+        // mock 資料
         MenuDO menuDO = buildMenuDO(MenuTypeEnum.BUTTON, "parent", 0L);
         menuMapper.insert(menuDO);
-        // 准备参数
+        // 準備引數
         Long parentId = menuDO.getId();
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> menuService.validateParentMenu(parentId, null),
                 MENU_PARENT_NOT_DIR_OR_MENU);
     }
 
     @Test
     public void testValidateMenu_Name_success() {
-        // mock 父子菜单
+        // mock 父子選單
         MenuDO sonMenu = createParentAndSonMenu();
-        // 准备参数
+        // 準備引數
         Long parentId = sonMenu.getParentId();
         Long otherSonMenuId = randomLongId();
         String otherSonMenuName = randomString();
 
-        // 调用，无需断言
+        // 呼叫，無需斷言
         menuService.validateMenuName(parentId, otherSonMenuName, otherSonMenuId);
     }
 
     @Test
     public void testValidateMenu_sonMenuNameNameDuplicate() {
-        // mock 父子菜单
+        // mock 父子選單
         MenuDO sonMenu = createParentAndSonMenu();
-        // 准备参数
+        // 準備引數
         Long parentId = sonMenu.getParentId();
         Long otherSonMenuId = randomLongId();
-        String otherSonMenuName = sonMenu.getName(); //相同名称
+        String otherSonMenuName = sonMenu.getName(); //相同名稱
 
-        // 调用，并断言异常
+        // 呼叫，並斷言異常
         assertServiceException(() -> menuService.validateMenuName(parentId, otherSonMenuName, otherSonMenuId),
                 MENU_NAME_DUPLICATE);
     }
@@ -433,15 +433,15 @@ public class MenuServiceImplTest extends BaseDbUnitTest {
     // ====================== 初始化方法 ======================
 
     /**
-     * 插入父子菜单，返回子菜单
+     * 插入父子選單，返回子選單
      *
-     * @return 子菜单
+     * @return 子選單
      */
     private MenuDO createParentAndSonMenu() {
-        // 构造父子菜单
+        // 構造父子選單
         MenuDO parentMenuDO = buildMenuDO(MenuTypeEnum.MENU, "parent", ID_ROOT);
         menuMapper.insert(parentMenuDO);
-        // 构建子菜单
+        // 構建子選單
         MenuDO sonMenuDO = buildMenuDO(MenuTypeEnum.MENU, "testSonName",
                 parentMenuDO.getParentId());
         menuMapper.insert(sonMenuDO);

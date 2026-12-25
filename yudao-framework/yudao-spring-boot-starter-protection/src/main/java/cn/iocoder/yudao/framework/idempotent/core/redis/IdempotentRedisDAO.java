@@ -6,19 +6,19 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import java.util.concurrent.TimeUnit;
 
 /**
- * 幂等 Redis DAO
+ * 冪等 Redis DAO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 public class IdempotentRedisDAO {
 
     /**
-     * 幂等操作
+     * 冪等操作
      *
-     * KEY 格式：idempotent:%s // 参数为 uuid
+     * KEY 格式：idempotent:%s // 引數為 uuid
      * VALUE 格式：String
-     * 过期时间：不固定
+     * 過期時間：不固定
      */
     private static final String IDEMPOTENT = "idempotent:%s";
 

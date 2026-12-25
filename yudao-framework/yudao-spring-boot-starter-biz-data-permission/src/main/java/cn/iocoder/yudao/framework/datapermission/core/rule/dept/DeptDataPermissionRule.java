@@ -31,28 +31,28 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * 基于部门的 {@link DataPermissionRule} 数据权限规则实现
+ * 基於部門的 {@link DataPermissionRule} 資料許可權規則實現
  *
- * 注意，使用 DeptDataPermissionRule 时，需要保证表中有 dept_id 部门编号的字段，可自定义。
+ * 注意，使用 DeptDataPermissionRule 時，需要保證表中有 dept_id 部門編號的欄位，可自定義。
  *
- * 实际业务场景下，会存在一个经典的问题？当用户修改部门时，冗余的 dept_id 是否需要修改？
- * 1. 一般情况下，dept_id 不进行修改，则会导致用户看不到之前的数据。【yudao-server 采用该方案】
- * 2. 部分情况下，希望该用户还是能看到之前的数据，则有两种方式解决：【需要你改造该 DeptDataPermissionRule 的实现代码】
- *  1）编写洗数据的脚本，将 dept_id 修改成新部门的编号；【建议】
- *      最终过滤条件是 WHERE dept_id = ?
- *  2）洗数据的话，可能涉及的数据量较大，也可以采用 user_id 进行过滤的方式，此时需要获取到 dept_id 对应的所有 user_id 用户编号；
- *      最终过滤条件是 WHERE user_id IN (?, ?, ? ...)
- *  3）想要保证原 dept_id 和 user_id 都可以看的到，此时使用 dept_id 和 user_id 一起过滤；
- *      最终过滤条件是 WHERE dept_id = ? OR user_id IN (?, ?, ? ...)
+ * 實際業務場景下，會存在一個經典的問題？當使用者修改部門時，冗餘的 dept_id 是否需要修改？
+ * 1. 一般情況下，dept_id 不進行修改，則會導致使用者看不到之前的資料。【yudao-server 採用該方案】
+ * 2. 部分情況下，希望該使用者還是能看到之前的資料，則有兩種方式解決：【需要你改造該 DeptDataPermissionRule 的實現程式碼】
+ *  1）編寫洗資料的指令碼，將 dept_id 修改成新部門的編號；【建議】
+ *      最終過濾條件是 WHERE dept_id = ?
+ *  2）洗資料的話，可能涉及的資料量較大，也可以採用 user_id 進行過濾的方式，此時需要取得到 dept_id 對應的所有 user_id 使用者編號；
+ *      最終過濾條件是 WHERE user_id IN (?, ?, ? ...)
+ *  3）想要保證原 dept_id 和 user_id 都可以看的到，此時使用 dept_id 和 user_id 一起過濾；
+ *      最終過濾條件是 WHERE dept_id = ? OR user_id IN (?, ?, ? ...)
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @AllArgsConstructor
 @Slf4j
 public class DeptDataPermissionRule implements DataPermissionRule {
 
     /**
-     * LoginUser 的 Context 缓存 Key
+     * LoginUser 的 Context 快取 Key
      */
     protected static final String CONTEXT_KEY = DeptDataPermissionRule.class.getSimpleName();
 
@@ -62,19 +62,19 @@ public class DeptDataPermissionRule implements DataPermissionRule {
     private final PermissionCommonApi permissionApi;
 
     /**
-     * 基于部门的表字段配置
-     * 一般情况下，每个表的部门编号字段是 dept_id，通过该配置自定义。
+     * 基於部門的表欄位配置
+     * 一般情況下，每個表的部門編號欄位是 dept_id，透過該配置自定義。
      *
      * key：表名
-     * value：字段名
+     * value：欄位名
      */
     private final Map<String, String> deptColumns = new HashMap<>();
     /**
-     * 基于用户的表字段配置
-     * 一般情况下，每个表的本人编号字段默认是 user_id，通过该配置自定义。
+     * 基於使用者的表欄位配置
+     * 一般情況下，每個表的本人編號欄位預設是 user_id，透過該配置自定義。
      *
      * key：表名
-     * value：字段名
+     * value：欄位名
      */
     private final Map<String, String> userColumns = new HashMap<>();
     /**
@@ -89,51 +89,51 @@ public class DeptDataPermissionRule implements DataPermissionRule {
 
     @Override
     public Expression getExpression(String tableName, Alias tableAlias) {
-        // 只有有登陆用户的情况下，才进行数据权限的处理
+        // 只有有登陸使用者的情況下，才進行資料許可權的處理
         LoginUser loginUser = SecurityFrameworkUtils.getLoginUser();
         if (loginUser == null) {
             return null;
         }
-        // 只有管理员类型的用户，才进行数据权限的处理
+        // 只有管理員型別的使用者，才進行資料許可權的處理
         if (ObjUtil.notEqual(loginUser.getUserType(), UserTypeEnum.ADMIN.getValue())) {
             return null;
         }
 
-        // 获得数据权限
+        // 獲得資料許可權
         DeptDataPermissionRespDTO deptDataPermission = loginUser.getContext(CONTEXT_KEY, DeptDataPermissionRespDTO.class);
-        // 从上下文中拿不到，则调用逻辑进行获取
+        // 從上下文中拿不到，則呼叫邏輯進行取得
         if (deptDataPermission == null) {
             deptDataPermission = permissionApi.getDeptDataPermission(loginUser.getId());
             if (deptDataPermission == null) {
-                log.error("[getExpression][LoginUser({}) 获取数据权限为 null]", JsonUtils.toJsonString(loginUser));
-                throw new NullPointerException(String.format("LoginUser(%d) Table(%s/%s) 未返回数据权限",
+                log.error("[getExpression][LoginUser({}) 取得資料許可權為 null]", JsonUtils.toJsonString(loginUser));
+                throw new NullPointerException(String.format("LoginUser(%d) Table(%s/%s) 未返回資料許可權",
                         loginUser.getId(), tableName, tableAlias.getName()));
             }
-            // 添加到上下文中，避免重复计算
+            // 新增到上下文中，避免重複計算
             loginUser.setContext(CONTEXT_KEY, deptDataPermission);
         }
 
-        // 情况一，如果是 ALL 可查看全部，则无需拼接条件
+        // 情況一，如果是 ALL 可檢視全部，則無需拼接條件
         if (deptDataPermission.getAll()) {
             return null;
         }
 
-        // 情况二，即不能查看部门，又不能查看自己，则说明 100% 无权限
+        // 情況二，即不能檢視部門，又不能檢視自己，則說明 100% 無許可權
         if (CollUtil.isEmpty(deptDataPermission.getDeptIds())
             && Boolean.FALSE.equals(deptDataPermission.getSelf())) {
-            return new EqualsTo(null, null); // WHERE null = null，可以保证返回的数据为空
+            return new EqualsTo(null, null); // WHERE null = null，可以保證返回的資料為空
         }
 
-        // 情况三，拼接 Dept 和 User 的条件，最后组合
+        // 情況三，拼接 Dept 和 User 的條件，最後組合
         Expression deptExpression = buildDeptExpression(tableName,tableAlias, deptDataPermission.getDeptIds());
         Expression userExpression = buildUserExpression(tableName, tableAlias, deptDataPermission.getSelf(), loginUser.getId());
         if (deptExpression == null && userExpression == null) {
-            // TODO 芋艿：获得不到条件的时候，暂时不抛出异常，而是不返回数据
-            log.warn("[getExpression][LoginUser({}) Table({}/{}) DeptDataPermission({}) 构建的条件为空]",
+            // TODO 芋艿：獲得不到條件的時候，暫時不丟擲異常，而是不返回資料
+            log.warn("[getExpression][LoginUser({}) Table({}/{}) DeptDataPermission({}) 構建的條件為空]",
                     JsonUtils.toJsonString(loginUser), tableName, tableAlias, JsonUtils.toJsonString(deptDataPermission));
-//            throw new NullPointerException(String.format("LoginUser(%d) Table(%s/%s) 构建的条件为空",
+//            throw new NullPointerException(String.format("LoginUser(%d) Table(%s/%s) 構建的條件為空",
 //                    loginUser.getId(), tableName, tableAlias.getName()));
-            return new EqualsTo(null, null); // WHERE null = null，可以保证返回的数据为空
+            return new EqualsTo(null, null); // WHERE null = null，可以保證返回的資料為空
         }
         if (deptExpression == null) {
             return userExpression;
@@ -141,38 +141,38 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         if (userExpression == null) {
             return deptExpression;
         }
-        // 目前，如果有指定部门 + 可查看自己，采用 OR 条件。即，WHERE (dept_id IN ? OR user_id = ?)
+        // 目前，如果有指定部門 + 可檢視自己，採用 OR 條件。即，WHERE (dept_id IN ? OR user_id = ?)
         return new ParenthesedExpressionList(new OrExpression(deptExpression, userExpression));
     }
 
     /**
-     * 构建按部门过滤的条件，即 dept_id IN (...)
+     * 構建按部門過濾的條件，即 dept_id IN (...)
      *
-     * 表没有配置部门字段，或可查看的部门为空时，返回 null，表示不从部门维度加条件。
+     * 表沒有配置部門欄位，或可檢視的部門為空時，返回 null，表示不從部門維度加條件。
      */
     private Expression buildDeptExpression(String tableName, Alias tableAlias, Set<Long> deptIds) {
-        // 如果不存在配置，则无需作为条件
+        // 如果不存在配置，則無需作為條件
         String columnName = deptColumns.get(tableName);
         if (StrUtil.isEmpty(columnName)) {
             return null;
         }
-        // 如果为空，则无条件
+        // 如果為空，則無條件
         if (CollUtil.isEmpty(deptIds)) {
             return null;
         }
-        // 拼接条件
+        // 拼接條件
         return new InExpression(MyBatisUtils.buildColumn(tableName, tableAlias, columnName),
-                // Parenthesis 的目的，是提供 (1,2,3) 的 () 左右括号
+                // Parenthesis 的目的，是提供 (1,2,3) 的 () 左右括號
                 new ParenthesedExpressionList(new ExpressionList<LongValue>(CollectionUtils.convertList(deptIds, LongValue::new))));
     }
 
     /**
-     * 构建按本人过滤的条件，即 user_id = 当前用户编号
+     * 構建按本人過濾的條件，即 user_id = 目前使用者編號
      *
-     * self 明确为 false，或表没有配置用户字段时，返回 null，表示不从用户维度加条件；self 为 null 时不视为 false，仍按用户字段拼接。
+     * self 明確為 false，或表沒有配置使用者欄位時，返回 null，表示不從使用者維度加條件；self 為 null 時不視為 false，仍按使用者欄位拼接。
      */
     private Expression buildUserExpression(String tableName, Alias tableAlias, Boolean self, Long userId) {
-        // 如果不查看自己，则无需作为条件
+        // 如果不檢視自己，則無需作為條件
         if (Boolean.FALSE.equals(self)) {
             return null;
         }
@@ -180,11 +180,11 @@ public class DeptDataPermissionRule implements DataPermissionRule {
         if (StrUtil.isEmpty(columnName)) {
             return null;
         }
-        // 拼接条件
+        // 拼接條件
         return new EqualsTo(MyBatisUtils.buildColumn(tableName, tableAlias, columnName), new LongValue(userId));
     }
 
-    // ==================== 添加配置 ====================
+    // ==================== 新增配置 ====================
 
     public void addDeptColumn(Class<? extends BaseDO> entityClass) {
         addDeptColumn(entityClass, DEPT_COLUMN_NAME);

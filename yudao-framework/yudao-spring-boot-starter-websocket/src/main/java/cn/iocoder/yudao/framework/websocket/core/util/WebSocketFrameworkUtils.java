@@ -6,9 +6,9 @@ import org.springframework.web.socket.WebSocketSession;
 import java.util.Map;
 
 /**
- * 专属于 web 包的工具类
+ * 專屬於 web 包的工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class WebSocketFrameworkUtils {
 
@@ -16,14 +16,14 @@ public class WebSocketFrameworkUtils {
     public static final String ATTRIBUTE_CLIENT_ID = "CLIENT_ID";
 
     /**
-     * 客户端编号的请求参数
+     * 客戶端編號的請求引數
      */
     public static final String PARAMETER_CLIENT_ID = "clientId";
 
     /**
-     * 设置当前用户
+     * 設定目前使用者
      *
-     * @param loginUser 登录用户
+     * @param loginUser 登入使用者
      * @param attributes Session
      */
     public static void setLoginUser(LoginUser loginUser, Map<String, Object> attributes) {
@@ -31,18 +31,18 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 获取当前用户
+     * 取得目前使用者
      *
-     * @return 当前用户
+     * @return 目前使用者
      */
     public static LoginUser getLoginUser(WebSocketSession session) {
         return (LoginUser) session.getAttributes().get(ATTRIBUTE_LOGIN_USER);
     }
 
     /**
-     * 获得当前用户的编号
+     * 獲得目前使用者的編號
      *
-     * @return 用户编号
+     * @return 使用者編號
      */
     public static Long getLoginUserId(WebSocketSession session) {
         LoginUser loginUser = getLoginUser(session);
@@ -50,9 +50,9 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的类型
+     * 獲得目前使用者的型別
      *
-     * @return 用户编号
+     * @return 使用者編號
      */
     public static Integer getLoginUserType(WebSocketSession session) {
         LoginUser loginUser = getLoginUser(session);
@@ -60,10 +60,10 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 获得当前用户的租户编号
+     * 獲得目前使用者的租戶編號
      *
      * @param session Session
-     * @return 租户编号
+     * @return 租戶編號
      */
     public static Long getTenantId(WebSocketSession session) {
         LoginUser loginUser = getLoginUser(session);
@@ -71,9 +71,9 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 设置客户端编号
+     * 設定客戶端編號
      *
-     * @param clientId 客户端编号
+     * @param clientId 客戶端編號
      * @param attributes Session
      */
     public static void setClientId(String clientId, Map<String, Object> attributes) {
@@ -83,19 +83,19 @@ public class WebSocketFrameworkUtils {
     }
 
     /**
-     * 获得客户端编号
+     * 獲得客戶端編號
      *
      * @param session Session
-     * @return 客户端编号
+     * @return 客戶端編號
      */
     public static String getClientId(WebSocketSession session) {
         return (String) session.getAttributes().get(ATTRIBUTE_CLIENT_ID);
     }
 
     /**
-     * 判断客户端编号是否合法：1-64 位字母、数字、下划线、中划线
+     * 判斷客戶端編號是否合法：1-64 位字母、數字、下劃線、中劃線
      *
-     * @param clientId 客户端编号
+     * @param clientId 客戶端編號
      * @return 是否合法
      */
     public static boolean isValidClientId(String clientId) {

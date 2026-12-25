@@ -18,9 +18,9 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.ADDRESS_NOT_EXISTS;
 
 /**
- * 用户收件地址 Service 实现类
+ * 使用者收件地址 Service 實現類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Service
 @Validated
@@ -32,7 +32,7 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long createAddress(Long userId, AppAddressCreateReqVO createReqVO) {
-        // 如果添加的是默认收件地址，则将原默认地址修改为非默认
+        // 如果新增的是預設收件地址，則將原預設地址修改為非預設
         if (Boolean.TRUE.equals(createReqVO.getDefaultStatus())) {
             List<MemberAddressDO> addresses = memberAddressMapper.selectListByUserIdAndDefaultStatus(userId, true);
             addresses.forEach(address -> memberAddressMapper.updateById(new MemberAddressDO().setId(address.getId()).setDefaultStatus(false)));
@@ -49,10 +49,10 @@ public class AddressServiceImpl implements AddressService {
     @Override
     @Transactional(rollbackFor = Exception.class)
     public void updateAddress(Long userId, AppAddressUpdateReqVO updateReqVO) {
-        // 校验存在,校验是否能够操作
+        // 驗證存在,驗證是否能夠操作
         validateAddressExists(userId, updateReqVO.getId());
 
-        // 如果修改的是默认收件地址，则将原默认地址修改为非默认
+        // 如果修改的是預設收件地址，則將原預設地址修改為非預設
         if (Boolean.TRUE.equals(updateReqVO.getDefaultStatus())) {
             List<MemberAddressDO> addresses = memberAddressMapper.selectListByUserIdAndDefaultStatus(userId, true);
             addresses.stream().filter(u -> ObjUtil.notEqual(u.getId(), updateReqVO.getId())) // 排除自己
@@ -66,14 +66,14 @@ public class AddressServiceImpl implements AddressService {
 
     @Override
     public void deleteAddress(Long userId, Long id) {
-        // 校验存在,校验是否能够操作
+        // 驗證存在,驗證是否能夠操作
         validateAddressExists(userId, id);
-        // 删除
+        // 刪除
         memberAddressMapper.deleteById(id);
     }
 
     /**
-     * 校验收件地址存在，并且属于该用户
+     * 驗證收件地址存在，並且屬於該使用者
      */
     private void validateAddressExists(Long userId, Long id) {
         MemberAddressDO addressDO = getAddress(userId, id);

@@ -16,7 +16,7 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * 会员经验记录 Service 实现类
+ * 會員經驗記錄 Service 實現類
  *
  * @author owen
  */

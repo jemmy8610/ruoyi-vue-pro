@@ -31,7 +31,7 @@ import static cn.iocoder.yudao.framework.common.exception.util.ServiceExceptionU
 import static cn.iocoder.yudao.module.member.enums.ErrorCodeConstants.*;
 
 /**
- * 会员等级 Service 实现类
+ * 會員等級 Service 實現類
  *
  * @author owen
  */
@@ -52,7 +52,7 @@ public class MemberLevelServiceImpl implements MemberLevelService {
 
     @Override
     public Long createLevel(MemberLevelCreateReqVO createReqVO) {
-        // 校验配置是否有效
+        // 驗證配置是否有效
         validateConfigValid(null, createReqVO.getName(), createReqVO.getLevel(), createReqVO.getExperience());
 
         // 插入
@@ -64,9 +64,9 @@ public class MemberLevelServiceImpl implements MemberLevelService {
 
     @Override
     public void updateLevel(MemberLevelUpdateReqVO updateReqVO) {
-        // 校验存在
+        // 驗證存在
         validateLevelExists(updateReqVO.getId());
-        // 校验配置是否有效
+        // 驗證配置是否有效
         validateConfigValid(updateReqVO.getId(), updateReqVO.getName(), updateReqVO.getLevel(), updateReqVO.getExperience());
 
         // 更新
@@ -76,11 +76,11 @@ public class MemberLevelServiceImpl implements MemberLevelService {
 
     @Override
     public void deleteLevel(Long id) {
-        // 校验存在
+        // 驗證存在
         validateLevelExists(id);
-        // 校验等级下是否有用户
+        // 驗證等級下是否有使用者
         validateLevelHasUser(id);
-        // 删除
+        // 刪除
         memberLevelMapper.deleteById(id);
     }
 
@@ -124,12 +124,12 @@ public class MemberLevelServiceImpl implements MemberLevelService {
                 continue;
             }
             if (levelDO.getLevel() < level) {
-                // 经验大于前一个等级
+                // 經驗大於前一個等級
                 if (experience <= levelDO.getExperience()) {
                     throw exception(LEVEL_EXPERIENCE_MIN, levelDO.getName(), levelDO.getExperience());
                 }
             } else if (levelDO.getLevel() > level) {
-                // 小于下一个级别
+                // 小於下一個層級
                 if (experience >= levelDO.getExperience()) {
                     throw exception(LEVEL_EXPERIENCE_MAX, levelDO.getName(), levelDO.getExperience());
                 }
@@ -140,11 +140,11 @@ public class MemberLevelServiceImpl implements MemberLevelService {
     @VisibleForTesting
     void validateConfigValid(Long id, String name, Integer level, Integer experience) {
         List<MemberLevelDO> list = memberLevelMapper.selectList();
-        // 校验名称唯一
+        // 驗證名稱唯一
         validateNameUnique(list, id, name);
-        // 校验等级唯一
+        // 驗證等級唯一
         validateLevelUnique(list, id, level);
-        // 校验升级所需经验是否有效: 大于前一个等级，小于下一个级别
+        // 驗證升級所需經驗是否有效: 大於前一個等級，小於下一個層級
         validateExperienceOutRange(list, id, level, experience);
     }
 
@@ -186,41 +186,41 @@ public class MemberLevelServiceImpl implements MemberLevelService {
         if (user == null) {
             throw exception(USER_NOT_EXISTS);
         }
-        // 等级未发生变化
+        // 等級未發生變化
         if (ObjUtil.equal(user.getLevelId(), updateReqVO.getLevelId())) {
             return;
         }
 
-        // 1. 记录等级变动
+        // 1. 記錄等級變動
         MemberLevelRecordDO levelRecord = new MemberLevelRecordDO()
                 .setUserId(user.getId()).setRemark(updateReqVO.getReason());
         MemberLevelDO memberLevel = null;
         if (updateReqVO.getLevelId() == null) {
-            // 取消用户等级时，需要扣减经验
+            // 取消使用者等級時，需要扣減經驗
             levelRecord.setExperience(-user.getExperience());
             levelRecord.setUserExperience(0);
-            levelRecord.setDescription("管理员取消了等级");
+            levelRecord.setDescription("管理員取消了等級");
         } else {
-            // 复制等级配置
+            // 複製等級配置
             memberLevel = validateLevelExists(updateReqVO.getLevelId());
             MemberLevelRecordConvert.INSTANCE.copyTo(memberLevel, levelRecord);
-            // 变动经验值 = 等级的升级经验 - 会员当前的经验；正数为增加经验，负数为扣减经验
+            // 變動經驗值 = 等級的升級經驗 - 會員目前的經驗；正數為增加經驗，負數為扣減經驗
             levelRecord.setExperience(memberLevel.getExperience() - user.getExperience());
-            levelRecord.setUserExperience(memberLevel.getExperience()); // 会员当前的经验 = 等级的升级经验
-            levelRecord.setDescription("管理员调整为：" + memberLevel.getName());
+            levelRecord.setUserExperience(memberLevel.getExperience()); // 會員目前的經驗 = 等級的升級經驗
+            levelRecord.setDescription("管理員調整為：" + memberLevel.getName());
         }
         memberLevelRecordService.createLevelRecord(levelRecord);
 
-        // 2. 记录会员经验变动
+        // 2. 記錄會員經驗變動
         memberExperienceRecordService.createExperienceRecord(user.getId(),
                 levelRecord.getExperience(), levelRecord.getUserExperience(),
                 MemberExperienceBizTypeEnum.ADMIN, String.valueOf(MemberExperienceBizTypeEnum.ADMIN.getType()));
 
-        // 3. 更新会员表上的等级编号、经验值
+        // 3. 更新會員表上的等級編號、經驗值
         memberUserService.updateUserLevel(user.getId(), updateReqVO.getLevelId(),
                 levelRecord.getUserExperience());
 
-        // 4. 给会员发送等级变动消息
+        // 4. 給會員傳送等級變動訊息
         notifyMemberLevelChange(user.getId(), memberLevel);
     }
 
@@ -234,40 +234,40 @@ public class MemberLevelServiceImpl implements MemberLevelService {
             experience = -experience;
         }
 
-        // 1. 创建经验记录
+        // 1. 建立經驗記錄
         MemberUserDO user = memberUserService.getUser(userId);
         Integer userExperience = ObjUtil.defaultIfNull(user.getExperience(), 0);
-        userExperience = NumberUtil.max(userExperience + experience, 0); // 防止扣出负数
+        userExperience = NumberUtil.max(userExperience + experience, 0); // 防止扣出負數
         MemberLevelRecordDO levelRecord = new MemberLevelRecordDO().setUserId(user.getId())
                 .setExperience(experience).setUserExperience(userExperience).setLevelId(user.getLevelId());
         memberExperienceRecordService.createExperienceRecord(userId, experience, userExperience,
                 bizType, bizId);
 
-        // 2.1 保存等级变更记录
+        // 2.1 儲存等級變更記錄
         MemberLevelDO newLevel = calculateNewLevel(user, userExperience);
         if (newLevel != null) {
             MemberLevelRecordConvert.INSTANCE.copyTo(newLevel, levelRecord);
             memberLevelRecordService.createLevelRecord(levelRecord);
 
-            // 2.2 给会员发送等级变动消息
+            // 2.2 給會員傳送等級變動訊息
             notifyMemberLevelChange(userId, newLevel);
         }
 
-        // 3. 更新会员表上的等级编号、经验值
+        // 3. 更新會員表上的等級編號、經驗值
         memberUserService.updateUserLevel(user.getId(), levelRecord.getLevelId(), userExperience);
     }
 
     /**
-     * 计算会员等级
+     * 計算會員等級
      *
-     * @param user           会员
-     * @param userExperience 会员当前的经验值
-     * @return 会员新的等级，null表示无变化
+     * @param user           會員
+     * @param userExperience 會員目前的經驗值
+     * @return 會員新的等級，null表示無變化
      */
     private MemberLevelDO calculateNewLevel(MemberUserDO user, int userExperience) {
         List<MemberLevelDO> list = getEnableLevelList();
         if (CollUtil.isEmpty(list)) {
-            log.warn("[calculateNewLevel][userId({}) 没有开启的会员等级配置，不计算等级]", user.getId());
+            log.warn("[calculateNewLevel][userId({}) 沒有開啟的會員等級配置，不計算等級]", user.getId());
             return null;
         }
 
@@ -276,11 +276,11 @@ public class MemberLevelServiceImpl implements MemberLevelService {
                 .max(Comparator.nullsFirst(Comparator.comparing(MemberLevelDO::getLevel)))
                 .orElse(null);
         if (matchLevel == null) {
-            log.warn("[calculateNewLevel][userId({}) userExperience({}) 未找到对应的等级配置]", user.getId(), userExperience);
+            log.warn("[calculateNewLevel][userId({}) userExperience({}) 未找到對應的等級配置]", user.getId(), userExperience);
             return null;
         }
 
-        // 等级没有变化
+        // 等級沒有變化
         if (ObjUtil.equals(matchLevel.getId(), user.getLevelId())) {
             return null;
         }
@@ -289,12 +289,12 @@ public class MemberLevelServiceImpl implements MemberLevelService {
     }
 
     /**
-     * 给会员发送等级变动消息，目前还没有实现
+     * 給會員傳送等級變動訊息，目前還沒有實現
      *
-     * @param level 变动后的等级；管理员取消等级时为空
+     * @param level 變動後的等級；管理員取消等級時為空
      */
     private void notifyMemberLevelChange(Long userId, MemberLevelDO level) {
-        //todo: 给会员发消息
+        //todo: 給會員發訊息
     }
 
 }

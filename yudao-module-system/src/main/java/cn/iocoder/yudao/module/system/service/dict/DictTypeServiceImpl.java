@@ -49,9 +49,9 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @Override
     public Long createDictType(DictTypeSaveReqVO createReqVO) {
-        // 校驗字典型別的名字的唯一性
+        // 驗證字典型別的名字的唯一性
         validateDictTypeNameUnique(null, createReqVO.getName());
-        // 校驗字典型別的型別的唯一性
+        // 驗證字典型別的型別的唯一性
         validateDictTypeUnique(null, createReqVO.getType());
 
         // 插入字典型別
@@ -63,11 +63,11 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @Override
     public void updateDictType(DictTypeSaveReqVO updateReqVO) {
-        // 校驗自己存在
+        // 驗證自己存在
         validateDictTypeExists(updateReqVO.getId());
-        // 校驗字典型別的名字的唯一性
+        // 驗證字典型別的名字的唯一性
         validateDictTypeNameUnique(updateReqVO.getId(), updateReqVO.getName());
-        // 校驗字典型別的型別的唯一性
+        // 驗證字典型別的型別的唯一性
         validateDictTypeUnique(updateReqVO.getId(), updateReqVO.getType());
 
         // 更新字典型別
@@ -77,9 +77,9 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @Override
     public void deleteDictType(Long id) {
-        // 校驗是否存在
+        // 驗證是否存在
         DictTypeDO dictType = validateDictTypeExists(id);
-        // 校驗是否有字典資料
+        // 驗證是否有字典資料
         if (dictDataService.getDictDataCountByDictType(dictType.getType()) > 0) {
             throw exception(DICT_TYPE_HAS_CHILDREN);
         }
@@ -89,7 +89,7 @@ public class DictTypeServiceImpl implements DictTypeService {
 
     @Override
     public void deleteDictTypeList(List<Long> ids) {
-        // 1. 校驗是否有字典資料
+        // 1. 驗證是否有字典資料
         List<DictTypeDO> dictTypes = dictTypeMapper.selectByIds(ids);
         dictTypes.forEach(dictType -> {
             if (dictDataService.getDictDataCountByDictType(dictType.getType()) > 0) {

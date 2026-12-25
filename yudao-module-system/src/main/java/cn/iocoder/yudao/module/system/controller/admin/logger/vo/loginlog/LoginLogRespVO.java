@@ -10,7 +10,7 @@ import org.apache.fesod.sheet.annotation.ExcelProperty;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 登入日誌 Response VO")
+@Schema(description = "管理後台 - 登入日誌 Response VO")
 @Data
 @ExcelIgnoreUnannotated
 public class LoginLogRespVO {

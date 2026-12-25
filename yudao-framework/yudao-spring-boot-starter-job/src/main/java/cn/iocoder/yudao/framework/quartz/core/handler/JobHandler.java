@@ -1,18 +1,18 @@
 package cn.iocoder.yudao.framework.quartz.core.handler;
 
 /**
- * 任务处理器
+ * 任務處理器
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface JobHandler {
 
     /**
-     * 执行任务
+     * 執行任務
      *
-     * @param param 参数
-     * @return 结果
-     * @throws Exception 异常
+     * @param param 引數
+     * @return 結果
+     * @throws Exception 異常
      */
     String execute(String param) throws Exception;
 

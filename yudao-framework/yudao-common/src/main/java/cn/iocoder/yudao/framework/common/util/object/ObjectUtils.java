@@ -8,27 +8,27 @@ import java.util.Arrays;
 import java.util.function.Consumer;
 
 /**
- * Object 工具类
+ * Object 工具類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class ObjectUtils {
 
     /**
-     * 复制对象，并忽略 Id 编号
+     * 複製物件，並忽略 Id 編號
      *
-     * @param object 被复制对象
-     * @param consumer 消费者，可以二次编辑被复制对象
-     * @return 复制后的对象
+     * @param object 被複制物件
+     * @param consumer 消費者，可以二次編輯被複制物件
+     * @return 複製後的物件
      */
     public static <T> T cloneIgnoreId(T object, Consumer<T> consumer) {
         T result = ObjectUtil.clone(object);
-        // 忽略 id 编号
+        // 忽略 id 編號
         Field field = ReflectUtil.getField(object.getClass(), "id");
         if (field != null) {
             ReflectUtil.setFieldValue(result, field, null);
         }
-        // 二次编辑
+        // 二次編輯
         if (result != null) {
             consumer.accept(result);
         }

@@ -26,7 +26,7 @@ import java.util.TreeMap;
 import static cn.iocoder.yudao.framework.common.exception.enums.GlobalErrorCodeConstants.BAD_REQUEST;
 
 /**
- * 拦截声明了 {@link ApiSignature} 注解的方法，实现签名
+ * 攔截宣告瞭 {@link ApiSignature} 註解的方法，實現簽名
  *
  * @author Zhougang
  */
@@ -39,60 +39,60 @@ public class ApiSignatureAspect {
 
     @Before("@annotation(signature)")
     public void beforePointCut(JoinPoint joinPoint, ApiSignature signature) {
-        // 1. 验证通过，直接结束
+        // 1. 驗證透過，直接結束
         if (verifySignature(signature, Objects.requireNonNull(ServletUtils.getRequest()))) {
             return;
         }
 
-        // 2. 验证不通过，抛出异常
-        log.error("[beforePointCut][方法{} 参数({}) 签名失败]", joinPoint.getSignature().toString(),
+        // 2. 驗證不透過，丟擲異常
+        log.error("[beforePointCut][方法{} 引數({}) 簽名失敗]", joinPoint.getSignature().toString(),
                 joinPoint.getArgs());
         throw new ServiceException(BAD_REQUEST.getCode(),
                 StrUtil.blankToDefault(signature.message(), BAD_REQUEST.getMsg()));
     }
 
     public boolean verifySignature(ApiSignature signature, HttpServletRequest request) {
-        // 1.1 校验 Header
+        // 1.1 驗證 Header
         if (!verifyHeaders(signature, request)) {
             return false;
         }
-        // 1.2 校验 appId 是否能获取到对应的 appSecret
+        // 1.2 驗證 appId 是否能取得到對應的 appSecret
         String appId = request.getHeader(signature.appId());
         String appSecret = signatureRedisDAO.getAppSecret(appId);
-        Assert.notNull(appSecret, "[appId({})] 找不到对应的 appSecret", appId);
+        Assert.notNull(appSecret, "[appId({})] 找不到對應的 appSecret", appId);
 
-        // 2. 校验签名【重要！】
-        String clientSignature = request.getHeader(signature.sign()); // 客户端签名
-        String serverSignatureString = buildSignatureString(signature, request, appSecret); // 服务端签名字符串
-        String serverSignature = DigestUtil.sha256Hex(serverSignatureString); // 服务端签名
+        // 2. 驗證簽名【重要！】
+        String clientSignature = request.getHeader(signature.sign()); // 客戶端簽名
+        String serverSignatureString = buildSignatureString(signature, request, appSecret); // 服務端簽名字串
+        String serverSignature = DigestUtil.sha256Hex(serverSignatureString); // 服務端簽名
         if (ObjUtil.notEqual(clientSignature, serverSignature)) {
             return false;
         }
 
-        // 3. 将 nonce 记入缓存，防止重复使用（重点二：此处需要将 ttl 设定为允许 timestamp 时间差的值 x 2 ）
+        // 3. 將 nonce 記入快取，防止重複使用（重點二：此處需要將 ttl 設定為允許 timestamp 時間差的值 x 2 ）
         String nonce = request.getHeader(signature.nonce());
         if (BooleanUtil.isFalse(signatureRedisDAO.setNonce(appId, nonce, signature.timeout() * 2, signature.timeUnit()))) {
             String timestamp = request.getHeader(signature.timestamp());
-            log.info("[verifySignature][appId({}) timestamp({}) nonce({}) sign({}) 存在重复请求]", appId, timestamp, nonce, clientSignature);
-            throw new ServiceException(GlobalErrorCodeConstants.REPEATED_REQUESTS.getCode(), "存在重复请求");
+            log.info("[verifySignature][appId({}) timestamp({}) nonce({}) sign({}) 存在重複請求]", appId, timestamp, nonce, clientSignature);
+            throw new ServiceException(GlobalErrorCodeConstants.REPEATED_REQUESTS.getCode(), "存在重複請求");
         }
         return true;
     }
 
     /**
-     * 校验请求头加签参数
+     * 驗證請求頭加簽引數
      * <p>
-     * 1. appId 是否为空
-     * 2. timestamp 是否为空，请求是否已经超时，默认 10 分钟
-     * 3. nonce 是否为空，随机数是否 10 位以上，是否在规定时间内已经访问过了
-     * 4. sign 是否为空
+     * 1. appId 是否為空
+     * 2. timestamp 是否為空，請求是否已經超時，預設 10 分鐘
+     * 3. nonce 是否為空，隨機數是否 10 位以上，是否在規定時間內已經訪問過了
+     * 4. sign 是否為空
      *
      * @param signature signature
      * @param request   request
-     * @return 是否校验 Header 通过
+     * @return 是否驗證 Header 透過
      */
     private boolean verifyHeaders(ApiSignature signature, HttpServletRequest request) {
-        // 1. 非空校验
+        // 1. 非空驗證
         String appId = request.getHeader(signature.appId());
         if (StrUtil.isBlank(appId)) {
             return false;
@@ -110,7 +110,7 @@ public class ApiSignatureAspect {
             return false;
         }
 
-        // 2. 检查 timestamp 是否超出允许的范围 （重点一：此处需要取绝对值）
+        // 2. 檢查 timestamp 是否超出允許的範圍 （重點一：此處需要取絕對值）
         long expireTime = signature.timeUnit().toMillis(signature.timeout());
         long requestTimestamp = Long.parseLong(timestamp);
         long timestampDisparity = Math.abs(System.currentTimeMillis() - requestTimestamp);
@@ -118,24 +118,24 @@ public class ApiSignatureAspect {
             return false;
         }
 
-        // 3. 检查 nonce 是否存在，有且仅能使用一次
+        // 3. 檢查 nonce 是否存在，有且僅能使用一次
         return signatureRedisDAO.getNonce(appId, nonce) == null;
     }
 
     /**
-     * 构建签名字符串
+     * 構建簽名字串
      * <p>
-     * 格式为 = 请求参数 + 请求体 + 请求头 + 密钥
+     * 格式為 = 請求引數 + 請求體 + 請求頭 + 金鑰
      *
      * @param signature signature
      * @param request   request
      * @param appSecret appSecret
-     * @return 签名字符串
+     * @return 簽名字串
      */
     private String buildSignatureString(ApiSignature signature, HttpServletRequest request, String appSecret) {
-        SortedMap<String, String> parameterMap = getRequestParameterMap(request); // 请求头
-        SortedMap<String, String> headerMap = getRequestHeaderMap(signature, request); // 请求参数
-        String requestBody = StrUtil.nullToDefault(ServletUtils.getBody(request), ""); // 请求体
+        SortedMap<String, String> parameterMap = getRequestParameterMap(request); // 請求頭
+        SortedMap<String, String> headerMap = getRequestHeaderMap(signature, request); // 請求引數
+        String requestBody = StrUtil.nullToDefault(ServletUtils.getBody(request), ""); // 請求體
         return MapUtil.join(parameterMap, "&", "=")
                 + requestBody
                 + MapUtil.join(headerMap, "&", "=")
@@ -143,10 +143,10 @@ public class ApiSignatureAspect {
     }
 
     /**
-     * 获取请求头加签参数 Map
+     * 取得請求頭加簽引數 Map
      *
-     * @param request   请求
-     * @param signature 签名注解
+     * @param request   請求
+     * @param signature 簽名註解
      * @return signature params
      */
     private static SortedMap<String, String> getRequestHeaderMap(ApiSignature signature, HttpServletRequest request) {
@@ -158,9 +158,9 @@ public class ApiSignatureAspect {
     }
 
     /**
-     * 获取请求参数 Map
+     * 取得請求引數 Map
      *
-     * @param request 请求
+     * @param request 請求
      * @return queryParams
      */
     private static SortedMap<String, String> getRequestParameterMap(HttpServletRequest request) {

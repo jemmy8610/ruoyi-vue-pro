@@ -7,12 +7,12 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.*;
 
 /**
- * 示例分类 DO
+ * 示例分類 DO
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("yudao_demo02_category")
-@KeySequence("yudao_demo02_category_seq") // 用于 Oracle、PostgreSQL、Kingbase、DB2、H2 数据库的主键自增。如果是 MySQL 等数据库，可不写。
+@KeySequence("yudao_demo02_category_seq") // 用於 Oracle、PostgreSQL、Kingbase、DB2、H2 資料庫的主鍵自增。如果是 MySQL 等資料庫，可不寫。
 @Data
 @Builder
 @NoArgsConstructor
@@ -22,7 +22,7 @@ public class Demo02CategoryDO extends BaseDO {
     public static final Long PARENT_ID_ROOT = 0L;
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
@@ -31,7 +31,7 @@ public class Demo02CategoryDO extends BaseDO {
      */
     private String name;
     /**
-     * 父级编号
+     * 父級編號
      */
     private Long parentId;
 

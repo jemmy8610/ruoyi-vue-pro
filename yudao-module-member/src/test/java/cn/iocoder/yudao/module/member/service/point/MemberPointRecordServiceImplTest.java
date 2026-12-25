@@ -52,9 +52,9 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 /**
- * {@link MemberPointRecordServiceImpl} 的单元测试类
+ * {@link MemberPointRecordServiceImpl} 的單元測試類
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Import({MemberPointRecordServiceImpl.class, MemberUserServiceImpl.class})
 public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
@@ -86,19 +86,19 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_concurrentDecrNotEnough() throws Exception {
-        // mock 数据
+        // mock 資料
         MemberUserDO user = createUser(100);
 
-        // 调用：两笔并发各扣 80 积分
+        // 呼叫：兩筆併發各扣 80 積分
         List<Throwable> errors = concurrentCreatePointRecord(user.getId(), -80);
-        // 断言：两笔都通过了预检查，但只有一笔扣减成功
+        // 斷言：兩筆都透過了預檢查，但只有一筆扣減成功
         verify(memberUserService, times(2)).updateUserPoint(eq(user.getId()), eq(-80));
         assertEquals(1, errors.size());
         assertServiceException(() -> {
             throw errors.get(0);
         }, USER_POINT_NOT_ENOUGH);
         assertEquals(20, memberUserMapper.selectById(user.getId()).getPoint());
-        // 断言：失败的一笔整体回滚，只有成功的一笔流水
+        // 斷言：失敗的一筆整體回滾，只有成功的一筆流水
         List<MemberPointRecordDO> records = getPointRecordList(user.getId());
         assertEquals(1, records.size());
         assertEquals(-80, records.get(0).getPoint());
@@ -107,12 +107,12 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_concurrentDecr() throws Exception {
-        // mock 数据
+        // mock 資料
         MemberUserDO user = createUser(100);
 
-        // 调用：两笔并发各扣 40 积分
+        // 呼叫：兩筆併發各扣 40 積分
         List<Throwable> errors = concurrentCreatePointRecord(user.getId(), -40);
-        // 断言：流水按实际扣减先后记录变动后的积分
+        // 斷言：流水按實際扣減先後記錄變動後的積分
         assertEquals(0, errors.size());
         assertEquals(20, memberUserMapper.selectById(user.getId()).getPoint());
         List<MemberPointRecordDO> records = getPointRecordList(user.getId());
@@ -122,12 +122,12 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_concurrentIncr() throws Exception {
-        // mock 数据
+        // mock 資料
         MemberUserDO user = createUser(100);
 
-        // 调用：两笔并发各加 40 积分
+        // 呼叫：兩筆併發各加 40 積分
         List<Throwable> errors = concurrentCreatePointRecord(user.getId(), 40);
-        // 断言：流水按实际增加先后记录变动后的积分
+        // 斷言：流水按實際增加先後記錄變動後的積分
         assertEquals(0, errors.size());
         assertEquals(180, memberUserMapper.selectById(user.getId()).getPoint());
         List<MemberPointRecordDO> records = getPointRecordList(user.getId());
@@ -137,12 +137,12 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_notEnough() {
-        // mock 数据
+        // mock 資料
         MemberUserDO user = createUser(20);
 
-        // 调用：预检查积分不足，打印日志后直接返回
+        // 呼叫：預檢查積分不足，列印日誌後直接返回
         memberPointRecordService.createPointRecord(user.getId(), -80, SIGN, randomString());
-        // 断言
+        // 斷言
         verify(memberUserService, never()).updateUserPoint(anyLong(), anyInt());
         assertEquals(20, memberUserMapper.selectById(user.getId()).getPoint());
         assertEquals(0, getPointRecordList(user.getId()).size());
@@ -150,13 +150,13 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_orderUseNotEnough() {
-        // mock 数据：例如说，并发下单时，前一笔已扣减积分
+        // mock 資料：例如說，併發下單時，前一筆已扣減積分
         MemberUserDO user = createUser(20);
 
-        // 调用，并断言异常：下单抵扣积分不足，需抛出异常，使订单一起回滚
+        // 呼叫，並斷言異常：下單抵扣積分不足，需丟擲異常，使訂單一起回滾
         assertServiceException(() -> memberPointRecordService.createPointRecord(user.getId(), -80, ORDER_USE,
                 randomString()), USER_POINT_NOT_ENOUGH);
-        // 断言
+        // 斷言
         verify(memberUserService, never()).updateUserPoint(anyLong(), anyInt());
         assertEquals(20, memberUserMapper.selectById(user.getId()).getPoint());
         assertEquals(0, getPointRecordList(user.getId()).size());
@@ -164,12 +164,12 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_orderGiveCancelNotEnough() {
-        // mock 数据：赠送的积分，已经被使用
+        // mock 資料：贈送的積分，已經被使用
         MemberUserDO user = createUser(20);
 
-        // 调用：取消订单扣除赠送积分时，积分不足，保持打印日志后直接返回，不阻塞取消订单
+        // 呼叫：取消訂單扣除贈送積分時，積分不足，保持列印日誌後直接返回，不阻塞取消訂單
         memberPointRecordService.createPointRecord(user.getId(), -80, ORDER_GIVE_CANCEL, randomString());
-        // 断言
+        // 斷言
         verify(memberUserService, never()).updateUserPoint(anyLong(), anyInt());
         assertEquals(20, memberUserMapper.selectById(user.getId()).getPoint());
         assertEquals(0, getPointRecordList(user.getId()).size());
@@ -177,12 +177,12 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_orderUseSuccess() {
-        // mock 数据
+        // mock 資料
         MemberUserDO user = createUser(100);
 
-        // 调用：下单抵扣积分，积分充足
+        // 呼叫：下單抵扣積分，積分充足
         memberPointRecordService.createPointRecord(user.getId(), -100, ORDER_USE, randomString());
-        // 断言
+        // 斷言
         assertEquals(0, memberUserMapper.selectById(user.getId()).getPoint());
         List<MemberPointRecordDO> records = getPointRecordList(user.getId());
         assertEquals(1, records.size());
@@ -192,23 +192,23 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_sameSqlSession() {
-        // mock 数据
+        // mock 資料
         MemberUserDO user = createUser(100);
 
-        // 调用：同一事务（SqlSession）内，先查询，再变动积分，再查询
+        // 呼叫：同一事務（SqlSession）內，先查詢，再變動積分，再查詢
         new TransactionTemplate(transactionManager).executeWithoutResult(status -> {
             MemberUserDO cachedUser = memberUserMapper.selectById(user.getId());
-            assertSame(cachedUser, memberUserMapper.selectById(user.getId())); // 命中一级缓存
+            assertSame(cachedUser, memberUserMapper.selectById(user.getId())); // 命中一級快取
             assertEquals(100, cachedUser.getPoint());
 
             memberPointRecordService.createPointRecord(user.getId(), -30, SIGN, randomString());
 
-            // 断言：UPDATE 清空了一级缓存，查询到自身写入的积分
+            // 斷言：UPDATE 清空了一級快取，查詢到自身寫入的積分
             MemberUserDO latestUser = memberUserMapper.selectById(user.getId());
             assertNotSame(cachedUser, latestUser);
             assertEquals(70, latestUser.getPoint());
         });
-        // 断言：流水使用 UPDATE 后重新读取的积分
+        // 斷言：流水使用 UPDATE 後重新讀取的積分
         verify(memberUserService, times(2)).getUser(eq(user.getId()));
         List<MemberPointRecordDO> records = getPointRecordList(user.getId());
         assertEquals(1, records.size());
@@ -218,9 +218,9 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testCreatePointRecord_insertFailRollback() {
-        // mock 数据
+        // mock 資料
         MemberUserDO user = createUser(100);
-        // mock 方法：记录每次读取到的积分
+        // mock 方法：記錄每次讀取到的積分
         List<Integer> readPoints = new CopyOnWriteArrayList<>();
         doAnswer(invocation -> {
             MemberUserDO result = (MemberUserDO) invocation.callRealMethod();
@@ -228,10 +228,10 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
             return result;
         }).when(memberUserService).getUser(eq(user.getId()));
 
-        // 调用：bizId 为空，违反 biz_id 非空约束，插入流水失败
+        // 呼叫：bizId 為空，違反 biz_id 非空約束，插入流水失敗
         assertThrows(DataIntegrityViolationException.class,
                 () -> memberPointRecordService.createPointRecord(user.getId(), -30, SIGN, null));
-        // 断言：事务内积分已扣减为 70，随插入流水失败一起回滚
+        // 斷言：事務內積分已扣減為 70，隨插入流水失敗一起回滾
         assertEquals(Arrays.asList(100, 70), readPoints);
         assertEquals(100, memberUserMapper.selectById(user.getId()).getPoint());
         assertEquals(0, getPointRecordList(user.getId()).size());
@@ -241,70 +241,70 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
 
     @Test
     public void testGetPointRecordPage_app() {
-        // mock 数据（当前用户：一条增加、一条减少；另一个用户：一条增加）
+        // mock 資料（目前使用者：一條增加、一條減少；另一個使用者：一條增加）
         MemberUserDO user = createUser(100);
         MemberUserDO otherUser = createUser(100);
         MemberPointRecordDO addRecord = insertPointRecord(user.getId(), 10);
         MemberPointRecordDO reduceRecord = insertPointRecord(user.getId(), -5);
         insertPointRecord(otherUser.getId(), 7);
 
-        // 调用：不筛选增减
+        // 呼叫：不篩選增減
         PageResult<MemberPointRecordDO> pageResult = memberPointRecordService.getPointRecordPage(user.getId(),
                 new AppMemberPointRecordPageReqVO());
-        // 断言：只有当前用户的记录，按编号倒序
+        // 斷言：只有目前使用者的記錄，按編號倒序
         assertEquals(2, pageResult.getTotal());
         assertEquals(Arrays.asList(reduceRecord.getId(), addRecord.getId()),
                 convertList(pageResult.getList(), MemberPointRecordDO::getId));
 
-        // 调用：只看增加
+        // 呼叫：只看增加
         pageResult = memberPointRecordService.getPointRecordPage(user.getId(),
                 new AppMemberPointRecordPageReqVO().setAddStatus(true));
-        // 断言
+        // 斷言
         assertEquals(Collections.singletonList(addRecord.getId()),
                 convertList(pageResult.getList(), MemberPointRecordDO::getId));
 
-        // 调用：只看减少
+        // 呼叫：只看減少
         pageResult = memberPointRecordService.getPointRecordPage(user.getId(),
                 new AppMemberPointRecordPageReqVO().setAddStatus(false));
-        // 断言
+        // 斷言
         assertEquals(Collections.singletonList(reduceRecord.getId()),
                 convertList(pageResult.getList(), MemberPointRecordDO::getId));
     }
 
     @Test
     public void testGetPointRecordPage_admin_nickname() {
-        // mock 数据（两个用户各一条记录）
-        MemberUserDO user = createUser(100, "芋道源码");
+        // mock 資料（兩個使用者各一條記錄）
+        MemberUserDO user = createUser(100, "芋道原始碼");
         MemberUserDO otherUser = createUser(100, "土豆");
         MemberPointRecordDO record = insertPointRecord(user.getId(), 10);
         insertPointRecord(otherUser.getId(), 7);
 
-        // 调用：昵称模糊匹配到一个用户
+        // 呼叫：暱稱模糊匹配到一個使用者
         PageResult<MemberPointRecordDO> pageResult = memberPointRecordService.getPointRecordPage(
                 new MemberPointRecordPageReqVO().setNickname("芋道"));
-        // 断言：只有这个用户的记录
+        // 斷言：只有這個使用者的記錄
         assertEquals(1, pageResult.getTotal());
         assertEquals(record.getId(), pageResult.getList().get(0).getId());
 
-        // 调用：昵称没有匹配的用户
+        // 呼叫：暱稱沒有匹配的使用者
         pageResult = memberPointRecordService.getPointRecordPage(
                 new MemberPointRecordPageReqVO().setNickname("不存在"));
-        // 断言：返回空分页
+        // 斷言：返回空分頁
         assertEquals(0, pageResult.getTotal());
         assertTrue(pageResult.getList().isEmpty());
     }
 
     @Test
     public void testGetPointRecordPage_admin_createTime() {
-        // mock 数据（范围内、范围外各一条记录）
+        // mock 資料（範圍內、範圍外各一條記錄）
         MemberUserDO user = createUser(100);
         MemberPointRecordDO record = insertPointRecord(user.getId(), 10, buildTime(2020, 12, 12));
         insertPointRecord(user.getId(), 7, buildTime(2020, 11, 11));
 
-        // 调用
+        // 呼叫
         PageResult<MemberPointRecordDO> pageResult = memberPointRecordService.getPointRecordPage(
                 new MemberPointRecordPageReqVO().setCreateTime(buildBetweenTime(2020, 12, 1, 2020, 12, 24)));
-        // 断言：只有创建时间在范围内的记录
+        // 斷言：只有建立時間在範圍內的記錄
         assertEquals(1, pageResult.getTotal());
         assertEquals(record.getId(), pageResult.getList().get(0).getId());
     }
@@ -312,12 +312,12 @@ public class MemberPointRecordServiceImplTest extends BaseDbUnitTest {
     // ========== 私有方法 ==========
 
     /**
-     * 两个线程各自开启事务，都读取到变动前的积分后，再并发变动积分
+     * 兩個執行緒各自開啟事務，都讀取到變動前的積分後，再併發變動積分
      *
-     * @return 失败线程的异常
+     * @return 失敗執行緒的異常
      */
     private List<Throwable> concurrentCreatePointRecord(Long userId, Integer point) throws Exception {
-        // 首次读取积分后，等待另一个线程也读取完成；UPDATE 后的重新读取不再等待
+        // 首次讀取積分後，等待另一個執行緒也讀取完成；UPDATE 後的重新讀取不再等待
         CountDownLatch latch = new CountDownLatch(2);
         doAnswer(invocation -> {
             Object result = invocation.callRealMethod();

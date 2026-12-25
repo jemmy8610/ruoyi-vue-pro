@@ -52,9 +52,9 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     @CacheEvict(cacheNames = RedisKeyConstants.OAUTH_CLIENT,
             allEntries = true) // allEntries 清空所有快取，因為可能修改到 clientId 欄位，不好清理
     public void updateOAuth2Client(OAuth2ClientSaveReqVO updateReqVO) {
-        // 校驗存在
+        // 驗證存在
         validateOAuth2ClientExists(updateReqVO.getId());
-        // 校驗 Client 未被佔用
+        // 驗證 Client 未被佔用
         validateClientIdExists(updateReqVO.getId(), updateReqVO.getClientId());
 
         // 更新
@@ -66,7 +66,7 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     @CacheEvict(cacheNames = RedisKeyConstants.OAUTH_CLIENT,
             allEntries = true) // allEntries 清空所有快取，因為 id 不是直接的快取 key，不好清理
     public void deleteOAuth2Client(Long id) {
-        // 校驗存在
+        // 驗證存在
         validateOAuth2ClientExists(id);
         // 刪除
         oauth2ClientMapper.deleteById(id);
@@ -120,7 +120,7 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
     @Override
     public OAuth2ClientDO validateOAuth2ClientFromCache(String clientId, String clientSecret, String authorizedGrantType,
                                                         Collection<String> scopes, String redirectUri) {
-        // 校驗客戶端存在、且開啟
+        // 驗證客戶端存在、且開啟
         OAuth2ClientDO client = getSelf().getOAuth2ClientFromCache(clientId);
         if (client == null) {
             throw exception(OAUTH2_CLIENT_NOT_EXISTS);
@@ -129,19 +129,19 @@ public class OAuth2ClientServiceImpl implements OAuth2ClientService {
             throw exception(OAUTH2_CLIENT_DISABLE);
         }
 
-        // 校驗客戶端金鑰
+        // 驗證客戶端金鑰
         if (StrUtil.isNotEmpty(clientSecret) && ObjUtil.notEqual(client.getSecret(), clientSecret)) {
             throw exception(OAUTH2_CLIENT_CLIENT_SECRET_ERROR);
         }
-        // 校驗授權方式
+        // 驗證授權方式
         if (StrUtil.isNotEmpty(authorizedGrantType) && !CollUtil.contains(client.getAuthorizedGrantTypes(), authorizedGrantType)) {
             throw exception(OAUTH2_CLIENT_AUTHORIZED_GRANT_TYPE_NOT_EXISTS);
         }
-        // 校驗授權範圍
+        // 驗證授權範圍
         if (CollUtil.isNotEmpty(scopes) && !CollUtil.containsAll(client.getScopes(), scopes)) {
             throw exception(OAUTH2_CLIENT_SCOPE_OVER);
         }
-        // 校驗回撥地址：必須與註冊的回撥地址完全一致，不使用字首匹配，避免 host、userinfo、路徑、引數被拼接繞過
+        // 驗證回撥地址：必須與註冊的回撥地址完全一致，不使用字首匹配，避免 host、userinfo、路徑、引數被拼接繞過
         // 參考 RFC 9700 4.1.3 小節：https://www.rfc-editor.org/rfc/rfc9700.html#section-4.1.3
         if (StrUtil.isNotEmpty(redirectUri) && !CollUtil.contains(client.getRedirectUris(), redirectUri)) {
             throw exception(OAUTH2_CLIENT_REDIRECT_URI_NOT_MATCH, redirectUri);

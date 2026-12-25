@@ -57,9 +57,9 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST, key = "#createReqVO.permission",
             condition = "#createReqVO.permission != null")
     public Long createMenu(MenuSaveVO createReqVO) {
-        // 校驗父選單存在
+        // 驗證父選單存在
         validateParentMenu(createReqVO.getParentId(), null);
-        // 校驗選單（自己）
+        // 驗證選單（自己）
         validateMenuName(createReqVO.getParentId(), createReqVO.getName(), null);
         validateMenuComponentName(createReqVO.getComponentName(), null);
 
@@ -75,13 +75,13 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有快取，因為 permission 如果變更，涉及到新老兩個 permission。直接清理，簡單有效
     public void updateMenu(MenuSaveVO updateReqVO) {
-        // 校驗更新的選單是否存在
+        // 驗證更新的選單是否存在
         if (menuMapper.selectById(updateReqVO.getId()) == null) {
             throw exception(MENU_NOT_EXISTS);
         }
-        // 校驗父選單存在
+        // 驗證父選單存在
         validateParentMenu(updateReqVO.getParentId(), updateReqVO.getId());
-        // 校驗選單（自己）
+        // 驗證選單（自己）
         validateMenuName(updateReqVO.getParentId(), updateReqVO.getName(), updateReqVO.getId());
         validateMenuComponentName(updateReqVO.getComponentName(), updateReqVO.getId());
 
@@ -96,11 +96,11 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有快取，因為此時不知道 id 對應的 permission 是多少。直接清理，簡單有效
     public void deleteMenu(Long id) {
-        // 校驗是否還有子選單
+        // 驗證是否還有子選單
         if (menuMapper.selectCountByParentId(id) > 0) {
             throw exception(MENU_EXISTS_CHILDREN);
         }
-        // 校驗刪除的選單是否存在
+        // 驗證刪除的選單是否存在
         if (menuMapper.selectById(id) == null) {
             throw exception(MENU_NOT_EXISTS);
         }
@@ -115,7 +115,7 @@ public class MenuServiceImpl implements MenuService {
     @CacheEvict(value = RedisKeyConstants.PERMISSION_MENU_ID_LIST,
             allEntries = true) // allEntries 清空所有快取，因為 Spring Cache 不支援按照 ids 批次刪除
     public void deleteMenuList(List<Long> ids) {
-        // 校驗是否還有子選單
+        // 驗證是否還有子選單
         ids.forEach(id -> {
             if (menuMapper.selectCountByParentId(id) > 0) {
                 throw exception(MENU_EXISTS_CHILDREN);
@@ -136,7 +136,7 @@ public class MenuServiceImpl implements MenuService {
     @Override
     public List<MenuDO> getMenuListByTenant(MenuListReqVO reqVO) {
         List<MenuDO> menus = getMenuList(reqVO);
-        // 在登入租戶校驗超管角色，切換租戶後也能檢視全部選單
+        // 在登入租戶驗證超管角色，切換租戶後也能檢視全部選單
         LoginUser loginUser = getLoginUser();
         if (loginUser != null && loginUser.getTenantId() != null
                 && TenantUtils.execute(loginUser.getTenantId(),
@@ -233,14 +233,14 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
-     * 校驗父選單是否合法
+     * 驗證父選單是否合法
      * <p>
      * 1. 不能設定自己為父選單
      * 2. 父選單不存在
      * 3. 父選單必須是 {@link MenuTypeEnum#MENU} 選單型別
      *
      * @param parentId 父選單編號
-     * @param childId  當前選單編號
+     * @param childId  目前選單編號
      */
     @VisibleForTesting
     void validateParentMenu(Long parentId, Long childId) {
@@ -263,9 +263,9 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
-     * 校驗選單是否合法
+     * 驗證選單是否合法
      * <p>
-     * 1. 校驗相同父選單編號下，是否存在相同的選單名
+     * 1. 驗證相同父選單編號下，是否存在相同的選單名
      *
      * @param name     選單名字
      * @param parentId 父選單編號
@@ -287,7 +287,7 @@ public class MenuServiceImpl implements MenuService {
     }
 
     /**
-     * 校驗選單元件名是否合法
+     * 驗證選單元件名是否合法
      *
      * @param componentName 元件名
      * @param id            選單編號

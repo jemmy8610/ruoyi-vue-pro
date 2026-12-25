@@ -6,18 +6,18 @@ import cn.iocoder.yudao.module.report.enums.ajreport.datasource.AjDataSourceType
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
-@Schema(description = "管理后台 - AJ 数据源分页 Request VO")
+@Schema(description = "管理後台 - AJ 資料來源分頁 Request VO")
 @Data
 public class AjDataSourcePageReqVO extends PageParam {
 
-    @Schema(description = "数据源编码，模糊匹配", example = "mysql_ajreport")
+    @Schema(description = "資料來源編碼，模糊匹配", example = "mysql_ajreport")
     private String code;
 
-    @Schema(description = "数据源名称，模糊匹配", example = "业务库")
+    @Schema(description = "資料來源名稱，模糊匹配", example = "業務庫")
     private String name;
 
-    @Schema(description = "数据源类型，精确匹配，参见 AjDataSourceTypeEnum 枚举", example = "mysql")
-    @InEnum(value = AjDataSourceTypeEnum.class, message = "数据源类型必须是 {value}")
+    @Schema(description = "資料來源型別，精確匹配，參見 AjDataSourceTypeEnum 列舉", example = "mysql")
+    @InEnum(value = AjDataSourceTypeEnum.class, message = "資料來源型別必須是 {value}")
     private String type;
 
 }

@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 import static cn.iocoder.yudao.framework.common.util.date.DateUtils.FORMAT_YEAR_MONTH_DAY_HOUR_MINUTE_SECOND;
 
-@Schema(description = "管理後臺 - 站內信分頁 Request VO")
+@Schema(description = "管理後台 - 站內信分頁 Request VO")
 @Data
 public class NotifyMessagePageReqVO extends PageParam {
 
@@ -22,10 +22,10 @@ public class NotifyMessagePageReqVO extends PageParam {
     @InEnum(value = UserTypeEnum.class, message = "使用者型別必須是 {value}")
     private Integer userType;
 
-    @Schema(description = "模板編碼", example = "test_01")
+    @Schema(description = "範本編碼", example = "test_01")
     private String templateCode;
 
-    @Schema(description = "模版型別，對應 system_notify_template_type 字典", example = "2")
+    @Schema(description = "範本型別，對應 system_notify_template_type 字典", example = "2")
     private Integer templateType;
 
     @Schema(description = "建立時間")

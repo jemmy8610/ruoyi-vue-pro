@@ -32,7 +32,7 @@ import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPOR
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 import static cn.iocoder.yudao.framework.common.util.collection.CollectionUtils.convertList;
 
-@Tag(name = "管理後臺 - 租戶")
+@Tag(name = "管理後台 - 租戶")
 @RestController
 @RequestMapping("/system/tenant")
 @Validated
@@ -54,7 +54,7 @@ public class TenantController {
     @GetMapping({ "simple-list" })
     @PermitAll
     @TenantIgnore
-    @Operation(summary = "獲取租戶精簡資訊列表", description = "只包含被開啟的租戶，用於【首頁】功能的選擇租戶選項")
+    @Operation(summary = "取得租戶精簡資訊列表", description = "只包含被開啟的租戶，用於【首頁】功能的選擇租戶選項")
     public CommonResult<List<TenantRespVO>> getSimpleTenantList() {
         List<TenantDO> list = tenantService.getTenantListByStatus(CommonStatusEnum.ENABLE.getStatus());
         return success(convertList(list, tenantDO ->

@@ -3,10 +3,10 @@ package cn.iocoder.yudao.framework.tracer.core.annotation;
 import java.lang.annotation.*;
 
 /**
- * 打印业务编号 / 业务类型注解
+ * 列印業務編號 / 業務型別註解
  *
- * 使用时，需要设置 SkyWalking OAP Server 的 application.yaml 配置文件，修改 SW_SEARCHABLE_TAG_KEYS 配置项，
- * 增加 biz.type 和 biz.id 两值，然后重启 SkyWalking OAP Server 服务器。
+ * 使用時，需要設定 SkyWalking OAP Server 的 application.yaml 設定檔，修改 SW_SEARCHABLE_TAG_KEYS 設定項，
+ * 增加 biz.type 和 biz.id 兩值，然後重啟 SkyWalking OAP Server 伺服器。
  *
  * @author 麻薯
  */
@@ -16,11 +16,11 @@ import java.lang.annotation.*;
 public @interface BizTrace {
 
     /**
-     * 业务编号 tag 名
+     * 業務編號 tag 名
      */
     String ID_TAG = "biz.id";
     /**
-     * 业务类型 tag 名
+     * 業務型別 tag 名
      */
     String TYPE_TAG = "biz.type";
 
@@ -30,12 +30,12 @@ public @interface BizTrace {
     String operationName() default "";
 
     /**
-     * @return 业务编号
+     * @return 業務編號
      */
     String id();
 
     /**
-     * @return 业务类型
+     * @return 業務型別
      */
     String type();
 

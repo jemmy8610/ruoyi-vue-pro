@@ -5,14 +5,14 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Schema(description = "管理後臺 - 社交使用者 Response VO")
+@Schema(description = "管理後台 - 社交使用者 Response VO")
 @Data
 public class SocialUserRespVO {
 
     @Schema(description = "主鍵(自增策略)", requiredMode = Schema.RequiredMode.REQUIRED, example = "14569")
     private Long id;
 
-    @Schema(description = "社交平臺的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "30")
+    @Schema(description = "社交平台的型別，參見 SocialTypeEnum 列舉", requiredMode = Schema.RequiredMode.REQUIRED, example = "30")
     private Integer type;
 
     @Schema(description = "社交 openid", requiredMode = Schema.RequiredMode.REQUIRED, example = "666")

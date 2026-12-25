@@ -30,7 +30,7 @@ import java.util.List;
 import static cn.iocoder.yudao.framework.apilog.core.enums.OperateTypeEnum.EXPORT;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
-@Tag(name = "管理後臺 - 簡訊模板")
+@Tag(name = "管理後台 - 簡訊範本")
 @RestController
 @RequestMapping("/system/sms-template")
 public class SmsTemplateController {
@@ -41,14 +41,14 @@ public class SmsTemplateController {
     private SmsSendService smsSendService;
 
     @PostMapping("/create")
-    @Operation(summary = "建立簡訊模板")
+    @Operation(summary = "建立簡訊範本")
     @PreAuthorize("@ss.hasPermission('system:sms-template:create')")
     public CommonResult<Long> createSmsTemplate(@Valid @RequestBody SmsTemplateSaveReqVO createReqVO) {
         return success(smsTemplateService.createSmsTemplate(createReqVO));
     }
 
     @PutMapping("/update")
-    @Operation(summary = "更新簡訊模板")
+    @Operation(summary = "更新簡訊範本")
     @PreAuthorize("@ss.hasPermission('system:sms-template:update')")
     public CommonResult<Boolean> updateSmsTemplate(@Valid @RequestBody SmsTemplateSaveReqVO updateReqVO) {
         smsTemplateService.updateSmsTemplate(updateReqVO);
@@ -56,7 +56,7 @@ public class SmsTemplateController {
     }
 
     @DeleteMapping("/delete")
-    @Operation(summary = "刪除簡訊模板")
+    @Operation(summary = "刪除簡訊範本")
     @Parameter(name = "id", description = "編號", required = true)
     @PreAuthorize("@ss.hasPermission('system:sms-template:delete')")
     public CommonResult<Boolean> deleteSmsTemplate(@RequestParam("id") Long id) {
@@ -66,7 +66,7 @@ public class SmsTemplateController {
 
     @DeleteMapping("/delete-list")
     @Parameter(name = "ids", description = "編號列表", required = true)
-    @Operation(summary = "批次刪除簡訊模板")
+    @Operation(summary = "批次刪除簡訊範本")
     @PreAuthorize("@ss.hasPermission('system:sms-template:delete')")
     public CommonResult<Boolean> deleteSmsTemplateList(@RequestParam("ids") List<Long> ids) {
         smsTemplateService.deleteSmsTemplateList(ids);
@@ -74,7 +74,7 @@ public class SmsTemplateController {
     }
 
     @GetMapping("/get")
-    @Operation(summary = "獲得簡訊模板")
+    @Operation(summary = "獲得簡訊範本")
     @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('system:sms-template:query')")
     public CommonResult<SmsTemplateRespVO> getSmsTemplate(@RequestParam("id") Long id) {
@@ -83,7 +83,7 @@ public class SmsTemplateController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "獲得簡訊模板分頁")
+    @Operation(summary = "獲得簡訊範本分頁")
     @PreAuthorize("@ss.hasPermission('system:sms-template:query')")
     public CommonResult<PageResult<SmsTemplateRespVO>> getSmsTemplatePage(@Valid SmsTemplatePageReqVO pageVO) {
         PageResult<SmsTemplateDO> pageResult = smsTemplateService.getSmsTemplatePage(pageVO);
@@ -91,7 +91,7 @@ public class SmsTemplateController {
     }
 
     @GetMapping({"/list-all-simple", "/simple-list"})
-    @Operation(summary = "獲得簡訊模板精簡列表", description = "只包含被開啟的簡訊模板，主要用於前端的下拉選項")
+    @Operation(summary = "獲得簡訊範本精簡列表", description = "只包含被開啟的簡訊範本，主要用於前端的下拉選項")
     public CommonResult<List<SmsTemplateSimpleRespVO>> getSimpleSmsTemplateList() {
         List<SmsTemplateDO> list = smsTemplateService.getSmsTemplateListByStatus(
                 CommonStatusEnum.ENABLE.getStatus());
@@ -99,7 +99,7 @@ public class SmsTemplateController {
     }
 
     @GetMapping("/export-excel")
-    @Operation(summary = "匯出簡訊模板 Excel")
+    @Operation(summary = "匯出簡訊範本 Excel")
     @PreAuthorize("@ss.hasPermission('system:sms-template:export')")
     @ApiAccessLog(operateType = EXPORT)
     public void exportSmsTemplateExcel(@Valid SmsTemplatePageReqVO exportReqVO,
@@ -107,7 +107,7 @@ public class SmsTemplateController {
         exportReqVO.setPageSize(PageParam.PAGE_SIZE_NONE);
         List<SmsTemplateDO> list = smsTemplateService.getSmsTemplatePage(exportReqVO).getList();
         // 匯出 Excel
-        ExcelUtils.write(response, "簡訊模板.xls", "資料", SmsTemplateRespVO.class,
+        ExcelUtils.write(response, "簡訊範本.xls", "資料", SmsTemplateRespVO.class,
                 BeanUtils.toBean(list, SmsTemplateRespVO.class));
     }
 

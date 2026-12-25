@@ -50,7 +50,7 @@ public class MemberServiceImpl implements MemberService {
     }
 
     /**
-     * 首次使用時按 basePackage 拼出類名，從 Spring 容器獲取會員模組的 MemberUserApi
+     * 首次使用時按 basePackage 拼出類名，從 Spring 容器取得會員模組的 MemberUserApi
      *
      * system 模組不依賴可選的 member 模組，因此不能直接注入該介面；未啟用 member 模組時會在此處丟擲異常
      */

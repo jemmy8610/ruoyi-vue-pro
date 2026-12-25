@@ -10,9 +10,9 @@ import org.springframework.beans.BeansException;
 import org.springframework.beans.factory.config.BeanPostProcessor;
 
 /**
- * 多租户的 RocketMQ 初始化器
+ * 多租戶的 RocketMQ 初始化器
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public class TenantRocketMQInitializer implements BeanPostProcessor {
 

@@ -3,39 +3,39 @@ package cn.iocoder.yudao.module.infra.api.sse;
 import cn.iocoder.yudao.framework.common.util.json.JsonUtils;
 
 /**
- * SSE 发送器的 API 接口
+ * SSE 傳送器的 API 介面
  *
- * 对 SseMessageSender 进行封装，提供给其它模块使用
+ * 對 SseMessageSender 進行封裝，提供給其它模組使用
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 public interface SseSenderApi {
 
     /**
-     * 发送消息给指定用户
+     * 傳送訊息給指定使用者
      *
-     * @param userType 用户类型
-     * @param userId 用户编号
-     * @param messageType 消息类型，作为 SSE 的 event 名
-     * @param messageContent 消息内容，JSON 格式
+     * @param userType 使用者型別
+     * @param userId 使用者編號
+     * @param messageType 訊息型別，作為 SSE 的 event 名
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(Integer userType, Long userId, String messageType, String messageContent);
 
     /**
-     * 发送消息给指定用户类型
+     * 傳送訊息給指定使用者型別
      *
-     * @param userType 用户类型
-     * @param messageType 消息类型，作为 SSE 的 event 名
-     * @param messageContent 消息内容，JSON 格式
+     * @param userType 使用者型別
+     * @param messageType 訊息型別，作為 SSE 的 event 名
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(Integer userType, String messageType, String messageContent);
 
     /**
-     * 发送消息给指定 SSE 连接
+     * 傳送訊息給指定 SSE 連線
      *
-     * @param connectionId SSE 连接编号，以 sse: 开头
-     * @param messageType 消息类型，作为 SSE 的 event 名
-     * @param messageContent 消息内容，JSON 格式
+     * @param connectionId SSE 連線編號，以 sse: 開頭
+     * @param messageType 訊息型別，作為 SSE 的 event 名
+     * @param messageContent 訊息內容，JSON 格式
      */
     void send(String connectionId, String messageType, String messageContent);
 

@@ -19,13 +19,13 @@ import org.springframework.web.bind.annotation.*;
 import static cn.iocoder.yudao.framework.common.pojo.CommonResult.success;
 
 /**
- * 管理后台 - UReport2 报表模板
+ * 管理後台 - UReport2 報表範本
  *
- * 模板的新建、设计、预览由 UReport2 自带的页面完成，这里只提供列表与删除；权限与 UReport2 设计器一致
+ * 範本的新建、設計、預覽由 UReport2 自帶的頁面完成，這裡只提供列表與刪除；許可權與 UReport2 設計器一致
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
-@Tag(name = "管理后台 - UReport2 报表模板")
+@Tag(name = "管理後台 - UReport2 報表範本")
 @RestController
 @RequestMapping("/report/ureport2/file")
 @Validated
@@ -35,8 +35,8 @@ public class UReport2FileController {
     private UReport2FileService ureport2FileService;
 
     @DeleteMapping("/delete")
-    @Operation(summary = "删除 UReport2 报表模板")
-    @Parameter(name = "id", description = "编号", required = true, example = "1024")
+    @Operation(summary = "刪除 UReport2 報表範本")
+    @Parameter(name = "id", description = "編號", required = true, example = "1024")
     @PreAuthorize("@ss.hasPermission('report:ureport:design')")
     public CommonResult<Boolean> deleteFile(@RequestParam("id") Long id) {
         ureport2FileService.deleteFile(id);
@@ -44,7 +44,7 @@ public class UReport2FileController {
     }
 
     @GetMapping("/page")
-    @Operation(summary = "获得 UReport2 报表模板分页")
+    @Operation(summary = "獲得 UReport2 報表範本分頁")
     @PreAuthorize("@ss.hasAnyPermissions('report:ureport:query', 'report:ureport:design')")
     public CommonResult<PageResult<UReport2FileRespVO>> getFilePage(@Valid UReport2FilePageReqVO pageReqVO) {
         PageResult<UReport2FileDO> pageResult = ureport2FileService.getFilePage(pageReqVO);

@@ -18,16 +18,16 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 积木报表内置 AI 助手的兼容处理
+ * 積木報表內建 AI 助手的相容處理
  *
- * 积木 boot3 starter 的 JimuAiAutoConfiguration 基于 Spring AI 1.x，条件是 ChatClient 和 OpenAiApi 同时存在。
- * Spring AI 2.x 移除了 OpenAiApi，这个配置被跳过；但积木自身 @ComponentScan 扫描到的 {@link IJimuAiAssistantService} 实现没有条件，
- * 会因为缺少该配置创建的 Bean 而启动失败。
+ * 積木 boot3 starter 的 JimuAiAutoConfiguration 基於 Spring AI 1.x，條件是 ChatClient 和 OpenAiApi 同時存在。
+ * Spring AI 2.x 移除了 OpenAiApi，這個配置被跳過；但積木自身 @ComponentScan 掃描到的 {@link IJimuAiAssistantService} 實現沒有條件，
+ * 會因為缺少該配置建立的 Bean 而啟動失敗。
  *
- * 只在上述条件不满足时，把积木的实现替换为 {@link JmReportAiAssistantDisabledServiceImpl}，也就是积木未配置 AI 时的状态。
- * 按 BeanDefinition 的类元数据识别，不加载积木的实现类。条件满足时不做任何处理。
+ * 只在上述條件不滿足時，把積木的實現替換為 {@link JmReportAiAssistantDisabledServiceImpl}，也就是積木未配置 AI 時的狀態。
+ * 按 BeanDefinition 的類後設資料識別，不載入積木的實現類。條件滿足時不做任何處理。
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @Slf4j
 @RequiredArgsConstructor
@@ -38,7 +38,7 @@ public class JmReportAiAssistantRegistryPostProcessor implements BeanDefinitionR
     private static final String JIMU_PACKAGE_PREFIX = "org.jeecg.";
 
     /**
-     * 积木内置 AI 是否可用，即 JimuAiAutoConfiguration 的 @ConditionalOnClass 是否满足
+     * 積木內建 AI 是否可用，即 JimuAiAutoConfiguration 的 @ConditionalOnClass 是否滿足
      */
     private final boolean jimuAiAvailable;
 
@@ -64,8 +64,8 @@ public class JmReportAiAssistantRegistryPostProcessor implements BeanDefinitionR
         }
         registry.registerBeanDefinition(DISABLED_BEAN_NAME,
                 new RootBeanDefinition(JmReportAiAssistantDisabledServiceImpl.class));
-        log.warn("[postProcessBeanDefinitionRegistry][积木报表内置 AI 依赖的 Spring AI 1.x 不可用，" +
-                "已将 {} 替换为未配置状态，普通报表、大屏不受影响]", removedBeanNames);
+        log.warn("[postProcessBeanDefinitionRegistry][積木報表內建 AI 依賴的 Spring AI 1.x 不可用，" +
+                "已將 {} 替換為未配置狀態，普通報表、大屏不受影響]", removedBeanNames);
     }
 
     @Override

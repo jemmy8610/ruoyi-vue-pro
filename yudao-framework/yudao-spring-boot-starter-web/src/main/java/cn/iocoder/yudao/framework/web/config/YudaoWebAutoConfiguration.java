@@ -40,7 +40,7 @@ import java.util.function.Predicate;
 public class YudaoWebAutoConfiguration {
 
     /**
-     * 应用名
+     * 應用名
      */
     @Value("${spring.application.name}")
     private String applicationName;
@@ -52,13 +52,13 @@ public class YudaoWebAutoConfiguration {
             @Override
             public RequestMappingHandlerMapping getRequestMappingHandlerMapping() {
                 RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
-                // 实例化时就带上前缀
+                // 例項化時就帶上字首
                 mapping.setPathPrefixes(buildPathPrefixes(webProperties));
                 return mapping;
             }
 
             /**
-             * 构建 prefix → 匹配条件的映射
+             * 構建 prefix → 匹配條件的對映
              */
             private Map<String, Predicate<Class<?>>> buildPathPrefixes(WebProperties webProperties) {
                 AntPathMatcher antPathMatcher = new AntPathMatcher(".");
@@ -69,13 +69,13 @@ public class YudaoWebAutoConfiguration {
             }
 
             /**
-             * 设置 API 前缀，仅仅匹配 controller 包下的
+             * 設定 API 字首，僅僅匹配 controller 包下的
              */
             private void putPathPrefix(Map<String, Predicate<Class<?>>> pathPrefixes, WebProperties.Api api, AntPathMatcher matcher) {
                 if (api == null || StrUtil.isEmpty(api.getPrefix())) {
                     return;
                 }
-                pathPrefixes.put(api.getPrefix(), // api 前缀
+                pathPrefixes.put(api.getPrefix(), // api 字首
                         clazz -> clazz.isAnnotationPresent(RestController.class)
                                 && matcher.match(api.getController(), clazz.getPackage().getName()));
             }
@@ -95,7 +95,7 @@ public class YudaoWebAutoConfiguration {
 
             @Override
             public void extendHandlerExceptionResolvers(List<HandlerExceptionResolver> resolvers) {
-                // 放在最前面，保证在 GlobalExceptionHandler 处理异常前，预设 JSON 的 Content-Type
+                // 放在最前面，保證在 GlobalExceptionHandler 處理異常前，預設 JSON 的 Content-Type
                 resolvers.add(0, new GlobalExceptionContentTypeResolver());
             }
 
@@ -110,32 +110,32 @@ public class YudaoWebAutoConfiguration {
     @Bean
     @SuppressWarnings("InstantiationOfUtilityClass")
     public WebFrameworkUtils webFrameworkUtils(WebProperties webProperties) {
-        // 由于 WebFrameworkUtils 需要使用到 webProperties 属性，所以注册为一个 Bean
+        // 由於 WebFrameworkUtils 需要使用到 webProperties 屬性，所以註冊為一個 Bean
         return new WebFrameworkUtils(webProperties);
     }
 
-    // ========== Filter 相关 ==========
+    // ========== Filter 相關 ==========
 
     /**
-     * 创建 CorsFilter Bean，解决跨域问题
+     * 建立 CorsFilter Bean，解決跨域問題
      */
     @Bean
-    @Order(value = WebFilterOrderEnum.CORS_FILTER) // 特殊：修复因执行顺序影响到跨域配置不生效问题
+    @Order(value = WebFilterOrderEnum.CORS_FILTER) // 特殊：修復因執行順序影響到跨域配置不生效問題
     public FilterRegistrationBean<CorsFilter> corsFilterBean() {
-        // 创建 CorsConfiguration 对象
+        // 建立 CorsConfiguration 物件
         CorsConfiguration config = new CorsConfiguration();
         config.setAllowCredentials(true);
-        config.addAllowedOriginPattern("*"); // 设置访问源地址
-        config.addAllowedHeader("*"); // 设置访问源请求头
-        config.addAllowedMethod("*"); // 设置访问源请求方法
-        // 创建 UrlBasedCorsConfigurationSource 对象
+        config.addAllowedOriginPattern("*"); // 設定訪問源地址
+        config.addAllowedHeader("*"); // 設定訪問源請求頭
+        config.addAllowedMethod("*"); // 設定訪問源請求方法
+        // 建立 UrlBasedCorsConfigurationSource 物件
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
-        source.registerCorsConfiguration("/**", config); // 对接口配置跨域设置
+        source.registerCorsConfiguration("/**", config); // 對介面配置跨域設定
         return createFilterBean(new CorsFilter(source), WebFilterOrderEnum.CORS_FILTER);
     }
 
     /**
-     * 创建 RequestBodyCacheFilter Bean，可重复读取请求内容
+     * 建立 RequestBodyCacheFilter Bean，可重複讀取請求內容
      */
     @Bean
     public FilterRegistrationBean<CacheRequestBodyFilter> requestBodyCacheFilter() {
@@ -143,7 +143,7 @@ public class YudaoWebAutoConfiguration {
     }
 
     /**
-     * 创建 DemoFilter Bean，演示模式
+     * 建立 DemoFilter Bean，演示模式
      */
     @Bean
     @ConditionalOnProperty(value = "yudao.demo", havingValue = "true")
@@ -158,7 +158,7 @@ public class YudaoWebAutoConfiguration {
     }
 
     /**
-     * 创建 RestTemplate 实例
+     * 建立 RestTemplate 例項
      *
      * @param restTemplateBuilder {@link RestTemplateBuilder#build}
      */

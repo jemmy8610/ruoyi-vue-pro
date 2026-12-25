@@ -8,9 +8,9 @@ import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 
 /**
- * 郵箱帳號 DO
+ * 信箱帳號 DO
  *
- * 用途：配置傳送郵箱的帳號
+ * 用途：配置傳送信箱的帳號
  *
  * @author wangjingyi
  * @since 2022-03-21
@@ -27,7 +27,7 @@ public class MailAccountDO extends BaseDO {
     @TableId
     private Long id;
     /**
-     * 郵箱
+     * 信箱
      */
     private String mail;
 

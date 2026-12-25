@@ -11,9 +11,9 @@ import lombok.*;
 import java.time.LocalDateTime;
 
 /**
- * API 异常数据
+ * API 異常資料
  *
- * @author 芋道源码
+ * @author 芋道原始碼
  */
 @TableName("infra_api_error_log")
 @Data
@@ -24,135 +24,135 @@ import java.time.LocalDateTime;
 public class ApiErrorLogDO extends BaseDO {
 
     /**
-     * {@link #requestParams} 的最大长度
+     * {@link #requestParams} 的最大長度
      */
     public static final Integer REQUEST_PARAMS_MAX_LENGTH = 8000;
 
     /**
-     * 编号
+     * 編號
      */
     @TableId
     private Long id;
     /**
-     * 用户编号
+     * 使用者編號
      */
     private Long userId;
     /**
-     * 链路追踪编号
+     * 鏈路追蹤編號
      *
-     * 一般来说，通过链路追踪编号，可以将访问日志，错误日志，链路追踪日志，logger 打印日志等，结合在一起，从而进行排错。
+     * 一般來說，透過鏈路追蹤編號，可以將存取日誌，錯誤日誌，鏈路追蹤日誌，logger 列印日誌等，結合在一起，從而進行排錯。
      */
     private String traceId;
     /**
-     * 用户类型
+     * 使用者型別
      *
-     * 枚举 {@link UserTypeEnum}
+     * 列舉 {@link UserTypeEnum}
      */
     private Integer userType;
     /**
-     * 应用名
+     * 應用名
      *
-     * 目前读取 spring.application.name
+     * 目前讀取 spring.application.name
      */
     private String applicationName;
 
-    // ========== 请求相关字段 ==========
+    // ========== 請求相關欄位 ==========
 
     /**
-     * 请求方法名
+     * 請求方法名
      */
     private String requestMethod;
     /**
-     * 访问地址
+     * 訪問地址
      */
     private String requestUrl;
     /**
-     * 请求参数
+     * 請求引數
      *
      * query: Query String
      * body: Quest Body
      */
     private String requestParams;
     /**
-     * 用户 IP
+     * 使用者 IP
      */
     private String userIp;
     /**
-     * 浏览器 UA
+     * 瀏覽器 UA
      */
     private String userAgent;
 
-    // ========== 异常相关字段 ==========
+    // ========== 異常相關欄位 ==========
 
     /**
-     * 异常发生时间
+     * 異常發生時間
      */
     private LocalDateTime exceptionTime;
     /**
-     * 异常名
+     * 異常名
      *
-     * {@link Throwable#getClass()} 的类全名
+     * {@link Throwable#getClass()} 的類全名
      */
     private String exceptionName;
     /**
-     * 异常导致的消息
+     * 異常導致的訊息
      *
      * {@link cn.hutool.core.exceptions.ExceptionUtil#getMessage(Throwable)}
      */
     private String exceptionMessage;
     /**
-     * 异常导致的根消息
+     * 異常導致的根訊息
      *
      * {@link cn.hutool.core.exceptions.ExceptionUtil#getRootCauseMessage(Throwable)}
      */
     private String exceptionRootCauseMessage;
     /**
-     * 异常的栈轨迹
+     * 異常的棧軌跡
      *
      * {@link org.apache.commons.lang3.exception.ExceptionUtils#getStackTrace(Throwable)}
      */
     private String exceptionStackTrace;
     /**
-     * 异常发生的类全名
+     * 異常發生的類全名
      *
      * {@link StackTraceElement#getClassName()}
      */
     private String exceptionClassName;
     /**
-     * 异常发生的类文件
+     * 異常發生的類檔案
      *
      * {@link StackTraceElement#getFileName()}
      */
     private String exceptionFileName;
     /**
-     * 异常发生的方法名
+     * 異常發生的方法名
      *
      * {@link StackTraceElement#getMethodName()}
      */
     private String exceptionMethodName;
     /**
-     * 异常发生的方法所在行
+     * 異常發生的方法所在行
      *
      * {@link StackTraceElement#getLineNumber()}
      */
     private Integer exceptionLineNumber;
 
-    // ========== 处理相关字段 ==========
+    // ========== 處理相關欄位 ==========
 
     /**
-     * 处理状态
+     * 處理狀態
      *
-     * 枚举 {@link ApiErrorLogProcessStatusEnum}
+     * 列舉 {@link ApiErrorLogProcessStatusEnum}
      */
     private Integer processStatus;
     /**
-     * 处理时间
+     * 處理時間
      */
     private LocalDateTime processTime;
     /**
-     * 处理用户编号
+     * 處理使用者編號
      *
-     * 关联 cn.iocoder.yudao.adminserver.modules.system.dal.dataobject.user.SysUserDO.SysUserDO#getId()
+     * 關聯 cn.iocoder.yudao.adminserver.modules.system.dal.dataobject.user.SysUserDO.SysUserDO#getId()
      */
     private Long processUserId;
 
