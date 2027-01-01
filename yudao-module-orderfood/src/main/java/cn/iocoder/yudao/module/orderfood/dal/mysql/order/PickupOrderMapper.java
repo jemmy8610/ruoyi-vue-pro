@@ -6,6 +6,7 @@ import cn.iocoder.yudao.framework.mybatis.core.mapper.BaseMapperX;
 import cn.iocoder.yudao.framework.mybatis.core.query.LambdaQueryWrapperX;
 import cn.iocoder.yudao.module.orderfood.controller.admin.order.vo.PickupOrderPageReqVO;
 import cn.iocoder.yudao.module.orderfood.controller.admin.order.vo.PickupOrderSummaryReqVO;
+import cn.iocoder.yudao.module.orderfood.controller.app.order.vo.AppPickupOrderPageReqVO;
 import cn.iocoder.yudao.module.orderfood.dal.dataobject.order.PickupOrderDO;
 import cn.iocoder.yudao.module.orderfood.service.order.PickupOrderServiceImpl;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
@@ -26,7 +27,9 @@ public interface PickupOrderMapper extends BaseMapperX<PickupOrderDO> {
     default PageResult<PickupOrderDO> selectPage(PickupOrderPageReqVO reqVO) {
         LambdaQueryWrapperX<PickupOrderDO> wrapper = new LambdaQueryWrapperX<PickupOrderDO>()
                 .likeIfPresent(PickupOrderDO::getOrderNo, reqVO.getOrderNo())
+                .likeIfPresent(PickupOrderDO::getUserNickname, reqVO.getUserNickname())
                 .likeIfPresent(PickupOrderDO::getUserMobile, reqVO.getUserMobile())
+                .eqIfPresent(PickupOrderDO::getDeskId, reqVO.getDeskId())
                 .eqIfPresent(PickupOrderDO::getPayType, reqVO.getPayType())
                 .betweenIfPresent(PickupOrderDO::getCreateTime, reqVO.getCreateTime())
                 .orderByDesc(PickupOrderDO::getId);
@@ -41,8 +44,40 @@ public interface PickupOrderMapper extends BaseMapperX<PickupOrderDO> {
         return selectPage(reqVO, wrapper);
     }
 
+    default PageResult<PickupOrderDO> selectAppPage(String guestToken, AppPickupOrderPageReqVO reqVO) {
+        return selectPage(reqVO, new LambdaQueryWrapperX<PickupOrderDO>()
+                .eq(PickupOrderDO::getGuestToken, guestToken)
+                .eqIfPresent(PickupOrderDO::getStatus, reqVO.getStatus())
+                .orderByDesc(PickupOrderDO::getId));
+    }
+
+    default PickupOrderDO selectByIdAndGuestToken(Long id, String guestToken) {
+        return selectOne(new LambdaQueryWrapperX<PickupOrderDO>()
+                .eq(PickupOrderDO::getId, id)
+                .eq(PickupOrderDO::getGuestToken, guestToken));
+    }
+
+    default Long selectActiveCountByGuestToken(String guestToken) {
+        return selectCount(new LambdaQueryWrapperX<PickupOrderDO>()
+                .eq(PickupOrderDO::getGuestToken, guestToken)
+                .in(PickupOrderDO::getStatus, Arrays.asList(
+                        PickupOrderServiceImpl.STATUS_PREPARING,
+                        PickupOrderServiceImpl.STATUS_WAIT_PICKUP)));
+    }
+
+    default Long selectTodayCount(LocalDateTime startOfDay) {
+        return selectCount(new LambdaQueryWrapperX<PickupOrderDO>()
+                .ge(PickupOrderDO::getCreateTime, startOfDay));
+    }
+
     default int updateByIdAndStatus(Long id, Integer status, PickupOrderDO update) {
         return update(update, new LambdaQueryWrapperX<PickupOrderDO>()
+                .eq(PickupOrderDO::getId, id)
+                .eq(PickupOrderDO::getStatus, status));
+    }
+
+    default int deleteByIdAndStatus(Long id, Integer status) {
+        return delete(new LambdaQueryWrapperX<PickupOrderDO>()
                 .eq(PickupOrderDO::getId, id)
                 .eq(PickupOrderDO::getStatus, status));
     }

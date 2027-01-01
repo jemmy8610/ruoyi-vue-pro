@@ -37,4 +37,10 @@ public interface PickupOrderItemMapper extends BaseMapperX<PickupOrderItemDO> {
                         .eq(PickupOrderItemDO::getOrderId, orderId));
     }
 
+    default Long selectServedCountByOrderId(Long orderId) {
+        return selectCount(new LambdaQueryWrapperX<PickupOrderItemDO>()
+                .eq(PickupOrderItemDO::getOrderId, orderId)
+                .eq(PickupOrderItemDO::getServeStatus, 1));
+    }
+
 }

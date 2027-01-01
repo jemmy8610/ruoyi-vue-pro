@@ -1,6 +1,8 @@
 package cn.iocoder.yudao.module.orderfood.framework.web.config;
 
 import cn.iocoder.yudao.framework.swagger.config.YudaoSwaggerAutoConfiguration;
+import cn.iocoder.yudao.module.orderfood.framework.protection.GuestTokenIdempotentKeyResolver;
+import cn.iocoder.yudao.module.orderfood.framework.protection.MethodIpRateLimiterKeyResolver;
 import org.springdoc.core.models.GroupedOpenApi;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -17,6 +19,16 @@ public class OrderFoodWebConfiguration {
     @Bean
     public GroupedOpenApi orderfoodGroupedOpenApi() {
         return YudaoSwaggerAutoConfiguration.buildGroupedOpenApi("orderfood");
+    }
+
+    @Bean
+    public MethodIpRateLimiterKeyResolver methodIpRateLimiterKeyResolver() {
+        return new MethodIpRateLimiterKeyResolver();
+    }
+
+    @Bean
+    public GuestTokenIdempotentKeyResolver guestTokenIdempotentKeyResolver() {
+        return new GuestTokenIdempotentKeyResolver();
     }
 
 }

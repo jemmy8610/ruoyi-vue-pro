@@ -18,8 +18,14 @@ public class PickupOrderPageReqVO extends PageParam {
     @Schema(description = "訂單號", example = "OD202612220001")
     private String orderNo;
 
+    @Schema(description = "買家暱稱", example = "王小明")
+    private String userNickname;
+
     @Schema(description = "買家電話", example = "0912345678")
     private String userMobile;
+
+    @Schema(description = "桌號編號", example = "1")
+    private Long deskId;
 
     @Schema(description = "支付方式：1微信支付 2支付寶支付 3餘額支付 4現金支付", example = "1")
     private Integer payType;

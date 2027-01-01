@@ -71,6 +71,15 @@ public class PickupOrderRespVO {
     @Schema(description = "訂單備註", example = "不要香菜")
     private String remark;
 
+    @Schema(description = "桌號編號", example = "1")
+    private Long deskId;
+
+    @Schema(description = "桌號快照", example = "A1")
+    private String deskNumber;
+
+    @Schema(description = "樓層名稱快照", example = "1F")
+    private String floorName;
+
     @Schema(description = "建立時間")
     private LocalDateTime createTime;
 

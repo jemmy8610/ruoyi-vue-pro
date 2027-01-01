@@ -49,6 +49,10 @@ public class PickupOrderDO extends BaseDO {
      */
     private String userMobile;
     /**
+     * 訪客識別碼
+     */
+    private String guestToken;
+    /**
      * 商品總價
      */
     private BigDecimal totalPrice;
@@ -93,12 +97,24 @@ public class PickupOrderDO extends BaseDO {
      */
     private LocalDateTime pickupTime;
     /**
-     * 訂單狀態：0未支付 10備餐中 20待取餐 30已完成 40退款中 50已退款
+     * 訂單狀態：0未支付 10備餐中 20待取餐 30已完成 40退款中 50已退款 60已取消
      */
     private Integer status;
     /**
      * 訂單備註
      */
     private String remark;
+    /**
+     * 桌號編號（堂食／掃碼點餐時關聯）
+     */
+    private Long deskId;
+    /**
+     * 桌號快照
+     */
+    private String deskNumber;
+    /**
+     * 樓層名稱快照（避免日後更換樓層影響歷史訂單報表）
+     */
+    private String floorName;
 
 }

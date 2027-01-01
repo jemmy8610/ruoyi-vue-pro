@@ -5,6 +5,7 @@ import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategoryPa
 import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategorySaveReqVO;
 import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategorySortUpdateReqVO;
 import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategoryStatusUpdateReqVO;
+import cn.iocoder.yudao.module.orderfood.controller.app.category.vo.AppCategoryWithProductsRespVO;
 import cn.iocoder.yudao.module.orderfood.dal.dataobject.category.CategoryDO;
 import jakarta.validation.Valid;
 
@@ -70,5 +71,10 @@ public interface CategoryService {
      * 驗證商品分類是否存在
      */
     CategoryDO validateCategoryExists(Long id);
+
+    /**
+     * 取得顧客端分類與上架商品列表（批次查詢，避免 N+1）
+     */
+    List<AppCategoryWithProductsRespVO> getAppCategoryListWithProducts();
 
 }
