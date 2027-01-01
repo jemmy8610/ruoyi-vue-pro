@@ -3,15 +3,25 @@ package cn.iocoder.yudao.module.orderfood.service.category;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
+import cn.iocoder.yudao.framework.common.util.collection.CollectionUtils;
 import cn.iocoder.yudao.framework.common.util.object.BeanUtils;
 import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategoryPageReqVO;
 import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategorySaveReqVO;
 import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategorySortUpdateReqVO;
 import cn.iocoder.yudao.module.orderfood.controller.admin.category.vo.CategoryStatusUpdateReqVO;
+import cn.iocoder.yudao.module.orderfood.controller.app.category.vo.AppCategoryWithProductsRespVO;
+import cn.iocoder.yudao.module.orderfood.controller.app.product.vo.AppProductRespVO;
 import cn.iocoder.yudao.module.orderfood.dal.dataobject.category.CategoryDO;
+import cn.iocoder.yudao.module.orderfood.dal.dataobject.desk.DeskCategoryDO;
+import cn.iocoder.yudao.module.orderfood.dal.dataobject.desk.DeskDO;
+import cn.iocoder.yudao.module.orderfood.dal.dataobject.desk.DeskFloorDO;
 import cn.iocoder.yudao.module.orderfood.dal.dataobject.product.ProductDO;
 import cn.iocoder.yudao.module.orderfood.dal.mysql.category.CategoryMapper;
+import cn.iocoder.yudao.module.orderfood.dal.mysql.desk.DeskCategoryMapper;
+import cn.iocoder.yudao.module.orderfood.dal.mysql.desk.DeskFloorMapper;
+import cn.iocoder.yudao.module.orderfood.dal.mysql.desk.DeskMapper;
 import cn.iocoder.yudao.module.orderfood.dal.mysql.product.ProductMapper;
+import cn.iocoder.yudao.module.orderfood.service.product.ProductServiceImpl;
 import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -42,6 +53,15 @@ public class CategoryServiceImpl implements CategoryService {
 
     @Resource
     private ProductMapper productMapper;
+
+    @Resource
+    private DeskCategoryMapper deskCategoryMapper;
+
+    @Resource
+    private DeskFloorMapper deskFloorMapper;
+
+    @Resource
+    private DeskMapper deskMapper;
 
     @Override
     public Long createCategory(CategorySaveReqVO createReqVO) {
@@ -121,6 +141,21 @@ public class CategoryServiceImpl implements CategoryService {
                 storeNames.add(product.getStoreName().trim());
             }
         }
+        for (DeskCategoryDO deskCategory : deskCategoryMapper.selectStoreNameList()) {
+            if (deskCategory != null && StrUtil.isNotBlank(deskCategory.getStoreName())) {
+                storeNames.add(deskCategory.getStoreName().trim());
+            }
+        }
+        for (DeskFloorDO deskFloor : deskFloorMapper.selectStoreNameList()) {
+            if (deskFloor != null && StrUtil.isNotBlank(deskFloor.getStoreName())) {
+                storeNames.add(deskFloor.getStoreName().trim());
+            }
+        }
+        for (DeskDO desk : deskMapper.selectStoreNameList()) {
+            if (desk != null && StrUtil.isNotBlank(desk.getStoreName())) {
+                storeNames.add(desk.getStoreName().trim());
+            }
+        }
         return new ArrayList<>(storeNames);
     }
 
@@ -139,6 +174,26 @@ public class CategoryServiceImpl implements CategoryService {
             throw exception(CATEGORY_NOT_EXISTS);
         }
         return category;
+    }
+
+    @Override
+    public List<AppCategoryWithProductsRespVO> getAppCategoryListWithProducts() {
+        List<CategoryDO> categories = categoryMapper.selectListByStatus(0);
+        if (CollUtil.isEmpty(categories)) {
+            return Collections.emptyList();
+        }
+        List<Long> categoryIds = CollectionUtils.convertList(categories, CategoryDO::getId);
+        List<ProductDO> products = productMapper.selectListByCategoryIdsAndStatus(categoryIds, 1);
+        Map<Long, List<AppProductRespVO>> productMap = CollectionUtils.convertMultiMap(
+                products, ProductDO::getCategoryId, product -> ProductServiceImpl.convertToAppRespVO(product, false));
+        return CollectionUtils.convertList(categories, category -> {
+            AppCategoryWithProductsRespVO vo = new AppCategoryWithProductsRespVO();
+            vo.setId(category.getId());
+            vo.setName(category.getName());
+            vo.setPicUrl(category.getPicUrl());
+            vo.setProducts(productMap.getOrDefault(category.getId(), Collections.emptyList()));
+            return vo;
+        });
     }
 
     private void fillDefaults(CategoryDO category) {

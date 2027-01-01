@@ -65,6 +65,11 @@ public class NoticeServiceImpl implements NoticeService {
         return noticeMapper.selectById(id);
     }
 
+    @Override
+    public List<NoticeDO> getNoticeListByStatus(Integer status, int limit) {
+        return noticeMapper.selectListByStatus(status, limit);
+    }
+
     @VisibleForTesting
     public void validateNoticeExists(Long id) {
         if (id == null) {

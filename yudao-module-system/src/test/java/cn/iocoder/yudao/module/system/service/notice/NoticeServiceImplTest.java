@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.context.annotation.Import;
 
 import jakarta.annotation.Resource;
+import java.util.List;
 
 import static cn.hutool.core.util.RandomUtil.randomEle;
 import static cn.iocoder.yudao.framework.common.util.object.ObjectUtils.cloneIgnoreId;
@@ -127,6 +128,35 @@ class NoticeServiceImplTest extends BaseDbUnitTest {
 
         // 成功呼叫
         noticeService.validateNoticeExists(dbNotice.getId());
+    }
+
+    @Test
+    public void testGetNoticeListByStatus_enabledOnlyAndOrderedAndLimited() {
+        // 插入 12 筆啟用公告與 2 筆停用公告
+        for (int i = 0; i < 12; i++) {
+            noticeMapper.insert(randomPojo(NoticeDO.class, o -> {
+                o.setId(null);
+                o.setStatus(CommonStatusEnum.ENABLE.getStatus());
+            }));
+        }
+        for (int i = 0; i < 2; i++) {
+            noticeMapper.insert(randomPojo(NoticeDO.class, o -> {
+                o.setId(null);
+                o.setStatus(CommonStatusEnum.DISABLE.getStatus());
+            }));
+        }
+
+        // 呼叫
+        List<NoticeDO> list = noticeService.getNoticeListByStatus(CommonStatusEnum.ENABLE.getStatus(), 10);
+
+        // 斷言：僅回傳啟用狀態、最多 10 筆、且依 id 倒序排列
+        assertEquals(10, list.size());
+        for (int i = 0; i < list.size(); i++) {
+            assertEquals(CommonStatusEnum.ENABLE.getStatus(), list.get(i).getStatus());
+            if (i > 0) {
+                assertTrue(list.get(i - 1).getId() > list.get(i).getId());
+            }
+        }
     }
 
     @Test

@@ -57,4 +57,13 @@ public interface NoticeService {
      */
     NoticeDO getNotice(Long id);
 
+    /**
+     * 依狀態取得最新通知公告列表（依編號倒序）
+     *
+     * @param status 公告狀態
+     * @param limit  最大筆數
+     * @return 通知公告列表
+     */
+    List<NoticeDO> getNoticeListByStatus(Integer status, int limit);
+
 }

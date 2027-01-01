@@ -2,6 +2,9 @@ package cn.iocoder.yudao.module.orderfood.service.order;
 
 import cn.iocoder.yudao.framework.common.pojo.PageResult;
 import cn.iocoder.yudao.module.orderfood.controller.admin.order.vo.*;
+import cn.iocoder.yudao.module.orderfood.controller.app.order.vo.AppPickupOrderCreateReqVO;
+import cn.iocoder.yudao.module.orderfood.controller.app.order.vo.AppPickupOrderPageReqVO;
+import cn.iocoder.yudao.module.orderfood.controller.app.order.vo.AppPickupOrderRespVO;
 import jakarta.validation.Valid;
 
 import java.util.List;
@@ -60,5 +63,25 @@ public interface PickupOrderService {
      * 刪除自取訂單
      */
     void deleteOrder(Long id);
+
+    /**
+     * 顧客端建立自取訂單
+     */
+    Long createAppOrder(String guestToken, @Valid AppPickupOrderCreateReqVO reqVO);
+
+    /**
+     * 顧客端取得自取訂單分頁
+     */
+    PageResult<AppPickupOrderRespVO> getAppOrderPage(String guestToken, AppPickupOrderPageReqVO reqVO);
+
+    /**
+     * 顧客端取得自取訂單詳情
+     */
+    AppPickupOrderRespVO getAppOrder(String guestToken, Long id);
+
+    /**
+     * 顧客端取消自取訂單
+     */
+    void cancelAppOrder(String guestToken, Long id);
 
 }
